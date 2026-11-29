@@ -549,7 +549,7 @@
       "acceleratedSpike": {
         "difficulty": 2,
         "name": "Dirt Torpedo",
-        "description": "Gain {{energy}} max energy, and {{energy}} energy per second. Increase the speed of {{aqua:Earthen Spike}} by {{speed;%}} and cast range by {{blocks}}. Send a torpedo through the ground at an enemy. Enemies the torpedo passes under, within {{blocks}} are hit for half the damage and knocked sideways. The targeted enemy takes full damage and stronger knockback along the torpedo's path.",
+        "description": "Gain {{energy}} max energy and {{energy}} energy per second. Increase the speed of {{aqua:Earthen Spike}} by {{speed;%}} and cast range by {{blocks}}. Send a torpedo through the ground at an enemy. Enemies the torpedo passes under, within {{blocks}} are hit for half the damage and knocked sideways. The targeted enemy takes full damage and stronger knockback along the torpedo's path.",
         "maxEnergyIncrease": 50,
         "energyPerSecondIncrease": 2,
         "travelSpeedIncreasePercent": 50,
