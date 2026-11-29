@@ -15,12 +15,13 @@ import java.util.List;
 
 public class MightyFists implements SpecBoostManager.SpecBoost<MightyFists> {
 
-    private float baseMeleePercent = 0;
+    private float baseMeleePercent;
     private float consecutiveHitIncreasePercent;
     private float maxIncreasePercent;
 
     @Override
     public void init() {
+        this.baseMeleePercent = getValue("baseMeleePercent", float.class);
         this.consecutiveHitIncreasePercent = getValue("consecutiveHitIncreasePercent", float.class);
         this.maxIncreasePercent = getValue("maxIncreasePercent", float.class);
     }
