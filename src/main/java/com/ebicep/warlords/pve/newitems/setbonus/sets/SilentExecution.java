@@ -14,12 +14,12 @@ import java.util.List;
 
 public class SilentExecution extends BaseSet {
 
-    private int damageIncreasePercent;
+    private float damageIncreasePercent;
 
     @Override
     public void init() {
         super.init();
-        this.damageIncreasePercent = getValue("damageIncreasePercent", int.class);
+        this.damageIncreasePercent = getValue("damageIncreasePercent", float.class);
     }
 
     @Override
@@ -74,7 +74,7 @@ public class SilentExecution extends BaseSet {
                 currentDamageValue.addModifier(
                         FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
                         getName(),
-                        1 + damageIncreasePercent / 100f
+                        damageIncreasePercent
                 );
             }));
         }

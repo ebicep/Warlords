@@ -29,12 +29,12 @@ public class CripplingStrikeBranch extends AbstractUpgradeBranch<CripplingStrike
                 """
                         -10 Energy cost
                         
-                        Crippling Strike deals damage to 4 additional targets, the cripple status now reduces enemy damage dealt by 40%
+                        Crippling Strike deals damage to 4 additional targets, the cripple status now reduces enemy damage dealt by 25%
                         """,
                 50000,
                 () -> {
                     ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", -10);
-                    ability.setCripple(40);
+                    ability.setCripple(25);
                 }
         );
         masterUpgrade2 = new Upgrade(

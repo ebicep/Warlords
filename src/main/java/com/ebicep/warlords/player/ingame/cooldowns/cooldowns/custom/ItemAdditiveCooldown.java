@@ -80,7 +80,7 @@ public class ItemAdditiveCooldown extends PermanentCooldown<AbstractItem> {
                         }
                         AspectModifier aspectModifier = aspectModifiers.get(aspect);
                         if (aspectModifier == null) {
-                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, damageMultiplier);
+                            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, damageMultiplier);
                             return;
                         }
                         currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, (damageMultiplier + aspectModifier.damageMultiplier - 1));

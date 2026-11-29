@@ -29,13 +29,13 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
         Instant lastActivated = Instant.now().minus(COOLDOWN, ChronoUnit.SECONDS);
     }
 
-    public static final int UNDER_HP_CHECK = 80;
-    public static final int UNDER_HP_CHECK_INCREASE_PER_UPGRADE = 4;
-    public static final int EVERY_HP_PERCENT = 15;
+    public static final int UNDER_HP_CHECK = 75;
+    public static final int UNDER_HP_CHECK_INCREASE_PER_UPGRADE = 3;
+    public static final int EVERY_HP_PERCENT = 20;
     public static final float EVERY_HP_PERCENT_DECREASE_PER_UPGRADE = .5f;
 
     public static final int REDUCTION_DURATION = 5;
-    public static final int COOLDOWN = 20;
+    public static final int COOLDOWN = 25;
 
     @Transient
     private StalwartSession session;
@@ -57,7 +57,7 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
                         .append(formatTitleUpgrade(getEveryHpPercent(), "%"))
                         .append(Component.text(" of HP under "))
                         .append(formatTitleUpgrade(getUnderHpCheck(), "%"))
-                        .append(Component.text(", gain an additional 7.5% damage reduction. Maximum 80% damage reduction."))
+                        .append(Component.text(", gain an additional 6% damage reduction. Maximum 60% damage reduction."))
                         .append(Component.newline())
                         .append(Component.newline())
                         .append(Component.text("If your health is currently higher than 80% and you will die from the next source of damage, your " +
@@ -132,8 +132,7 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
                                     REDUCTION_DURATION * 20
                             ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (e, currentDamageValue2) -> {
                                 currentDamageValue2.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Stalwart", .01f);
-                                    }
-                            ));
+                            }));
                             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 2);
                             player.sendMessage(Component.text("Triggered Stalwart! +99% damage reduction for 5s.", NamedTextColor.GREEN));
                     currentDamageValue.addModifier(FloatModifiable.ModifierType.OVERRIDING, "Stalwart", 0);
@@ -144,7 +143,7 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
                             }
                             float currentHpPercent = player.getCurrentHealth() / player.getMaxHealth();
                             int timesToReduce = (int) ((getUnderHpCheck() - currentHpPercent) / getEveryHpPercent());
-                            float reduction = Math.min(timesToReduce * .075f, .8f);
+                            float reduction = Math.min(timesToReduce * .06f, .8f);
                     currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), (1 - reduction));
                         }
                 )

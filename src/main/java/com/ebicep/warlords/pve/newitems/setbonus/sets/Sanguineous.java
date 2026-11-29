@@ -59,7 +59,7 @@ public class Sanguineous extends BaseSet {
                         currentDamageValue.addModifier(
                                 FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
                                 getName(),
-                                0.05f * numberOfPlayersAbove75(warlordsPlayer)
+                                damagePerHealthyPlayerPercent * numberOfPlayersAbove75(warlordsPlayer) / 100f
                         );
                     })
             );

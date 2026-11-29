@@ -25,10 +25,10 @@ import java.util.UUID;
 
 public class LegendaryRevered extends AbstractLegendaryWeapon implements EventTitle {
 
-    public static final int DAMAGE_INCREASE = 15;
-    public static final float DAMAGE_INCREASE_PER_UPGRADE = 2.5f;
+    public static final int DAMAGE_INCREASE = 20;
+    public static final float DAMAGE_INCREASE_PER_UPGRADE = 3f;
     public static final int DURATION = 5;
-    public static final float DURATION_INCREASE_PER_UPGRADE = .25f;
+    public static final float DURATION_INCREASE_PER_UPGRADE = .2f;
     private static final String COOLDOWN_NAME = "Revered";
     private static final List<String> EFFECTED_ABILITIES = Arrays.asList("Chain Heal", "Remedic Chains", "Intervene", "Heart To Heart");
 

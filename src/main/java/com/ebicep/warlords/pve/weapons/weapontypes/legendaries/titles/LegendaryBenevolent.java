@@ -19,8 +19,8 @@ import java.util.UUID;
 
 public class LegendaryBenevolent extends AbstractLegendaryWeapon {
 
-    private static final int HEALING_INCREASE = 20;
-    private static final float HEALING_INCREASE_PER_UPGRADE = 7.5f;
+    private static final float HEALING_INCREASE = 1.2f;
+    private static final float HEALING_INCREASE_PER_UPGRADE = 0.075f;
 
     public LegendaryBenevolent() {
     }
@@ -35,16 +35,16 @@ public class LegendaryBenevolent extends AbstractLegendaryWeapon {
 
     @Override
     public TextComponent getPassiveEffect() {
-        return Component.text("Increase healing provided by ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(HEALING_INCREASE + HEALING_INCREASE_PER_UPGRADE * getTitleLevel(), "%"))
+        return Component.text("Increase base healing provided by ", NamedTextColor.GRAY)
+                        .append(formatTitleUpgrade(HEALING_INCREASE + HEALING_INCREASE_PER_UPGRADE * getTitleLevel(), "x"))
                         .append(Component.text("."));
     }
 
     @Override
     public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
         return Collections.singletonList(new Pair<>(
-                formatTitleUpgrade(HEALING_INCREASE + HEALING_INCREASE_PER_UPGRADE * getTitleLevel(), "%"),
-                formatTitleUpgrade(HEALING_INCREASE + HEALING_INCREASE_PER_UPGRADE * getTitleLevelUpgraded(), "%")
+                formatTitleUpgrade(HEALING_INCREASE + HEALING_INCREASE_PER_UPGRADE * getTitleLevel(), "x"),
+                formatTitleUpgrade(HEALING_INCREASE + HEALING_INCREASE_PER_UPGRADE * getTitleLevelUpgraded(), "x")
         ));
     }
 
@@ -61,7 +61,7 @@ public class LegendaryBenevolent extends AbstractLegendaryWeapon {
             @EventHandler
             public void onEvent(WarlordsDamageHealingEvent event) {
                 if (event.isHealingInstance() && event.getSource().equals(player)) {
-                    float healingIncrease = 1 + (HEALING_INCREASE + HEALING_INCREASE_PER_UPGRADE * getTitleLevel()) / 100f;
+                    float healingIncrease = HEALING_INCREASE + HEALING_INCREASE_PER_UPGRADE * getTitleLevel();
                     event.applyToMinMax(floatModifiable ->
                             floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), healingIncrease)
                     );

@@ -513,8 +513,8 @@
             "ECR": 2
           },
           "bonusAttributeRanges": {},
-          "description": "Increase melee damage by {{damage;%}}. Additionally, melee attacks have a {{damage;%}} chance to hit twice.",
-          "meleeDamageIncreasePercent": 50,
+          "description": "Increase melee damage by {{damage;x}}. Additionally, melee attacks have a {{damage;%}} chance to hit twice.",
+          "meleeDamageIncreasePercent": 1.5,
           "meleeAttackTwiceChancePercent": 20
         },
         "charm": {
@@ -529,9 +529,9 @@
             "KB_RES": 3,
             "REGEN": 15
           },
-          "description": "Targets within {{blocks}} of you take {{damage;%}} more damage and are slowed by {{speed;%}}.",
+          "description": "Targets within {{blocks}} of you take {{damage;x}} more damage and are slowed by {{speed;%}}.",
           "radius": 6,
-          "damage": 10,
+          "damage": 1.1,
           "slow": 35
         },
         "olympic": {
@@ -716,7 +716,6 @@
             "HELMET",
             "CHESTPLATE",
             "LEGGINGS",
-            "GLOVES",
             "BOOTS"
           ],
           "attributes": {
@@ -726,7 +725,7 @@
           },
           "description": "For every player that is above {{heal;%}} health, deal {{damage;%}} more damage.",
           "healthyPlayerThresholdPercent": 75,
-          "damagePerHealthyPlayerPercent": 5
+          "damagePerHealthyPlayerPercent": 6
         },
         "phoenix": {
           "tier": "LEGENDARY",
@@ -1276,7 +1275,7 @@
           "attributes": {},
           "description": "Shield effectiveness increased by {{damageReduction;%}} but reduce max health by {{heal;%}}.",
           "shieldEffectivenessIncreasePercent": 200,
-          "maxHealthReductionPercent": 85
+          "maxHealthReductionPercent": 75
         },
         "bloodlettingBlade": {
           "tier": "SOVEREIGN",
@@ -1492,8 +1491,8 @@
           "attributes": {
             "HEALTH": 10
           },
-          "description": "Attacking an enemy from behind causes your hits to deal {{damage;%}} more damage.",
-          "damageIncreasePercent": 25
+          "description": "Attacking an enemy from behind causes your hits to deal {{damage;x}} more damage.",
+          "damageIncreasePercent": 1.25
         },
         "regenerate": {
           "tier": "SOVEREIGN",
@@ -1599,7 +1598,7 @@
             "CDR": 1
           },
           "description": "Excess healing on allies is stored, up to {{heal}}. When an ally falls below {{heal;%}} health, consume the store to heal them ({{ticks}} cooldown).",
-          "storedHealingCap": 1200,
+          "storedHealingCap": 1500,
           "allyHealthThresholdPercent": 25,
           "dumpCooldownSeconds": 5
         },

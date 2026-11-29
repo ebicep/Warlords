@@ -34,11 +34,11 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
         RegularCooldown<LegendaryDivine> stackCooldown;
     }
 
-    public static final int DAMAGE_BOOST = 5;
+    public static final int DAMAGE_BOOST = 7;
     public static final int TARGETS_TO_HIT = 60;
     public static final int DURATION = 45;
 
-    public static final int ABILITY_DAMAGE_BOOST = 20;
+    public static final int ABILITY_DAMAGE_BOOST = 25;
     public static final int ABILITY_ENERGY_COST_REDUCTION = 25;
     public static final int ABILITY_ENERGY_COST_REDUCTION_PER_UPGRADE = 5;
     public static final int ABILITY_EPS = 15;

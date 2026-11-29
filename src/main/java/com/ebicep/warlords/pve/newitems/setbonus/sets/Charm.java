@@ -16,14 +16,14 @@ import java.util.List;
 public class Charm extends BaseSet {
 
     private int radius;
-    private int damage;
+    private float damage;
     private int slow;
 
     @Override
     public void init() {
         super.init();
         this.radius = getValue("radius", int.class);
-        this.damage = getValue("damage", int.class);
+        this.damage = getValue("damage", float.class);
         this.slow = getValue("slow", int.class);
     }
 
@@ -74,11 +74,10 @@ public class Charm extends BaseSet {
                                                 },
                                                 3
                                         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                                            getName() + " Damage", 1 + damage / 100f
-                                                    );
-                                                }
-                                        ));
+                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
+                                                    getName() + " Damage", damage
+                                            );
+                                        }));
                                     });
                         }
                     }

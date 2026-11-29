@@ -30,7 +30,7 @@ public class HolyRadianceBranchAvenger extends AbstractUpgradeBranch<HolyRadianc
                 """
                         Avenger's Mark is now AoE.
                         
-                        Additionally, marked targets take 40% more damage from Avenger's Strike and receive strike priority.
+                        Additionally, marked targets take 1.4x more damage from Avenger's Strike and receive strike priority.
                         Marked enemies also deal 10% less damage.""",
                 50000,
                 () -> {
@@ -43,7 +43,7 @@ public class HolyRadianceBranchAvenger extends AbstractUpgradeBranch<HolyRadianc
                 """
                         Avenger's Mark is now an AoE.
                         
-                        Marked enemies take 20% more damage from all sources and receive strike priority.
+                        Marked enemies take 1.2x more damage from all sources and receive strike priority.
                         """,
                 50000,
                 () -> {

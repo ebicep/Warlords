@@ -48,7 +48,7 @@ public class InfernoBranch extends AbstractUpgradeBranch<Inferno> {
                 "Promethean Gaze",
                 "Inferno - Master Upgrade",
                 """
-                        While Inferno is active, increased damage by 20%, Ignition damage is doubled, and enemies killed by Ignition damage will refund the caster 30 energy.
+                        While Inferno is active, you deal 20% more damage, ignition damage is doubled, and enemies killed by Ignition damage will refund the caster 30 energy.
                         """,
                 50000,
                 () -> {

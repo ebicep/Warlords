@@ -17,13 +17,13 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class Oathkeeper extends BaseSet {
 
-    private int meleeDamageIncreasePercent;
+    private float meleeDamageIncreasePercent;
     private int meleeAttackTwiceChancePercent;
 
     @Override
     public void init() {
         super.init();
-        this.meleeDamageIncreasePercent = getValue("meleeDamageIncreasePercent", int.class);
+        this.meleeDamageIncreasePercent = getValue("meleeDamageIncreasePercent", float.class);
         this.meleeAttackTwiceChancePercent = getValue("meleeAttackTwiceChancePercent", int.class);
     }
 
@@ -63,7 +63,7 @@ public class Oathkeeper extends BaseSet {
                 currentDamageValue.addModifier(
                         FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
                         getName(),
-                        1 + meleeDamageIncreasePercent / 100f
+                        meleeDamageIncreasePercent
                 );
                 if (event.getFlags().contains(InstanceFlags.RECURSIVE) ||
                         ThreadLocalRandom.current().nextDouble() > meleeAttackTwiceChancePercent / 100.0

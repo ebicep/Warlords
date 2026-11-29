@@ -22,7 +22,7 @@ import java.util.UUID;
 public class LegendaryInanition extends AbstractLegendaryWeapon implements EventTitle {
 
     private static final int DEBUFF_DAMAGE_BOOST = 10;
-    private static final float DEBUFF_DAMAGE_BOOST_PER_UPGRADE = 2.5f;
+    private static final float DEBUFF_DAMAGE_BOOST_PER_UPGRADE = 1f;
     private static final int CAP_DEBUFF_DAMAGE_BOOST = 40;
     private static final int CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE = 10;
 

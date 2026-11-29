@@ -33,12 +33,12 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
         RegularCooldown<LegendaryFervent> stackCooldown;
     }
 
-    public static final int DAMAGE_BOOST = 5;
-    public static final int DAMAGE_TO_TAKE = 5000;
+    public static final int DAMAGE_BOOST = 7;
+    public static final int DAMAGE_TO_TAKE = 4000;
     public static final int DURATION = 45;
 
-    public static final int ABILITY_STRIKE_DAMAGE_BOOST = 100;
-    public static final int ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE = 20;
+    public static final int ABILITY_STRIKE_DAMAGE_BOOST = 1;
+    public static final float ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE = 0.1f;
     public static final int ABILITY_DURATION = 12;
     public static final int ABILITY_DURATION_PER_UPGRADE = 1;
 
@@ -67,7 +67,7 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
                         .append(Component.newline())
                         .append(Component.newline())
                         .append(Component.text("When at max stacks, shift for 1 second to consume all 3 stacks and your strikes deal "))
-                        .append(formatTitleUpgrade(ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "%"))
+                        .append(formatTitleUpgrade(1 + ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "x"))
                         .append(Component.text(" more damage for "))
                         .append(formatTitleUpgrade(ABILITY_DURATION + ABILITY_DURATION_PER_UPGRADE * getTitleLevel()))
                         .append(Component.text(" seconds. Can be triggered every 40 seconds."));
@@ -209,7 +209,7 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
                                         return;
                                     }
 
-                                    float strikeDamageBoost = 1 + (ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel()) / 100f;
+                                    float strikeDamageBoost = 1 + (ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel());
                                     currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), strikeDamageBoost);
                                 }
                         ));
@@ -241,8 +241,8 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
     public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
         return Arrays.asList(
                 new Pair<>(
-                        formatTitleUpgrade(ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevelUpgraded(), "%")
+                        formatTitleUpgrade(ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "x"),
+                        formatTitleUpgrade(ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevelUpgraded(), "x")
                 ),
                 new Pair<>(
                         formatTitleUpgrade(ABILITY_DURATION + ABILITY_DURATION_PER_UPGRADE * getTitleLevel()),

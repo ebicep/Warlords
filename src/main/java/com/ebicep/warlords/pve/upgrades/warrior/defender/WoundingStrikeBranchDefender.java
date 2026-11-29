@@ -44,7 +44,7 @@ public class WoundingStrikeBranchDefender extends AbstractUpgradeBranch<Wounding
                         -10 Energy cost
                         +800 Max health
                         
-                        Wounding Strike now hits up to 3 enemies. Striking an enemy draws their aggro towards yourself and they will deal 15% less damage for 4 seconds. Additionally, if Last Stand is active, each Strike will increase the duration by 0.5 seconds (max 2.5s).
+                        Wounding Strike now hits up to 3 enemies. Striking an enemy draws their aggro towards yourself and they will deal 1.15x less damage for 4 seconds. Additionally, if Last Stand is active, each Strike will increase the duration by 0.5 seconds (max 2.5s).
                         """,
                 50000,
                 () -> {
