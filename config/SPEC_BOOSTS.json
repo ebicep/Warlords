@@ -261,7 +261,7 @@
         "name": "Striker",
         "description": "Increase the damage of {{aqua:Wounding Strike}} by {{damage;%}} and the wounding inflicted by {{damage;%}}. Increase wounding duration by {{ticks}}.",
         "woundingStrikeDamageIncreasePercent": 10,
-        "woundingIncreasePercent": 15,
+        "woundingIncreasePercent": 20,
         "woundingDurationIncreaseTicks": 40
       },
       "ferventForce": {
