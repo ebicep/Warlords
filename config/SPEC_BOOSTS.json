@@ -104,7 +104,7 @@
         "difficulty": 2,
         "name": "Steadfast Warp",
         "description": "Gain {{heal}} max health. Reduce the absorption of {{aqua:Arcane Shield}} by {{damageReduction;%}}. Reduce the healing of {{aqua:Time Warp}} by {{heal;%}}, but you heal for the greater of its normal amount and your pre-Warp health, up to a maximum of {{heal}}, and it grants knockback immunity for its duration. After {{ticks}}, you can recast to instantly warp back.",
-        "healthIncrease": 1100,
+        "healthIncrease": 550,
         "absorptionDecreasePercent": 25,
         "warpHealDecreasePercent": 8,
         "warpHealCap": 3000,
@@ -457,7 +457,7 @@
         "difficulty": 3,
         "name": "Mega Hammer",
         "description": "Increase the cooldown of {{aqua:Hammer of Light}} by {{ticks}}. Upon cast, enemies within {{blocks}} take {{damage}} damage and will be Consecrated for {{ticks}}. Consecrated enemies cannot be hit by your {{aqua:Consecrate}}. Mega Hammer damage is not affected by flag multiplier.",
-        "hammerOfLightCooldownIncreaseTicks": 240,
+        "hammerOfLightCooldownIncreaseTicks": 120,
         "hammerThrowRadius": 6,
         "hammerThrowDamage": {
           "min": 498,
