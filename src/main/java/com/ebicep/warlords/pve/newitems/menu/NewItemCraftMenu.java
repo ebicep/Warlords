@@ -50,6 +50,8 @@ public class NewItemCraftMenu {
             menu.setItem(x, 1, new ItemBuilder(icon)
                             .name(Component.text(tier.getName(), tier.getTextColor()))
                             .lore(PvEUtils.getCostLore(craftCost, null, false))
+                            .addLore(Component.empty())
+                            .addLore(Component.text("10% OFF MATERIALS!", NamedTextColor.RED))
                             .get(),
                     (m, e) -> handleClick(player, databasePlayer, tier, craftCost)
             );

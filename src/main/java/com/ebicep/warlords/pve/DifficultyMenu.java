@@ -75,8 +75,8 @@ public class DifficultyMenu {
                             .get(),
                     (m, e) -> {
                         GameStartCommand.startGamePvE(player, GameMode.EVENT_WAVE_DEFENSE, queueEntryBuilder ->
-                                queueEntryBuilder.setMap(GameMap.PVE_DEBUG)
-                                        .setRequestedGameAddons(GameAddon.PRIVATE_GAME, GameAddon.CUSTOM_GAME)
+                                queueEntryBuilder.setMap(GameMap.CHRISTMAS_ADVENT)
+                                        .setRequestedGameAddons(GameAddon.PRIVATE_GAME)
 
                         );
                     }

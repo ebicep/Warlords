@@ -66,20 +66,12 @@ public class ChristmasAdvent extends GameMap {
         ));
 
         options.add(TeamMarker.create(Team.BLUE, Team.RED).asOption());
-        options.add(LobbyLocationMarker.create(loc.addXYZ(7.5, 22, 0.5), Team.BLUE).asOption());
-        options.add(LobbyLocationMarker.create(loc.addXYZ(7.5, 22, 0.5), Team.RED).asOption());
+        options.add(LobbyLocationMarker.create(loc.addXYZ(0.5, 41, 0.5), Team.BLUE).asOption());
+        options.add(LobbyLocationMarker.create(loc.addXYZ(28.5, 41, -10.5), Team.RED).asOption());
 
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(7.5, 22, 0.5), Team.BLUE));
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(-9.5, 22, 0.5), Team.RED));
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(7.5, 22, 0.5), Team.RED));
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(-17.5, 22, -4.5), Team.RED));
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(6.5, 22, -7.5), Team.RED));
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(8.5, 22, 6.5), Team.RED));
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(-6.5, 22, -6.5), Team.RED));
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(0.5, 22, 0.5), Team.RED));
-
-        options.add(new PowerupOption(loc.addXYZ(16.5, 24.5, 17.5), PowerupOption.PowerUp.COOLDOWN, 180, 30));
-        options.add(new PowerupOption(loc.addXYZ(-15.5, 24.5, -18.5), PowerupOption.PowerUp.HEALING, 90, 30));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(28.5, 46, -10.5), Team.BLUE));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(15.5, 51, -32.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(-18.5, 45, -26.5), Team.RED));
 
         //options.add(new RespawnOption(20));
         options.add(new RespawnWaveOption(2, 1, 20));
@@ -90,25 +82,16 @@ public class ChristmasAdvent extends GameMap {
 
         options.add(new WaveDefenseOption(Team.RED, new StaticWaveList()
                 .add(1, new RandomSpawnWave(8, 5 * SECOND, null)
-                        .add(0.6, Mob.ZOMBIE_LANCER)
-                        .add(0.3, Mob.PIG_DISCIPLE)
-                        .add(0.1, Mob.BASIC_WARRIOR_BERSERKER)
+                        .add(1, Mob.SNOWMAN)
                 )
                 .add(2, new RandomSpawnWave(8, SECOND, null)
-                        .add(0.5, Mob.ZOMBIE_LANCER)
-                        .add(0.3, Mob.PIG_DISCIPLE)
-                        .add(0.1, Mob.GOLEM_APPRENTICE)
-                        .add(0.1, Mob.BASIC_WARRIOR_BERSERKER)
+                        .add(1, Mob.SNOWMAN)
                 )
                 .add(5, new RandomSpawnWave(1, SECOND, Component.text("Boss"))
                         .add(Mob.BOLTARO)
                 )
                 .add(6, new RandomSpawnWave(12, SECOND, null)
-                        .add(0.4, Mob.ZOMBIE_LAMENT)
-                        .add(0.3, Mob.PIG_DISCIPLE)
-                        .add(0.1, Mob.GOLEM_APPRENTICE)
-                        .add(0.1, Mob.BASIC_WARRIOR_BERSERKER)
-                        .add(0.05, Mob.INTERMEDIATE_WARRIOR_BERSERKER)
+                        .add(1, Mob.SNOWMAN)
                 )
                 .add(8, new RandomSpawnWave(12, SECOND, null)
                         .add(0.4, Mob.ZOMBIE_LAMENT)
@@ -184,25 +167,12 @@ public class ChristmasAdvent extends GameMap {
             }
         });
         options.add(new NewItemOption());
-        options.add(new WinAfterTimeoutOption(600, 50, "spec"));
-        options.add(new BoltarosLairOption());
-        options.add(new SafeZoneOption());
+        options.add(new WinAfterTimeoutOption(300, 50, "spec"));
         options.add(new EventPointsOption()
                 .reduceScoreOnAllDeath(30, Team.BLUE)
                 .onPerWaveClear(1, 500)
                 .onPerWaveClear(5, 2000)
-                .onPerMobKill(Mob.ZOMBIE_LANCER, 5)
-                .onPerMobKill(Mob.PIG_DISCIPLE, 10)
-                .onPerMobKill(Mob.ZOMBIE_LAMENT, 10)
-                .onPerMobKill(Mob.GOLEM_APPRENTICE, 20)
-                .onPerMobKill(Mob.BASIC_WARRIOR_BERSERKER, 10)
-                .onPerMobKill(Mob.INTERMEDIATE_WARRIOR_BERSERKER, 20)
-                .onPerMobKill(Mob.ADVANCED_WARRIOR_BERSERKER, 40)
-                .onPerMobKill(Mob.RIFT_WALKER, 40)
-                .onPerMobKill(Mob.FIRE_SPLITTER, 40)
-                .onPerMobKill(Mob.BOLTARO, 100)
-                .onPerMobKill(Mob.BOLTARO_SHADOW, 100)
-                .onPerMobKill(Mob.BOLTARO_EXLIED, 10)
+                .onPerMobKill(Mob.SNOWMAN, 5)
                 .cap(50_000)
         );
         options.add(new CurrencyOnEventOption()
@@ -218,7 +188,6 @@ public class ChristmasAdvent extends GameMap {
                 .playerExpPer(80)
                 .guildExpPer(10)
         );
-        options.add(new FieldEffectOption(options, FieldEffectOption.FieldEffect.WARRIORS_TRIUMPH));
 
         return options;
     }

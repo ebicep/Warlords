@@ -70,6 +70,7 @@ public abstract class GameMap {
     public static final GameMap WHAT_ONCE_WAS = new WhatOnceWas();
     public static final GameMap ENDLESS_PARADOX = new EndlessParadox();
     public static final GameMap DARK_DESCENT = new DarkDescentMap();
+    public static final GameMap CHRISTMAS_ADVENT = new ChristmasAdvent();
 
 
     public static final GameMap[] VALUES = {
@@ -127,7 +128,8 @@ public abstract class GameMap {
             WHAT_ONCE_WAS,
             PLAINS_OF_DUNESTAR,
             OPEX_ANOMALY,
-            DARK_DESCENT
+            DARK_DESCENT,
+            CHRISTMAS_ADVENT
     };
 
     public static GameMap getGameMap(String mapName) {
