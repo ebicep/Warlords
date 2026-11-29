@@ -21,10 +21,10 @@ import java.util.UUID;
 
 public class LegendaryInanition extends AbstractLegendaryWeapon implements EventTitle {
 
-    private static final int DEBUFF_DAMAGE_BOOST = 10;
-    private static final float DEBUFF_DAMAGE_BOOST_PER_UPGRADE = 1f;
-    private static final int CAP_DEBUFF_DAMAGE_BOOST = 40;
-    private static final int CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE = 10;
+    private static final int DEBUFF_DAMAGE_BOOST = 1;
+    private static final float DEBUFF_DAMAGE_BOOST_PER_UPGRADE = 0.1f;
+    private static final float CAP_DEBUFF_DAMAGE_BOOST = 1.4f;
+    private static final float CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE = 0.1f;
 
     public LegendaryInanition() {
     }
@@ -40,9 +40,9 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
     @Override
     public TextComponent getPassiveEffect() {
         return Component.text("Each de-buff on mobs increases your damage to them by ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(DEBUFF_DAMAGE_BOOST + DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "%"))
+                        .append(formatTitleUpgrade(DEBUFF_DAMAGE_BOOST + DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "x"))
                         .append(Component.text(". Max ", NamedTextColor.GRAY))
-                        .append(formatTitleUpgrade(CAP_DEBUFF_DAMAGE_BOOST + CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "%"))
+                        .append(formatTitleUpgrade(CAP_DEBUFF_DAMAGE_BOOST + CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "x"))
                         .append(Component.text("."));
     }
 
@@ -75,8 +75,8 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
 
-        float debuffDamageBoost = (DEBUFF_DAMAGE_BOOST + DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel()) / 100f;
-        float maxDebuffDamageBoost = (CAP_DEBUFF_DAMAGE_BOOST + CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel()) / 100f;
+        float debuffDamageBoost = (DEBUFF_DAMAGE_BOOST + DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel());
+        float maxDebuffDamageBoost = (CAP_DEBUFF_DAMAGE_BOOST + CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel());
         player.getCooldownManager().addCooldown(new PermanentCooldown<>(
                 "Inanition",
                 null,
@@ -89,7 +89,7 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
                 false
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     int debuffs = event.getWarlordsEntity().getCooldownManager().getDebuffCooldowns(true).size();
-                    float damageBoost = 1 + Math.min(debuffs * debuffDamageBoost, maxDebuffDamageBoost);
+                    float damageBoost = Math.min(debuffs * debuffDamageBoost, maxDebuffDamageBoost);
             currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), damageBoost);
                 }
         ));
@@ -120,12 +120,12 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
     @Override
     public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
         return Arrays.asList(new Pair<>(
-                        formatTitleUpgrade(DEBUFF_DAMAGE_BOOST + DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(DEBUFF_DAMAGE_BOOST + DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevelUpgraded(), "%")
+                        formatTitleUpgrade(DEBUFF_DAMAGE_BOOST + DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "x"),
+                        formatTitleUpgrade(DEBUFF_DAMAGE_BOOST + DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevelUpgraded(), "x")
                 ),
                 new Pair<>(
-                        formatTitleUpgrade(CAP_DEBUFF_DAMAGE_BOOST + CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(CAP_DEBUFF_DAMAGE_BOOST + CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevelUpgraded(), "%")
+                        formatTitleUpgrade(CAP_DEBUFF_DAMAGE_BOOST + CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "x"),
+                        formatTitleUpgrade(CAP_DEBUFF_DAMAGE_BOOST + CAP_DEBUFF_DAMAGE_BOOST_PER_UPGRADE * getTitleLevelUpgraded(), "x")
                 )
         );
     }
