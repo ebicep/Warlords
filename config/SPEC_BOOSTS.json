@@ -218,7 +218,7 @@
       "mightyFists": {
         "difficulty": 4,
         "name": "Mighty Fists",
-        "description": "Every melee hit gives damage stacks. Each stack increases damage by {{damage;%}}, up to {{damage;%}}. Activating any ability removes 1 stack.",
+        "description": "Increase base melee damage by {{damage;%}}. Every melee hit gives damage stacks. Each stack increases damage by {{damage;%}}, up to {{damage;%}}. Activating any ability removes 1 stack.",
         "baseMeleePercent": 10,
         "consecutiveHitIncreasePercent": 40,
         "maxIncreasePercent": 120
