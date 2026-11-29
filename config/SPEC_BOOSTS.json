@@ -275,7 +275,7 @@
         "difficulty": 2,
         "name": "Heroic Intervention",
         "description": "Increase the max damage redirected by {{aqua:Intervene}} by {{damageReduction;}}, and the cast and break range by {{blocks}}.",
-        "interveneCapIncrease": 1100,
+        "interveneCapIncrease": 1200,
         "interveneCastAndRangeIncrease": 8
       },
       "sacrificialStand": {
