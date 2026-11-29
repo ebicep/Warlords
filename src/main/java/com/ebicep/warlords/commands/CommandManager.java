@@ -47,6 +47,7 @@ import com.ebicep.warlords.poll.AbstractPoll;
 import com.ebicep.warlords.poll.PollCommand;
 import com.ebicep.warlords.pve.bountysystem.BountyCommand;
 import com.ebicep.warlords.pve.commands.*;
+import com.ebicep.warlords.pve.events.advent.AdventCalendarCommand;
 import com.ebicep.warlords.pve.events.mastersworkfair.MasterworksFairCommand;
 import com.ebicep.warlords.pve.gameevents.libraryarchives.PlayerCodexCommand;
 import com.ebicep.warlords.pve.items.ItemsCommand;
@@ -742,7 +743,7 @@ public class CommandManager {
 
         manager.registerCommand(new WhackAMoleCommand());
 
-        manager.registerCommand(new com.ebicep.warlords.pve.events.advent.AdventCalendarCommand());
+        manager.registerCommand(new AdventCalendarCommand());
     }
 
     @Nullable

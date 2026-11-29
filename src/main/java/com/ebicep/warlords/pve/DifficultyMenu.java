@@ -51,7 +51,7 @@ public class DifficultyMenu {
                     }
             );
             menu.setItem(
-                    4,
+                    5,
                     3,
                     new ItemBuilder(Material.AMETHYST_SHARD)
                             .name(Component.text("PvE Testing Area", NamedTextColor.GOLD))
@@ -59,6 +59,21 @@ public class DifficultyMenu {
                             .get(),
                     (m, e) -> {
                         GameStartCommand.startGamePvE(player, GameMode.PVE_DEBUG, queueEntryBuilder ->
+                                queueEntryBuilder.setMap(GameMap.PVE_DEBUG)
+                                        .setRequestedGameAddons(GameAddon.PRIVATE_GAME, GameAddon.CUSTOM_GAME)
+
+                        );
+                    }
+            );
+            menu.setItem(
+                    3,
+                    3,
+                    new ItemBuilder(Material.SWEET_BERRIES)
+                            .name(Component.text("Christmas Advent Arena", NamedTextColor.RED))
+                            .lore(Component.text("An invasion of snowmen have caused chaos everywhere. Defeat them and return your presents.", NamedTextColor.GRAY))
+                            .get(),
+                    (m, e) -> {
+                        GameStartCommand.startGamePvE(player, GameMode.EVENT_WAVE_DEFENSE, queueEntryBuilder ->
                                 queueEntryBuilder.setMap(GameMap.PVE_DEBUG)
                                         .setRequestedGameAddons(GameAddon.PRIVATE_GAME, GameAddon.CUSTOM_GAME)
 
