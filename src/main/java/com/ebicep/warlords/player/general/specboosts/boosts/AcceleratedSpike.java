@@ -37,6 +37,7 @@ public class AcceleratedSpike implements SpecBoostManager.SpecBoost<AcceleratedS
     };
 
     private int maxEnergyIncrease;
+    private int energyPerSecondIncrease;
     private float travelSpeedIncreasePercent;
     private float castRangeIncrease;
     private float torpedoHitRadius;
@@ -48,6 +49,7 @@ public class AcceleratedSpike implements SpecBoostManager.SpecBoost<AcceleratedS
     @Override
     public void init() {
         this.maxEnergyIncrease = getValue("maxEnergyIncrease", int.class);
+        this.energyPerSecondIncrease = getValue("energyPerSecondIncrease", int.class);
         this.travelSpeedIncreasePercent = getValue("travelSpeedIncreasePercent", float.class);
         this.castRangeIncrease = getValue("castRangeIncrease", float.class);
         this.torpedoHitRadius = getValue("torpedoHitRadius", float.class);
@@ -66,6 +68,7 @@ public class AcceleratedSpike implements SpecBoostManager.SpecBoost<AcceleratedS
     public List<Object> getVariables() {
         return List.of(
                 maxEnergyIncrease,
+                energyPerSecondIncrease,
                 travelSpeedIncreasePercent,
                 castRangeIncrease,
                 torpedoHitRadius
@@ -90,6 +93,7 @@ public class AcceleratedSpike implements SpecBoostManager.SpecBoost<AcceleratedS
         public void apply(WarlordsPlayer warlordsPlayer) {
             this.warlordsEntity = warlordsPlayer;
             warlordsPlayer.getEnergy().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", maxEnergyIncrease);
+            warlordsPlayer.getEnergyPerSec().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", energyPerSecondIncrease);
             warlordsPlayer.getAbilitiesMatching(EarthenSpike.class).forEach(earthenSpike -> {
                 earthenSpike.setSpeed(earthenSpike.getSpeed() * AbstractAbility.convertToMultiplicationDecimal(travelSpeedIncreasePercent));
                 earthenSpike.getHitBoxRadius().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", castRangeIncrease);
