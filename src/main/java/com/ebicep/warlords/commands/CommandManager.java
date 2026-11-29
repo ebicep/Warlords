@@ -741,6 +741,8 @@ public class CommandManager {
         manager.registerCommand(new TowerDefenseCommand());
 
         manager.registerCommand(new WhackAMoleCommand());
+
+        manager.registerCommand(new com.ebicep.warlords.pve.events.advent.AdventCalendarCommand());
     }
 
     @Nullable
