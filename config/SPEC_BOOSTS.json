@@ -253,7 +253,7 @@
         "difficulty": 2,
         "name": "Vitality Boost",
         "description": "Gain {{heal}} max health. Passively heal for {{heal}} health per second.",
-        "healthIncrease": 600,
+        "healthIncrease": 500,
         "passiveRegen": 50
       },
       "striker": {
