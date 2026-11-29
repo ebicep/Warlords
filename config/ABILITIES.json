@@ -1817,6 +1817,14 @@
         "cooldown": 8,
         "energyCost": 100
       },
+      "snowmanSnowball": {
+        "name": "Snowball",
+        "cooldown": 4,
+        "energyCost": 0,
+        "projectileSpeed": 1.8,
+        "maxDistance": 60,
+        "hitTeammates": false
+      },
       "celestialBowWielderFireball": {
         "name": "Fireball",
         "cooldown": 5.5,

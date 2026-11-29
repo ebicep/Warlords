@@ -109,6 +109,14 @@
         "min_melee_damage": 100.0,
         "max_melee_damage": 200.0
       },
+      "SNOWMAN": {
+        "name": "Snowman",
+        "max_health": 4500,
+        "walk_speed": 0.2,
+        "damage_resistance": 10.0,
+        "min_melee_damage": 0.0,
+        "max_melee_damage": 0.0
+      },
       "WANDER_KNIGHTS": {
         "name": "Wander Knights",
         "max_health": 5000,
