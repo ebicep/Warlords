@@ -42,7 +42,13 @@ public class SovereignSolitude implements SpecBoostManager.SpecBoost<SovereignSo
 
     @Override
     public List<Object> getVariables() {
-        return List.of(markedAllySpeedPercent, healthIncrease + flagHealthIncrease, radianceCooldownReductionTicks, radianceMarkDurationIncreaseSeconds);
+        return List.of(
+                markedAllySpeedPercent,
+                healthIncrease,
+                flagHealthIncrease,
+                radianceCooldownReductionTicks,
+                radianceMarkDurationIncreaseSeconds
+        );
     }
 
     @Override
