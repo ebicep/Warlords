@@ -494,7 +494,7 @@
         "name": "Galvanized Spark",
         "description": "Increase the charges of {{aqua:Lightning Rod}} to {{blue}}, reduce the cooldown by {{ticks}}, the healing by {{heal;%}}, the energy granted by {{energy}}, and the knockback inflicted. {{aqua:Lightning Rod}} resets the cooldown of {{aqua:Chain Lightning}} and grants {{speed;%}} speed for {{ticks}}. Reduce the damage of {{aqua:Capacitor Totem}} by {{damage;%}}.",
         "lightningRodMaxAbilityCharges": 2,
-        "lightningRodCooldownDecreaseSeconds": 16.5,
+        "lightningRodCooldownDecreaseSeconds": 17,
         "lightningRodHealingDecreasePercent": 5,
         "lightningRodEnergyRestoreDecrease": 120,
         "lightningRodSpeedIncreasePercent": 60,
