@@ -1081,9 +1081,10 @@
             "CDR": 1
           },
           "bonusAttributeRanges": {},
-          "description": "For every player below {{damage;%}} health, you heal {{heal;%}} more health.",
+          "description": "For every player below {{damage;%}} health, you heal {{heal;%}} more health and gain {{damageReduction;%}} damage reduction.",
           "healthThresholdPercent": 75,
-          "healPercent": 12
+          "healPercent": 12,
+          "damageReductionPercent": 6
         },
         "decay": {
           "tier": "LEGENDARY",
