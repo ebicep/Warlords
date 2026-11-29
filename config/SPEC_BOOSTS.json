@@ -128,8 +128,8 @@
         "iceBlockRecastDelayTicks": 0,
         "recastDurationDecreaseTicks": 20,
         "recastDamageReductionPercent": 80,
-        "recastMovementSpeed": 0.4,
-        "recastMovementSpeedFlag": 0.3
+        "recastMovementSpeed": 0.5,
+        "recastMovementSpeedFlag": 0.4
       },
       "arcaneRecluse": {
         "difficulty": 1,
