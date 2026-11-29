@@ -23,6 +23,7 @@ public class SovereignSolitude implements SpecBoostManager.SpecBoost<SovereignSo
     private int markedAllySpeedPercent;
     private int radianceCooldownReductionTicks;
     private int radianceMarkDurationIncreaseSeconds;
+    private int healthIncrease;
     private int flagHealthIncrease;
 
     @Override
@@ -30,6 +31,7 @@ public class SovereignSolitude implements SpecBoostManager.SpecBoost<SovereignSo
         this.markedAllySpeedPercent = getValue("markedAllySpeedPercent", int.class);
         this.radianceCooldownReductionTicks = getValue("radianceCooldownReductionTicks", int.class);
         this.radianceMarkDurationIncreaseSeconds = getValue("radianceMarkDurationIncreaseSeconds", int.class);
+        this.healthIncrease = getValue("healthIncrease", int.class);
         this.flagHealthIncrease = getValue("flagHealthIncrease", int.class);
     }
 
@@ -40,7 +42,7 @@ public class SovereignSolitude implements SpecBoostManager.SpecBoost<SovereignSo
 
     @Override
     public List<Object> getVariables() {
-        return List.of(markedAllySpeedPercent, flagHealthIncrease, radianceCooldownReductionTicks, radianceMarkDurationIncreaseSeconds);
+        return List.of(markedAllySpeedPercent, healthIncrease + flagHealthIncrease, radianceCooldownReductionTicks, radianceMarkDurationIncreaseSeconds);
     }
 
     @Override
@@ -64,6 +66,7 @@ public class SovereignSolitude implements SpecBoostManager.SpecBoost<SovereignSo
             warlordsPlayer.getAbilitiesMatching(CrusadersStrike.class).forEach(crusadersStrike ->
                     crusadersStrike.setGrantEnergyToLinkedAllyRegardlessOfRange(true)
             );
+            warlordsPlayer.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost (Base)", healthIncrease);
             warlordsPlayer.getAbilitiesMatching(HolyRadianceCrusader.class).forEach(holyRadiance -> {
                 holyRadiance.getCooldown().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -radianceCooldownReductionTicks / 20f);
                 holyRadiance.setMarkDuration(holyRadiance.getMarkDuration() + radianceMarkDurationIncreaseSeconds);

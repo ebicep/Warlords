@@ -408,7 +408,8 @@
         "markedAllySpeedPercent": 40,
         "radianceCooldownReductionTicks": 80,
         "radianceMarkDurationIncreaseSeconds": 2,
-        "flagHealthIncrease": 1000
+        "healthIncrease": 250,
+        "flagHealthIncrease": 750
       },
       "rallyingPresence": {
         "difficulty": 2,
