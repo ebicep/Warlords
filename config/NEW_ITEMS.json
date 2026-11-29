@@ -282,13 +282,6 @@
               "ITEM_LOCK_SCROLL": 1,
               "LEGEND_FRAGMENTS": 5000
             }
-          },
-          "craftCost": {
-            "COIN": 1000000,
-            "ZENITH_STAR": 3,
-            "ASCENDANT_SHARD": 3,
-            "LEGEND_FRAGMENTS": 20000,
-            "SCRAP_METAL": 1000
           }
         },
         "legendary": {
@@ -365,11 +358,11 @@
             }
           },
           "craftCost": {
-            "COIN": 1500000,
-            "ZENITH_STAR": 5,
-            "ASCENDANT_SHARD": 5,
-            "ETHEREUM_CRYSTAL": 50,
-            "SCRAP_METAL": 1000
+            "COIN": 1350000,
+            "ZENITH_STAR": 4,
+            "ASCENDANT_SHARD": 4,
+            "ETHEREUM_CRYSTAL": 45,
+            "SCRAP_METAL": 900
           }
         },
         "ascendant": {
@@ -820,11 +813,11 @@
             "TOME"
           ],
           "attributes": {
-            "HEALTH": 40,
+            "HEALTH": 30,
             "KB_RES": 2
           },
           "description": "+{{blue;%}} cooldown reduction on all abilities.",
-          "bonusCDR": 12
+          "bonusCDR": 15
         },
         "handOfTheCorpse": {
           "tier": "LEGENDARY",
@@ -935,7 +928,7 @@
             "CDR": 1
           },
           "description": "{{heal;%}} of healing you receive is redirected to the lowest ally instead.",
-          "healingRedirectPercent": 6
+          "healingRedirectPercent": 10
         },
         "pulseOfAeons": {
           "tier": "LEGENDARY",
@@ -1104,7 +1097,7 @@
             "REGEN": 10
           },
           "description": "{{gold;%}} chance to inflict a random debuff on enemies for {{ticks}} when taking or dealing damage.",
-          "activationChance": 22,
+          "activationChance": 20,
           "duration": 3
         },
         "multiply": {
