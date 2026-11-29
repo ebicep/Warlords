@@ -6,6 +6,7 @@ import com.ebicep.warlords.game.GameMap;
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.menu.Menu;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
+import com.ebicep.warlords.util.bukkit.WordWrap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -70,7 +71,7 @@ public class DifficultyMenu {
                     3,
                     new ItemBuilder(Material.SWEET_BERRIES)
                             .name(Component.text("Christmas Advent Arena", NamedTextColor.RED))
-                            .lore(Component.text("An invasion of snowmen have caused chaos everywhere. Defeat them and return your presents.", NamedTextColor.GRAY))
+                            .addLore(WordWrap.wrap(Component.text("An invasion of snowmen have caused chaos everywhere. Defeat them and return your presents.", NamedTextColor.GRAY), 150))
                             .get(),
                     (m, e) -> {
                         GameStartCommand.startGamePvE(player, GameMode.EVENT_WAVE_DEFENSE, queueEntryBuilder ->
