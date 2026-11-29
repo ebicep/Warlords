@@ -433,7 +433,7 @@
         "name": "Eco Drive",
         "description": "Reduce the cooldown of {{aqua:Light Infusion}} by {{ticks}}. Reduce the energy cost of {{aqua:Holy Radiance}} by {{energy}}. If {{aqua:Protector's Strike}} heals only one ally, you are both healed for an additional {{heal;%}}.",
         "lightInfusionCooldownReductionTicks": 70,
-        "holyRadianceEnergyCost": 40,
+        "holyRadianceEnergyCost": 50,
         "singleAllyHealBonusPercent": 40
       },
       "divineEffulgence": {
