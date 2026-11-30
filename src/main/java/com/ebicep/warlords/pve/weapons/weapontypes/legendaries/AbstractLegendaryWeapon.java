@@ -15,6 +15,7 @@ import com.ebicep.warlords.pve.mobs.MobDrop;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.weapons.AbstractWeapon;
 import com.ebicep.warlords.pve.weapons.WeaponStats;
+import com.ebicep.warlords.pve.weapons.WeaponUpgradeDiscount;
 import com.ebicep.warlords.pve.weapons.WeaponsPvE;
 import com.ebicep.warlords.pve.weapons.weaponaddons.StarPieceBonus;
 import com.ebicep.warlords.pve.weapons.weaponaddons.Upgradeable;
@@ -245,7 +246,7 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
                 cost.put(Currencies.LEGEND_FRAGMENTS, 10_000L);
             }
         }
-        return cost;
+        return WeaponUpgradeDiscount.apply(cost);
     }
 
     @Override
@@ -734,7 +735,12 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
                     Component.text("Max Level!", NamedTextColor.LIGHT_PURPLE)
             );
         } else {
-            return PvEUtils.getCostLore(upgradeCost, "Upgrade Cost", true);
+            List<Component> costLore = new ArrayList<>(PvEUtils.getCostLore(upgradeCost, "Upgrade Cost", true));
+            Component discountLore = WeaponUpgradeDiscount.getDiscountLore();
+            if (discountLore != null) {
+                costLore.add(discountLore);
+            }
+            return costLore;
         }
     }
 
@@ -775,7 +781,7 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
                 cost.put(Currencies.LIMIT_BREAKER, 3L);
             }
         }
-        return cost;
+        return WeaponUpgradeDiscount.apply(cost);
     }
 
 }
