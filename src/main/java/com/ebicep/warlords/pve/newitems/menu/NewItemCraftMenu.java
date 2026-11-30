@@ -39,7 +39,7 @@ public class NewItemCraftMenu {
         DatabasePlayer databasePlayer = DatabaseManager.getPlayer(player);
         Menu menu = new Menu("Craft New Item", 9 * 4);
 
-        int x = 3;
+        int x = 4;
         for (NewItemTier tier : NewItemTier.VALUES) {
             Map<Spendable, Long> craftCost = tier.getCraftCost();
             if (craftCost == null || craftCost.isEmpty()) {

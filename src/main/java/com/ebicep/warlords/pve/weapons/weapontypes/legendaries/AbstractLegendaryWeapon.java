@@ -220,29 +220,29 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
         LinkedHashMap<Currencies, Long> cost = new LinkedHashMap<>();
         switch (tier) {
             case 1 -> {
-                cost.put(Currencies.COIN, 200_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 2_000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 2_000L);
+                cost.put(Currencies.COIN, 180_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 1_800L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 1_800L);
             }
             case 2 -> {
-                cost.put(Currencies.COIN, 400_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 4_000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 4_000L);
+                cost.put(Currencies.COIN, 360_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 3_600L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 3_600L);
             }
             case 3 -> {
-                cost.put(Currencies.COIN, 600_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 6_000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 6_000L);
+                cost.put(Currencies.COIN, 540_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 5_400L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 5_400L);
             }
             case 4 -> {
-                cost.put(Currencies.COIN, 800_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 8_000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 8_000L);
+                cost.put(Currencies.COIN, 720_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 7_200L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 7_200L);
             }
             case 5 -> {
-                cost.put(Currencies.COIN, 1_000_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 10_000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 10_000L);
+                cost.put(Currencies.COIN, 900_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 9_000L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 9_000L);
             }
         }
         return cost;
@@ -742,36 +742,36 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
         LinkedHashMap<Spendable, Long> cost = new LinkedHashMap<>();
         switch (tier) {
             case 1 -> {
-                cost.put(Currencies.COIN, 500_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 2000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 2000L);
+                cost.put(Currencies.COIN, 450_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 1800L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 1800L);
                 cost.put(MobDrop.ZENITH_STAR, 1L);
             }
             case 2 -> {
-                cost.put(Currencies.COIN, 1_000_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 4000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 4000L);
+                cost.put(Currencies.COIN, 900_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 3600L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 3600L);
                 cost.put(MobDrop.ZENITH_STAR, 2L);
             }
             case 3 -> {
-                cost.put(Currencies.COIN, 2_000_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 6000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 6000L);
+                cost.put(Currencies.COIN, 1_800_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 5400L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 5400L);
                 cost.put(MobDrop.ZENITH_STAR, 3L);
                 cost.put(Currencies.LIMIT_BREAKER, 1L);
             }
             case 4 -> {
-                cost.put(Currencies.COIN, 3_000_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 8000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 8000L);
+                cost.put(Currencies.COIN, 2_700_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 7200L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 7200L);
                 cost.put(MobDrop.ZENITH_STAR, 4L);
                 cost.put(Currencies.LIMIT_BREAKER, 2L);
             }
             case 5 -> {
-                cost.put(Currencies.COIN, 4_000_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 10000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 10000L);
-                cost.put(MobDrop.ZENITH_STAR, 5L);
+                cost.put(Currencies.COIN, 3_600_000L);
+                cost.put(Currencies.SYNTHETIC_SHARD, 9000L);
+                cost.put(Currencies.LEGEND_FRAGMENTS, 9000L);
+                cost.put(MobDrop.ZENITH_STAR, 4L);
                 cost.put(Currencies.LIMIT_BREAKER, 3L);
             }
         }

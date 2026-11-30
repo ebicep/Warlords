@@ -32,7 +32,7 @@ public class SnowballBarrage extends AbstractProjectile<SnowballBarrage, Snowbal
 
     public static final float EXPLOSION_RADIUS = 5;
     public static final float SHIELD_STRIP_PERCENT = 0.10f;
-    private static final double KNOCKBACK_HORIZONTAL = 1.4;
+    private static final double KNOCKBACK_HORIZONTAL = 2;
     private static final double KNOCKBACK_VERTICAL = 0.6;
 
     private final DamageValues damageValues = new DamageValues();
