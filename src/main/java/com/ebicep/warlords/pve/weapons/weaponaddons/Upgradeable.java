@@ -3,7 +3,6 @@ package com.ebicep.warlords.pve.weapons.weaponaddons;
 import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.PvEUtils;
 import com.ebicep.warlords.pve.weapons.AbstractWeapon;
-import com.ebicep.warlords.pve.weapons.WeaponUpgradeDiscount;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -56,12 +55,7 @@ public interface Upgradeable {
         if (upgradeCost.isEmpty()) {
             return Collections.singletonList(Component.text("Max Level!", NamedTextColor.LIGHT_PURPLE));
         } else {
-            List<Component> costLore = new ArrayList<>(PvEUtils.getCostLore(upgradeCost, "Upgrade Cost", true));
-            Component discountLore = WeaponUpgradeDiscount.getDiscountLore();
-            if (discountLore != null) {
-                costLore.add(discountLore);
-            }
-            return costLore;
+            return PvEUtils.getCostLore(upgradeCost, "Upgrade Cost", true);
         }
     }
 
