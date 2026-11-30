@@ -13,6 +13,8 @@ import com.ebicep.warlords.util.java.NumberFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -26,6 +28,7 @@ public final class GuildBountyManager {
 
     public static final int MAX_SLOTS = 2;
     public static final long[] SLOT_COSTS = {500_000, 1_000_000};
+    public static final Duration INACTIVE_REWARD_CUTOFF = Duration.ofDays(30);
 
     private GuildBountyManager() {
     }
@@ -144,6 +147,9 @@ public final class GuildBountyManager {
                             return;
                         }
                         DatabasePlayer databasePlayer = optional.get();
+                        if (!isActiveForRewards(databasePlayer)) {
+                            return;
+                        }
                         databasePlayer.getPveStats().getBountyRewards().add(new BountyReward(rewardsCopy, bounty.getName()));
                         DatabaseManager.queueUpdatePlayerAsync(databasePlayer);
                     })
@@ -158,13 +164,22 @@ public final class GuildBountyManager {
         guild.sendGuildMessageToOnlinePlayers(
                 Component.text("Guild bounty completed: ", NamedTextColor.GREEN)
                          .append(Component.text(bounty.getName(), NamedTextColor.GOLD))
-                         .append(Component.text("! Every guild member received the bounty rewards. The guild received ", NamedTextColor.GRAY))
+                         .append(Component.text("! Every active guild member received the bounty rewards. The guild received ", NamedTextColor.GRAY))
                          .append(Component.text(NumberFormat.addCommas(bounty.getGuildCoins()) + " Guild Coins", NamedTextColor.YELLOW))
                          .append(Component.text(" and ", NamedTextColor.GRAY))
                          .append(Component.text(NumberFormat.addCommas(bounty.getGuildExperience()) + " Guild XP", NamedTextColor.AQUA))
                          .append(Component.text(".", NamedTextColor.GRAY)),
                 true
         );
+    }
+
+    /**
+     * Players who have not logged in within {@link #INACTIVE_REWARD_CUTOFF} do not receive guild bounty rewards.
+     * Players with no recorded login (tracking has existed since 2022) are treated as inactive.
+     */
+    private static boolean isActiveForRewards(DatabasePlayer databasePlayer) {
+        Instant lastLogin = databasePlayer.getLastLogin();
+        return lastLogin != null && lastLogin.isAfter(Instant.now().minus(INACTIVE_REWARD_CUTOFF));
     }
 
     private static GuildBounty getRandomBounty(List<GuildBountyProgress> activeBounties) {
