@@ -104,10 +104,10 @@
         "difficulty": 2,
         "name": "Steadfast Warp",
         "description": "Gain {{heal}} max health. Reduce the absorption of {{aqua:Arcane Shield}} by {{damageReduction;%}}. Reduce the healing of {{aqua:Time Warp}} by {{heal;%}}, but you heal for the greater of its normal amount and your pre-Warp health, up to a maximum of {{heal}}, and it grants knockback immunity for its duration. After {{ticks}}, you can recast to instantly warp back.",
-        "healthIncrease": 550,
+        "healthIncrease": 600,
         "absorptionDecreasePercent": 25,
         "warpHealDecreasePercent": 8,
-        "warpHealCap": 3000,
+        "warpHealCap": 2500,
         "recastDelayTicks": 20
       },
       "chillyAura": {
@@ -115,7 +115,7 @@
         "name": "Chilly Aura",
         "description": "{{aqua:Ice Barrier}} now slows enemies within {{blocks}} by {{speed;%}} and deals {{damage;%}} of their maximum health every {{ticks}}. Ice Barrier reduces melee attackers' speed by an additional {{speed;%}}.",
         "rangeBlocks": 8,
-        "slowAmountPercent": 15,
+        "slowAmountPercent": 10,
         "healthLossPercent": 3,
         "healthLossTickPeriod": 20,
         "meleeSpeedReductionPercent": 30
@@ -128,8 +128,8 @@
         "iceBlockRecastDelayTicks": 0,
         "recastDurationDecreaseTicks": 20,
         "recastDamageReductionPercent": 80,
-        "recastMovementSpeed": 0.4,
-        "recastMovementSpeedFlag": 0.3
+        "recastMovementSpeed": 0.5,
+        "recastMovementSpeedFlag": 0.4
       },
       "arcaneRecluse": {
         "difficulty": 1,
@@ -151,7 +151,7 @@
         "name": "Syringe",
         "description": "Reduce the healing of {{aqua:Water Bolt}} by {{heal;%}}, but increase direct hit healing by {{heal;%}} and direct hit damage by {{damage;%}}. {{aqua:Water Bolt}} direct hits grant hit allies and the user {{speed;%}} speed for {{ticks}}.",
         "waterBoltStatsDecreasePercent": 20,
-        "waterBoltDirectHitHealingIncreasePercent": 125,
+        "waterBoltDirectHitHealingIncreasePercent": 115,
         "waterBoltDirectHitDamageIncreasePercent": 100,
         "waterBoltDirectHitSpeedIncreasePercent": 30,
         "waterBoltDirectHitDurationTicks": 30
@@ -218,7 +218,8 @@
       "mightyFists": {
         "difficulty": 4,
         "name": "Mighty Fists",
-        "description": "Every melee hit gives damage stacks. Each stack increases damage by {{damage;%}}, up to {{damage;%}}. Activating any ability removes 1 stack.",
+        "description": "Increase base melee damage by {{damage;%}}. Every melee hit gives damage stacks. Each stack increases damage by {{damage;%}}, up to {{damage;%}}. Activating any ability removes 1 stack.",
+        "baseMeleePercent": 10,
         "consecutiveHitIncreasePercent": 40,
         "maxIncreasePercent": 120
       },
@@ -237,8 +238,8 @@
         "description": "Reduce the cooldown of {{aqua:Bloodlust}} by {{ticks}}, the duration by {{ticks}}, and the energy cost by {{energy}}. Reduce its damage converted to healing by {{heal;%}} but it now heals an additional {{heal;%}} based on damage before any reductions. {{aqua:Berserk}} resets the cooldown of {{aqua:Bloodlust}}.",        "bloodLustCooldownReductionTicks": 400,
         "bloodLustDurationReductionTicks": 120,
         "bloodLustEnergyCostReduction": 20,
-        "bloodLustHealingPercent": 15,
-        "bloodLustHealingPiercePercent": 25
+        "bloodLustHealingPercent": 12.5,
+        "bloodLustHealingPiercePercent": 27.5
       },
       "goliath": {
         "difficulty": 1,
@@ -253,7 +254,7 @@
         "difficulty": 2,
         "name": "Vitality Boost",
         "description": "Gain {{heal}} max health. Passively heal for {{heal}} health per second.",
-        "healthIncrease": 600,
+        "healthIncrease": 500,
         "passiveRegen": 50
       },
       "striker": {
@@ -261,7 +262,7 @@
         "name": "Striker",
         "description": "Increase the damage of {{aqua:Wounding Strike}} by {{damage;%}} and the wounding inflicted by {{damage;%}}. Increase wounding duration by {{ticks}}.",
         "woundingStrikeDamageIncreasePercent": 10,
-        "woundingIncreasePercent": 15,
+        "woundingIncreasePercent": 20,
         "woundingDurationIncreaseTicks": 40
       },
       "ferventForce": {
@@ -275,7 +276,7 @@
         "difficulty": 2,
         "name": "Heroic Intervention",
         "description": "Increase the max damage redirected by {{aqua:Intervene}} by {{damageReduction;}}, and the cast and break range by {{blocks}}.",
-        "interveneCapIncrease": 1100,
+        "interveneCapIncrease": 1200,
         "interveneCastAndRangeIncrease": 8
       },
       "sacrificialStand": {
@@ -301,7 +302,7 @@
         "difficulty": 3,
         "name": "Reckless Ascent",
         "description": "Increase the damage of {{aqua:Reckless Charge}} by {{damage;%}}, the radius by {{blocks}} and the range by {{blocks}}. Gain {{damageReduction;%}} damage reduction for {{ticks}} after casting {{aqua:Reckless Charge}}. {{aqua:Reckless Charge}} can ascend vertically, but you take {{damage}} when doing so.",
-        "recklessChargeDamageIncreasePercent": 15,
+        "recklessChargeDamageIncreasePercent": 10,
         "radiusIncrease": 1,
         "travelDistanceIncrease": 2,
         "damageReductionPercent": 15,
@@ -326,7 +327,7 @@
         "name": "One Man Army",
         "description": "Increase the duration of {{aqua:Undying Army}} by {{ticks}} for the caster. After you are revived by {{aqua:Undying Army}}, your health decays by {{damage;%}} of your max health every second.",
         "undyingArmyTickDurationCaster": 200,
-        "undyingArmyCasterMaxHealthDamagePercent": 5
+        "undyingArmyCasterMaxHealthDamagePercent": 4
       },
       "conduit": {
         "difficulty": 1,
@@ -339,7 +340,7 @@
         "difficulty": 3,
         "name": "Arm of the Almighty",
         "description": "Increase the energy cost of {{aqua:Avenger's Strike}} by {{energy}}. {{aqua:Avenger's Strike}} will now cleave up to {{blue}} enemies within {{blocks}} for {{damage;%}} damage and will remove {{energy}} energy. During {{aqua:Avenger's Wrath}}, instead increase the damage of {{aqua:Avenger's Strike}} by {{damage;%}}.",
-        "avengerStrikeEnergyCostIncrease": 10,
+        "avengerStrikeEnergyCostIncrease": 8,
         "cleaveTargets": 2,
         "cleaveRange": 3.5,
         "cleaveDamagePercent": 20,
@@ -362,7 +363,7 @@
         "difficulty": 3,
         "name": "Marked for Death",
         "description": "{{aqua:Avenger's Mark}} now deals {{damage}} damage, slows by {{speed;%}}, and increases damage taken by {{damage;%}} for {{ticks}}. Each {{aqua:Avenger's Strike}} on the Marked target increases the duration of {{aqua:Avenger's Mark}} by {{ticks}}, up to {{ticks}}. Remove the energy cost of {{aqua:Holy Radiance}}.",
-        "avengerMarkDamage": 100,
+        "avengerMarkDamage": 200,
         "avengerMarkSlowPercent": 10,
         "avengerMarkIncreaseDamagePercent": 5,
         "strikeMarkDurationIncreaseTicks": 20,
@@ -403,11 +404,12 @@
       "sovereignSolitude": {
         "difficulty": 4,
         "name": "Solo Support",
-        "description": "A Marked ally gains {{speed;%}} movement speed during the Mark. The marked ally always receives {{aqua:Crusader's Strike}} energy at any range until a new ally is Marked; the energy link persists after the Mark expires. Gain {{heal}} max health while carrying the flag. Reduce the cooldown of {{aqua:Holy Radiance}} by {{ticks}}. Increase the duration of {{aqua:Holy Radiance}} marks by {{seconds}}.",
+        "description": "A Marked ally gains {{speed;%}} movement speed during the Mark. The marked ally always receives {{aqua:Crusader's Strike}} energy at any range until a new ally is Marked; the energy link persists after the Mark expires. Gain {{heal}} max health and {{heal}} more while carrying the flag. Reduce the cooldown of {{aqua:Holy Radiance}} by {{ticks}}. Increase the duration of {{aqua:Holy Radiance}} marks by {{ticks}}.",
         "markedAllySpeedPercent": 40,
         "radianceCooldownReductionTicks": 80,
         "radianceMarkDurationIncreaseSeconds": 2,
-        "flagHealthIncrease": 1000
+        "healthIncrease": 250,
+        "flagHealthIncrease": 750
       },
       "rallyingPresence": {
         "difficulty": 2,
@@ -433,7 +435,7 @@
         "name": "Eco Drive",
         "description": "Reduce the cooldown of {{aqua:Light Infusion}} by {{ticks}}. Reduce the energy cost of {{aqua:Holy Radiance}} by {{energy}}. If {{aqua:Protector's Strike}} heals only one ally, you are both healed for an additional {{heal;%}}.",
         "lightInfusionCooldownReductionTicks": 70,
-        "holyRadianceEnergyCost": 40,
+        "holyRadianceEnergyCost": 50,
         "singleAllyHealBonusPercent": 40
       },
       "divineEffulgence": {
@@ -477,7 +479,7 @@
         "description": "Reduce the damage of {{aqua:Lightning Bolt}} and {{aqua:Chain Lightning}} by {{damageReduction;%}}. Enemies hit by {{aqua:Chain Lightning}} deal {{damageReduction;%}} less damage for {{ticks}}. This effect stacks up to {{blue}} times.",
         "damageReductionPercent": 5,
         "chainLightningDamageReductionPercent": 12,
-        "chainLightningDurationTicks": 100,
+        "chainLightningDurationTicks": 110,
         "maxStacks": 3
       },
       "symphonicWindfury": {
@@ -487,14 +489,14 @@
         "windfuryExtraGuaranteedHits": 1,
         "slowKbResistancePercent": 100,
         "speedIncreasePercent": 40,
-        "speedDurationTicks": 60
+        "speedDurationTicks": 70
       },
       "galvanizedSpark": {
         "difficulty": 2,
         "name": "Galvanized Spark",
         "description": "Increase the charges of {{aqua:Lightning Rod}} to {{blue}}, reduce the cooldown by {{ticks}}, the healing by {{heal;%}}, the energy granted by {{energy}}, and the knockback inflicted. {{aqua:Lightning Rod}} resets the cooldown of {{aqua:Chain Lightning}} and grants {{speed;%}} speed for {{ticks}}. Reduce the damage of {{aqua:Capacitor Totem}} by {{damage;%}}.",
         "lightningRodMaxAbilityCharges": 2,
-        "lightningRodCooldownDecreaseSeconds": 16.5,
+        "lightningRodCooldownDecreaseSeconds": 17,
         "lightningRodHealingDecreasePercent": 5,
         "lightningRodEnergyRestoreDecrease": 120,
         "lightningRodSpeedIncreasePercent": 60,
@@ -510,7 +512,7 @@
         "maxTravelBlocks": 20,
         "velocityIncreasePercentage": 100,
         "splashRadiusBlocks": 4,
-        "chainCooldownReductionIncrease": 0.6,
+        "chainCooldownReductionIncrease": 0.65,
         "totemPlaceRangeHorizontal": 10,
         "totemPlaceRangeVertical": 6,
         "verticalCheckPlaceLimit": 4
@@ -547,8 +549,9 @@
       "acceleratedSpike": {
         "difficulty": 2,
         "name": "Dirt Torpedo",
-        "description": "Gain {{energy}} max energy. Increase the speed of {{aqua:Earthen Spike}} by {{speed;%}} and cast range by {{blocks}}. Send a torpedo through the ground at an enemy. Enemies the torpedo passes under, within {{blocks}} are hit for half the damage and knocked sideways. The targeted enemy takes full damage and stronger knockback along the torpedo's path.",
+        "description": "Gain {{energy}} max energy and {{energy}} energy per second. Increase the speed of {{aqua:Earthen Spike}} by {{speed;%}} and cast range by {{blocks}}. Send a torpedo through the ground at an enemy. Enemies the torpedo passes under, within {{blocks}} are hit for half the damage and knocked sideways. The targeted enemy takes full damage and stronger knockback along the torpedo's path.",
         "maxEnergyIncrease": 50,
+        "energyPerSecondIncrease": 2,
         "travelSpeedIncreasePercent": 50,
         "castRangeIncrease": 10,
         "torpedoHitRadius": 2,
@@ -604,9 +607,9 @@
         "name": "Trickster",
         "description": "Reduce the bonus damage threshold of {{aqua:Incendiary Curse}} by {{damage;%}}, increase the damage by {{damage;%}} and the energy cost by {{energy}}. {{aqua:Soul Switch}} grants invisibility for {{ticks}} and leaves behind a dummy that lasts for {{ticks}}, has {{heal}} health, and damages enemies for how much they deal to it. Increase the healing threshold of {{aqua:Shadow Leap}} to {{heal}}.",
         "incendiaryCurseDamageThresholdDecrease": 10,
-        "incendiaryCurseDamageIncreasePercent": 15,
+        "incendiaryCurseDamageIncreasePercent": 10,
         "incendiaryCurseEnergyCostIncrease": 20,
-        "soulSwitchInvisTickDuration": 30,
+        "soulSwitchInvisTickDuration": 20,
         "soulSwitchDummyDurationTicks": 50,
         "soulSwitchDummyHealth": 1500,
         "shadowLeapHealthThreshold": 5200
@@ -633,7 +636,7 @@
         "description": "Gain {{energy}} max energy. Remove the energy cost of {{aqua:Soul Switch}}. {{aqua:Order of Eviscerate}} grants an additional {{speed;%}} speed and {{energy}} energy per second for its duration.",
         "maxEnergyIncrease": 50,
         "orderOfEviscerateSpeedIncreasePercent": 10,
-        "orderOfEviscerateEnergyPerSecond": 9
+        "orderOfEviscerateEnergyPerSecond": 8
       },
       "haze": {
         "difficulty": 4,
@@ -664,7 +667,7 @@
         "name": "Cold Shoulder",
         "description": "Increase the range of {{aqua:Heart to Heart}} by {{blocks}}, it can now target enemies, and it resets the cooldown of {{aqua:Soul Shackle}}. Reduce the damage of {{aqua:Soul Shackle}} by {{damage;%}}. {{aqua:Prism Guard}} explodes upon expiry, dealing massive knockback to enemies in range. {{aqua:Vindicate}} resets the cooldown of {{aqua:Heart to Heart}}.",
         "heartToHeartRangeIncrease": 5,
-        "soulShackleDamageDecreasePercent": 5,
+        "soulShackleDamageDecreasePercent": 10,
         "heartToHeartFlagRangeIncrease": 2
       },
       "righteousRampage": {
@@ -782,25 +785,11 @@
         "ascendDurationTicks": 10,
         "airStrikeDurationTicks": 60,
         "flySpeed": 0.03,
-        "soulfireBeamDamageReductionPercent": 15,
+        "soulfireBeamDamageReductionPercent": 17.5,
         "soulfireBeamRangeDecrease": 10,
         "soulfireBeamHitboxIncrease": 0.4,
         "maxBeamCastsNormal": 2,
-        "maxBeamCastsOnCooldown": 2,
-        "permitted": [
-          "01c4a20e0a60466fbd98ea71c346e5e4",
-          "9f2b22303b2c4b0fa141d7b598e236c7",
-          "19f33c9c088d48ebbdaeea226f6773db",
-          "829451e69a6645a7b431ad740f4b7305",
-          "5bd149343c38455289c8c3a2e1c0b9bd",
-          "9048540afd2d4fa28aeab3e1c8b02ef6",
-          "0ffe5c87a1294c98ad913ffd577a0bb9",
-          "ef7e9f4f6895415991762b7448954e83",
-          "d22b2641ab2a4fadb00a4bc9371436ce",
-          "1a58c8a7e75a454ebeb0c49c63e267a1",
-          "09efc71583fc4440ad0a40069b0388eb",
-          "d9ef87ba1fde4b7895516c24a71e871f"
-        ]
+        "maxBeamCastsOnCooldown": 2
       },
       "sharpFangs": {
         "difficulty": 1,

@@ -15,12 +15,13 @@ import java.util.List;
 
 public class MightyFists implements SpecBoostManager.SpecBoost<MightyFists> {
 
-    private float baseMeleePercent = 0;
+    private float baseMeleePercent;
     private float consecutiveHitIncreasePercent;
     private float maxIncreasePercent;
 
     @Override
     public void init() {
+        this.baseMeleePercent = getValue("baseMeleePercent", float.class);
         this.consecutiveHitIncreasePercent = getValue("consecutiveHitIncreasePercent", float.class);
         this.maxIncreasePercent = getValue("maxIncreasePercent", float.class);
     }
@@ -32,7 +33,9 @@ public class MightyFists implements SpecBoostManager.SpecBoost<MightyFists> {
 
     @Override
     public List<Object> getVariables() {
-        return List.of(consecutiveHitIncreasePercent,
+        return List.of(
+                baseMeleePercent,
+                consecutiveHitIncreasePercent,
                 maxIncreasePercent
         );
     }
@@ -50,7 +53,7 @@ public class MightyFists implements SpecBoostManager.SpecBoost<MightyFists> {
     public class Boost implements SpecBoostManager.Boost {
 
         private WarlordsEntity warlordsEntity;
-        private float meleeDamageBoost = baseMeleePercent;
+        private float meleeDamageBoost;
 
         @Override
         public void apply(WarlordsPlayer warlordsPlayer) {
@@ -68,7 +71,7 @@ public class MightyFists implements SpecBoostManager.SpecBoost<MightyFists> {
                     false
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                         if (event.getCause().isEmpty()) {
-                            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getStringName(), meleeDamageBoost / 100);
+                            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getStringName(), (meleeDamageBoost + baseMeleePercent) / 100);
                         }
                     }
             ));
@@ -78,7 +81,7 @@ public class MightyFists implements SpecBoostManager.SpecBoost<MightyFists> {
             if (!warlordsEntity.equals(event.getWarlordsEntity())) {
                 return;
             }
-            meleeDamageBoost = Math.max(meleeDamageBoost - consecutiveHitIncreasePercent, baseMeleePercent);;
+            meleeDamageBoost = Math.max(meleeDamageBoost - consecutiveHitIncreasePercent, 0);
         }
 
         @EventHandler

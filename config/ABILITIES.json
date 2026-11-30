@@ -520,7 +520,7 @@
       "flameBreath": {
         "name": "Flame Breath",
         "cooldown": 7.5,
-        "energyCost": 60,
+        "energyCost": 55,
         "maxAnimationTime": 12,
         "maxAnimationEffects": 4,
         "hitbox": 10,
