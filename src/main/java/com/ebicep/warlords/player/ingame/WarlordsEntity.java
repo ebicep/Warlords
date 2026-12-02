@@ -2,7 +2,6 @@ package com.ebicep.warlords.player.ingame;
 
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.abilities.UndyingArmy;
-import com.ebicep.warlords.abilities.internal.AbilityDescriptionBuilder;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.abilities.internal.HealingPowerup;
 import com.ebicep.warlords.abilities.internal.Overheal;
@@ -43,6 +42,7 @@ import com.ebicep.warlords.player.ingame.motionsystem.speed.BaseToWalkingSpeedVa
 import com.ebicep.warlords.pve.mobs.player.TestDummy;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import com.ebicep.warlords.util.bukkit.TeleportUtils;
+import com.ebicep.warlords.util.chat.DescriptionBuilder;
 import com.ebicep.warlords.util.java.MathUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.java.StringUtils;
@@ -1599,7 +1599,7 @@ public abstract class WarlordsEntity {
             actionBarMessage.append(Component.text("  "));
             actionBarMessage.append(Component.text(
                     "KB: " + NumberFormat.formatOptionalHundredths(getKnockback().getLastValue()),
-                    AbilityDescriptionBuilder.COLOR_BROWN,
+                    DescriptionBuilder.COLOR_BROWN,
                     TextDecoration.BOLD
             ));
         }

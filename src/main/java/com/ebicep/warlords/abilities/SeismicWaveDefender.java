@@ -9,9 +9,7 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.warrior.defender.SeismicWaveBranchDefender;
 
 import javax.annotation.Nonnull;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 public class SeismicWaveDefender extends AbstractSeismicWave implements CanReduceCooldowns, Damages<SeismicWaveDefender.DamageValues> {
@@ -20,7 +18,7 @@ public class SeismicWaveDefender extends AbstractSeismicWave implements CanReduc
     private int cooldownReductionHits = 0;
 
     public SeismicWaveDefender() {
-        super(AbstractAbilityBuilder.create("seismicWaveDefender").pvp());
+        super(AbstractAbilityBuilder.create("seismicWaveDefender").descriptionFallback("seismicWave").pvp());
     }
 
     @Override

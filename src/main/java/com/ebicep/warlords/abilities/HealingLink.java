@@ -10,16 +10,10 @@ import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.LinkedCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class HealingLink extends AbstractAbility implements PurpleAbilityIcon, Duration, Heals<HealingLink.HealingValues>, AbilityStats<HealingLink, HealingLink.HealingLinkStats> {
@@ -108,15 +102,8 @@ public class HealingLink extends AbstractAbility implements PurpleAbilityIcon, D
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Link yourself to an ally, healing them for ")
-                                               .heal(healingValues.linkHealing)
-                                               .text(" health every second for ")
-                                               .durationTicks(tickDuration)
-                                               .text(". You receive damage equal to ")
-                                               .percent(damagePercentTaken, NamedTextColor.RED)
-                                               .text(" of the amount healed.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.linkHealing, tickDuration, damagePercentTaken);
     }
 
     @Override

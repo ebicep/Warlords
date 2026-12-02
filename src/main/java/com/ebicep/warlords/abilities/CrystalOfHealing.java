@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbilityStats;
+import com.ebicep.warlords.abilities.internal.AbstractAbility;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityStats;
 import com.ebicep.warlords.abilities.internal.icon.PurpleAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
@@ -50,15 +53,8 @@ public class CrystalOfHealing extends AbstractAbility implements PurpleAbilityIc
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Create a crystal of healing that absorbs surrounding light over ")
-                                               .durationSeconds(duration)
-                                               .text(", gradually increasing the amount of health it will restore to one ally when they absorb it, to a maximum of ")
-                                               .text(format(maxHeal), NamedTextColor.GREEN)
-                                               .text(" health. Grants 3 stacks of Merciful Hex at maximum charge. The crystal of healing has a lifespan of ")
-                                               .durationSeconds(lifeSpan)
-                                               .text(" after its completion.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of((float) duration, format(maxHeal), (float) lifeSpan);
     }
 
     @Override

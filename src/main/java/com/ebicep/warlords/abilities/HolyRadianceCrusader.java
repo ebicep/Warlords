@@ -17,7 +17,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -110,23 +109,8 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Radiate with holy energy, healing yourself and all nearby allies for ")
-                .heal(healingValues.radianceHealing)
-                .text(" health.")
-                .emptyLine()
-                .text("You may look at an ally to grant them with ")
-                .text("MARK", NamedTextColor.DARK_GREEN)
-                .text(" for ")
-                .durationSeconds(markDuration)
-                .text(", granting them ")
-                .energy(energyPerSecond)
-                .text(" per second and ")
-                .percent(markSpeed, NamedTextColor.WHITE)
-                .text(" extra speed.")
-                .maxRange(markRadius)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.radianceHealing, (float) markDuration, energyPerSecond, markSpeed, markRadius);
     }
 
     @Override

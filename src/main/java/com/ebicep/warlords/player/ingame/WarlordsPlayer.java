@@ -241,6 +241,7 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
         if (this.stunTicks < stunTicks) {
             this.stunTicks = stunTicks;
         }
+        teleport(getLocation());
         STUNNED_PLAYERS.add(uuid);
         return true;
     }
@@ -499,6 +500,10 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent e) {
         if (STUNNED_PLAYERS.contains(e.getPlayer().getUniqueId())) {
+            WarlordsEntity warlordsEntity = Warlords.getPlayer(e.getPlayer());
+            if (warlordsEntity != null && warlordsEntity.getGame().isFrozen()) {
+                return;
+            }
             if (
                     (e.getFrom().getX() != e.getTo().getX() ||
                             e.getFrom().getZ() != e.getTo().getZ()) &&

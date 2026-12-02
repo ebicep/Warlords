@@ -1,6 +1,5 @@
 package com.ebicep.warlords.util.bukkit;
 
-import com.ebicep.warlords.abilities.internal.AbilityDescriptionBuilder;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.TextColor;
@@ -137,10 +136,6 @@ public class ComponentBuilder {
 
     public TextComponent build() {
         return componentBuilder.build();
-    }
-
-    public AbilityDescriptionBuilder abilityDescriptionBuilder() {
-        return new AbilityDescriptionBuilder(this);
     }
 
 }

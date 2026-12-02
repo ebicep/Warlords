@@ -369,6 +369,7 @@ public class Warlords extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new GuildListener(), this);
         getServer().getPluginManager().registerEvents(new ConsumableListener(), this);
         getServer().getPluginManager().registerEvents(new PatreonReward(), this);
+        getServer().getPluginManager().registerEvents(new com.ebicep.warlords.pve.events.advent.AdventCalendar(), this);
         getServer().getPluginManager().registerEvents(new MemoryManager(), this);
         getServer().getPluginManager().registerEvents(new Shield(), this);
 //        getServer().getPluginManager().registerEvents(new MountOption(), this);

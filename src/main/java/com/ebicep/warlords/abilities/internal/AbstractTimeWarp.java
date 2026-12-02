@@ -2,8 +2,6 @@ package com.ebicep.warlords.abilities.internal;
 
 import com.ebicep.warlords.abilities.internal.icon.PurpleAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.util.ArrayList;
@@ -27,14 +25,8 @@ public abstract class AbstractTimeWarp extends AbstractAbility implements Purple
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Activate to place a time rune on the ground. After ")
-                .durationTicks(tickDuration)
-                .text(", you will warp back to that location and restore ")
-                .percent(warpHealPercentage, NamedTextColor.GREEN)
-                .text(" of your health.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(tickDuration, warpHealPercentage);
     }
 
     @Override

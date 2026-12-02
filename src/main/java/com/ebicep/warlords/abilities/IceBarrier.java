@@ -17,9 +17,10 @@ import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.*;
-import org.bukkit.entity.Player;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -147,17 +148,8 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Surround yourself with a layer of cold air, reducing damage taken by ")
-                                               .percent(damageReductionPercent, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(", while active, taking melee damage reduces the attacker's movement speed by ")
-                                               .percent(slownessOnMeleeHit, NamedTextColor.WHITE)
-                                               .text(" for ")
-                                               .durationSeconds(slowDuration)
-                                               .text(" " + (inPve ? " and take aggro of nearby mobs" : "") + ". Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageReductionPercent, slownessOnMeleeHit, (float) slowDuration, tickDuration);
     }
 
     @Override

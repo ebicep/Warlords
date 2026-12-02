@@ -1,13 +1,14 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbilityStats;
+import com.ebicep.warlords.abilities.internal.AbstractAbility;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityStats;
 import com.ebicep.warlords.abilities.internal.icon.PurpleAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.util.warlords.Utils;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -33,16 +34,8 @@ public class TimeSurge extends AbstractAbility implements PurpleAbilityIcon, Abi
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Restore ")
-                .percent(healPercentage, NamedTextColor.GREEN)
-                .text(" of your health and gain ")
-                .percent(speedPercentage, NamedTextColor.WHITE)
-                .text(" speed for ")
-                .durationTicks(speedTickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healPercentage, speedPercentage, speedTickDuration);
     }
 
 

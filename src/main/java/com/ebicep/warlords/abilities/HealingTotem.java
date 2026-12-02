@@ -28,7 +28,6 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -246,36 +245,11 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
     }
 
     @Override
-    public void updateDescription(Player player) {
+    public List<Object> getDescriptionVariables() {
         if (inPve) {
-            description = AbilityDescriptionBuilder.create("Place a totem on the ground that pulses constantly, healing allies within ")
-                                                   .blocks(radius)
-                                                   .text(" for ")
-                                                   .heal(healingValues.totemHealing)
-                                                   .text(" health every second. The healing will gradually decrease by ")
-                                                   .percent(healingIncrement, NamedTextColor.GREEN)
-                                                   .text(" until the final proc which heals for the normal amount once again. Lasts ")
-                                                   .durationTicks(tickDuration)
-                                                   .text(".")
-                                                   .emptyLine()
-                                                   .text("Reactivating the ability causes your totem to pulse with immense force, crippling all enemies for ")
-                                                   .durationSeconds(crippleDuration)
-                                                   .text(". Crippled enemies deal ")
-                                                   .percent(25, NamedTextColor.RED)
-                                                   .text(" less damage.")
-                                                   .build();
-        } else {
-            description = AbilityDescriptionBuilder.create("Place a totem on the ground that pulses constantly, healing nearby allies in a ")
-                                                   .blocks(radius)
-                                                   .text(" radius for ")
-                                                   .heal(healingValues.totemHealing)
-                                                   .text(" health every second. The healing will gradually decrease by ")
-                                                   .percent(healingIncrement, NamedTextColor.GREEN)
-                                                   .text(" until the final proc which heals for the normal amount once again. Lasts ")
-                                                   .durationTicks(tickDuration)
-                                                   .text(".")
-                                                   .build();
+            return List.of(radius.getCalculatedValue(), healingValues.totemHealing, healingIncrement, tickDuration, (float) crippleDuration);
         }
+        return List.of(radius.getCalculatedValue(), healingValues.totemHealing, healingIncrement, tickDuration);
     }
 
     @Override

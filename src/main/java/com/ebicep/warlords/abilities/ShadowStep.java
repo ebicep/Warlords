@@ -18,11 +18,9 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Slab;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -92,21 +90,8 @@ public class ShadowStep extends AbstractAbility implements
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Leap forward, dealing ")
-                                               .damage(damageValues.shadowStepDamage)
-                                               .text(" damage to all enemies close on cast or when landing on the ground. You take reduced fall damage while leaping.")
-                                               .emptyLine()
-                                               .text("If you are below ")
-                                               .text(leapHealThreshold, NamedTextColor.GREEN)
-                                               .text(" health, you will heal for ")
-                                               .heal(healingValues.leapHeal)
-                                               .text(" health on cast. Guarantees at least ")
-                                               .text(guaranteedCrit, NamedTextColor.RED)
-                                               .text(" critical hit.")
-                                               .emptyLine()
-                                               .text("Shadow Step has reduced range when holding a flag.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.shadowStepDamage, leapHealThreshold, healingValues.leapHeal, guaranteedCrit);
     }
 
     @Override

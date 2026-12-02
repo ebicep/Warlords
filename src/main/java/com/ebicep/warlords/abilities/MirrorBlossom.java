@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbility;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.Duration;
+import com.ebicep.warlords.abilities.internal.HitBox;
 import com.ebicep.warlords.abilities.internal.icon.BlueAbilityIcon;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
@@ -17,14 +20,12 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -182,23 +183,8 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Summon a Mirror Blossom for ")
-                .durationTicks(tickDuration)
-                .text(" on the ground dealing ")
-                .text("127 - 163", NamedTextColor.RED)
-                .text(" damage every 0.5 seconds to enemies within ")
-                .text(radius, NamedTextColor.BLUE)
-                .text(" blocks. Enemies hit are slowed by ")
-                .percent(slowness, NamedTextColor.YELLOW)
-                .text(". Additionally, increase your crit multiplier by ")
-                .percent(critMultiplierIncrease, NamedTextColor.RED)
-                .text(" while Mirror Blossom is active.")
-                .emptyLine()
-                .text("You may re-cast Mirror Blossom once to jump into the air, dealing")
-                .text("809 - 1205", NamedTextColor.RED)
-                .text(" damage to nearby enemies and cleanse yourself from all de-buffs.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(tickDuration, radius, slowness, critMultiplierIncrease);
     }
 
     @Override

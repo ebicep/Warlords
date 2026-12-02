@@ -17,11 +17,8 @@ import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -161,30 +158,20 @@ public abstract class AbstractEnergySeer<T extends AbstractEnergySeer.EnergySeer
     }
 
     @Override
-    public void updateDescription(Player player) {
-        AbilityDescriptionBuilder builder = AbilityDescriptionBuilder.create("");
-        if (inPve) {
-            builder.append(getBonus()).text(", gain ");
-        } else {
-            builder.text("Gain ");
-        }
-        description = builder
-                .energy(energyRestore)
-                .text(" and heal for ")
-                .heal(healingValues.seerHealingMultiplier, aFloat -> aFloat * 100)
-                .text(" of the energy expended for the next ")
-                .durationTicks(tickDuration)
-                .text(". When Energy Seer ends, lose ")
-                .energy(epsDecrease)
-                .text(" per second and gain")
-                .percent(speedBuff, NamedTextColor.YELLOW)
-                .text(" speed for ")
-                .durationTicks(postEffectTickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return getSharedEnergySeerDescriptionVariables();
     }
 
-    public abstract TextComponent getBonus();
+    protected List<Object> getSharedEnergySeerDescriptionVariables() {
+        return List.of(
+                energyRestore,
+                healingValues.seerHealingMultiplier.getValue() * 100f,
+                tickDuration,
+                epsDecrease,
+                speedBuff,
+                postEffectTickDuration
+        );
+    }
 
     public abstract T getDataObject();
 

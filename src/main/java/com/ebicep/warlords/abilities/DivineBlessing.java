@@ -5,6 +5,7 @@ import com.ebicep.warlords.abilities.internal.icon.OrangeAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.events.player.ingame.WarlordsAddCooldownEvent;
+import com.ebicep.warlords.events.player.ingame.WarlordsDamageHealingEvent;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.cooldowns.AbstractCooldown;
@@ -21,9 +22,7 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -36,6 +35,8 @@ import java.util.List;
 import java.util.Objects;
 
 public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon, Duration, Heals<DivineBlessing.HealingValues>, AbilityStats<DivineBlessing, DivineBlessing.DivineBlessingStats> {
+
+    private static final float RESISTANCE_SHRED = 0.25f;
 
     private final DivineBlessingStats stats = new DivineBlessingStats();
     private final HealingValues healingValues = new HealingValues();
@@ -78,17 +79,6 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
         }.runTaskTimer(0, 1);
         DivineBlessingData data = new DivineBlessingData(this);
         int maxStacks = MercifulHex.getFromHex(wp).getMaxStacks();
-        List<FloatModifiable.FloatModifier> modifiers;
-        if (pveMasterUpgrade2) {
-            modifiers = wp.getAbilitiesMatching(RayOfLight.class)
-                          .stream()
-                          .map(ability -> ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                  name + " Master", 0.55f
-                          ))
-                          .toList();
-        } else {
-            modifiers = Collections.emptyList();
-        }
         wp.getCooldownManager().addCooldown(new RegularCooldown<DivineBlessingData>(
                 name,
                 "BLESS",
@@ -102,7 +92,6 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
                     if (pveMasterUpgrade) {
                         healAllies(wp);
                     }
-                    modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                 },
                 tickDuration,
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
@@ -141,6 +130,8 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
                                                     convertToMultiplicationDecimal(hexHealingBonus),
                                                     contribution -> stats.healingIncreased += Math.abs(contribution)
                                             );
+                                        }).addModifier(Modifier.ON_OUTGOING_DAMAGE, (event, currentDamageValue, isCrit) -> {
+                                            shredResistance(event);
                                         }));
                                     });
                     }
@@ -172,6 +163,12 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
                         );
                     }
                 }
+        ).addModifier(Modifier.ON_OUTGOING_DAMAGE, (event, currentDamageValue, isCrit) -> {
+                    if (new CooldownFilter<>(wp, RegularCooldown.class).filterCooldownFrom(wp).filterCooldownClass(MercifulHex.class).stream().count() < maxStacks) {
+                        return;
+                    }
+                    shredResistance(event);
+                }
         ));
         PlayerFilter.playingGame(game).teammatesOf(wp).forEach(enemy -> {
             new CooldownFilter<>(enemy, RegularCooldown.class).filterCooldownClass(MercifulHex.class).filterCooldownFrom(wp).forEach(cd -> {
@@ -191,33 +188,27 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Imbue yourself with Holy Energy, increasing ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text(" duration by ")
-                .durationTicks(hexTickDurationIncrease)
-                .text(" and causing Ray of Light to not consume ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text(" stacks.")
-                .emptyLine()
-                .text("Allies with max stacks of ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text(" receive ")
-                .percent(hexHealingBonus, NamedTextColor.GREEN)
-                .text(" more healing from all sources. After ")
-                .durationTicks(postHealthTickDelay)
-                .text("seconds all allies restore ")
-                .heal(healingValues.divineBlessingPostHeal)
-                .text(" health. Lasts ")
-                .durationTicks(tickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                hexTickDurationIncrease,
+                hexHealingBonus,
+                postHealthTickDelay,
+                healingValues.divineBlessingPostHeal,
+                tickDuration
+        );
     }
 
     @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new DivineBlessingBranch(abilityTree, this);
+    }
+
+    private void shredResistance(WarlordsDamageHealingEvent event) {
+        if (!pveMasterUpgrade2 || event.getFlags().contains(InstanceFlags.DOT)) {
+            return;
+        }
+        WarlordsEntity victim = event.getWarlordsEntity();
+        victim.setDamageResistance(victim.getSpec().getDamageResistance() - RESISTANCE_SHRED);
     }
 
     private void healAllies(@Nonnull WarlordsEntity wp) {

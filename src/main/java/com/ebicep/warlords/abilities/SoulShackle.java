@@ -112,20 +112,15 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Shackle up to ")
-                                               .text(maxShackleTargets, NamedTextColor.BLUE)
-                                               .text(" enemy and deal ")
-                                               .damage(damageValues.shackleDamage)
-                                               .text(" damage. Shackled enemies are silenced for ")
-                                               .durationTicks(silenceDurationInTicks)
-                                               .text(", making them unable to use their main attack for the duration. Gain a short burst of ")
-                                               .percent(speedBuff, NamedTextColor.WHITE)
-                                               .text(" movement speed for ")
-                                               .durationSeconds(speedDuration)
-                                               .text(" after shackling an enemy.")
-                                               .maxRange(shackleRange)
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                maxShackleTargets,
+                damageValues.shackleDamage,
+                silenceDurationInTicks,
+                speedBuff,
+                speedDuration,
+                shackleRange
+        );
     }
 
     @Override

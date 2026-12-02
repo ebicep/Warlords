@@ -20,10 +20,8 @@ import com.ebicep.warlords.pve.upgrades.arcanist.conjurer.AstralPlagueBranch;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -171,27 +169,11 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
     }
 
     @Override
-    public void updateDescription(Player player) {
-        AbilityDescriptionBuilder builder = AbilityDescriptionBuilder
-                .create("Grant yourself Astral Energy, increasing ")
-                .text("PHEX", NamedTextColor.DARK_RED)
-                .text(" duration by ")
-                .durationTicks(hexTickDurationIncrease)
-                .text(" and causing Soulfire Beam to not consume ")
-                .text("PHEX", NamedTextColor.DARK_RED)
-                .text(" stacks and always crit.")
-                .emptyLine()
-                .text("Soulfire Beam pierces the shields and defenses of enemies with max stacks of ")
-                .text("PHEX", NamedTextColor.DARK_RED);
+    public List<Object> getDescriptionVariables() {
         if (inPve) {
-            builder.text(". For the duration of Astral Plague the damage from Poisonous Hex stacks are increased by ")
-                    .percent((hexDamageIncrease - 1) * 100, NamedTextColor.RED);
+            return List.of(hexTickDurationIncrease, (hexDamageIncrease - 1) * 100f, tickDuration);
         }
-        description = builder
-                .text(". Lasts ")
-                .durationTicks(tickDuration)
-                .text(".")
-                .build();
+        return List.of(hexTickDurationIncrease, tickDuration);
     }
 
     @Override

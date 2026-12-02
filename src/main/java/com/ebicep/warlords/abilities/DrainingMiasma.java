@@ -20,9 +20,7 @@ import com.ebicep.warlords.pve.upgrades.rogue.apothecary.DrainingMiasmaBranch;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
-import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -196,27 +194,16 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Summon a toxin-filled cloud around you, poisoning all enemies inside the area. Poisoned enemies take ")
-                                               .damage(damageValues.miasmaDamage)
-                                               .text(" + ")
-                                               .percent(maxHealthDamage, NamedTextColor.RED)
-                                               .text(" of their max health as damage per second, for ")
-                                               .durationTicks(tickDuration)
-                                               .text(". Enemies poisoned by your Draining Miasma are slowed by ")
-                                               .percent(slowness, NamedTextColor.WHITE)
-                                               .text(" for ")
-                                               .durationSeconds(slownessDuration)
-                                               .text(" on cast. Has a radius of ")
-                                               .blocks(radius.getCalculatedValue())
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Each enemy hit will be afflicted with ")
-                                               .text("LEECH", NamedTextColor.DARK_GREEN)
-                                               .text(" for ")
-                                               .durationTicks(leechTickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.miasmaDamage,
+                maxHealthDamage,
+                tickDuration,
+                slowness,
+                (float) slownessDuration,
+                radius.getCalculatedValue(),
+                leechTickDuration
+        );
     }
 
     @Override

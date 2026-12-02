@@ -27,7 +27,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -287,30 +286,18 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Gain ")
-                .damageReduction(damageReductionActive)
-                .text("damage reduction and create a bubble shield around you. All projectiles that pass through the barrier have their damage reduced by ")
-                .percent(projectileDamageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(".")
-                .emptyLine()
-                .text("After ")
-                .durationTicks(tickDuration)
-                .text(" the bubble will burst, healing you and all allies for ")
-                .heal(healingValues.bubbleBaseHealing)
-                .text(" + ")
-                .percent(healingValues.bubbleMissingHealthHealing.getValue(), NamedTextColor.GREEN)
-                .text(" missing health and grant ")
-                .percent(damageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" damage reduction for ")
-                .durationTicks(tickDuration)
-                .text(" based on how many hits you took while Prism Guard was active; up to a maximum of ")
-                .text(maxHealing, NamedTextColor.GREEN)
-                .text(" health and ")
-                .percent(maxDamageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" damage reduction.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageReductionActive,
+                projectileDamageReduction,
+                tickDuration,
+                healingValues.bubbleBaseHealing,
+                healingValues.bubbleMissingHealthHealing.getValue(),
+                damageReduction,
+                tickDuration,
+                maxHealing,
+                maxDamageReduction
+        );
     }
 
     @Override

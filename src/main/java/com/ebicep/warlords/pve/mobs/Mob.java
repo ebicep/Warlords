@@ -38,6 +38,7 @@ import com.ebicep.warlords.pve.mobs.pigzombie.PigShaman;
 import com.ebicep.warlords.pve.mobs.paradox.*;
 import com.ebicep.warlords.pve.mobs.player.*;
 import com.ebicep.warlords.pve.mobs.skeleton.*;
+import com.ebicep.warlords.pve.mobs.snowgolem.Snowman;
 import com.ebicep.warlords.pve.mobs.slime.LurkingSlime;
 import com.ebicep.warlords.pve.mobs.slime.SlimyAnomaly;
 import com.ebicep.warlords.pve.mobs.slime.SlimyChess;
@@ -193,6 +194,7 @@ public enum Mob {
     ),
     WITCH_DEACON(EntityType.WITCH, WitchDeacon.class, WitchDeacon::new, WitchDeacon::new, null),
     BLAZING_KINDLE(EntityType.BLAZE, BlazingKindle.class, BlazingKindle::new, BlazingKindle::new, null),
+    SNOWMAN(EntityType.SNOW_GOLEM, Snowman.class, Snowman::new, Snowman::new, null),
     WANDER_KNIGHTS(EntityType.ZOMBIE, WanderKnights.class, WanderKnights::new, WanderKnights::new, new Utils.SimpleEntityEquipment(
             SkullUtils.getSkullFrom(SkullID.FANCY_CUBE),
             Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 105, 147, 158),

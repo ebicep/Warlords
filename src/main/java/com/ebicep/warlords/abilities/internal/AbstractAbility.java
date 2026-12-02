@@ -15,6 +15,7 @@ import com.ebicep.warlords.util.bukkit.ComponentBuilder;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import com.ebicep.warlords.util.bukkit.WordWrap;
 import com.ebicep.warlords.util.chat.ChatUtils;
+import com.ebicep.warlords.util.chat.DescriptionBuilder;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
@@ -59,14 +60,6 @@ public abstract class AbstractAbility implements AbilityIcon {
             }
         }.runTaskLater(2);
 
-    }
-
-    public static Component formatRange(float min, float max, NamedTextColor textColor) {
-        return Component.text(" ", NamedTextColor.GRAY)
-                        .append(Component.text(format(min), textColor))
-                        .append(Component.text(" - "))
-                        .append(Component.text(format(max), textColor))
-                        .append(Component.text(" "));
     }
 
     public static String format(double input) {
@@ -187,7 +180,47 @@ public abstract class AbstractAbility implements AbilityIcon {
     }
 
     public void updateDescription(Player player) {
+        String template = getDescriptionTemplate();
+        if (template != null) {
+            description = DescriptionBuilder.fromTemplate(template, getDescriptionVariables());
+        }
+    }
 
+    /**
+     * Looks up the description template in config, trying each active variant before the plain description,
+     * and this ability's field name before its description fallback.
+     */
+    @Nullable
+    public String getDescriptionTemplate() {
+        List<String> keys = new ArrayList<>();
+        for (String variant : getDescriptionVariants()) {
+            keys.add("descriptionVariants." + variant);
+        }
+        keys.add("description");
+        for (String key : keys) {
+            for (String fieldName : builder.getDescriptionFieldNames()) {
+                String template = ConfigManager.ABILITIES_CONFIG.getValue(builder.getNamespaces(), fieldName + "." + key, String.class, null, true);
+                if (template != null) {
+                    return template;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @return the values for the description template's placeholders, in order. Read from live fields, not config,
+     * so upgrades and boosts are reflected.
+     */
+    public List<Object> getDescriptionVariables() {
+        return List.of();
+    }
+
+    /**
+     * @return names of the description variants that currently apply, most specific first
+     */
+    public List<String> getDescriptionVariants() {
+        return inPve ? List.of("pve") : List.of();
     }
 
     public FloatModifiable getCooldownReductionPerTick() {

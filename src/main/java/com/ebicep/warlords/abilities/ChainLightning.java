@@ -19,12 +19,10 @@ import com.ebicep.warlords.util.bukkit.packets.PacketUtils;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -141,24 +139,17 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Discharge a bolt of lightning at the targeted enemy player that deals ")
-                                               .damage(damageValues.chainDamage)
-                                               .text(" damage and jumps to ")
-                                               .text(additionalBounces, NamedTextColor.BLUE)
-                                               .text(" additional targets within ")
-                                               .blocks(bounceRange)
-                                               .text(". Each time the lightning jumps, the damage is decreased by ")
-                                               .percent(damageDecreasePerBounce, NamedTextColor.RED)
-                                               .text(". You gain ")
-                                               .percent(damageReductionPerBounce, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" damage resistance for each target hit, up to ")
-                                               .percent(maxDamageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" damage resistance. This buff lasts ")
-                                               .durationTicks(damageReductionTickDuration)
-                                               .text(".")
-                                               .initialRange(radius)
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.chainDamage,
+                additionalBounces,
+                bounceRange,
+                damageDecreasePerBounce,
+                damageReductionPerBounce,
+                maxDamageReduction,
+                damageReductionTickDuration,
+                radius
+        );
     }
 
     @Override

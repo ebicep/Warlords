@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractChain;
+import com.ebicep.warlords.abilities.internal.Heals;
+import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.abilities.internal.icon.BlueAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
@@ -18,11 +21,9 @@ import com.ebicep.warlords.util.bukkit.packets.PacketUtils;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -117,20 +118,8 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Discharge a beam of energizing lightning that heals you and a targeted ally for ")
-                                               .heal(healingValues.chainHealing)
-                                               .text(" health and jumps to ")
-                                               .text(additionalBounces, NamedTextColor.BLUE)
-                                               .text(" additional target within ")
-                                               .blocks(bounceRange)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Each ally healed reduces the cooldown of Boulder by ")
-                                               .durationSeconds(cooldownReductionInSeconds)
-                                               .text(".")
-                                               .initialRange(radius)
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.chainHealing, additionalBounces, bounceRange, cooldownReductionInSeconds, radius);
     }
 
     @Override

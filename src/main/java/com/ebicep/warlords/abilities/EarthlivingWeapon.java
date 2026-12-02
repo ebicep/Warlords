@@ -19,10 +19,8 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -100,19 +98,8 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Imbue your weapon with the power of the Earth, causing each of your melee attacks to have a ")
-                                               .percent(procChance, NamedTextColor.BLUE)
-                                               .text(" chance to heal you and ")
-                                               .text(maxAllies, NamedTextColor.BLUE)
-                                               .text(" nearby allies for ")
-                                               .percent(weaponDamage, NamedTextColor.GREEN)
-                                               .text(" weapon damage. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("The first hit is guaranteed to activate Earthliving.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(procChance, maxAllies, weaponDamage, tickDuration);
     }
 
     @Override

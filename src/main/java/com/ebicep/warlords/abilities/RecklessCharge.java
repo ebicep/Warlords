@@ -27,7 +27,6 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -210,15 +209,8 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Charge forward, dealing ")
-                                               .damage(damageValues.chargeDamage)
-                                               .text(" damage to all enemies you pass through. Enemies hit are ")
-                                               .text("IMMOBILIZED", NamedTextColor.DARK_PURPLE)
-                                               .text(", preventing movement for ")
-                                               .durationTicks(stunTimeInTicks)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.chargeDamage, stunTimeInTicks);
     }
 
     @Override

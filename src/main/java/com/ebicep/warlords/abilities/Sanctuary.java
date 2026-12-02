@@ -213,26 +213,8 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Summon your full protective power, increasing ")
-                .text("FHEX", NamedTextColor.YELLOW)
-                .text(" duration by ")
-                .durationTicks(hexTickDurationIncrease)
-                .text(" and causing Guardian Beam to not consume ")
-                .text("FHEX", NamedTextColor.YELLOW)
-                .text(" stacks.")
-                .emptyLine()
-                .text("All allies with max stacks of ")
-                .text("FHEX", NamedTextColor.YELLOW)
-                .text(" gain an additional ")
-                .percent(additionalDamageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" damage reduction per stack and are resurrected to ")
-                .percent(lethalDamageHealing, NamedTextColor.GREEN)
-                .text(" of their maximum health when taking lethal damage for the first time. Lasts ")
-                .durationTicks(tickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(hexTickDurationIncrease, additionalDamageReduction, lethalDamageHealing, tickDuration);
     }
 
     @Override

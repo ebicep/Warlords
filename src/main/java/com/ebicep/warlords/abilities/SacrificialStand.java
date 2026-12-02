@@ -15,7 +15,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -143,19 +142,8 @@ public class SacrificialStand extends AbstractAbility implements OrangeAbilityIc
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Heal for ")
-                                               .heal(healingValues.castHealing)
-                                               .text(" health and enter a defensive stance, reducing all damage you and your allies within ")
-                                               .blocks(radius)
-                                               .text(" take by ")
-                                               .percent(damageReductionPercent, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" for ")
-                                               .durationTicks(tickDuration)
-                                               .text(". Your allies are healed for ")
-                                               .percent(allyHealMultiplierPercent, NamedTextColor.GREEN)
-                                               .text(" of the amount of damage prevented on yourself.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.castHealing, radius, damageReductionPercent, tickDuration, allyHealMultiplierPercent);
     }
 
     @Override

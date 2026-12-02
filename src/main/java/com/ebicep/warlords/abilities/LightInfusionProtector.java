@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class LightInfusionProtector extends AbstractLightInfusion {
 
     public LightInfusionProtector() {
-        super(AbstractAbilityBuilder.create("lightInfusionProtector").pvp());
+        super(AbstractAbilityBuilder.create("lightInfusionProtector").descriptionFallback("lightInfusion").pvp());
     }
 
     @Override

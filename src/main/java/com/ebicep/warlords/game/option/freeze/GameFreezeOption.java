@@ -190,9 +190,13 @@ public class GameFreezeOption implements Option, Listener {
 
     private void freezePlayer(Player p, Component message) {
         if (MountOption.isMount(p.getVehicle())) {
-            p.getVehicle().remove();
+            p.teleport(p.getLocation());
+            if (p.getVehicle() != null) {
+                p.getVehicle().remove();
+            }
             playersWithHorsePreFreeze.add(p.getUniqueId());
         }
+        p.setVelocity(new Vector());
         if (FeatureFlags.isFeatureEnabled(FeatureFlags.FREEZE_BLINDNESS, false, null)) {
             p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 9999999, 100000));
         }

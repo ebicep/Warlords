@@ -18,7 +18,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -97,31 +96,27 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
     }
 
     @Override
-    public void updateDescription(Player player) {
-        AbilityDescriptionBuilder builder = AbilityDescriptionBuilder
-                .create("Unleash a concentrated beam of mystical power, piercing all enemies and allies");
+    public List<Object> getDescriptionVariables() {
         if (inPve) {
-            builder.text(". Enemies hit take ")
-                   .damage(damageValues.beamDamage)
-                   .text(" damage and have their cooldowns increased by ")
-                   .durationSeconds(runeTimerIncrease);
+            return List.of(
+                    damageValues.beamDamage,
+                    runeTimerIncrease,
+                    shieldValues.get(0),
+                    shieldValues.get(1),
+                    shieldValues.get(2),
+                    format(carrierBonusMultiplier),
+                    tickDuration,
+                    maxDistance
+            );
         }
-        description = builder
-                .text(". You and any hit allies with stacks of ")
-                .text("FHEX", NamedTextColor.YELLOW)
-                .text(" are granted shields with ")
-                .text(shieldValues.get(0), AbilityDescriptionBuilder.COLOR_BROWN)
-                .text("/")
-                .text(shieldValues.get(1), AbilityDescriptionBuilder.COLOR_BROWN)
-                .text("/")
-                .text(shieldValues.get(2), AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" health and all stacks are removed. Shield health on flag carriers is increased by ")
-                .text(format(carrierBonusMultiplier) + "x", AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(". Lasts ")
-                .durationTicks(tickDuration)
-                .text(".")
-                .maxRange(maxDistance)
-                .build();
+        return List.of(
+                shieldValues.get(0),
+                shieldValues.get(1),
+                shieldValues.get(2),
+                format(carrierBonusMultiplier),
+                tickDuration,
+                maxDistance
+        );
     }
 
     @Override

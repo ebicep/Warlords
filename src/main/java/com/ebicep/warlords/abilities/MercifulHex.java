@@ -30,7 +30,6 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -89,43 +88,26 @@ public class MercifulHex extends AbstractPiercingProjectile<MercifulHex, Mercifu
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Send a wave of energy forward. The first ")
-                .text(maxAlliesHit, NamedTextColor.BLUE)
-                .text(" ally hit heals ")
-                .heal(healingValues.hexHealing)
-                .text(" health and receives ")
-                .text(hexStacksPerHit, NamedTextColor.BLUE)
-                .text(" stack" + (hexStacksPerHit != 1 ? "s" : "") + " of ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text("; the first ally hit after receives ")
-                .text(hexStacksPerHitAfter, NamedTextColor.BLUE)
-                .text(" stack" + (hexStacksPerHitAfter != 1 ? "s" : "") + " of ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text(". " + (maxEnemiesHit == Integer.MAX_VALUE ? "Enemies hit take " : "The first enemy hit takes "))
-                .damage(damageValues.hexDamage)
-                .text(" damage. You also heal for ")
-                .heal(healingValues.hexSelfHealing)
-                .text(" and receive ")
-                .text(hexStacksPerHit, NamedTextColor.BLUE)
-                .text(" stack" + (hexStacksPerHit != 1 ? "s" : "") + " of ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text(".")
-                .emptyLine()
-                .text("Each stack of ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text(" heals ")
-                .heal(healingValues.hexDOTHealing)
-                .text(" health every ")
-                .durationTicks(ticksBetweenDot)
-                .text(" for ")
-                .durationTicks(tickDuration * 2)
-                .text(". Stacks up to")
-                .text(maxStacks, NamedTextColor.BLUE)
-                .text(" times.")
-                .maxRange(maxDistance)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        String enemyDamageIntro = maxEnemiesHit == Integer.MAX_VALUE ? "Enemies hit take " : "The first enemy hit takes ";
+        return List.of(
+                maxAlliesHit,
+                healingValues.hexHealing,
+                hexStacksPerHit,
+                hexStacksPerHit != 1 ? "s" : "",
+                hexStacksPerHitAfter,
+                hexStacksPerHitAfter != 1 ? "s" : "",
+                enemyDamageIntro,
+                damageValues.hexDamage,
+                healingValues.hexSelfHealing,
+                hexStacksPerHit,
+                hexStacksPerHit != 1 ? "s" : "",
+                healingValues.hexDOTHealing,
+                ticksBetweenDot,
+                tickDuration * 2,
+                maxStacks,
+                maxDistance
+        );
     }
 
     @Override

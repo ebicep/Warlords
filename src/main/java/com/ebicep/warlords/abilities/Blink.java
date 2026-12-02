@@ -4,10 +4,7 @@ import com.ebicep.warlords.abilities.internal.*;
 import com.ebicep.warlords.abilities.internal.icon.BlueAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
-import com.ebicep.warlords.events.player.ingame.WarlordsDamageHealingEvent;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
-import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
-import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.bukkit.LocationUtils;
@@ -20,7 +17,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Slab;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -85,17 +81,8 @@ public class Blink extends AbstractAbility implements BlueAbilityIcon, Heals<Bli
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Teleport ")
-                .blocks(radius)
-                .text(" blocks forward, heal for ")
-                .heal(healingValues.blinkHealing)
-                .text(" health, and instantly active your passive regeneration.")
-                .emptyLine()
-                .text(" Blink has low vertical range.")
-                .build();
-
+    public List<Object> getDescriptionVariables() {
+        return List.of(radius, healingValues.blinkHealing);
     }
 
     @Override

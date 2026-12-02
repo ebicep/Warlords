@@ -31,7 +31,7 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
     private final DamageValues damageValues = new DamageValues();
 
     public ConsecrateProtector() {
-        super(AbstractAbilityBuilder.create("consecrateProtector").pvp());
+        super(AbstractAbilityBuilder.create("consecrateProtector").descriptionFallback("consecrate").pvp());
     }
 
     @Override
@@ -91,8 +91,7 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
                     event.getFlags().add(InstanceFlags.STRIKE_IN_CONS);
                     addStrikesBoosted();
             currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToMultiplicationDecimal(strikeDamageBoost));
-                }
-        ));
+        }));
         return true;
     }
 

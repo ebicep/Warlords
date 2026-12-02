@@ -10,7 +10,6 @@ import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.LinkedCooldown;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
-import com.ebicep.warlords.player.ingame.instances.type.PlayerNameInstance;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.warrior.defender.InterveneBranch;
@@ -22,7 +21,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -40,6 +38,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
     private float radius = 10;
     private float breakRadius = 15;
     private int maxTargets = 1;
+    private int damageRedirectPercent = 100;
 
     public Intervene() {
         super(AbstractAbilityBuilder.create("intervene").pvp());
@@ -54,6 +53,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class);
         this.breakRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("breakRadius"), float.class);
         this.maxTargets = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxTargets"), int.class);
+        this.damageRedirectPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageRedirectPercent"), int.class);
     }
 
     @Override
@@ -171,36 +171,8 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
     }
 
     @Override
-    public void updateDescription(Player player) {
-        if (inPve) {
-            description = AbilityDescriptionBuilder.create("Protect up to 2 target allies, reducing the damage they take by ")
-                                                   .percent(100, AbilityDescriptionBuilder.COLOR_BROWN)
-                                                   .text(" and redirecting ")
-                                                   .percent(damageReduction, NamedTextColor.RED)
-                                                   .text(" of the damage they would have taken back to you. You can protect the target for a maximum of ")
-                                                   .text(maxDamagePrevented, AbilityDescriptionBuilder.COLOR_BROWN)
-                                                   .text(" damage. You must remain within ")
-                                                   .blocks(breakRadius)
-                                                   .text(" of each other. For every 100 damage prevented, increase your damage by 1%. Lasts ")
-                                                   .durationTicks(tickDuration)
-                                                   .text(".")
-                                                   .initialRange(radius)
-                                                   .build();
-        } else {
-            description = AbilityDescriptionBuilder.create("Protect the target ally, reducing the damage they take by ")
-                                                   .percent(100, AbilityDescriptionBuilder.COLOR_BROWN)
-                                                   .text(" and redirecting ")
-                                                   .percent(damageReduction, NamedTextColor.RED)
-                                                   .text(" of the damage they would have taken back to you. You can protect the target for a maximum of ")
-                                                   .text(maxDamagePrevented, AbilityDescriptionBuilder.COLOR_BROWN)
-                                                   .text(" damage. You must remain within ")
-                                                   .blocks(breakRadius)
-                                                   .text(" of each other. Lasts ")
-                                                   .durationTicks(tickDuration)
-                                                   .text(".")
-                                                   .initialRange(radius)
-                                                   .build();
-        }
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageRedirectPercent, damageReduction, maxDamagePrevented, breakRadius, tickDuration, radius);
     }
 
     @Override

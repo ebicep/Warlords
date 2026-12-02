@@ -8,9 +8,7 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.rogue.assassin.JudgementStrikeBranch;
 import com.ebicep.warlords.util.warlords.Utils;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -134,26 +132,16 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Strike the targeted enemy, dealing ")
-                .damage(damageValues.strikeDamage)
-                .text("damage. Deals ")
-                .percent(damageIncrease, NamedTextColor.RED)
-                .text(" more damage to enemies below ")
-                .percent(damageIncreaseHealthThreshold, NamedTextColor.RED)
-                .text(" health.")
-                .emptyLine()
-                .text("Every strike reduces the cooldown of Order of Eviscerate by ")
-                .durationSeconds(orderCooldownReduction)
-                .text(". Every ")
-                .text(strikeCritInterval, NamedTextColor.BLUE)
-                .text("th strike is a guaranteed critical strike. Critical strikes temporarily increase your movement speed by ")
-                .percent(speedOnCrit, NamedTextColor.WHITE)
-                .text(" for ")
-                .durationSeconds(speedOnCritDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.strikeDamage,
+                damageIncrease,
+                damageIncreaseHealthThreshold,
+                orderCooldownReduction,
+                strikeCritInterval,
+                speedOnCrit,
+                (float) speedOnCritDuration
+        );
     }
 
     @Override

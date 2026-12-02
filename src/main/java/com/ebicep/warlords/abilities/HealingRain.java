@@ -26,7 +26,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -44,6 +43,9 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     private int castRadius;
 
     private FloatModifiable radius = new FloatModifiable(8);
+    private int healIntervalTicks = 10;
+    private int overhealMaxHealthPercent = 10;
+    private int overhealDurationSeconds = 15;
 
     public HealingRain() {
         super(AbstractAbilityBuilder.create("healingRain").pvp());
@@ -59,6 +61,9 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.castRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("castRadius"), int.class);
+        this.healIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healIntervalTicks"), int.class);
+        this.overhealMaxHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealMaxHealthPercent"), int.class);
+        this.overhealDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealDurationSeconds"), int.class);
     }
 
     @Override
@@ -270,23 +275,14 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Cast a Healing Rain upon an ally or yourself that will restore ")
-                                               .heal(healingValues.rainHealing)
-                                               .text(" health every ")
-                                               .durationSeconds(0.5f)
-                                               .text(" to allies. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Recast to retarget the Healing Rain.")
-                                               .emptyLine()
-                                               .text("Healing Rain can overheal allies for up to ")
-                                               .percent(10, NamedTextColor.GREEN)
-                                               .text(" of their max health as bonus health for ")
-                                               .durationSeconds(Overheal.OVERHEAL_DURATION)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                healingValues.rainHealing,
+                healIntervalTicks / 20f,
+                tickDuration,
+                overhealMaxHealthPercent,
+                (float) overhealDurationSeconds
+        );
     }
 
     @Override

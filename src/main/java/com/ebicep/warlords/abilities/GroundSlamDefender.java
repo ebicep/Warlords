@@ -22,7 +22,7 @@ public class GroundSlamDefender extends AbstractGroundSlam implements Damages<Gr
     private final DamageValues damageValues = new DamageValues();
 
     public GroundSlamDefender() {
-        super(AbstractAbilityBuilder.create("groundSlamDefender").pvp());
+        super(AbstractAbilityBuilder.create("groundSlamDefender").descriptionFallback("groundSlam").pvp());
     }
 
     public GroundSlamDefender(AbstractAbilityBuilder builder) {
