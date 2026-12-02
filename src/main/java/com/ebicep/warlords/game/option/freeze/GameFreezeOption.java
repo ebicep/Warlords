@@ -13,7 +13,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import net.kyori.adventure.util.Ticks;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -95,7 +94,6 @@ public class GameFreezeOption implements Option, Listener {
     private Game game;
     private Set<UUID> playersWithHorsePreFreeze = new HashSet<>();
     private final Map<UUID, Vector> frozenVelocityByPlayer = new HashMap<>();
-    private final Map<UUID, Location> frozenLocationByPlayer = new HashMap<>();
 
     @Override
     public void register(@Nonnull Game game) {
@@ -128,15 +126,7 @@ public class GameFreezeOption implements Option, Listener {
             if (wp.isDead()) {
                 e.getPlayer().teleport(e.getPlayer().getLocation());
             } else if (e.getPlayer().getVehicle() == null) {
-                Location lock = frozenLocationByPlayer.get(e.getPlayer().getUniqueId());
-                if (lock == null) {
-                    e.setTo(e.getFrom());
-                } else {
-                    Location to = lock.clone();
-                    to.setYaw(e.getTo().getYaw());
-                    to.setPitch(e.getTo().getPitch());
-                    e.setTo(to);
-                }
+                e.setTo(e.getFrom());
             } else {
                 e.setCancelled(true);
             }
@@ -155,7 +145,6 @@ public class GameFreezeOption implements Option, Listener {
         Component message = getFrozenCauses().get(0);
         playersWithHorsePreFreeze.clear();
         frozenVelocityByPlayer.clear();
-        frozenLocationByPlayer.clear();
         game.forEachOnlinePlayerWithoutSpectators((p, team) -> {
             captureFrozenMomentum(p);
             freezePlayer(p, message);
@@ -166,7 +155,6 @@ public class GameFreezeOption implements Option, Listener {
         game.forEachOnlinePlayerWithoutSpectators((p, team) -> unfreezePlayer(p));
         playersWithHorsePreFreeze.clear();
         frozenVelocityByPlayer.clear();
-        frozenLocationByPlayer.clear();
     }
 
     private void captureFrozenMomentum(Player p) {
@@ -202,10 +190,12 @@ public class GameFreezeOption implements Option, Listener {
 
     private void freezePlayer(Player p, Component message) {
         if (MountOption.isMount(p.getVehicle())) {
-            p.getVehicle().remove();
+            p.teleport(p.getLocation());
+            if (p.getVehicle() != null) {
+                p.getVehicle().remove();
+            }
             playersWithHorsePreFreeze.add(p.getUniqueId());
         }
-        frozenLocationByPlayer.put(p.getUniqueId(), p.getLocation());
         p.setVelocity(new Vector());
         if (FeatureFlags.isFeatureEnabled(FeatureFlags.FREEZE_BLINDNESS, false, null)) {
             p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 9999999, 100000));

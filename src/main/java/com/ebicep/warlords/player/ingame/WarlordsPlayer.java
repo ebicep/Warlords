@@ -241,6 +241,7 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
         if (this.stunTicks < stunTicks) {
             this.stunTicks = stunTicks;
         }
+        teleport(getLocation());
         STUNNED_PLAYERS.add(uuid);
         return true;
     }
