@@ -196,13 +196,13 @@ public class NewItemEditorMenu {
             gemLore.add(Component.text("Sockets: ", NamedTextColor.GRAY)
                                  .append(Component.text(item.getUnlockedGemSlots() + "/" + maxGemSlots, NamedTextColor.YELLOW)));
         }
-//        menu.setItem(6, 2,
-//                new ItemBuilder(Material.AMETHYST_CLUSTER)
-//                        .name(Component.text("Gem Slots", NamedTextColor.GREEN))
-//                        .lore(gemLore)
-//                        .get(),
-//                (m, e) -> NewItemGemMenu.open(player, item)
-//        );
+        menu.setItem(4, 3,
+                new ItemBuilder(Material.AMETHYST_CLUSTER)
+                        .name(Component.text("Gem Slots", NamedTextColor.GREEN))
+                        .lore(gemLore)
+                        .get(),
+                (m, e) -> NewItemGemMenu.open(player, item)
+        );
 
         NewItemsManager itemsManager = databasePlayer.getPveStats().getNewItemsManager();
         if (itemsManager.isEquipped(item)) {

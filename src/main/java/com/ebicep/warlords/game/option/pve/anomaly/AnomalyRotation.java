@@ -16,6 +16,7 @@ public final class AnomalyRotation {
 
     private static final long ROTATION_SEED_SALT = 0x414E4F4D414C594CL;
     private static final long SECONDARY_CURRENCY_SALT = 0x4341434845435552L;
+    private static final long FEATURED_SOVEREIGN_SALT = 0x534F564552454947L;
     private static final List<Currencies> SECONDARY_REWARD_CURRENCIES = List.of(
             Currencies.LEGEND_FRAGMENTS,
             Currencies.SYNTHETIC_SHARD,
@@ -95,5 +96,18 @@ public final class AnomalyRotation {
         }
         Random random = new Random(getRotationStart().getEpochSecond() ^ ROTATION_SEED_SALT);
         return legendarySets.get(random.nextInt(legendarySets.size()));
+    }
+
+    public static NewItemsSetBonus getFeaturedSovereignSet() {
+        List<NewItemsSetBonus> sovereignSets = NewItemsSetBonus.BY_TIER.get(NewItemTier.SOVEREIGN)
+                .stream()
+                .filter(setBonus -> setBonus.getSlots() != null && !setBonus.getSlots().isEmpty())
+                .sorted(Comparator.comparingInt(NewItemsSetBonus::ordinal))
+                .toList();
+        if (sovereignSets.isEmpty()) {
+            throw new IllegalStateException("No Sovereign NewItem sets are configured");
+        }
+        Random random = new Random(getRotationStart().getEpochSecond() ^ FEATURED_SOVEREIGN_SALT);
+        return sovereignSets.get(random.nextInt(sovereignSets.size()));
     }
 }

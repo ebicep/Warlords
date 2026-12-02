@@ -189,6 +189,33 @@ public enum Anomalies {
                     .add(0.02, Mob.ZOMBIE_VANGUARD)
                     .add(0.02, Mob.SKELETAL_ENTROPY)
                     .add(0.01, Mob.VOID_ZOMBIE)
+    ),
+    FORSAKEN_LABYRINTH(
+            "Forsaken Labyrinth",
+            List.of(
+                    Component.text("Enter a long forgotten catacomb trapped in a maze"),
+                    Component.text("on the hunt to uncover the cryptic keys."),
+                    Component.text("Offer every key at the altar within 6 minutes to"),
+                    Component.text("awaken a mysterious threat. Stay close to your allies.")
+            ),
+            List.of(
+                    new AnomalyRewardPool("Labyrinth Cache I", 600, 0, 1, 0.10),
+                    new AnomalyRewardPool("Labyrinth Cache II", 800, 1, 1, 0.15),
+                    new AnomalyRewardPool("Labyrinth Cache III", 1_200, 2, 2, 0.20)
+            ),
+            new AnomalyMobSet()
+                    //basic
+                    .add(0.4, Mob.ZOMBIE_VANGUARD)
+                    //elite
+                    .add(0.15, Mob.SKELETAL_WARLOCK)
+                    //envoy
+                    .add(0.015, Mob.OVERGROWN_ZOMBIE)
+                    //void
+                    .add(0.01, Mob.VOID_ZOMBIE)
+                    // champion
+                    .add(0.01, Mob.LANTERN_DREDGER)
+                    .add(0.01, Mob.SPLICER)
+                    .add(0.01, Mob.WEAVER)
     );
 
     public static final Anomalies[] VALUES = values();
@@ -212,6 +239,7 @@ public enum Anomalies {
             case BRIDGE_OF_DUNESTAR -> GameMap.PLAINS_OF_DUNESTAR;
             case WHAT_ONCE_WAS -> GameMap.WHAT_ONCE_WAS;
             case ENDLESS_PARADOX -> GameMap.ENDLESS_PARADOX;
+            case FORSAKEN_LABYRINTH -> GameMap.FORSAKEN_LABYRINTH;
         };
     }
 
@@ -226,6 +254,11 @@ public enum Anomalies {
                 case 0 -> "Charge half of the timeline fragments";
                 case 1 -> "Charge all timeline fragments at the altar";
                 default -> "Defeat Chronarch";
+            };
+            case FORSAKEN_LABYRINTH -> switch (cacheIndex) {
+                case 0 -> "Offer half of the cryptic keys";
+                case 1 -> "Offer every cryptic key at the altar";
+                default -> "Defeat Ghoulcaller";
             };
         };
     }

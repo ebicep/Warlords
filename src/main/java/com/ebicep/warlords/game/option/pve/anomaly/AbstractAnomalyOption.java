@@ -72,6 +72,7 @@ public abstract class AbstractAnomalyOption implements PveOption {
     protected AnomalyRewards rewards;
     protected Anomalies currentAnomaly;
     protected NewItemsSetBonus featuredLegendarySet;
+    protected NewItemsSetBonus featuredSovereignSet;
     protected long rotationStart;
     protected boolean completed;
     private int objectivesCompleted;
@@ -93,6 +94,7 @@ public abstract class AbstractAnomalyOption implements PveOption {
         }
         this.rotationStart = AnomalyRotation.getRotationStart().getEpochSecond();
         this.featuredLegendarySet = AnomalyRotation.getGuaranteedLegendarySet();
+        this.featuredSovereignSet = AnomalyRotation.getFeaturedSovereignSet();
         this.rewards = new AnomalyRewards(this);
 
         game.registerEvents(getBaseListener());
@@ -266,7 +268,7 @@ public abstract class AbstractAnomalyOption implements PveOption {
                     continue;
                 }
                 AnomalyRewardCache cache = currentAnomaly.getRewardPools().get(i)
-                        .createCache(featuredLegendarySet, rotationStart);
+                        .createCache(featuredLegendarySet, featuredSovereignSet, rotationStart);
                 databasePlayer.getPveStats().getGameEventRewards().add(cache);
                 cachesGranted++;
             }

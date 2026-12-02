@@ -34,10 +34,10 @@ public final class AnomalyRewardPool {
         this.newItemChance = newItemChance;
     }
 
-    public AnomalyRewardCache createCache(NewItemsSetBonus featuredLegendarySet, long rotationStart) {
+    public AnomalyRewardCache createCache(NewItemsSetBonus featuredLegendarySet, NewItemsSetBonus featuredSovereignSet, long rotationStart) {
         LinkedHashMap<Spendable, Long> cacheCurrencies = new LinkedHashMap<>();
         currencyRewards(rotationStart).forEach(cacheCurrencies::put);
-        return new AnomalyRewardCache(cacheCurrencies, name, rotationStart, rollNewItem(featuredLegendarySet));
+        return new AnomalyRewardCache(cacheCurrencies, name, rotationStart, rollNewItem(featuredLegendarySet, featuredSovereignSet));
     }
 
     private Map<Currencies, Long> currencyRewards(long rotationStartEpochSecond) {
@@ -50,13 +50,16 @@ public final class AnomalyRewardPool {
     }
 
     @Nullable
-    private NewItem rollNewItem(NewItemsSetBonus featuredLegendarySet) {
+    private NewItem rollNewItem(NewItemsSetBonus featuredLegendarySet, NewItemsSetBonus featuredSovereignSet) {
         if (ThreadLocalRandom.current().nextDouble() >= newItemChance) {
             return null;
         }
         NewItemTier tier = rollItemTier();
         if (tier == NewItemTier.LEGENDARY) {
             return new NewItem(featuredLegendarySet);
+        }
+        if (tier == NewItemTier.SOVEREIGN) {
+            return new NewItem(featuredSovereignSet);
         }
         return NewItemsUtils.generateRandomItem(tier);
     }

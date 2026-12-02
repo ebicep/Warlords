@@ -101,6 +101,8 @@ public final class MobDiscovery {
         put(Mob.VOID_JAILER, "It seals a player in a Void Prison. Allies must damage the Jailer to break it. The trapped player deals reduced damage and is punished for leaving the circle.");
         put(Mob.SOULBINDER, "It is immune to damage while its Bound Archers are alive. Killing the archers exposes it for a short time before it summons a new set.");
         put(Mob.DEVOURING_IDOL, "It does not move. Nearby ability casts charge its Energy. At 100% Energy, it pulses heavy damage to players and shields nearby allied mobs.");
+        put(Mob.SPLICER, "It drains 5% of nearby players' shields each second. Drained players receive 50% less shield from all sources for 3 seconds. It cannot be knocked back and is immune to debuffs.");
+        put(Mob.WEAVER, "It threads itself to its two closest allies, letting their attacks pierce your damage reduction. It cannot be knocked back.");
         put(Mob.ENAVURITE, "It is leashed to Enavuris, and its melee attacks heal the boss. It is immune to Crippling Strike.");
         put(Mob.VANISHING_ENAVURITE, "It stays invisible and moves faster until it takes damage. Critical hits force Enavuris to target that player. It cannot be stunned.");
 

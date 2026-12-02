@@ -27,6 +27,7 @@ import java.util.UUID;
 public class AnomalyMenu {
 
     private static final int[] REWARD_POOL_POSITIONS = {2, 4, 6};
+    private static final int FEATURED_LEGENDARY_X = 5;
 
     public static void openAnomalyMenu(Player player) {
         AnomalyCacheStreakLeaderboard.load(longestStreaks -> {
@@ -40,6 +41,7 @@ public class AnomalyMenu {
         Menu menu = new Menu("Anomaly", 9 * 6);
         Anomalies currentAnomaly = AnomalyRotation.getCurrentAnomaly();
         NewItemsSetBonus featuredSet = AnomalyRotation.getGuaranteedLegendarySet();
+        NewItemsSetBonus featuredSovereignSet = AnomalyRotation.getFeaturedSovereignSet();
         String timeTill = DateUtil.getTimeTill(AnomalyRotation.getNextRotation(), false, true, true, true);
 
         menu.setItem(
@@ -51,7 +53,7 @@ public class AnomalyMenu {
                         .lore(
                                 Component.text("The active map, reward pools, second", NamedTextColor.GRAY),
                                 Component.text("cache currency, and featured Legendary", NamedTextColor.GRAY),
-                                Component.text("set rotate hourly.", NamedTextColor.GRAY)
+                                Component.text("and Sovereign sets rotate hourly.", NamedTextColor.GRAY)
                         )
                         .get(),
                 Menu.ACTION_DO_NOTHING
@@ -109,11 +111,32 @@ public class AnomalyMenu {
         featuredSetLore.add(Component.text("will come from this featured set.", NamedTextColor.GRAY));
 
         menu.setItem(
-                4,
+                FEATURED_LEGENDARY_X,
                 5,
                 new ItemBuilder(Material.GOLDEN_CHESTPLATE)
                         .name(Component.text("Featured Legendary Set", NamedTextColor.GOLD))
                         .lore(featuredSetLore)
+                        .glow()
+                        .get(),
+                Menu.ACTION_DO_NOTHING
+        );
+
+        List<Component> featuredSovereignLore = new ArrayList<>();
+        featuredSovereignLore.add(Component.empty());
+        featuredSovereignLore.add(Component.text(featuredSovereignSet.getName(), featuredSovereignSet.getTier().getTextColor()));
+        featuredSovereignLore.add(Component.empty());
+        featuredSovereignLore.addAll(featuredSovereignSet.getDescriptionLore());
+        featuredSovereignLore.add(Component.empty());
+        featuredSovereignLore.add(Component.text("If a cache's item roll lands on", NamedTextColor.GRAY));
+        featuredSovereignLore.add(Component.text("the 2.5% Sovereign outcome, its item", NamedTextColor.GRAY));
+        featuredSovereignLore.add(Component.text("will come from this featured set.", NamedTextColor.GRAY));
+
+        menu.setItem(
+                FEATURED_LEGENDARY_X - 2,
+                5,
+                new ItemBuilder(Material.DIAMOND_CHESTPLATE)
+                        .name(Component.text("Featured Sovereign Set", featuredSovereignSet.getTier().getTextColor()))
+                        .lore(featuredSovereignLore)
                         .glow()
                         .get(),
                 Menu.ACTION_DO_NOTHING

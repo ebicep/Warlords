@@ -653,6 +653,23 @@ public enum Mob {
             new ItemStack(Material.RESPAWN_ANCHOR)
     )
     ),
+    SPLICER(EntityType.ZOMBIE, Splicer.class, Splicer::new, Splicer::new, new Utils.SimpleEntityEquipment(
+            SkullUtils.getSkullFrom(SkullID.STEAM_GOLEM_GOLDEN),
+            Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 40, 200, 220),
+            Utils.applyColorTo(Material.LEATHER_LEGGINGS, 30, 150, 170),
+            Utils.applyColorTo(Material.LEATHER_BOOTS, 20, 100, 120),
+            new ItemStack(Material.LIGHTNING_ROD)
+    )
+    ),
+    WEAVER(EntityType.SKELETON, Weaver.class, Weaver::new, Weaver::new, new Utils.SimpleEntityEquipment(
+            SkullUtils.getSkullFrom(SkullID.WHITE_SPIDER),
+            Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 230, 230, 230),
+            Utils.applyColorTo(Material.LEATHER_LEGGINGS, 200, 200, 200),
+            Utils.applyColorTo(Material.LEATHER_BOOTS, 170, 170, 170),
+            new ItemStack(Material.COBWEB),
+            new ItemStack(Material.STRING)
+    )
+    ),
 
     // Boss
     BOLTARO(EntityType.ZOMBIE, Boltaro.class, Boltaro::new, Boltaro::new, new Utils.SimpleEntityEquipment(
@@ -1432,6 +1449,8 @@ public enum Mob {
             VOID_JAILER,
             SOULBINDER,
             DEVOURING_IDOL,
+            SPLICER,
+            WEAVER,
             ENAVURITE,
             VANISHING_ENAVURITE
     };

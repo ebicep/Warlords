@@ -69,6 +69,7 @@ public abstract class GameMap {
     public static final GameMap PLAINS_OF_DUNESTAR = new PlainsOfDunestar();
     public static final GameMap WHAT_ONCE_WAS = new WhatOnceWas();
     public static final GameMap ENDLESS_PARADOX = new EndlessParadox();
+    public static final GameMap FORSAKEN_LABYRINTH = new ForsakenLabyrinth();
     public static final GameMap DARK_DESCENT = new DarkDescentMap();
     public static final GameMap CHRISTMAS_ADVENT = new ChristmasAdvent();
 
@@ -125,6 +126,7 @@ public abstract class GameMap {
             WARSONG,
             TD_TEST,
             ENDLESS_PARADOX,
+            FORSAKEN_LABYRINTH,
             WHAT_ONCE_WAS,
             PLAINS_OF_DUNESTAR,
             OPEX_ANOMALY,
