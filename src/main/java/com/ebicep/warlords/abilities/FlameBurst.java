@@ -32,6 +32,8 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
     private FloatModifiable splash = new FloatModifiable(5.125f);
     private double acceleration = 1.0275;
     private double projectileWidth = 0.24D;
+    private float critChancePerBlock = 1f;
+    private float maxBonusCritChance = 100f;
 
     public FlameBurst() {
         super(AbstractAbilityBuilder.create("flameBurst").pvp());
@@ -47,6 +49,8 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
         this.splash = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("splash"), float.class));
         this.acceleration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("acceleration"), float.class);
         this.projectileWidth = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("projectileWidth"), float.class);
+        this.critChancePerBlock = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critChancePerBlock"), float.class);
+        this.maxBonusCritChance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxBonusCritChance"), float.class);
     }
 
     @Override
@@ -138,7 +142,7 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
                     .source(shooter)
                     .min(damageValues.flameBurstDamage.getMinValue() * damageBoost)
                     .max(damageValues.flameBurstDamage.getMaxValue() * damageBoost)
-                    .critChance(damageValues.flameBurstDamage.getCritChanceValue() + Math.min(100, blocksTravelled))
+                    .critChance(damageValues.flameBurstDamage.getCritChanceValue() + Math.min(maxBonusCritChance, blocksTravelled * critChancePerBlock))
                     .critMultiplier(damageValues.flameBurstDamage.getCritMultiplierValue())
                     .uuid(projectile.getUuid())
             );
@@ -235,7 +239,7 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageValues.flameBurstDamage, 1, 100);
+        return List.of(damageValues.flameBurstDamage, critChancePerBlock, maxBonusCritChance);
     }
 
     @Override

@@ -55,6 +55,8 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
     private int maxHealthDamage = 10;
     private float flatHealing = 50;
     private int healPeriod = 20;
+    private int reviveHealthPercent = 100;
+    private int reviveEnergyPercent = 50;
 
     public UndyingArmy() {
         super(AbstractAbilityBuilder.create("undyingArmy").pvp());
@@ -73,6 +75,8 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
         this.maxHealthDamage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxHealthDamage"), int.class);
         this.flatHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("flatHealing"), float.class);
         this.healPeriod = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healPeriod"), int.class);
+        this.reviveHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("reviveHealthPercent"), int.class);
+        this.reviveEnergyPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("reviveEnergyPercent"), int.class);
     }
 
     @Override
@@ -210,8 +214,8 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
                             );
                             EffectUtils.strikeLightning(warlordsEntity.getLocation(), false);
                             //gives 50% of max energy if player is less than half
-                            if (warlordsEntity.getCurrentEnergy() < warlordsEntity.getMaxEnergy() / 2) {
-                                warlordsEntity.setCurrentEnergy(warlordsEntity.getMaxEnergy() / 2);
+                            if (warlordsEntity.getCurrentEnergy() < warlordsEntity.getMaxEnergy() * (reviveEnergyPercent / 100f)) {
+                                warlordsEntity.setCurrentEnergy(warlordsEntity.getMaxEnergy() * (reviveEnergyPercent / 100f));
                             }
                             if (isPveMasterUpgrade()) {
                                 warlordsEntity.addSpeedModifier(warlordsEntity, "ARMY", 40, 16 * 20);
@@ -368,7 +372,7 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(maxArmyAllies, radius, format(flatHealing), tickDuration, 100, 50, maxHealthDamage);
+        return List.of(maxArmyAllies, radius, format(flatHealing), tickDuration, reviveHealthPercent, reviveEnergyPercent, maxHealthDamage);
     }
 
     @Override

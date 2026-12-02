@@ -54,6 +54,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     private int tickDuration = 200;
     private int crownEnergyReduction = 10;
     private float crownBonusHealing = 35;
+    private int pulseIntervalTicks = 20;
 
     public HammerOfLight() {
         super(AbstractAbilityBuilder.create("hammerOfLight").pvp());
@@ -67,6 +68,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.crownEnergyReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crownEnergyReduction"), int.class);
         this.crownBonusHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crownBonusHealing"), float.class);
+        this.pulseIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("pulseIntervalTicks"), int.class);
     }
 
     @Override
@@ -146,7 +148,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                         }
                     }
 
-                    if (ticksElapsed % 20 != 0) {
+                    if (ticksElapsed % pulseIntervalTicks != 0) {
                         return;
                     }
 
@@ -308,9 +310,9 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     public List<Object> getDescriptionVariables() {
         return List.of(
                 damageValues.hammerDamage,
-                1f,
+                pulseIntervalTicks / 20f,
                 healingValues.hammerHealing,
-                1f,
+                pulseIntervalTicks / 20f,
                 hammerRadius,
                 tickDuration,
                 crownBonusHealing,

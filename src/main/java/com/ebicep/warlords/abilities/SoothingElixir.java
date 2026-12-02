@@ -179,7 +179,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                 healingValues.elixirHealing,
                 damageValues.elixirDamage,
                 healingValues.elixirDOTHealing,
-                1f,
+                (float) leechStacksApplied,
                 puddleTickDuration
         );
     }

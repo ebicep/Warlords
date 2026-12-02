@@ -30,6 +30,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
     private int poolDecay = 60;
     private float damageConvertPercent = 10;
     private float energyConvertPercent = 3.5f;
+    private int flatHealOnProc = 10;
 
     public Repentance() {
         super(AbstractAbilityBuilder.create("repentance").pvp());
@@ -43,6 +44,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
         this.poolDecay = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("poolDecay"), int.class);
         this.damageConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageConvertPercent"), float.class);
         this.energyConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyConvertPercent"), float.class);
+        this.flatHealOnProc = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("flatHealOnProc"), int.class);
     }
 
     @Override
@@ -88,7 +90,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
 
         }.addModifier(Modifier.ON_OUTGOING_DAMAGE, (event, currentDamageValue, isCrit) -> {
                     WarlordsEntity attacker = event.getSource();
-                    int healthToAdd = (int) (pool * (damageConvertPercent / 100f)) + 10;
+                    int healthToAdd = (int) (pool * (damageConvertPercent / 100f)) + flatHealOnProc;
                     attacker.addInstance(InstanceBuilder
                             .healing()
                             .ability(Repentance.this)
@@ -108,7 +110,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(10, damageConvertPercent, tickDuration);
+        return List.of(flatHealOnProc, damageConvertPercent, tickDuration);
     }
 
     @Override

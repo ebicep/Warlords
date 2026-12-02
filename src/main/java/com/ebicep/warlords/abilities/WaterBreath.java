@@ -39,6 +39,8 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
     private int maxAnimationEffects = 4;
     private float hitbox = 10;
     private double velocity = 1.1;
+    private int overhealMaxHealthPercent = 10;
+    private int overhealDurationSeconds = 15;
 
     public WaterBreath() {
         super(AbstractAbilityBuilder.create("waterBreath").pvp());
@@ -55,11 +57,13 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
         this.maxAnimationEffects = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAnimationEffects"), int.class);
         this.hitbox = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitbox"), float.class);
         this.velocity = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("velocity"), float.class);
+        this.overhealMaxHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealMaxHealthPercent"), int.class);
+        this.overhealDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealDurationSeconds"), int.class);
     }
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(healingValues.breathHealing, 10, (float) Overheal.OVERHEAL_DURATION);
+        return List.of(healingValues.breathHealing, overhealMaxHealthPercent, (float) overhealDurationSeconds);
     }
 
     @Override

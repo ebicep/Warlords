@@ -34,6 +34,8 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
     private FloatModifiable directHitMultiplier = new FloatModifiable(15);
     private FloatModifiable directHitDamageMultiplier = new FloatModifiable(15);
     private FloatModifiable splashRadius = new FloatModifiable(4.125f);
+    private int overhealMaxHealthPercent = 10;
+    private int overhealDurationSeconds = 15;
 
     public WaterBolt() {
         super(AbstractAbilityBuilder.create("waterBolt").pvp());
@@ -51,6 +53,8 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
         this.directHitMultiplier = new FloatModifiable(directHitMultiplierConfig);
         this.directHitDamageMultiplier = new FloatModifiable(directHitMultiplierConfig);
         this.splashRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("splashRadius"), float.class));
+        this.overhealMaxHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealMaxHealthPercent"), int.class);
+        this.overhealDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealDurationSeconds"), int.class);
     }
 
     @Override
@@ -195,8 +199,8 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
                 healingValues.boltHealing,
                 directHitMultiplier,
                 maxFullDistance,
-                10,
-                (float) Overheal.OVERHEAL_DURATION
+                overhealMaxHealthPercent,
+                (float) overhealDurationSeconds
         );
     }
 

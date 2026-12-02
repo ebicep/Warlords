@@ -24,6 +24,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
     protected FloatModifiable hitBox;
     protected int strikeDamageBoost;
     protected int tickDuration;
+    protected int damageIntervalTicks = 20;
     private final AbstractConsecrateStats stats = new AbstractConsecrateStats();
 
     public AbstractConsecrate(AbstractAbilityBuilder builder) {
@@ -36,6 +37,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
         this.strikeDamageBoost = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("strikeDamageBoost"), int.class);
         this.hitBox = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitBox"), float.class));
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.damageIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIntervalTicks"), int.class);
     }
 
     @Override
@@ -70,7 +72,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
                     if ((inPve && ticksElapsed % 7 == 0) || (!inPve && ticksElapsed % 5 == 0)) {
                         //circleEffect.playEffects();
                     }
-                    if (ticksElapsed % 20 == 0) {
+                    if (ticksElapsed % damageIntervalTicks == 0) {
                         PlayerFilter.entitiesAroundInGame(wp.getGame(), location, radius, 6, radius)
                                     .aliveEnemiesOf(wp)
                                     .forEach(enemy -> {
@@ -105,7 +107,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(getConsecrateDamage(), 1f, strikeDamageBoost, hitBox.getCalculatedValue(), tickDuration);
+        return List.of(getConsecrateDamage(), damageIntervalTicks / 20f, strikeDamageBoost, hitBox.getCalculatedValue(), tickDuration);
     }
 
     public abstract Value.RangedValueCritable getConsecrateDamage();

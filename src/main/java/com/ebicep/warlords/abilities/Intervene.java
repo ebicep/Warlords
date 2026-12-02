@@ -38,6 +38,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
     private float radius = 10;
     private float breakRadius = 15;
     private int maxTargets = 1;
+    private int damageRedirectPercent = 100;
 
     public Intervene() {
         super(AbstractAbilityBuilder.create("intervene").pvp());
@@ -52,6 +53,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class);
         this.breakRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("breakRadius"), float.class);
         this.maxTargets = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxTargets"), int.class);
+        this.damageRedirectPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageRedirectPercent"), int.class);
     }
 
     @Override
@@ -170,7 +172,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(100, damageReduction, maxDamagePrevented, breakRadius, tickDuration, radius);
+        return List.of(damageRedirectPercent, damageReduction, maxDamagePrevented, breakRadius, tickDuration, radius);
     }
 
     @Override

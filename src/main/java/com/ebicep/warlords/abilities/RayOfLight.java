@@ -50,6 +50,7 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
     private final RayOfLightStats stats = new RayOfLightStats();
     private final HealingValues healingValues = new HealingValues();
     private boolean removeDebuffs = true;
+    private List<Integer> mhexHealingIncreasePercents = List.of(25, 50, 100);
 
     public RayOfLight() {
         super(AbstractAbilityBuilder.create("rayOfLight").pvp());
@@ -174,12 +175,11 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
         if (maxStacks && removeDebuffs) {
             hit.getCooldownManager().removeDebuffCooldowns();
         }
-        float multiplier = switch (hexStacks) {
-            case 0 -> 1f;
-            case 1 -> 1.25f;
-            case 2 -> 1.5f;
-            default -> 2f;
-        };
+        float multiplier = 1f;
+        if (hexStacks > 0) {
+            int index = Math.min(hexStacks, mhexHealingIncreasePercents.size()) - 1;
+            multiplier = 1f + mhexHealingIncreasePercents.get(index) / 100f;
+        }
         getAbilityStats().getStacksRemoved().merge(hexStacks, 1, Integer::sum);
         if (pveMasterUpgrade) {
             hit.getCooldownManager().addCooldown(new RegularCooldown<>(name, "RAY", RayOfLight.class, new RayOfLight(), wp, CooldownTypes.ABILITY, cooldownManager -> {
@@ -205,7 +205,13 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(healingValues.rayHealing, 25, 50, 100, maxDistance);
+        return List.of(
+                healingValues.rayHealing,
+                mhexHealingIncreasePercents.get(0),
+                mhexHealingIncreasePercents.get(1),
+                mhexHealingIncreasePercents.get(2),
+                maxDistance
+        );
     }
 
     @Override
@@ -216,6 +222,11 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+        this.mhexHealingIncreasePercents = ConfigManager.getAbilityConfigListValue(
+                builder.getNamespaces(),
+                builder.getAppendedFieldName("mhexHealingIncreasePercents"),
+                Integer.class
+        );
     }
 
     @Nullable

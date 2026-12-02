@@ -53,6 +53,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     private float damagePercent = 15;
     private float delayedDamageTaken = 90;
     private int debtTickDuration = 120;
+    private int respiteDamageDelayPercent = 100;
 
     public DeathsDebt() {
         super(AbstractAbilityBuilder.create("deathsDebt").pvp());
@@ -288,12 +289,13 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
         this.damagePercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damagePercent"), float.class);
         this.delayedDamageTaken = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("delayedDamageTaken"), float.class);
         this.debtTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("debtTickDuration"), int.class);
+        this.respiteDamageDelayPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("respiteDamageDelayPercent"), int.class);
     }
 
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(
-                100,
+                respiteDamageDelayPercent,
                 tickDuration / 20f,
                 tickDuration / 20f + 2,
                 respiteRadius,

@@ -240,7 +240,8 @@
         }
       },
       "consecrate": {
-        "description": "Consecrate the ground below your feet, declaring it sacred. Enemies standing on it will take {{damage}} damage every {{ticks}} and take {{damage;%}} increased damage from your paladin strikes. Has a radius of {{blocks}}. Lasts {{ticks}}."
+        "description": "Consecrate the ground below your feet, declaring it sacred. Enemies standing on it will take {{damage}} damage every {{ticks}} and take {{damage;%}} increased damage from your paladin strikes. Has a radius of {{blocks}}. Lasts {{ticks}}.",
+        "damageIntervalTicks": 20
       },
       "consecrateAvenger": {
         "name": "Consecrate",
@@ -256,7 +257,8 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "damageIntervalTicks": 20
       },
       "consecrateCrusader": {
         "name": "Consecrate",
@@ -272,7 +274,8 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "damageIntervalTicks": 20
       },
       "consecrateProtector": {
         "name": "Consecrate",
@@ -288,7 +291,8 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "damageIntervalTicks": 20
       },
       "contagiousFacade": {
         "name": "Contagious Facade",
@@ -365,7 +369,8 @@
         "debtRadius": 8,
         "damagePercent": 15,
         "delayedDamageTaken": 90,
-        "debtTickDuration": 120
+        "debtTickDuration": 120,
+        "respiteDamageDelayPercent": 100
       },
       "divineBlessing": {
         "name": "Divine Blessing",
@@ -565,7 +570,9 @@
             "critChance": 25,
             "critMultiplier": 185
           }
-        }
+        },
+        "critChancePerBlock": 1,
+        "maxBonusCritChance": 100
       },
       "flameBreath": {
         "name": "Flame Breath",
@@ -760,7 +767,8 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "pulseIntervalTicks": 20
       },
       "haze": {
         "name": "Haze",
@@ -822,7 +830,10 @@
             "critChance": 25,
             "critMultiplier": 180
           }
-        }
+        },
+        "healIntervalTicks": 10,
+        "overhealMaxHealthPercent": 10,
+        "overhealDurationSeconds": 15
       },
       "healingTotem": {
         "name": "Healing Totem",
@@ -1011,7 +1022,8 @@
         "damageReduction": 50,
         "radius": 10,
         "breakRadius": 15,
-        "maxTargets": 1
+        "maxTargets": 1,
+        "damageRedirectPercent": 100
       },
       "judgementStrike": {
         "name": "Judgement Strike",
@@ -1327,7 +1339,12 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "mhexHealingIncreasePercents": [
+          25,
+          50,
+          100
+        ]
       },
       "recklessCharge": {
         "name": "Reckless Charge",
@@ -1382,7 +1399,8 @@
         "tickDuration": 240,
         "poolDecay": 60,
         "damageConvertPercent": 6,
-        "energyConvertPercent": 3.5
+        "energyConvertPercent": 3.5,
+        "flatHealOnProc": 10
       },
       "righteousStrike": {
         "name": "Righteous Strike",
@@ -1565,7 +1583,9 @@
           "selfHealing": {
             "value": 300
           }
-        }
+        },
+        "kbResDurationSeconds": 1.2,
+        "kbResMaxDurationSeconds": 3.6
       },
       "soulfireBeam": {
         "name": "Soulfire Beam",
@@ -1745,7 +1765,9 @@
             "min": 458,
             "max": 612
           }
-        }
+        },
+        "reviveHealthPercent": 100,
+        "reviveEnergyPercent": 50
       },
       "vindicate": {
         "name": "Vindicate",
@@ -1851,7 +1873,9 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "overhealMaxHealthPercent": 10,
+        "overhealDurationSeconds": 15
       },
       "waterBreath": {
         "name": "Water Breath",
@@ -1869,7 +1893,9 @@
             "critChance": 25,
             "critMultiplier": 175
           }
-        }
+        },
+        "overhealMaxHealthPercent": 10,
+        "overhealDurationSeconds": 15
       },
       "windfuryWeapon": {
         "name": "Windfury Weapon",
@@ -3378,5 +3404,3 @@
     }
   }
 }
-
-

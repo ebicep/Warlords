@@ -44,6 +44,8 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     private int maxAlliesHit = 2;
     private int maxStacks = 1;
     private int kbRes = 10;
+    private float kbResDurationSeconds = 1.2f;
+    private float kbResMaxDurationSeconds = 3.6f;
 
     public Soulbinding() {
         super(AbstractAbilityBuilder.create("soulbindingWeapon").pvp());
@@ -59,6 +61,9 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), int.class);
         this.maxAlliesHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAlliesHit"), int.class);
         this.maxStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxStacks"), int.class);
+        this.kbRes = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("kbRes"), int.class);
+        this.kbResDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("kbResDurationSeconds"), float.class);
+        this.kbResMaxDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("kbResMaxDurationSeconds"), float.class);
     }
 
     @Override
@@ -79,8 +84,8 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
                 maxAlliesHit,
                 tickDuration,
                 kbRes,
-                1.2f,
-                3.6f
+                kbResDurationSeconds,
+                kbResMaxDurationSeconds
         );
     }
 
