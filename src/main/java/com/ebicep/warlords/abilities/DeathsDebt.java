@@ -22,11 +22,13 @@ import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.*;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -289,33 +291,18 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Spirits’ Respite", NamedTextColor.DARK_AQUA)
-                                               .text(": Place down a totem that delays ")
-                                               .percent(100, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" of incoming damage towards yourself " + (inPve ? " and takes aggro of nearby mobs" + "." : ".") + " Transforms into ")
-                                               .text("Death’s Debt ", NamedTextColor.LIGHT_PURPLE)
-                                               .text("after ")
-                                               .append(formatRange(tickDuration / 20f, (tickDuration / 20f + 2), NamedTextColor.GOLD))
-                                               .text(" seconds (increases with higher health), or when you exit its ")
-                                               .blocks(respiteRadius)
-                                               .text(" radius.")
-                                               .emptyLine()
-                                               .text("Death’s Debt", NamedTextColor.LIGHT_PURPLE)
-                                               .text(": Take ")
-                                               .percent(delayedDamageTaken, NamedTextColor.RED)
-                                               .text(" of the damage delayed by ")
-                                               .text("Spirits’ Respite ", NamedTextColor.DARK_AQUA)
-                                               .text("over ")
-                                               .durationTicks(debtTickDuration)
-                                               .text(". The totem will heal nearby allies for ")
-                                               .percent(damagePercent, NamedTextColor.GREEN)
-                                               .text(" of all damage that you take. If you survive, deal ")
-                                               .percent(damagePercent, NamedTextColor.RED)
-                                               .text(" of the damage delayed to nearby enemies in a ")
-                                               .blocks(debtRadius)
-                                               .text(" radius.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                100,
+                tickDuration / 20f,
+                tickDuration / 20f + 2,
+                respiteRadius,
+                delayedDamageTaken,
+                debtTickDuration,
+                damagePercent,
+                damagePercent,
+                debtRadius
+        );
     }
 
     @Override

@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractChain;
+import com.ebicep.warlords.abilities.internal.Damages;
+import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.abilities.internal.icon.RedAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
@@ -23,7 +26,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -125,24 +127,17 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Links your spirit with up to ")
-                                               .text(additionalBounces + 1, NamedTextColor.BLUE)
-                                               .text(" enemy players, dealing ")
-                                               .damage(damageValues.linkDamage)
-                                               .text(" damage to the first target hit. Each additional hit deals ")
-                                               .percent(damageDecreasePerBounce, NamedTextColor.RED)
-                                               .text(" reduced damage. You gain ")
-                                               .percent(speedBuff, NamedTextColor.WHITE)
-                                               .text(" speed for ")
-                                               .durationSeconds(speedDuration)
-                                               .text(", and take ")
-                                               .percent(damageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" reduced damage for ")
-                                               .durationSeconds(damageReductionDuration)
-                                               .text(".")
-                                               .initialRange(radius)
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                additionalBounces + 1,
+                damageValues.linkDamage,
+                damageDecreasePerBounce,
+                speedBuff,
+                speedDuration,
+                damageReduction,
+                damageReductionDuration,
+                radius
+        );
     }
 
     @Override

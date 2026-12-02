@@ -13,11 +13,9 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
 
 import javax.annotation.Nonnull;
@@ -142,34 +140,19 @@ public class Haze extends AbstractAbility implements OrangeAbilityIcon, Damages<
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Cloak yourself for ")
-                .durationTicks(tickDuration)
-                .text(", gaining ")
-                .percent(speedBuff, NamedTextColor.WHITE)
-                .text(" extra speed, reducing incoming damage by ")
-                .percent(incomingDamageReduction, NamedTextColor.RED)
-                .text(", and heal for ")
-                .heal(healingValues.hazeHealing)
-                .text(" health.")
-                .emptyLine()
-                .text("During this period, you will create a haze of smoke around you, dealing ")
-                .damage(damageValues.hazeDamage)
-                .text(" damage per second to all enemies within ")
-                .blocks(hazeRadius)
-                .text(" and slowing them by ")
-                .percent(hazeSlowness, NamedTextColor.WHITE)
-                .text(" for ")
-                .durationTicks(hazeSlowDurationTicks)
-                .text(". Judgement Strike and melee attacks will end the ability.")
-                .emptyLine()
-                .text("When Haze expires, all nearby enemies will be marked as Vulnerable, taking ")
-                .percent(vulnerableDamageBonus, NamedTextColor.RED)
-                .text(" more damage for ")
-                .durationTicks(vulnerableTickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                tickDuration,
+                speedBuff,
+                incomingDamageReduction,
+                healingValues.hazeHealing,
+                damageValues.hazeDamage,
+                hazeRadius,
+                hazeSlowness,
+                hazeSlowDurationTicks,
+                vulnerableDamageBonus,
+                vulnerableTickDuration
+        );
     }
 
     @Override

@@ -13,7 +13,6 @@ import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -96,11 +95,8 @@ public class FlameBreath extends AbstractAbility implements RedAbilityIcon, Dama
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Breathe flames in a cone in front of you, knocking back enemies, dealing ")
-                                               .damage(damageValues.flameBreathDamage)
-                                               .text(" damage to enemies hit. ")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.flameBreathDamage);
     }
 
     @Override

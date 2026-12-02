@@ -10,8 +10,6 @@ import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -76,19 +74,8 @@ public class Clairvoyance extends AbstractAbility implements PurpleAbilityIcon, 
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Heal for ")
-                                               .heal(healingValues.healing)
-                                               .text(" health, gain ")
-                                               .energy(energyRestore)
-                                               .text(" energy, and increase your healing output by ")
-                                               .percent(healingIncreasePercent, NamedTextColor.GREEN)
-                                               .text(" and speed by")
-                                               .percent(speedIncrease, NamedTextColor.WHITE)
-                                               .text(" for ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.healing, energyRestore, healingIncreasePercent, speedIncrease, tickDuration);
     }
 
     @Override

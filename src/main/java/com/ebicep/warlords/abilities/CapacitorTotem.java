@@ -18,7 +18,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -112,16 +111,8 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create(
-                                                       "Place a highly conductive totem on the ground. Casting Chain Lightning or Lightning Rod on the totem will cause it to pulse, dealing ")
-                                               .damage(damageValues.totemDamage)
-                                               .text(" damage to all enemies within ")
-                                               .blocks(radius)
-                                               .text(". Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.totemDamage, radius, tickDuration);
     }
 
     @Override

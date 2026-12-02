@@ -17,11 +17,9 @@ import com.ebicep.warlords.pve.upgrades.mage.pyromancer.FireballBranch;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -212,14 +210,8 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Shoot a fireball that will explode for ")
-                                               .damage(damageValues.fireballDamage)
-                                               .text(" damage. A direct hit will cause the enemy to take an additional ")
-                                               .percent(directHitMultiplier, NamedTextColor.RED)
-                                               .text(" extra damage.")
-                                               .optimalRange(maxFullDistance)
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.fireballDamage, directHitMultiplier, maxFullDistance);
     }
 
     @Override

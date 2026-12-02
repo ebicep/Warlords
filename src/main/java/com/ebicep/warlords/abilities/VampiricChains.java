@@ -16,7 +16,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -178,27 +177,16 @@ public class VampiricChains extends AbstractAbility implements BlueAbilityIcon, 
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Bind yourself to up to ")
-                .text(enemiesAffected, NamedTextColor.BLUE)
-                .text(" enemies near you, dealing ")
-                .percent(maxHealthDamage, NamedTextColor.RED)
-                .text(" of their max health as damage per second for ")
-                .durationTicks(tickDuration)
-                .text(" while the link is active.")
-                .emptyLine()
-                .text("Recast once to heal yourself and all allies within ")
-                .blocks(healRadius)
-                .text(" for all stored drain damage, up to ")
-                .heal(new Value.SetValue(healCap))
-                .text(" per ally. If you do not recast, unclaimed damage heals nearby allies when the link ends.")
-                .emptyLine()
-                .text("The link instantly activates natural regeneration and will break if you are more than ")
-                .blocks(linkBreakRadius)
-                .text(" apart.")
-                .initialRange(castRange)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                enemiesAffected,
+                maxHealthDamage,
+                tickDuration,
+                healRadius,
+                new Value.SetValue(healCap),
+                linkBreakRadius,
+                castRange
+        );
     }
 
     @Override

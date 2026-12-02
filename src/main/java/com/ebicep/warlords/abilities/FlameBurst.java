@@ -14,11 +14,9 @@ import com.ebicep.warlords.util.bukkit.Matrix4d;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
@@ -236,15 +234,8 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Launch a flame burst that will explode for ")
-                                               .damage(damageValues.flameBurstDamage)
-                                               .text(" damage. The Crit Chance increases by ")
-                                               .percent(1, NamedTextColor.RED)
-                                               .text(" for each travelled block. Up to ")
-                                               .percent(100, NamedTextColor.RED)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.flameBurstDamage, 1, 100);
     }
 
     @Override

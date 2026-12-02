@@ -24,7 +24,6 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
@@ -89,13 +88,8 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Send forth an underground earth spike that locks onto a targeted enemy player. When the spike reaches its target it emerges from the ground, dealing ")
-                .damage(damageValues.spikeDamage)
-                .text(" damage to any nearby enemies and launches them up into the air.")
-                .initialRange(radius)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.spikeDamage, radius);
     }
 
     @Override

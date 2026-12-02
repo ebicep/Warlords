@@ -21,7 +21,7 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
     private final DamageValues damageValues = new DamageValues();
 
     public SeismicWaveBerserker() {
-        super(AbstractAbilityBuilder.create("seismicWaveBerserker").pvp());
+        super(AbstractAbilityBuilder.create("seismicWaveBerserker").descriptionFallback("seismicWave").pvp());
     }
 
     @Override

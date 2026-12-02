@@ -25,11 +25,9 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
@@ -307,27 +305,17 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Throw down a Hammer of Light on the ground, dealing ")
-                                               .damage(damageValues.hammerDamage)
-                                               .text(" damage every ")
-                                               .durationSeconds(1)
-                                               .text(" to enemies and healing allies for ")
-                                               .heal(healingValues.hammerHealing)
-                                               .text(" every ")
-                                               .durationSeconds(1)
-                                               .text(" within ")
-                                               .blocks(hammerRadius)
-                                               .text(". Your attacks pierces shields and defenses of enemies standing on top of the Hammer of Light. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Recast to turn your hammer into Crown of Light. Removing the damage and piercing BUT increasing the healing by ")
-                                               .percent(crownBonusHealing, NamedTextColor.GREEN)
-                                               .text(" and reducing the energy cost of your Protector's Strike by ")
-                                               .energy(crownEnergyReduction)
-                                               .text(". You cannot put the Hammer of Light back down after you converted it.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.hammerDamage,
+                1f,
+                healingValues.hammerHealing,
+                1f,
+                hammerRadius,
+                tickDuration,
+                crownBonusHealing,
+                crownEnergyReduction
+        );
     }
 
     @Override

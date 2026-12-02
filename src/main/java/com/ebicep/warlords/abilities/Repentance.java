@@ -16,8 +16,6 @@ import com.ebicep.warlords.pve.upgrades.shaman.spiritguard.RepentanceBranch;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import com.google.common.util.concurrent.AtomicDouble;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -109,15 +107,8 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Taking damage empowers your damaging abilities and melee hits, restoring health and energy based on ")
-                                               .percent(10, NamedTextColor.RED)
-                                               .text(" + ")
-                                               .percent(damageConvertPercent, NamedTextColor.RED)
-                                               .text(" of the damage you've recently took. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(10, damageConvertPercent, tickDuration);
     }
 
     @Override

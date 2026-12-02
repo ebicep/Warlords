@@ -17,10 +17,8 @@ import com.ebicep.warlords.pve.upgrades.paladin.avenger.AvengersWrathBranch;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -149,17 +147,8 @@ public class AvengersWrath extends AbstractAbility implements OrangeAbilityIcon,
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Burst with incredible holy power, causing your Avenger's Strikes to hit up to ")
-                                               .text(maxTargets, NamedTextColor.BLUE)
-                                               .text(" additional enemies that are within ")
-                                               .blocks(hitRadius)
-                                               .text(" of your target. Your energy per second is increased by ")
-                                               .energy(energyPerSecond, "")
-                                               .text(" for the duration of the effect. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(maxTargets, hitRadius, energyPerSecond, tickDuration);
     }
 
     @Override

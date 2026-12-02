@@ -35,7 +35,7 @@ import java.util.Objects;
 public class TimeWarpCryomancer extends AbstractTimeWarp {
 
     public TimeWarpCryomancer() {
-        super(AbstractAbilityBuilder.create("timeWarpCryomancer").pvp());
+        super(AbstractAbilityBuilder.create("timeWarpCryomancer").descriptionFallback("timeWarp").pvp());
     }
 
     @Override

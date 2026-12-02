@@ -18,12 +18,10 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -116,23 +114,8 @@ public class VitalityLiquor extends AbstractAbility implements PurpleAbilityIcon
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Discharge a shockwave of special potions around you, healing allies in the range for ")
-                                               .heal(healingValues.liquorHealing)
-                                               .text(" health.")
-                                               .emptyLine()
-                                               .text("Each enemy afflicted with your ")
-                                               .text("LEECH", NamedTextColor.DARK_GREEN)
-                                               .text(" effect within the range will cause the enemy to discharge an additional shockwave of vitality that heals ")
-                                               .text("2", NamedTextColor.BLUE)
-                                               .text(" nearby allies for ")
-                                               .heal(healingValues.waveHealing)
-                                               .text(" health and increase their energy regeneration by ")
-                                               .text(energyPerSecond, NamedTextColor.YELLOW)
-                                               .text(" for ")
-                                               .durationSeconds(duration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.liquorHealing, healingValues.waveHealing, energyPerSecond, (float) duration);
     }
 
     @Override

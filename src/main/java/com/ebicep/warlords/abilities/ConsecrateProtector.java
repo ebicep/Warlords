@@ -31,7 +31,7 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
     private final DamageValues damageValues = new DamageValues();
 
     public ConsecrateProtector() {
-        super(AbstractAbilityBuilder.create("consecrateProtector").pvp());
+        super(AbstractAbilityBuilder.create("consecrateProtector").descriptionFallback("consecrate").pvp());
     }
 
     @Override

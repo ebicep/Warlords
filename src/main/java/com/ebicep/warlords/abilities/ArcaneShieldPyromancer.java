@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ArcaneShieldPyromancer extends AbstractArcaneShield {
 
     public ArcaneShieldPyromancer() {
-        super(AbstractAbilityBuilder.create("arcaneShieldPyromancer").pvp());
+        super(AbstractAbilityBuilder.create("arcaneShieldPyromancer").descriptionFallback("arcaneShield").pvp());
     }
 
     @Override

@@ -22,9 +22,7 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
-import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
@@ -176,21 +174,14 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Throw a short range elixir bottle. The bottle will shatter upon impact, healing nearby allies for ")
-                                               .heal(healingValues.elixirHealing)
-                                               .text(" health and damaging nearby enemies for ")
-                                               .damage(damageValues.elixirDamage)
-                                               .text(" damage and inflicting them with ")
-                                               .text("LEECH", NamedTextColor.DARK_GREEN)
-                                               .text(". The projectile will form a small puddle that heals allies for ")
-                                               .heal(healingValues.elixirDOTHealing)
-                                               .text(" health every ")
-                                               .durationSeconds(1)
-                                               .text(". Lasts ")
-                                               .durationTicks(puddleTickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                healingValues.elixirHealing,
+                damageValues.elixirDamage,
+                healingValues.elixirDOTHealing,
+                1f,
+                puddleTickDuration
+        );
     }
 
     @Override

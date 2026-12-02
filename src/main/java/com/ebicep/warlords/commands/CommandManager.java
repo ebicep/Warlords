@@ -624,6 +624,7 @@ public class CommandManager {
 
     public static void registerCommands() {
         manager.registerCommand(new NPCCommand());
+        manager.registerCommand(new AbilityDescriptionsCommand());
 
         manager.registerCommand(new CompGameCommand());
         manager.registerCommand(new GameDebugCommand());

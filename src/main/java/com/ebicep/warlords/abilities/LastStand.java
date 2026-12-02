@@ -24,7 +24,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -217,19 +216,14 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Enter a defensive stance, reducing all damage you take by ")
-                                               .percent(selfDamageReductionPercent, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" for ")
-                                               .durationTicks(selfTickDuration)
-                                               .text(" and also reduces all damage allies within")
-                                               .blocks(radius)
-                                               .text(" by ")
-                                               .percent(teammateDamageReductionPercent, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" for ")
-                                               .durationTicks(allyTickDuration)
-                                               .text(". You are healed for the amount of damage prevented on allies.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                selfDamageReductionPercent,
+                selfTickDuration,
+                radius,
+                teammateDamageReductionPercent,
+                allyTickDuration
+        );
     }
 
     @Override

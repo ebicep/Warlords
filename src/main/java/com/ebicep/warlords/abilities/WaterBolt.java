@@ -16,10 +16,8 @@ import com.ebicep.warlords.pve.upgrades.mage.aquamancer.WaterBoltBranch;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -191,22 +189,15 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Shoot a bolt of water that will burst for")
-                                               .damage(damageValues.boltDamage)
-                                               .text(" damage and restore")
-                                               .heal(healingValues.boltHealing)
-                                               .text(" health to allies. A direct hit will cause ")
-                                               .percent(directHitMultiplier, NamedTextColor.GREEN)
-                                               .text(" increased damage or healing for the target hit.")
-                                               .optimalRange(maxFullDistance)
-                                               .emptyLine()
-                                               .text("Water Bolt can overheal allies for up to ")
-                                               .percent(10, NamedTextColor.GREEN)
-                                               .text(" of their max health as bonus health for ")
-                                               .durationSeconds(Overheal.OVERHEAL_DURATION)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.boltDamage,
+                healingValues.boltHealing,
+                directHitMultiplier,
+                maxFullDistance,
+                10,
+                (float) Overheal.OVERHEAL_DURATION
+        );
     }
 
     @Override

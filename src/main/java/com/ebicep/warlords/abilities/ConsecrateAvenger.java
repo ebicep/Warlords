@@ -34,7 +34,7 @@ public class ConsecrateAvenger extends AbstractConsecrate implements Damages<Con
     private final DamageValues damageValues = new DamageValues();
 
     public ConsecrateAvenger() {
-        super(AbstractAbilityBuilder.create("consecrateAvenger").pvp());
+        super(AbstractAbilityBuilder.create("consecrateAvenger").descriptionFallback("consecrate").pvp());
     }
 
     @Override

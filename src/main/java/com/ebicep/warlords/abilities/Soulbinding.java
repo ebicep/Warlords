@@ -68,37 +68,20 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Your melee attacks give enemies ")
-                                               .text("BOUND", NamedTextColor.LIGHT_PURPLE)
-                                               .text(" for ")
-                                               .durationTicks(bindDuration)
-                                               .text(". Against ")
-                                               .text("BOUND", NamedTextColor.LIGHT_PURPLE)
-                                               .text(" targets, your next Spirit Link will heal you for ")
-                                               .heal(healingValues.selfHealing)
-                                               .text(" health and ")
-                                               .text(maxAlliesHit, NamedTextColor.BLUE)
-                                               .text(" nearby allies for ")
-                                               .heal(healingValues.allyHealing)
-                                               .text(". Your next Fallen Souls will reduce the cooldown of all abilities by ")
-                                               .durationSeconds(selfCooldownReduction)
-                                               .text(". (")
-                                               .durationSeconds(allyCooldownReduction)
-                                               .text(" for ")
-                                               .text(maxAlliesHit, NamedTextColor.BLUE)
-                                               .text(" nearby allies). Both buffs may be activated for every melee hit. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Successful soulbind procs with Spirit Link will grant you ")
-                                               .percent(kbRes, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" knockback resistance for ")
-                                               .durationSeconds(1.2f)
-                                               .text(" (Max ")
-                                               .durationSeconds(3.6f)
-                                               .text(").")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                bindDuration,
+                healingValues.selfHealing,
+                maxAlliesHit,
+                healingValues.allyHealing,
+                selfCooldownReduction,
+                allyCooldownReduction,
+                maxAlliesHit,
+                tickDuration,
+                kbRes,
+                1.2f,
+                3.6f
+        );
     }
 
     @Override

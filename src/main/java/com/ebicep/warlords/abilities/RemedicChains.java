@@ -20,7 +20,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -185,23 +184,15 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Bind yourself to up to ")
-                .text(alliesAffected, NamedTextColor.BLUE)
-                .text(" allies near you, increasing the damage they deal by ")
-                .damage(damageValues.bonusDamage)
-                .text(" and healing all bound for ")
-                .heal(healingValues.chainHealing)
-                .text(" health per second while the link is active. Lasts ")
-                .durationTicks(tickDuration)
-                .text(".")
-                .emptyLine()
-                .text("The link instantly activates natural regeneration and will break if you are more than ")
-                .blocks(linkBreakRadius)
-                .text(" apart.")
-                .initialRange(castRange)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                alliesAffected,
+                damageValues.bonusDamage,
+                healingValues.chainHealing,
+                tickDuration,
+                linkBreakRadius,
+                castRange
+        );
     }
 
     @Override

@@ -283,29 +283,14 @@ public class VolatileBrew extends AbstractAbility implements OrangeAbilityIcon, 
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Pass a powerful brew to an ally that detonates after ")
-                .durationTicks(ticksUntilExplosion)
-                .text(" or when the target dies. The brew has two states, ")
-                .emptyLine()
-                .text("Corrosive Concoction", NamedTextColor.DARK_RED)
-                .text(": Deals ")
-                .damage(damageValues.brewDamage)
-                .text(" damage to nearby enemies. Deals ")
-                .percent(earlyActivationEffectivenessReduction, NamedTextColor.BLUE)
-                .text(" less damage if detonated early.")
-                .text("Restorative Elixir", NamedTextColor.DARK_GREEN)
-                .text(": Restores ")
-                .heal(healingValues.brewHealing)
-                .text(" health and ")
-                .energy(energyRestore)
-                .text(" to nearby allies.")
-                .emptyLine()
-                .text("Recast to toggle between the two states. Sneak to recall the brew to yourself; the brew detonates if you already have it. If an ally sneaks with the brew, it detonates early.")
-                .emptyLine()
-                .text("If no ally is targeted, receive the brew yourself.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                ticksUntilExplosion,
+                damageValues.brewDamage,
+                earlyActivationEffectivenessReduction,
+                healingValues.brewHealing,
+                energyRestore
+        );
     }
 
     @Override

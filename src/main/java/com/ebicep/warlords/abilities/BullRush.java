@@ -13,9 +13,7 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.util.Vector;
 
@@ -116,20 +114,8 @@ public class BullRush extends AbstractAbility implements PurpleAbilityIcon, HitB
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Heal for ")
-                .heal(healingValues.bullRushHealing)
-                .text(" and gain knockback and stun immunity and ")
-                .percent(speedBoost, NamedTextColor.WHITE)
-                .text(" speed for ")
-                .durationTicks(tickDuration)
-                .text(". Enemies within ")
-                .blocks(radius)
-                .text(" will take ")
-                .damage(damageValues.bullRushDamage)
-                .text(" damage and will be knocked opposite the direction you are travelling.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.bullRushHealing, speedBoost, tickDuration, radius, damageValues.bullRushDamage);
     }
 
     @Override

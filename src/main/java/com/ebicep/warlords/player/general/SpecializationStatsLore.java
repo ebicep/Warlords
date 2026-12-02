@@ -1,6 +1,5 @@
 package com.ebicep.warlords.player.general;
 
-import com.ebicep.warlords.abilities.internal.AbilityDescriptionBuilder;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownFilter;
@@ -8,6 +7,7 @@ import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.custom.ItemAdditiveCooldown;
 import com.ebicep.warlords.player.ingame.motionsystem.MotionModifier;
 import com.ebicep.warlords.pve.newitems.attributes.NewItemCooldown;
+import com.ebicep.warlords.util.chat.DescriptionBuilder;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
@@ -80,7 +80,7 @@ public final class SpecializationStatsLore {
         boolean noDamageResistance = damageResistance == 0;
         lore.add(Component.text("Damage Reduction: ", NamedTextColor.GRAY)
                           .append(Component.text(noDamageResistance ? "None" : NumberFormat.formatOptionalTenths(damageResistance) + "%",
-                                  noDamageResistance ? NamedTextColor.RED : AbilityDescriptionBuilder.COLOR_BROWN
+                                  noDamageResistance ? NamedTextColor.RED : DescriptionBuilder.COLOR_BROWN
                           )));
         boolean noSpeed = speed == 0;
         lore.add(Component.text("Speed: ", NamedTextColor.GRAY)
@@ -114,7 +114,7 @@ public final class SpecializationStatsLore {
         addPercentStat(lore, "Crit Chance", bonuses.critChance(), NamedTextColor.LIGHT_PURPLE);
         addPercentStat(lore, "Crit Multiplier", bonuses.critMultiplier(), NamedTextColor.LIGHT_PURPLE);
         addPercentStat(lore, "Damage to Boss Enemies", bonuses.damageToBosses(), BOSS_DAMAGE_COLOR);
-        addPercentStat(lore, "Knockback Resistance", bonuses.knockbackResistance(), AbilityDescriptionBuilder.COLOR_BROWN);
+        addPercentStat(lore, "Knockback Resistance", bonuses.knockbackResistance(), DescriptionBuilder.COLOR_BROWN);
         if (hasValue(bonuses.healthRegen())) {
             lore.add(labeledStat("Health Regen",
                     NumberFormat.formatOptionalTenths(bonuses.healthRegen()) + "/s",

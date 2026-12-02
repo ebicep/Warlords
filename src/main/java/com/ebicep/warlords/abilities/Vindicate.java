@@ -22,7 +22,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -161,22 +160,14 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("All allies within ")
-                .blocks(radius)
-                .text(" gain the status ")
-                .text("VIND", NamedTextColor.DARK_GREEN)
-                .text(" for ")
-                .durationTicks(vindTickDuration)
-                .text(", granting an immunity to de-buffs and ")
-                .percent(getKnockbackResistance(), AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" knockback resistance. You gain")
-                .percent(vindicateDamageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" damage reduction for ")
-                .durationTicks(damageReductionTickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                radius,
+                vindTickDuration,
+                getKnockbackResistance(),
+                vindicateDamageReduction,
+                damageReductionTickDuration
+        );
     }
 
     @Override

@@ -1,8 +1,11 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
-import com.ebicep.warlords.abilities.internal.icon.BlueAbilityIcon;
 import com.ebicep.warlords.Warlords;
+import com.ebicep.warlords.abilities.internal.AbilityStats;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityStats;
+import com.ebicep.warlords.abilities.internal.AbstractBeaconAbility;
+import com.ebicep.warlords.abilities.internal.icon.BlueAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.effects.circle.CircleEffect;
@@ -12,7 +15,6 @@ import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsNPC;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownFilter;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
-import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.mobs.bosses.bossabilities.ChasingOrbsAbility;
@@ -23,8 +25,6 @@ import com.ebicep.warlords.pve.upgrades.arcanist.luminary.SanctifiedBeaconBranch
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
@@ -66,37 +66,30 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
     }
 
     @Override
-    public Component getBonusDescription() {
-        if (isInPve()) {
-            return AbilityDescriptionBuilder.create("All enemies within a ")
-                    .blocks(radius)
-                    .text(" radius have their damage reduced by ")
-                    .percent(damageReductionPve, NamedTextColor.RED)
-                    .text(". The beacon will emit a wave of energy that grants ")
-                    .text(maxAllies, NamedTextColor.BLUE)
-                    .text(" allies in range ")
-                    .text(stacksGranted, NamedTextColor.BLUE)
-                    .text(" stack" + (stacksGranted != 1 ? "s" : "") + " of ")
-                    .text("MHEX", NamedTextColor.DARK_GREEN)
-                    .text(" every ")
-                    .durationTicks(hexIntervalTicks)
-                    .text(".")
-                    .build();
+    public List<Object> getDescriptionVariables() {
+        String stackSuffix = stacksGranted != 1 ? "s" : "";
+        if (inPve) {
+            return List.of(
+                    tickDuration,
+                    radius.getCalculatedValue(),
+                    damageReductionPve,
+                    maxAllies,
+                    stacksGranted,
+                    stackSuffix,
+                    hexIntervalTicks,
+                    getMaxBeaconsAtATime()
+            );
         }
-        return AbilityDescriptionBuilder.create("All enemies within a ")
-                                        .blocks(radius)
-                                        .text(" radius have their Crit Multiplier reduced by ")
-                                        .percent(critMultiplierReducedBy, NamedTextColor.RED)
-                                        .text(". The beacon will emit a wave of energy that grants ")
-                                        .text(maxAllies, NamedTextColor.BLUE)
-                                        .text(" allies in range ")
-                                        .text(stacksGranted, NamedTextColor.BLUE)
-                                        .text(" stack" + (stacksGranted != 1 ? "s" : "") + " of ")
-                                        .text("MHEX", NamedTextColor.DARK_GREEN)
-                                        .text(" every ")
-                                        .durationTicks(hexIntervalTicks)
-                                        .text(".")
-                                        .build();
+        return List.of(
+                tickDuration,
+                radius.getCalculatedValue(),
+                critMultiplierReducedBy,
+                maxAllies,
+                stacksGranted,
+                stackSuffix,
+                hexIntervalTicks,
+                getMaxBeaconsAtATime()
+        );
     }
 
     @Override

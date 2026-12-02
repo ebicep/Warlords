@@ -30,7 +30,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -219,17 +218,8 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Switch locations with an enemy, blinding them for ")
-                                               .durationTicks(blindnessTicks)
-                                               .text(". Upon swapping, gain ")
-                                               .percent(damageReduction, NamedTextColor.RED)
-                                               .text(" damage reduction for ")
-                                               .durationTicks(damageReductionTickDuration)
-                                               .text(".")
-                                               .maxRange(radius)
-                                               .text(" Soul Switch has low vertical range.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(blindnessTicks, damageReduction, damageReductionTickDuration, radius);
     }
 
     @Override

@@ -16,11 +16,13 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class SuperBrew extends AbstractAbility implements OrangeAbilityIcon, HitBox, Duration, AbilityStats<SuperBrew, SuperBrew.SuperBrewStats> {
@@ -173,30 +175,17 @@ public class SuperBrew extends AbstractAbility implements OrangeAbilityIcon, Hit
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Pass a powerful brew to an ally that lasts")
-                .durationTicks(tickDuration)
-                .text(", granting ")
-                .energy(energyPerSecondIncrease)
-                .text(" per second, ")
-                .energy(maxEnergyIncrease, "")
-                .text(" max energy, ")
-                .percent(meleeDamageIncreasePercent, NamedTextColor.RED)
-                .text(" melee damage, ")
-                .percent(meleeDamageTakenDecreasePercent, NamedTextColor.RED)
-                .text(" melee damage resistance, ")
-                .percent(ultCooldownReductionPercent, NamedTextColor.GOLD)
-                .text(" ultimate cooldown reduction, and heal for ")
-                .text(healthPerSecondIncrease, NamedTextColor.GREEN)
-                .text(" health per second, ")
-                .text(healthPerSecondIncrease + bonusHealthPerSecondIncrease, NamedTextColor.GREEN)
-                .text(" if holding the flag or is an Apothecary.")
-                .emptyLine()
-                .text("If no ally is targeted, receive the brew yourself.")
-                .emptyLine()
-                .text("A player can only have one Super Brew active and ONLY ONE Super Brew can be active at a time from you.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                tickDuration,
+                energyPerSecondIncrease,
+                maxEnergyIncrease,
+                meleeDamageIncreasePercent,
+                meleeDamageTakenDecreasePercent,
+                ultCooldownReductionPercent,
+                healthPerSecondIncrease,
+                healthPerSecondIncrease + bonusHealthPerSecondIncrease
+        );
     }
 
     @Override

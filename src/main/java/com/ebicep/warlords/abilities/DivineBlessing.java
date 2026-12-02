@@ -22,9 +22,7 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -190,28 +188,14 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Imbue yourself with Holy Energy, increasing ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text(" duration by ")
-                .durationTicks(hexTickDurationIncrease)
-                .text(" and causing Ray of Light to not consume ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text(" stacks.")
-                .emptyLine()
-                .text("Allies with max stacks of ")
-                .text("MHEX", NamedTextColor.DARK_GREEN)
-                .text(" receive ")
-                .percent(hexHealingBonus, NamedTextColor.GREEN)
-                .text(" more healing from all sources. After ")
-                .durationTicks(postHealthTickDelay)
-                .text("seconds all allies restore ")
-                .heal(healingValues.divineBlessingPostHeal)
-                .text(" health. Lasts ")
-                .durationTicks(tickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                hexTickDurationIncrease,
+                hexHealingBonus,
+                postHealthTickDelay,
+                healingValues.divineBlessingPostHeal,
+                tickDuration
+        );
     }
 
     @Override

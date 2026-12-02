@@ -19,7 +19,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -130,11 +129,8 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Launch a giant boulder that shatters and deals")
-                                               .damage(damageValues.boulderDamage)
-                                               .text("damage to all enemies near the impact point and knocks them back slightly.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.boulderDamage);
     }
 
     @Override

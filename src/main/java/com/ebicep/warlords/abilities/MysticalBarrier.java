@@ -23,7 +23,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -102,32 +101,17 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Grant the target ally ")
-                .text(stacksGranted, NamedTextColor.BLUE)
-                .text(" stacks of ")
-                .text("FHEX", NamedTextColor.YELLOW)
-                .text(" and the protection of magical spirits that reduce all melee damage taken by")
-                .percent(meleeDamageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(".")
-                .emptyLine()
-                .text("After ")
-                .durationTicks(tickDuration)
-                .text(" the spirits transform into a shield equal to")
-                .text(shieldBase, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" + ")
-                .text(shieldIncrease, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" for each instance of damage taken, up to a maximum of ")
-                .text(shieldMaxHealth, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" health, that lasts ")
-                .durationTicks(reactivateTickDuration)
-                .text(". Players under Mystical Barrier receive ")
-                .text(NumberFormat.formatOptionalHundredths(guardianBeamShieldMultiplier) + "x", AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" more shields from Guardian Beam.")
-                .emptyLine()
-                .text("If you are holding the flag or no ally is targeted, receive the Mystical Barrier yourself.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                stacksGranted,
+                meleeDamageReduction,
+                tickDuration,
+                shieldBase,
+                shieldIncrease,
+                shieldMaxHealth,
+                reactivateTickDuration,
+                NumberFormat.formatOptionalHundredths(guardianBeamShieldMultiplier)
+        );
     }
 
     @Override

@@ -367,25 +367,8 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("You may chain up to ")
-                                               .text(maxArmyAllies, NamedTextColor.BLUE)
-                                               .text(" allies within ")
-                                               .blocks(radius)
-                                               .text(" to heal them for ")
-                                               .text(format(flatHealing), NamedTextColor.GREEN)
-                                               .text(" health every second. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Chained allies that take fatal damage will be revived with ")
-                                               .percent(100, NamedTextColor.GREEN)
-                                               .text(" of their max health and ")
-                                               .percent(50, NamedTextColor.YELLOW)
-                                               .text(" of their max energy. Revived allies take ")
-                                               .percent(maxHealthDamage, NamedTextColor.RED)
-                                               .text(" of their max health as damage every second.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(maxArmyAllies, radius, format(flatHealing), tickDuration, 100, 50, maxHealthDamage);
     }
 
     @Override

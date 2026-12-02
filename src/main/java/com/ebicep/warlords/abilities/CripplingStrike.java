@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractStrike;
+import com.ebicep.warlords.abilities.internal.Damages;
+import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.events.player.ingame.WarlordsDamageHealingFinalEvent;
 import com.ebicep.warlords.player.general.SpecType;
@@ -18,7 +21,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -175,21 +177,14 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Strike the targeted enemy player, causing ")
-                                               .damage(damageValues.strikeDamage)
-                                               .text(" damage and inflicting them with ")
-                                               .text("CRIP", NamedTextColor.DARK_RED)
-                                               .text(" for ")
-                                               .durationSeconds(crippleDuration)
-                                               .text(", reducing their damage by ")
-                                               .percent(cripple, NamedTextColor.RED)
-                                               .text(". Adds ")
-                                               .percent(cripplePerStrike, NamedTextColor.RED)
-                                               .text(" less damage dealt per additional strike (max ")
-                                               .percent(cripple + (cripplePerStrike * 2), NamedTextColor.RED)
-                                               .text(").")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.strikeDamage,
+                (float) crippleDuration,
+                cripple,
+                cripplePerStrike,
+                cripple + (cripplePerStrike * 2)
+        );
     }
 
     @Override

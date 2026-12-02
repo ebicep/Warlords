@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractStrike;
+import com.ebicep.warlords.abilities.internal.Damages;
+import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownFilter;
@@ -14,7 +17,6 @@ import com.ebicep.warlords.pve.upgrades.rogue.vindicator.RighteousStrikeBranch;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import org.bukkit.Location;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -115,19 +117,13 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Strike the targeted enemy for ")
-                                               .damage(damageValues.strikeDamage)
-                                               .text(" damage. Each strike reduces the duration of your struck target's active ability timers by ")
-                                               .durationTicks(abilityReductionInTicks)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("If your struck target is silenced, reduce the cooldown of your Prism Guard by ")
-                                               .durationSeconds(prismGuardCooldownReduction)
-                                               .text(" and reduce their active ability timers by ")
-                                               .durationTicks((abilityReductionInTicks + additionalReductionInTicks))
-                                               .text(" instead.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.strikeDamage,
+                abilityReductionInTicks,
+                prismGuardCooldownReduction,
+                (abilityReductionInTicks + additionalReductionInTicks)
+        );
     }
 
     @Override

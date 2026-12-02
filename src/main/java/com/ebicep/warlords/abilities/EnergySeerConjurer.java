@@ -10,11 +10,11 @@ import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.conjurer.EnergySeerBranchConjurer;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Color;
 import org.bukkit.Particle;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class EnergySeerConjurer extends AbstractEnergySeer<EnergySeerConjurer.EnergySeerConjurerData> implements Heals<EnergySeerConjurer.HealingValues> {
 
@@ -63,8 +63,14 @@ public class EnergySeerConjurer extends AbstractEnergySeer<EnergySeerConjurer.En
     }
 
     @Override
-    public TextComponent getBonus() {
-        return Component.text("Increase your damage by ").append(Component.text(damageIncrease + "%", NamedTextColor.RED));
+    public List<Object> getDescriptionVariables() {
+        if (inPve) {
+            List<Object> variables = new ArrayList<>();
+            variables.add(damageIncrease);
+            variables.addAll(getSharedEnergySeerDescriptionVariables());
+            return variables;
+        }
+        return getSharedEnergySeerDescriptionVariables();
     }
 
     @Override

@@ -1,11 +1,13 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractBeam;
+import com.ebicep.warlords.abilities.internal.Heals;
+import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsNPC;
-import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownFilter;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
@@ -20,14 +22,12 @@ import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.Nullable;
@@ -204,24 +204,8 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Unleash a concentrated beam of holy light, healing ")
-                                               .heal(healingValues.rayHealing)
-                                               .text(" health to all allies hit and cleansing all ")
-                                               .text("de-buffs", NamedTextColor.DARK_RED)
-                                               .text(" from allies with max stacks of ")
-                                               .text("MHEX", NamedTextColor.DARK_GREEN)
-                                               .text(". If the target is affected by ")
-                                               .text("MHEX", NamedTextColor.DARK_GREEN)
-                                               .text(" the healing given is increased by ")
-                                               .percent(25, NamedTextColor.GREEN)
-                                               .text("/")
-                                               .percent(50, NamedTextColor.GREEN)
-                                               .text("/")
-                                               .percent(100, NamedTextColor.GREEN)
-                                               .text(" relative to the number of stacks and all stacks are removed.")
-                                               .maxRange(maxDistance)
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.rayHealing, 25, 50, 100, maxDistance);
     }
 
     @Override

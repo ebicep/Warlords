@@ -18,13 +18,9 @@ import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.PlayerFilterGeneric;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
 import javax.annotation.Nonnull;
@@ -167,21 +163,8 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Consume a powerful concoction, granting yourself an additional ")
-                                               .percent(speedBoost, NamedTextColor.WHITE)
-                                               .text(" movement speed, ")
-                                               .percent(damageResistance, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" damage reduction, and an immunity to de-buffs for ")
-                                               .durationTicks(tickDuration)
-                                               .text(". Enemies within ")
-                                               .blocks(leechRadius)
-                                               .text(" will be inflicted with ")
-                                               .text("LEECH", NamedTextColor.DARK_GREEN)
-                                               .text(" while " + name + " is active.")
-                                               .emptyLine()
-                                               .text("Vitality Concoction has reduced effectiveness when holding a flag.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(speedBoost, damageResistance, tickDuration, leechRadius);
     }
 
     @Override

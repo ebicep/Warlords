@@ -19,12 +19,10 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -112,18 +110,8 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Throw a chain towards an ally, grappling yourself towards them. You and the targeted ally gain ")
-                                               .text("VIND", NamedTextColor.DARK_GREEN)
-                                               .text(" for ")
-                                               .durationSeconds(vindDuration)
-                                               .text(" and heal ")
-                                               .heal(healingValues.heartToHeartHealing)
-                                               .text(" health.")
-                                               .maxRange(radius)
-                                               .emptyLine()
-                                               .text("Heart to Heart has reduced vertical range and travel distance when holding a flag.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of((float) vindDuration, healingValues.heartToHeartHealing, radius);
     }
 
     @Override

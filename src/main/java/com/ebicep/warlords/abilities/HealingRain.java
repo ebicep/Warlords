@@ -26,7 +26,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -270,23 +269,8 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Cast a Healing Rain upon an ally or yourself that will restore ")
-                                               .heal(healingValues.rainHealing)
-                                               .text(" health every ")
-                                               .durationSeconds(0.5f)
-                                               .text(" to allies. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Recast to retarget the Healing Rain.")
-                                               .emptyLine()
-                                               .text("Healing Rain can overheal allies for up to ")
-                                               .percent(10, NamedTextColor.GREEN)
-                                               .text(" of their max health as bonus health for ")
-                                               .durationSeconds(Overheal.OVERHEAL_DURATION)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.rainHealing, 0.5f, tickDuration, 10, (float) Overheal.OVERHEAL_DURATION);
     }
 
     @Override

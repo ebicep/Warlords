@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractHolyRadiance;
+import com.ebicep.warlords.abilities.internal.Heals;
+import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
@@ -18,7 +21,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collections;
@@ -86,21 +88,8 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Radiate with holy energy, healing yourself and all nearby allies for ")
-                .heal(healingValues.radianceHealing)
-                .text(" health.")
-                .emptyLine()
-                .text("You may look at an ally to grant them with ")
-                .text("MARK", NamedTextColor.DARK_GREEN)
-                .text(" for ")
-                .durationSeconds(markDuration)
-                .text(". Marked allies receive ")
-                .percent(markBonusHealing, NamedTextColor.GREEN)
-                .text(" more healing from all sources.")
-                .maxRange(markRadius)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.radianceHealing, (float) markDuration, markBonusHealing, markRadius);
     }
 
     private void emitMarkRadiance(WarlordsEntity giver, WarlordsEntity target) {

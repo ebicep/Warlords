@@ -2,9 +2,6 @@ package com.ebicep.warlords.abilities.internal;
 
 import com.ebicep.warlords.abilities.internal.icon.RedAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
-import com.ebicep.warlords.effects.circle.CircleEffect;
-import com.ebicep.warlords.effects.circle.CircumferenceEffect;
-import com.ebicep.warlords.effects.circle.DoubleLineEffect;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
@@ -14,10 +11,7 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -110,21 +104,8 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Consecrate the ground below your feet, declaring it sacred. Enemies standing on it will take ")
-                .damage(getConsecrateDamage())
-                .text(" damage every ")
-                .durationSeconds(1)
-                .text(" and take ")
-                .percent(strikeDamageBoost, NamedTextColor.RED)
-                .text(" increased damage from your paladin strikes. Has a radius of ")
-                .blocks(hitBox.getCalculatedValue())
-                .text(". Lasts ")
-                .durationTicks(tickDuration)
-                .text(".")
-                .build();
-
+    public List<Object> getDescriptionVariables() {
+        return List.of(getConsecrateDamage(), 1f, strikeDamageBoost, hitBox.getCalculatedValue(), tickDuration);
     }
 
     public abstract Value.RangedValueCritable getConsecrateDamage();

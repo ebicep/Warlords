@@ -11,11 +11,10 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.conjurer.SoulfireBeamBranch;
 import com.ebicep.warlords.util.java.MathUtils;
+import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.java.Pair;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -54,23 +53,20 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
     }
 
     @Override
-    public void updateDescription(Player player) {
-        AbilityDescriptionBuilder builder = AbilityDescriptionBuilder
-                .create("Unleash a concentrated beam of demonic power, dealing ")
-                .damage(damageValues.beamDamage)
-                .text(" damage to all enemies hit. If the target is affected by ")
-                .text("PHEX", NamedTextColor.DARK_RED)
-                .text(" the damage dealt is increased by ");
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.beamDamage, formatPhexDamageBonuses(), maxDistance);
+    }
+
+    private String formatPhexDamageBonuses() {
+        StringBuilder bonuses = new StringBuilder();
         for (int i = 1; i < damageValues.damageMultipliers.size(); i++) {
-            builder.percent((damageValues.damageMultipliers.get(i) - 1) * 100f, NamedTextColor.RED);
-            if (i < damageValues.damageMultipliers.size() - 1) {
-                builder.text("/");
+            if (i > 1) {
+                bonuses.append("/");
             }
+            bonuses.append(NumberFormat.formatOptionalTenths((damageValues.damageMultipliers.get(i) - 1) * 100f))
+                   .append("%");
         }
-        description = builder
-                .text(" relative to the number of stacks and all stacks are removed.")
-                .maxRange(maxDistance)
-                .build();
+        return bonuses.toString();
     }
 
     @Override

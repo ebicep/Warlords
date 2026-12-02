@@ -20,7 +20,6 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -28,7 +27,6 @@ import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.EulerAngle;
@@ -261,18 +259,8 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Shoot a frostbolt that will shatter for ")
-                .damage(damageValues.boltDamage)
-                .text(" damage and slow by ")
-                .percent(slowness, NamedTextColor.WHITE)
-                .text(" for ")
-                .durationSeconds(slowDuration)
-                .text(". A direct hit will cause the enemy to take an additional ")
-                .percent(directHitMultiplier, NamedTextColor.RED)
-                .text(" extra damage.")
-                .optimalRange(maxFullDistance)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.boltDamage, slowness, (float) slowDuration, directHitMultiplier, maxFullDistance);
     }
 
     @Override

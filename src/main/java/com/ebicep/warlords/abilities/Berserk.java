@@ -22,7 +22,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -158,15 +157,8 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("You go into a berserker rage, increasing your damage by ")
-                                               .percent(damageIncrease, NamedTextColor.RED)
-                                               .text(" and movement speed by ")
-                                               .percent(speedBuff, NamedTextColor.WHITE)
-                                               .text(". Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageIncrease, speedBuff, tickDuration);
     }
 
     @Override

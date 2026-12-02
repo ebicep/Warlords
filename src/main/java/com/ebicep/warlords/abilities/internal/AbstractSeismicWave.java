@@ -9,7 +9,6 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import org.bukkit.Location;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -70,12 +69,8 @@ public abstract class AbstractSeismicWave extends AbstractAbility implements Red
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Send a wave of incredible force forward that deals ")
-                .damage(getWaveDamage())
-                .text(" damage to all enemies hit and knocks them back slightly.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(getWaveDamage());
     }
 
     public abstract Value.RangedValueCritable getWaveDamage();
