@@ -41,7 +41,7 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.markRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markRadius"), float.class));
-        this.markDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDuration"), int.class);
+        this.markDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDurationTicks"), int.class);
         this.markBonusHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markBonusHealing"), float.class);
     }
 

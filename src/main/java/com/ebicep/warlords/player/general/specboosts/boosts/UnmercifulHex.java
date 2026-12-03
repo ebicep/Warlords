@@ -14,7 +14,7 @@ public class UnmercifulHex implements SpecBoostManager.SpecBoost<UnmercifulHex> 
 
     @Override
     public void init() {
-        this.mercifulHexDamageIncrease = getValue("mercifulHexDamageIncrease", float.class);
+        this.mercifulHexDamageIncrease = getValue("mercifulHexDamageIncreasePercent", float.class);
     }
 
     @Override

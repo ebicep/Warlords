@@ -566,7 +566,7 @@
         "max_melee_damage": 765.0
       },
       "NARMERS_DEATH_CHARGE": {
-        "name": "Narmer\u0027s Death Charge",
+        "name": "Narmer's Death Charge",
         "max_health": 2000,
         "walk_speed": 0.0,
         "damage_resistance": 0.0,

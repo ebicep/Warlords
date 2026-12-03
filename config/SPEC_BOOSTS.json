@@ -9,7 +9,7 @@
         "difficulty": 1,
         "name": "Meteor",
         "description": "Increase the damage of {{aqua:Fireball}} by {{damage;%}}.",
-        "damageIncrease": 20
+        "damageIncreasePercent": 20
       },
       "flameBreath": {
         "difficulty": 3,
@@ -46,9 +46,9 @@
         "description": "Gain {{energy}} max energy. You will be warped back at {{heal;%}} health upon taking lethal damage. Reduce the duration of {{aqua:Time Warp}} by {{ticks}} but gain {{speed;%}} movement speed and {{damage;%}} damage for the duration. Warping back from lethal damage does not drop the flag.",
         "maxEnergyGain": 70,
         "healthRestorePercent": 30,
-        "ticks": 30,
-        "speedIncrease": 90,
-        "damageIncrease": 10
+        "timeWarpDurationReductionTicks": 30,
+        "speedIncreasePercent": 90,
+        "damageIncreasePercent": 10
       },
       "infernoExplosion": {
         "difficulty": 4,
@@ -69,8 +69,8 @@
         "disabled": true,
         "name": "Portal",
         "description": "Replace {{aqua:Time Warp}} with {{aqua:Portal}}. Increase the crit chance of {{aqua:Fireball}} by {{damage;%}} but reduce the optimal range by {{blocks}}.",
-        "fireballCritChanceIncrease": 10,
-        "fireballRangeDecreaseBlocks": 10
+        "fireballRangeDecreaseBlocks": 10,
+        "fireballCritChanceIncreasePercent": 10
       },
       "arcaneShatter": {
         "difficulty": 4,
@@ -78,9 +78,9 @@
         "description": "Gain {{energy}} energy per melee hit and {{heal}} max health. When {{aqua:Arcane Shield}} breaks, deal {{damage;%}} more damage and stun enemies within {{blocks}} for {{ticks}}.",
         "energyPerMelee": 6,
         "healthIncrease": 400,
-        "damageIncrease": 20,
         "range": 4,
-        "stunTicks": 20
+        "stunTicks": 20,
+        "damageIncreasePercent": 20
       },
       "frostMissile": {
         "difficulty": 2,
@@ -179,11 +179,11 @@
         "description": "Increase the speed of {{aqua:Water Bolt}} by {{speed;%}} and remove the optimal range. Increase the hitbox of {{aqua:Water Bolt}} by {{blocks}}. Increase the knockback of {{aqua:Water Breath}}. Increase the number of charges of {{aqua:Healing Rain}} to {{blue}} and guarantee critical hits, but reduce the cooldown by {{ticks;%}}, the duration by {{ticks;%}}, and the radius by {{blocks}}.",
         "waterBoltSpeedIncreasePercent": 100,
         "waterBoltHitboxIncreaseBlocks": 0.25,
-        "waterBreathKnockbackIncrease": 0.15,
         "healingRainMaxCharges": 3,
         "healingRainCooldownReductionPercent": 60,
         "healingRainDurationDecreasePercent": 60,
-        "healingRainRadiusDecreaseBlocks": 4
+        "healingRainRadiusDecreaseBlocks": 4,
+        "waterBreathKnockbackIncreasePercent": 0.15
       },
       "triage": {
         "difficulty": 2,
@@ -235,7 +235,8 @@
       "bloodFrenzy": {
         "difficulty": 5,
         "name": "Blood Frenzy",
-        "description": "Reduce the cooldown of {{aqua:Bloodlust}} by {{ticks}}, the duration by {{ticks}}, and the energy cost by {{energy}}. Reduce its damage converted to healing by {{heal;%}} but it now heals an additional {{heal;%}} based on damage before any reductions. {{aqua:Berserk}} resets the cooldown of {{aqua:Bloodlust}}.",        "bloodLustCooldownReductionTicks": 400,
+        "description": "Reduce the cooldown of {{aqua:Bloodlust}} by {{ticks}}, the duration by {{ticks}}, and the energy cost by {{energy}}. Reduce its damage converted to healing by {{heal;%}} but it now heals an additional {{heal;%}} based on damage before any reductions. {{aqua:Berserk}} resets the cooldown of {{aqua:Bloodlust}}.",
+        "bloodLustCooldownReductionTicks": 400,
         "bloodLustDurationReductionTicks": 120,
         "bloodLustEnergyCostReduction": 20,
         "bloodLustHealingPercent": 12.5,
@@ -397,9 +398,9 @@
         "name": "Vigorous Infusion",
         "description": "Gain {{energy;}} max energy. Increases the speed granted by {{aqua:Light Infusion}} by {{speed;%}} and the duration by {{ticks}}. Reduce the cooldown by {{ticks}}.",
         "maxEnergyIncrease": 50,
-        "infusionSpeedIncrease": 20,
         "infusionDurationIncreaseTicks": 30,
-        "cooldownReductionSeconds": 2.5
+        "cooldownReductionSeconds": 2.5,
+        "infusionSpeedIncreasePercent": 20
       },
       "sovereignSolitude": {
         "difficulty": 4,
@@ -674,7 +675,6 @@
         "difficulty": 4,
         "name": "Righteous Rampage",
         "description": "Replace {{aqua:Heart to Heart}} with {{aqua:Bull Rush}}. Lose {{damageReduction;%}} damage reduction. {{aqua:Vindicate}} can be recasted to perform a huge leap, which upon landing will damage all enemies within {{blocks}} for {{damage}} damage, silence them for {{ticks}}, and deal massive knockback.",
-        "damageReductionDecrease": 5,
         "vindicateLeapRadius": 6,
         "vindicateLeapDamage": {
           "min": 483,
@@ -686,7 +686,8 @@
         "leapMagnitude": 1.5,
         "leapY": 0.7,
         "leapMagnitudeFlag": 0.75,
-        "leapYFlag": 0.35
+        "leapYFlag": 0.35,
+        "damageReductionDecreasePercent": 5
       },
       "swiftJustice": {
         "difficulty": 4,
@@ -775,7 +776,7 @@
         "name": "Withering Plague",
         "description": "Increase the duration of {{dark_red:PHEX}} by {{ticks}}. For the duration of {{aqua:Astral Plague}}, increase the damage dealt to non-Tank enemies with max stacks of {{dark_red:PHEX}} by {{damage;%}}.",
         "poisonousHexTicksIncrease": 60,
-        "damageIncrease": 35
+        "damageIncreasePercent": 35
       },
       "airStrike": {
         "difficulty": 5,
@@ -848,7 +849,7 @@
         "difficulty": 2,
         "name": "Unmerciful Hex",
         "description": "Increase the pierce against enemies of {{aqua:Merciful Hex}} to infinity and the damage by {{damage;%}}, but it no longer grants the second ally {{dark_green:MHEX}} stacks. {{aqua:Ray of Light}} no longer cleanses allies.",
-        "mercifulHexDamageIncrease": 7.5
+        "mercifulHexDamageIncreasePercent": 7.5
       },
       "radiantLight": {
         "difficulty": 1,

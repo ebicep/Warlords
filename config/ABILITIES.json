@@ -94,8 +94,8 @@
         "energyCost": 30,
         "tickDuration": 360,
         "speedBuff": 30,
-        "damageIncrease": 25,
-        "damageTakenIncrease": 0
+        "damageTakenIncrease": 0,
+        "damageIncreasePercent": 25
       },
       "blink": {
         "name": "Blink",
@@ -304,16 +304,15 @@
         "shieldTickDuration": 100,
         "poisonRadius": 8,
         "speedIncrease": 40,
-        "speedIncreaseDuration": 100,
         "stacksGranted": 2,
-        "infectedPlayers": 2
+        "infectedPlayers": 2,
+        "speedIncreaseDurationTicks": 100
       },
       "cripplingStrike": {
         "name": "Crippling Strike",
         "description": "Strike the targeted enemy player, causing {{damage}} damage and inflicting them with {{dark_red:CRIP}} for {{ticks}}, reducing their damage by {{damage;%}}. Adds {{damage;%}} less damage dealt per additional strike (max {{damage;%}}).",
         "cooldown": 0,
         "energyCost": 100,
-        "crippleDuration": 3,
         "cripple": 10,
         "cripplePerStrike": 5,
         "hitBox": 4.8,
@@ -324,7 +323,8 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "crippleDurationTicks": 3
       },
       "crusadersStrike": {
         "name": "Crusader's Strike",
@@ -400,12 +400,12 @@
         "leechSelfAmount": 25,
         "leechAllyAmount": 15,
         "slowness": 25,
-        "slownessDuration": 3,
         "damageValues": {
           "miasmaDamage": {
             "value": 50
           }
-        }
+        },
+        "slownessDurationTicks": 3
       },
       "earthenSpike": {
         "name": "Earthen Spike",
@@ -597,7 +597,6 @@
         "description": "Fling a wave of protective energy forward, hitting {{blue}}{{gray}} and {{blue}}{{gray}}. Enemies take {{damage}} damage. You and allies receive {{blue}} stack{{gray}} of {{yellow:FHEX}}.\n\nEach stack of {{yellow:FHEX}} lasts {{ticks}} and grants {{damageReduction;%}} damage reduction, increased by {{damageReduction;x}} on flag carriers. Stacks up to {{blue}} times.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 0,
         "energyCost": 60,
-        "damageReduction": 2,
         "damageReductionFlagMultiplier": 2,
         "maxEnemiesHit": 1,
         "maxAlliesHit": 2,
@@ -615,14 +614,14 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "damageReductionPercent": 2
       },
       "freezingBreath": {
         "name": "Freezing Breath",
         "description": "Breathe cold air in a cone in front of you, dealing {{damage}} damage to all enemies hit and slowing them by {{speed;%}} for {{ticks}}.",
         "cooldown": 6.5,
         "energyCost": 60,
-        "slowDuration": 4,
         "slowness": 35,
         "hitbox": 10,
         "maxAnimationTime": 12,
@@ -636,7 +635,8 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "slowDurationTicks": 4
       },
       "frostBolt": {
         "name": "Frostbolt",
@@ -646,7 +646,6 @@
         "maxFullDistance": 30,
         "directHitMultiplier": 30,
         "splash": 4,
-        "slowDuration": 2,
         "slowness": 25,
         "directHitAdditionalSlowness": 0,
         "projectileSpeed": 2.25,
@@ -663,7 +662,8 @@
             "min": 409,
             "max": 554
           }
-        }
+        },
+        "slowDurationTicks": 2
       },
       "groundSlam": {
         "description": "Slam the ground, creating a shockwave around you that deals {{damage}} damage and knocks enemies back slightly."
@@ -777,7 +777,6 @@
         "energyCost": 0,
         "tickDuration": 160,
         "speedBuff": 35,
-        "incomingDamageReduction": 20,
         "hazeRadius": 6.5,
         "hazeSlowness": 30,
         "hazeSlowDurationTicks": 20,
@@ -792,7 +791,8 @@
           "hazeHealing": {
             "value": 1000
           }
-        }
+        },
+        "incomingDamageReductionPercent": 20
       },
       "healingLink": {
         "name": "Healing Link",
@@ -845,9 +845,7 @@
         "energyCost": 60,
         "radius": 7,
         "tickDuration": 100,
-        "crippleDuration": 6,
         "healingIncrement": 25,
-        "healingPeriod": 20,
         "healingValues": {
           "totemHealing": {
             "min": 547,
@@ -855,7 +853,9 @@
             "critChance": 25,
             "critMultiplier": 175
           }
-        }
+        },
+        "crippleDurationTicks": 6,
+        "healingPeriodTicks": 20
       },
       "heartToHeart": {
         "name": "Heart to Heart",
@@ -864,7 +864,6 @@
         "energyCost": 20,
         "radius": 15,
         "flagDistance": 7.5,
-        "vindDuration": 3,
         "damageValues": {
           "heartOfHeartsDamage": {
             "min": 1635,
@@ -875,14 +874,14 @@
           "heartToHeartHealing": {
             "value": 600
           }
-        }
+        },
+        "vindDurationTicks": 3
       },
       "holyRadianceAvenger": {
         "name": "Holy Radiance",
         "description": "Radiate with holy energy, healing yourself and all nearby allies for {{heal}} health.\n\nYou may look at an enemy to inflict them with {{dark_red:MARK}} for {{ticks}}, causing them to lose {{energy}} energy per second.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 19.5,
         "energyCost": 20,
-        "markDuration": 8,
         "markRadius": 15,
         "energyDrainPerSecond": 8,
         "radius": 7,
@@ -894,7 +893,8 @@
             "critChance": 15,
             "critMultiplier": 175
           }
-        }
+        },
+        "markDurationTicks": 8
       },
       "holyRadianceCrusader": {
         "name": "Holy Radiance",
@@ -902,7 +902,6 @@
         "cooldown": 19.5,
         "energyCost": 20,
         "markRadius": 15,
-        "markDuration": 8,
         "energyPerSecond": 6,
         "markSpeed": 25,
         "radius": 7,
@@ -914,7 +913,8 @@
             "critChance": 15,
             "critMultiplier": 175
           }
-        }
+        },
+        "markDurationTicks": 8
       },
       "holyRadianceProtector": {
         "name": "Holy Radiance",
@@ -922,7 +922,6 @@
         "cooldown": 10,
         "energyCost": 60,
         "markRadius": 15,
-        "markDuration": 8,
         "markBonusHealing": 10,
         "radius": 7,
         "speed": 1.1,
@@ -937,7 +936,8 @@
             "min": 150,
             "max": 350
           }
-        }
+        },
+        "markDurationTicks": 8
       },
       "iceBarrier": {
         "name": "Ice Barrier",
@@ -950,7 +950,7 @@
         "tickDuration": 140,
         "damageReductionPercent": 50,
         "slownessOnMeleeHit": 20,
-        "slowDuration": 2
+        "slowDurationTicks": 2
       },
       "impalingStrike": {
         "name": "Impaling Strike",
@@ -1032,8 +1032,6 @@
         "energyCost": 70,
         "attacksDone": 0,
         "speedOnCrit": 25,
-        "speedOnCritDuration": 2,
-        "strikeCritInterval": 4,
         "hitBox": 4.8,
         "damageIncrease": 20,
         "damageIncreaseHealthThreshold": 60,
@@ -1050,7 +1048,9 @@
           "strikeHealing": {
             "value": 0
           }
-        }
+        },
+        "speedOnCritDurationTicks": 2,
+        "strikeCritIntervalTicks": 4
       },
       "lastStand": {
         "name": "Last Stand",
@@ -1176,14 +1176,14 @@
         "energyCost": 20,
         "runeTimerIncrease": 0.5,
         "tickDuration": 100,
-        "meleeDamageReduction": 60,
         "radius": 12,
         "shieldBase": 200,
         "shieldIncrease": 40,
         "shieldMaxHealth": 1200,
         "reactivateTickDuration": 100,
         "stacksGranted": 3,
-        "guardianBeamShieldMultiplier": 2
+        "guardianBeamShieldMultiplier": 2,
+        "meleeDamageReductionPercent": 60
       },
       "notAShield": {
         "name": "Not A Shield",
@@ -1242,9 +1242,9 @@
         "energyCost": 0,
         "blockTickDuration": 26,
         "knockbackTickDuration": 50,
-        "damageReduction": 10,
         "damageReductionTickDuration": 60,
-        "knockbackMagnitude": 1.25
+        "knockbackMagnitude": 1.25,
+        "damageReductionPercent": 10
       },
       "placeholderAbility": {
         "description": "Placeholder Ability"
@@ -1529,8 +1529,8 @@
         "cooldown": 57,
         "energyCost": 40,
         "tickDuration": 240,
-        "damageReduction": 45,
-        "healthPercentageHealing": 50
+        "healthPercentageHealing": 50,
+        "damageReductionPercent": 45
       },
       "soothingElixir": {
         "name": "Soothing Elixir",
@@ -1571,7 +1571,6 @@
         "tickDuration": 240,
         "selfCooldownReduction": 1.5,
         "allyCooldownReduction": 0.4,
-        "bindDuration": 60,
         "radius": 8,
         "maxAlliesHit": 2,
         "maxStacks": 1,
@@ -1585,7 +1584,8 @@
           }
         },
         "kbResDurationSeconds": 1.2,
-        "kbResMaxDurationSeconds": 3.6
+        "kbResMaxDurationSeconds": 3.6,
+        "bindDurationTicks": 60
       },
       "soulfireBeam": {
         "name": "Soulfire Beam",
@@ -1622,7 +1622,6 @@
         "minSilenceDurationInTicks": 40,
         "maxSilenceDurationInTicks": 70,
         "speedBuff": 40,
-        "speedDuration": 1.5,
         "damageValues": {
           "shackleDamage": {
             "min": 446,
@@ -1630,7 +1629,8 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "speedDurationSeconds": 1.5
       },
       "soulSwitch": {
         "name": "Soul Switch",
@@ -1667,9 +1667,6 @@
         "cooldown": 8.5,
         "energyCost": 40,
         "speedBuff": 40,
-        "speedDuration": 1.5,
-        "damageReduction": 15,
-        "damageReductionDuration": 4,
         "damageDecreasePerBounce": 20,
         "radius": 20,
         "bounceRange": 10,
@@ -1682,7 +1679,10 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "speedDurationSeconds": 1.5,
+        "damageReductionPercent": 15,
+        "damageReductionDurationSeconds": 4
       },
       "superBrew": {
         "name": "Super Brew",
@@ -1759,7 +1759,6 @@
         "maxHealthDamage": 10,
         "flatHealing": 100,
         "missingHealing": 0,
-        "healPeriod": 20,
         "damageValues": {
           "relentlessArmy": {
             "min": 458,
@@ -1767,7 +1766,8 @@
           }
         },
         "reviveHealthPercent": 100,
-        "reviveEnergyPercent": 50
+        "reviveEnergyPercent": 50,
+        "healPeriodTicks": 20
       },
       "vindicate": {
         "name": "Vindicate",
@@ -1777,8 +1777,8 @@
         "radius": 8,
         "vindTickDuration": 240,
         "damageReductionTickDuration": 160,
-        "vindicateDamageReduction": 30,
-        "knockbackResistance": 35
+        "knockbackResistance": 35,
+        "vindicateDamageReductionPercent": 30
       },
       "vampiricChains": {
         "name": "Vampiric Chains",
