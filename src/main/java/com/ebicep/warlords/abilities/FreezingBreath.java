@@ -38,7 +38,7 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
 
     private final FreezingBreathStats stats = new FreezingBreathStats();
     private final DamageValues damageValues = new DamageValues();
-    private int slowDuration = 4;
+    private float slowDurationSeconds = 4f;
     private int slowness = 40;
     private FloatModifiable hitbox = new FloatModifiable(10);
     private int maxAnimationTime = 12;
@@ -54,7 +54,7 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.slowDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationTicks"), int.class);
+        this.slowDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationSeconds"), float.class);
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
         this.hitbox = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitbox"), float.class));
         this.maxAnimationTime = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAnimationTime"), int.class);
@@ -106,7 +106,7 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
                     .source(wp)
                     .value(damageValues.freezingBreathDamage)
                     .uuid(uuid));
-            breathTarget.addSpeedModifier(wp, "Freezing Breath", -slowness, slowDuration * 20);
+            breathTarget.addSpeedModifier(wp, "Freezing Breath", -slowness, Math.round(slowDurationSeconds * 20));
         }
         if (pveMasterUpgrade) {
             damageReductionOnHit(wp, Math.min(counter, 6));
@@ -250,7 +250,7 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageValues.freezingBreathDamage, slowness, (float) slowDuration);
+        return List.of(damageValues.freezingBreathDamage, slowness, slowDurationSeconds);
     }
 
     @Override

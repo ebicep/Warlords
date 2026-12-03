@@ -43,7 +43,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
     private int maxFullDistance = 30;
     private float directHitMultiplier = 15;
     private FloatModifiable splash = new FloatModifiable(4.125f);
-    private int slowDuration = 2;
+    private float slowDurationSeconds = 2f;
     private int slowness = 30;
     private int directHitAdditionalSlowness = 0;
 
@@ -58,7 +58,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
         this.maxFullDistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxFullDistance"), int.class);
         this.directHitMultiplier = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("directHitMultiplier"), float.class);
         this.splash = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("splash"), float.class));
-        this.slowDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationTicks"), int.class);
+        this.slowDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationSeconds"), float.class);
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
         this.directHitAdditionalSlowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("directHitAdditionalSlowness"), int.class);
     }
@@ -150,7 +150,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
             if (hit.onHorse()) {
                 stats.addNumberOfDismounts();
             }
-            hit.addSpeedModifier(shooter, "Frostbolt", -(slowness + directHitAdditionalSlowness), slowDuration * 20);
+            hit.addSpeedModifier(shooter, "Frostbolt", -(slowness + directHitAdditionalSlowness), Math.round(slowDurationSeconds * 20));
             hit.addInstance(InstanceBuilder.damage()
                     .ability(this)
                     .source(shooter)
@@ -243,7 +243,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
         if (nearEntity.onHorse()) {
             stats.addNumberOfDismounts();
         }
-        nearEntity.addSpeedModifier(shooter, "Frostbolt", -slowness, slowDuration * 20);
+        nearEntity.addSpeedModifier(shooter, "Frostbolt", -slowness, Math.round(slowDurationSeconds * 20));
         nearEntity.addInstance(InstanceBuilder.damage()
                 .ability(this)
                 .source(shooter)
@@ -260,7 +260,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageValues.boltDamage, slowness, (float) slowDuration, directHitMultiplier, maxFullDistance);
+        return List.of(damageValues.boltDamage, slowness, slowDurationSeconds, directHitMultiplier, maxFullDistance);
     }
 
     @Override

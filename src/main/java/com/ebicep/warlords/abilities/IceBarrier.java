@@ -34,7 +34,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
     private int tickDuration = 120;
     private float damageReductionPercent = 50;
     private float slownessOnMeleeHit = 20;
-    private int slowDuration = 2;
+    private float slowDurationSeconds = 2f;
 
     public IceBarrier() {
         super(AbstractAbilityBuilder.create("iceBarrier").pvp());
@@ -46,7 +46,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.damageReductionPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPercent"), float.class);
         this.slownessOnMeleeHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slownessOnMeleeHit"), int.class);
-        this.slowDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationTicks"), int.class);
+        this.slowDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationSeconds"), float.class);
     }
 
     @Override
@@ -129,7 +129,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
         );
         iceBarrierCooldown.addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     if (event.getCause().isEmpty() && !Objects.equals(event.getSource(), event.getWarlordsEntity())) {
-                        event.getSource().addSpeedModifier(event.getWarlordsEntity(), "Ice Barrier", -slownessOnMeleeHit, slowDuration * 20);
+                        event.getSource().addSpeedModifier(event.getWarlordsEntity(), "Ice Barrier", -slownessOnMeleeHit, Math.round(slowDurationSeconds * 20));
                     }
                 }
         );
@@ -149,7 +149,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageReductionPercent, slownessOnMeleeHit, (float) slowDuration, tickDuration);
+        return List.of(damageReductionPercent, slownessOnMeleeHit, slowDurationSeconds, tickDuration);
     }
 
     @Override

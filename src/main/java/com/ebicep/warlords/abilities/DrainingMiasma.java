@@ -38,7 +38,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
     private int leechTickDuration = 5;
     private FloatModifiable radius = new FloatModifiable(8);
     private int slowness = 25;
-    private int slownessDuration = 3;
+    private float slownessDurationSeconds = 3f;
 
     public DrainingMiasma() {
         super(AbstractAbilityBuilder.create("drainingMiasma").pvp());
@@ -52,7 +52,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
         this.leechTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechTickDuration"), int.class);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
-        this.slownessDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slownessDurationTicks"), int.class);
+        this.slownessDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slownessDurationSeconds"), float.class);
     }
 
     @Override
@@ -73,7 +73,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
         for (WarlordsEntity miasmaTarget : PlayerFilter.entitiesAround(wp, radius, radius, radius).isAlive()) {
             stats.targetsHit++;
             if (miasmaTarget.isEnemy(wp)) {
-                miasmaTarget.addSpeedModifier(wp, "Draining Miasma Slow", -slowness, slownessDuration * 20);
+                miasmaTarget.addSpeedModifier(wp, "Draining Miasma Slow", -slowness, Math.round(slownessDurationSeconds * 20));
                 miasmaTarget.getCooldownManager().removeCooldown(DrainingMiasmaData.class, false);
                 miasmaTarget.getCooldownManager().addCooldown(new RegularCooldown<>(
                         name,
@@ -200,7 +200,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                 maxHealthDamage,
                 tickDuration,
                 slowness,
-                (float) slownessDuration,
+                slownessDurationSeconds,
                 radius.getCalculatedValue(),
                 leechTickDuration
         );

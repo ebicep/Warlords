@@ -324,7 +324,7 @@
             "critMultiplier": 175
           }
         },
-        "crippleDurationTicks": 3
+        "crippleDurationSeconds": 3
       },
       "crusadersStrike": {
         "name": "Crusader's Strike",
@@ -405,7 +405,7 @@
             "value": 50
           }
         },
-        "slownessDurationTicks": 3
+        "slownessDurationSeconds": 3
       },
       "earthenSpike": {
         "name": "Earthen Spike",
@@ -636,7 +636,7 @@
             "critMultiplier": 175
           }
         },
-        "slowDurationTicks": 4
+        "slowDurationSeconds": 4
       },
       "frostBolt": {
         "name": "Frostbolt",
@@ -663,7 +663,7 @@
             "max": 554
           }
         },
-        "slowDurationTicks": 2
+        "slowDurationSeconds": 2
       },
       "groundSlam": {
         "description": "Slam the ground, creating a shockwave around you that deals {{damage}} damage and knocks enemies back slightly."
@@ -854,7 +854,7 @@
             "critMultiplier": 175
           }
         },
-        "crippleDurationTicks": 6,
+        "crippleDurationSeconds": 6,
         "healingPeriodTicks": 20
       },
       "heartToHeart": {
@@ -875,7 +875,7 @@
             "value": 600
           }
         },
-        "vindDurationTicks": 3
+        "vindDurationSeconds": 3
       },
       "holyRadianceAvenger": {
         "name": "Holy Radiance",
@@ -894,7 +894,7 @@
             "critMultiplier": 175
           }
         },
-        "markDurationTicks": 8
+        "markDurationSeconds": 8
       },
       "holyRadianceCrusader": {
         "name": "Holy Radiance",
@@ -914,7 +914,7 @@
             "critMultiplier": 175
           }
         },
-        "markDurationTicks": 8
+        "markDurationSeconds": 8
       },
       "holyRadianceProtector": {
         "name": "Holy Radiance",
@@ -937,7 +937,7 @@
             "max": 350
           }
         },
-        "markDurationTicks": 8
+        "markDurationSeconds": 8
       },
       "iceBarrier": {
         "name": "Ice Barrier",
@@ -950,7 +950,7 @@
         "tickDuration": 140,
         "damageReductionPercent": 50,
         "slownessOnMeleeHit": 20,
-        "slowDurationTicks": 2
+        "slowDurationSeconds": 2
       },
       "impalingStrike": {
         "name": "Impaling Strike",
@@ -1049,8 +1049,8 @@
             "value": 0
           }
         },
-        "speedOnCritDurationTicks": 2,
-        "strikeCritIntervalTicks": 4
+        "speedOnCritDurationSeconds": 2,
+        "strikeCritInterval": 4
       },
       "lastStand": {
         "name": "Last Stand",
@@ -2299,7 +2299,7 @@
         "name": "Freezing Breath",
         "cooldown": 9.5,
         "energyCost": 60,
-        "slowDuration": 4,
+        "slowDurationSeconds": 4,
         "slowness": 40,
         "hitbox": 10,
         "maxAnimationTime": 12,
@@ -3131,7 +3131,7 @@
         "name": "Crippling Strike",
         "cooldown": 5,
         "energyCost": 0,
-        "crippleDuration": 3,
+        "crippleDurationSeconds": 3,
         "cripple": 10,
         "cripplePerStrike": 5,
         "hitBox": 4.8,

@@ -26,7 +26,7 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
 
     public static final ItemStack ITEM_STACK = new ItemStack(Material.PITCHER_PLANT);
     private final HealingValues healingValues = new HealingValues();
-    private int markDuration = 8;
+    private float markDurationSeconds = 8f;
     private int markRadius = 15;
     private float energyDrainPerSecond = 8;
 
@@ -37,7 +37,7 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.markDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDurationTicks"), int.class);
+        this.markDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDurationSeconds"), float.class);
         this.markRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markRadius"), int.class);
         this.energyDrainPerSecond = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyDrainPerSecond"), float.class);
     }
@@ -75,7 +75,7 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(healingValues.radianceHealing, (float) markDuration, energyDrainPerSecond, markRadius);
+        return List.of(healingValues.radianceHealing, markDurationSeconds, energyDrainPerSecond, markRadius);
     }
 
     private void mark(WarlordsEntity wp, WarlordsEntity markTarget) {
@@ -96,7 +96,7 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
                 CooldownTypes.HIGH_LEVEL_DEBUFF,
                 cooldownManager -> {
                 },
-                markDuration * 20,
+                Math.round(markDurationSeconds * 20),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 16 == 0) {
                         EffectUtils.playCylinderAnimation(markTarget.getLocation(), 1, 250, 25, 25, 6, 5, .4);
@@ -110,7 +110,7 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
     private void aoeMark(WarlordsEntity giver, WarlordsEntity target) {
         RadianceData radianceData = new RadianceData();
         target.getCooldownManager().removeCooldownByName("Strike Priority");
-        AbstractStrike.giveStrikePriority(giver, target, markDuration * 20);
+        AbstractStrike.giveStrikePriority(giver, target, Math.round(markDurationSeconds * 20));
         target.getCooldownManager().removeCooldown(RadianceData.class, false);
         target.getCooldownManager().addCooldown(new RegularCooldown<>(
                 "Avenger's Mark",
@@ -121,7 +121,7 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
                 CooldownTypes.LOW_LEVEL_DEBUFF,
                 cooldownManager -> {
                 },
-                markDuration * 20,
+                Math.round(markDurationSeconds * 20),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 16 == 0) {
                         EffectUtils.playCylinderAnimation(target.getLocation(), 1, 250, 25, 25, 8, 6, .3);
@@ -161,8 +161,8 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
         this.energyDrainPerSecond = energyDrainPerSecond;
     }
 
-    public void setMarkDuration(int markDuration) {
-        this.markDuration = markDuration;
+    public void setMarkDuration(float markDurationSeconds) {
+        this.markDurationSeconds = markDurationSeconds;
     }
 
     public static class HealingValues implements Value.ValueHolder {
