@@ -183,7 +183,7 @@ public class VampiricChains extends AbstractAbility implements BlueAbilityIcon, 
                 maxHealthDamage,
                 tickDuration,
                 healRadius,
-                new Value.SetValue(healCap),
+                healCap,
                 linkBreakRadius,
                 castRange
         );
