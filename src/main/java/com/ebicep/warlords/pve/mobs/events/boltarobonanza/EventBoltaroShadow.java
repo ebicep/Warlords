@@ -28,7 +28,7 @@ public class EventBoltaroShadow extends AbstractMob implements BossMinionMob {
     public EventBoltaroShadow(Location spawnLocation, int split) {
         this(spawnLocation,
                 "Shadow Boltaro",
-                6000,
+                7000,
                 0.42f,
                 10,
                 200,
@@ -83,10 +83,10 @@ public class EventBoltaroShadow extends AbstractMob implements BossMinionMob {
     @Override
     public void onSpawn(PveOption option) {
         super.onSpawn(option);
-        // by 5% per split
-        float newHealth = (float) (warlordsNPC.getMaxHealth() * (1 + split * .05));
-        // by 1% per split
-        float damageMultiplier = 1 + (split * .01f);
+        // by 10% per split
+        float newHealth = (float) (warlordsNPC.getMaxHealth() * (1 + split * .1));
+        // by 2% per split
+        float damageMultiplier = 1 + (split * .02f);
         warlordsNPC.setMaxHealthAndHeal(newHealth);
         warlordsNPC.setMinMeleeDamage((int) (warlordsNPC.getMinMeleeDamage() * damageMultiplier));
         warlordsNPC.setMaxMeleeDamage((int) (warlordsNPC.getMaxMeleeDamage() * damageMultiplier));
