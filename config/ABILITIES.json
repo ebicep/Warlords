@@ -1828,7 +1828,7 @@
       },
       "volatileBrew": {
         "name": "Volatile Brew",
-        "description": "Pass a powerful brew to an ally that detonates after {{ticks}} or when the target dies. The brew has two states, \n\n{{dark_red:Corrosive Concoction}}: Deals {{damage}} damage to nearby enemies. Deals {{blue;%}} less damage if detonated early.{{dark_green:Restorative Elixir}}: Restores {{heal}} health and {{energy}} energy to nearby allies.\n\nRecast to toggle between the two states. Sneak to recall the brew to yourself; the brew detonates if you already have it. If an ally sneaks with the brew, it detonates early.\n\nIf no ally is targeted, receive the brew yourself.",
+        "description": "Pass a powerful brew to an ally that detonates after {{ticks}} or when the target dies. The brew has two states, \n\n{{dark_red:Corrosive Concoction}}: Deals {{damage}} damage to nearby enemies. Deals {{blue;%}} less damage if detonated early.\n{{dark_green:Restorative Elixir}}: Restores {{heal}} health and {{energy}} energy to nearby allies.\n\nRecast to toggle between the two states. Sneak to recall the brew to yourself; the brew detonates if you already have it. If an ally sneaks with the brew, it detonates early.\n\nIf no ally is targeted, receive the brew yourself.",
         "cooldown": 54,
         "energyCost": 40,
         "ticksUntilExplosion": 240,
