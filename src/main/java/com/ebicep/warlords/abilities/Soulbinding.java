@@ -48,7 +48,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     private float kbResMaxDurationSeconds = 3.6f;
 
     public Soulbinding() {
-        super(AbstractAbilityBuilder.create("soulbindingWeapon").pvp());
+        super(AbstractAbilityBuilder.create("soulbinding").pvp());
     }
 
     @Override

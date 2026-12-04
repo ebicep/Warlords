@@ -1563,7 +1563,7 @@
           }
         }
       },
-      "soulbindingWeapon": {
+      "soulbinding": {
         "name": "Soulbinding Weapon",
         "description": "Your melee attacks give enemies {{light_purple:BOUND}} for {{ticks}}. Against {{light_purple:BOUND}} targets, your next {{aqua:Spirit Link}} will heal you for {{heal}} health and {{blue}} nearby allies for {{heal}}. Your next {{aqua:Fallen Souls}} will reduce the cooldown of all abilities by {{ticks}}. ({{ticks}} for {{blue}} nearby allies). Both buffs may be activated for every melee hit. Lasts {{ticks}}.\n\nSuccessful soulbind procs with {{aqua:Spirit Link}} will grant you {{damageReduction;%}} knockback resistance for {{ticks}} (Max {{ticks}}).",
         "cooldown": 22,
