@@ -58,7 +58,7 @@ public class MountCommand extends BaseCommand {
     @Subcommand("set")
     @CommandCompletion("@players @enabledisable")
     @Description("Sets player mount type")
-    public void set(CommandIssuer issuer, @Flags("other") Player player, @Values("@enabledisable") String option) {
+    public void set(CommandIssuer issuer, @Flags("other") Player player, @Values("enable|disable") String option) {
         if (option.equals("enable")) {
             PLAYER_MOUNT_TYPE.put(player.getUniqueId(), EntityType.HORSE);
             ChatChannels.sendDebugMessage(issuer, Component.text("Set mount type for " + player.getName() + " to HORSE", NamedTextColor.GREEN));

@@ -118,7 +118,7 @@ public class GameTerminateCommand extends BaseCommand {
     @CommandCompletion("@gameids")
     @CommandPermission("warlords.game.end.remote")
     @Description("Terminates all games with matching id")
-    public void terminateGameFromGameId(CommandIssuer issuer, @Values("@gameids") UUID uuid) {
+    public void terminateGameFromGameId(CommandIssuer issuer, UUID uuid) {
         terminateGameMatching(issuer, game -> Objects.equals(game.getGame().getGameId(), uuid), "GAMEID");
     }
 

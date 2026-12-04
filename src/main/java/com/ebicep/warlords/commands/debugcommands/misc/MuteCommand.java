@@ -26,7 +26,7 @@ public class MuteCommand extends BaseCommand {
     @Default
     @CommandCompletion("@players")
     @Description("Mutes a player")
-    public void mute(CommandIssuer issuer, @Values("@players") @Flags("other") Player player) {
+    public void mute(CommandIssuer issuer, @Flags("other") Player player) {
         UUID uuid = player.getUniqueId();
         String name = player.getName();
         if (MUTED_PLAYERS.getOrDefault(uuid, false)) {
@@ -40,7 +40,7 @@ public class MuteCommand extends BaseCommand {
     @CommandAlias("unmute")
     @CommandCompletion("@players")
     @Description("Unmutes a player")
-    public void unmute(CommandIssuer issuer, @Values("@players") @Flags("other") Player player) {
+    public void unmute(CommandIssuer issuer, @Flags("other") Player player) {
         UUID uuid = player.getUniqueId();
         String name = player.getName();
         if (!MUTED_PLAYERS.getOrDefault(uuid, false)) {
