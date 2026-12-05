@@ -15,7 +15,9 @@ public enum HonorificColor {
     DARK_PURPLE("Dark Purple", TextColor.color(150, 0, 170), Material.CRYING_OBSIDIAN, true),
     GOLD("Gold", TextColor.color(255, 170, 0), Material.GOLD_INGOT, true),
     DARK_RED("Dark Red", TextColor.color(125, 35, 35), Material.NETHER_WART_BLOCK, true),
-    BLACK("Black", TextColor.color(25, 25, 25), Material.OBSIDIAN, true)
+    BLACK("Black", TextColor.color(25, 25, 25), Material.OBSIDIAN, true),
+    GRAY("Gray", TextColor.color(170, 170, 170), Material.GRAY_BANNER, true),
+    PINK("Pink", TextColor.color(255, 160, 200), Material.PINK_BANNER, true)
 
     ;
 
