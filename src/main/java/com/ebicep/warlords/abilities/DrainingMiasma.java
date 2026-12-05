@@ -201,7 +201,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                 tickDuration,
                 slowness,
                 slownessDurationSeconds,
-                radius.getCalculatedValue(),
+                radius,
                 leechTickDuration
         );
     }

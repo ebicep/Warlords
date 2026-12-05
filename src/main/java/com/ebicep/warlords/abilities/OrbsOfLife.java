@@ -239,7 +239,7 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
     public List<Object> getDescriptionVariables() {
         return List.of(
                 initialOrbs,
-                orbTickDuration / 20f,
+                orbTickDuration,
                 healingValues.orbHealing,
                 healingValues.orbHealing,
                 healingIncreaseTickDelay,

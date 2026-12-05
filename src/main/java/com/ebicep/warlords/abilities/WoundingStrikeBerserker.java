@@ -75,7 +75,7 @@ public class WoundingStrikeBerserker extends AbstractStrike<WoundingStrikeBerser
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageValues.strikeDamage, woundingTickDuration, wounding.getCalculatedValue());
+        return List.of(damageValues.strikeDamage, woundingTickDuration, wounding);
     }
 
     @Override

@@ -372,7 +372,7 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(maxArmyAllies, radius, format(flatHealing), tickDuration, reviveHealthPercent, reviveEnergyPercent, maxHealthDamage);
+        return List.of(maxArmyAllies, radius, flatHealing, tickDuration, reviveHealthPercent, reviveEnergyPercent, maxHealthDamage);
     }
 
     @Override

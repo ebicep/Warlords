@@ -54,7 +54,7 @@ public class CrystalOfHealing extends AbstractAbility implements PurpleAbilityIc
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of((float) duration, format(maxHeal), (float) lifeSpan);
+        return List.of((float) duration, maxHeal, (float) lifeSpan);
     }
 
     @Override

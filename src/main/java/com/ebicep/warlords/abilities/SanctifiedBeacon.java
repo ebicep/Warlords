@@ -71,7 +71,7 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
         if (inPve) {
             return List.of(
                     tickDuration,
-                    radius.getCalculatedValue(),
+                    radius,
                     damageReductionPve,
                     maxAllies,
                     stacksGranted,
@@ -82,7 +82,7 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
         }
         return List.of(
                 tickDuration,
-                radius.getCalculatedValue(),
+                radius,
                 critMultiplierReducedBy,
                 maxAllies,
                 stacksGranted,
