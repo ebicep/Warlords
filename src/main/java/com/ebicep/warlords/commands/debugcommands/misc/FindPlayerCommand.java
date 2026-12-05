@@ -17,7 +17,7 @@ public class FindPlayerCommand extends BaseCommand {
     @Default
     @CommandCompletion("@gameplayers")
     @Description("Finds a player by name")
-    public void findPlayer(CommandIssuer issuer, @Conditions("requireGame") @Values("@gameplayers") @Flags("other") Player player) {
+    public void findPlayer(CommandIssuer issuer, @Conditions("requireGame") @Flags("other") Player player) {
         Game game = Warlords.getGameManager().getPlayerGame(player.getUniqueId()).get();
         boolean isSpectator = game.spectators().toList().contains(player.getUniqueId());
         ChatChannels.sendDebugMessage(issuer,

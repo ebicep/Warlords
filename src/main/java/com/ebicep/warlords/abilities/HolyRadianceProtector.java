@@ -30,7 +30,7 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
 
     private final HealingValues healingValues = new HealingValues();
     private FloatModifiable markRadius = new FloatModifiable(15);
-    private int markDuration = 8;
+    private float markDurationSeconds = 8f;
     private float markBonusHealing = 10;
 
     public HolyRadianceProtector() {
@@ -41,7 +41,7 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.markRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markRadius"), float.class));
-        this.markDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDuration"), int.class);
+        this.markDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDurationSeconds"), float.class);
         this.markBonusHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markBonusHealing"), float.class);
     }
 
@@ -89,7 +89,7 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(healingValues.radianceHealing, (float) markDuration, markBonusHealing, markRadius);
+        return List.of(healingValues.radianceHealing, markDurationSeconds, markBonusHealing, markRadius);
     }
 
     private void emitMarkRadiance(WarlordsEntity giver, WarlordsEntity target) {
@@ -102,7 +102,7 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
                 CooldownTypes.BUFF,
                 cooldownManager -> {
                 },
-                markDuration * 20,
+                Math.round(markDurationSeconds * 20),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 16 == 0) {
                         EffectUtils.playCylinderAnimation(target.getLocation(), 1, 0, 255, 70, 6, 3, .4);
@@ -143,12 +143,12 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
         this.markBonusHealing = markBonusHealing;
     }
 
-    public int getMarkDuration() {
-        return markDuration;
+    public float getMarkDuration() {
+        return markDurationSeconds;
     }
 
-    public void setMarkDuration(int markDuration) {
-        this.markDuration = markDuration;
+    public void setMarkDuration(float markDurationSeconds) {
+        this.markDurationSeconds = markDurationSeconds;
     }
 
     public static class HealingValues implements Value.ValueHolder {

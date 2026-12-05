@@ -17,7 +17,7 @@ public class VigorousInfusion implements SpecBoostManager.SpecBoost<VigorousInfu
     @Override
     public void init() {
         this.maxEnergyIncrease = getValue("maxEnergyIncrease", int.class);
-        this.infusionSpeedIncrease = getValue("infusionSpeedIncrease", float.class);
+        this.infusionSpeedIncrease = getValue("infusionSpeedIncreasePercent", float.class);
         this.infusionDurationIncreaseTicks = getValue("infusionDurationIncreaseTicks", int.class);
         this.cooldownReductionSeconds = getValue("cooldownReductionSeconds", float.class);
     }

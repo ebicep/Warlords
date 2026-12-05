@@ -21,7 +21,7 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
     private final DamageValues damageValues = new DamageValues();
     private final HealingValues healingValues = new HealingValues();
     private int speedOnCrit = 25;
-    private int speedOnCritDuration = 2;
+    private float speedOnCritDurationSeconds = 2f;
     private int strikeCritInterval = 4;
     private int damageIncrease;
     private int damageIncreaseHealthThreshold;
@@ -35,7 +35,7 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.speedOnCrit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedOnCrit"), int.class);
-        this.speedOnCritDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedOnCritDuration"), int.class);
+        this.speedOnCritDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedOnCritDurationSeconds"), float.class);
         this.strikeCritInterval = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("strikeCritInterval"), int.class);
         this.damageIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncrease"), int.class);
         this.damageIncreaseHealthThreshold = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncreaseHealthThreshold"), int.class);
@@ -73,7 +73,7 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
                 .critMultiplier(damageValues.strikeDamage.getCritMultiplierValue())
         ).ifPresent(finalEvent -> {
             if (finalEvent.isCrit()) {
-                wp.addSpeedModifier(wp, "Judgement Speed", speedOnCrit, speedOnCritDuration * 20);
+                wp.addSpeedModifier(wp, "Judgement Speed", speedOnCrit, Math.round(speedOnCritDurationSeconds * 20));
             }
             if (pveMasterUpgrade2) {
                 attacksDone++;
@@ -140,7 +140,7 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
                 orderCooldownReduction,
                 strikeCritInterval,
                 speedOnCrit,
-                (float) speedOnCritDuration
+                speedOnCritDurationSeconds
         );
     }
 
@@ -165,12 +165,12 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
         this.speedOnCrit = speedOnCrit;
     }
 
-    public int getSpeedOnCritDuration() {
-        return speedOnCritDuration;
+    public float getSpeedOnCritDuration() {
+        return speedOnCritDurationSeconds;
     }
 
-    public void setSpeedOnCritDuration(int speedOnCritDuration) {
-        this.speedOnCritDuration = speedOnCritDuration;
+    public void setSpeedOnCritDuration(float speedOnCritDurationSeconds) {
+        this.speedOnCritDurationSeconds = speedOnCritDurationSeconds;
     }
 
     public int getDamageIncreaseHealthThreshold() {

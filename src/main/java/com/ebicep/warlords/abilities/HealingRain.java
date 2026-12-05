@@ -278,7 +278,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     public List<Object> getDescriptionVariables() {
         return List.of(
                 healingValues.rainHealing,
-                healIntervalTicks / 20f,
+                healIntervalTicks,
                 tickDuration,
                 overhealMaxHealthPercent,
                 (float) overhealDurationSeconds

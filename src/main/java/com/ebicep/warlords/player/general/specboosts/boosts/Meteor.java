@@ -13,7 +13,7 @@ public class Meteor implements SpecBoostManager.SpecBoost<Meteor> {
 
     @Override
     public void init() {
-        this.damageIncrease = getValue("damageIncrease", float.class);
+        this.damageIncrease = getValue("damageIncreasePercent", float.class);
     }
 
     @Override

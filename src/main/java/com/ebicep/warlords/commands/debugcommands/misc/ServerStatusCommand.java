@@ -16,7 +16,7 @@ public class ServerStatusCommand extends BaseCommand {
     @Default
     @CommandCompletion("@enabledisable")
     @Description("Enables/Disables server status")
-    public void serverStatus(CommandIssuer issuer, @Values("@enabledisable") String option) {
+    public void serverStatus(CommandIssuer issuer, @Values("enable|disable") String option) {
         ServerStatusCommand.enabled = option.equals("enable");
         if (ServerStatusCommand.enabled) {
             ChatChannels.sendDebugMessage(issuer, Component.text("Server status is now enabled.", NamedTextColor.GREEN));

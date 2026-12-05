@@ -43,7 +43,7 @@ public class RighteousRampage implements SpecBoostManager.SpecBoost<RighteousRam
 
     @Override
     public void init() {
-        this.damageReductionDecrease = getValue("damageReductionDecrease", float.class);
+        this.damageReductionDecrease = getValue("damageReductionDecreasePercent", float.class);
         this.vindicateLeapRadius = getValue("vindicateLeapRadius", float.class);
         this.vindicateLeapDamage = getValue("vindicateLeapDamage", Value.RangedValue.class);
         this.vindicateSilenceTicks = getValue("vindicateSilenceTicks", int.class);

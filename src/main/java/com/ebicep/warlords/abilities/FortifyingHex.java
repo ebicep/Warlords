@@ -127,7 +127,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
                 hexStacksPerHit != 1 ? "s" : "",
                 tickDuration,
                 damageReduction,
-                format(damageReductionFlagMultiplier),
+                damageReductionFlagMultiplier,
                 maxStacks,
                 maxFullDistance
         );
@@ -297,7 +297,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.damageReduction = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReduction"), float.class));
+        this.damageReduction = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPercent"), float.class));
         this.damageReductionFlagMultiplier = ConfigManager.getAbilityConfigValue(builder.getNamespaces(),
                 builder.getAppendedFieldName("damageReductionFlagMultiplier"),
                 float.class

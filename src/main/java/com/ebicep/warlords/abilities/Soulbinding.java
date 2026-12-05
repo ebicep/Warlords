@@ -48,7 +48,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     private float kbResMaxDurationSeconds = 3.6f;
 
     public Soulbinding() {
-        super(AbstractAbilityBuilder.create("soulbindingWeapon").pvp());
+        super(AbstractAbilityBuilder.create("soulbinding").pvp());
     }
 
     @Override
@@ -57,7 +57,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.selfCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("selfCooldownReduction"), float.class);
         this.allyCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyCooldownReduction"), float.class);
-        this.bindDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("bindDuration"), int.class);
+        this.bindDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("bindDurationTicks"), int.class);
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), int.class);
         this.maxAlliesHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAlliesHit"), int.class);
         this.maxStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxStacks"), int.class);

@@ -83,7 +83,7 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
 
     private final CripplingStrikeStats stats = new CripplingStrikeStats();
     private final DamageValues damageValues = new DamageValues();
-    private int crippleDuration = 3;
+    private float crippleDurationSeconds = 3f;
     private int cripple = 10;
     private int cripplePerStrike = 5;
 
@@ -98,7 +98,7 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.crippleDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crippleDuration"), int.class);
+        this.crippleDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crippleDurationSeconds"), float.class);
         this.cripple = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("cripple"), int.class);
         this.cripplePerStrike = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("cripplePerStrike"), int.class);
     }
@@ -151,14 +151,14 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
                     null,
                     name,
                     newCrippleCounter,
-                    crippleDuration * 20,
+                    Math.round(crippleDurationSeconds * 20),
                     convertToDivisionDecimal(cripple) - newCrippleCounter * convertToPercent(cripplePerStrike)
             );
         } else {
             nearPlayer.sendMessage(Component.text("You are ", NamedTextColor.GRAY)
                                             .append(Component.text("crippled", NamedTextColor.RED))
                                             .append(Component.text(".", NamedTextColor.GRAY)));
-            cripple(wp, nearPlayer, name, crippleDuration * 20, convertToDivisionDecimal(cripple));
+            cripple(wp, nearPlayer, name, Math.round(crippleDurationSeconds * 20), convertToDivisionDecimal(cripple));
         }
     }
 
@@ -180,7 +180,7 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
     public List<Object> getDescriptionVariables() {
         return List.of(
                 damageValues.strikeDamage,
-                (float) crippleDuration,
+                crippleDurationSeconds,
                 cripple,
                 cripplePerStrike,
                 cripple + (cripplePerStrike * 2)

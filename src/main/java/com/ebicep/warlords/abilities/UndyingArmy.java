@@ -74,7 +74,7 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
         this.maxArmyAllies = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxArmyAllies"), int.class);
         this.maxHealthDamage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxHealthDamage"), int.class);
         this.flatHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("flatHealing"), float.class);
-        this.healPeriod = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healPeriod"), int.class);
+        this.healPeriod = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healPeriodTicks"), int.class);
         this.reviveHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("reviveHealthPercent"), int.class);
         this.reviveEnergyPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("reviveEnergyPercent"), int.class);
     }
@@ -372,7 +372,7 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(maxArmyAllies, radius, format(flatHealing), tickDuration, reviveHealthPercent, reviveEnergyPercent, maxHealthDamage);
+        return List.of(maxArmyAllies, radius, flatHealing, tickDuration, reviveHealthPercent, reviveEnergyPercent, maxHealthDamage);
     }
 
     @Override

@@ -42,7 +42,7 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
     private final HealingValues healingValues = new HealingValues();
     private FloatModifiable radius = new FloatModifiable(7);
     private int tickDuration = 100;
-    private int crippleDuration = 6;
+    private float crippleDurationSeconds = 6f;
     private float healingIncrement = 25;
     private int healingPeriod;
 
@@ -223,7 +223,7 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
                                                                           .append(Component.text("!", NamedTextColor.GRAY)));
                             p.getCooldownManager()
                              .addCooldown(new RegularCooldown<>("Totem Crippling", "CRIP", HealingTotemData.class, data, wp, CooldownTypes.LOW_LEVEL_DEBUFF, cooldownManager -> {
-                             }, crippleDuration * 20
+                             }, Math.round(crippleDurationSeconds * 20)
                              ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                                  currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.75f);
                                      }
@@ -239,17 +239,17 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
         super.init(builder);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
-        this.crippleDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crippleDuration"), int.class);
+        this.crippleDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crippleDurationSeconds"), float.class);
         this.healingIncrement = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingIncrement"), float.class);
-        this.healingPeriod = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingPeriod"), int.class);
+        this.healingPeriod = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingPeriodTicks"), int.class);
     }
 
     @Override
     public List<Object> getDescriptionVariables() {
         if (inPve) {
-            return List.of(radius.getCalculatedValue(), healingValues.totemHealing, healingIncrement, tickDuration, (float) crippleDuration);
+            return List.of(radius, healingValues.totemHealing, healingIncrement, tickDuration, crippleDurationSeconds);
         }
-        return List.of(radius.getCalculatedValue(), healingValues.totemHealing, healingIncrement, tickDuration);
+        return List.of(radius, healingValues.totemHealing, healingIncrement, tickDuration);
     }
 
     @Override

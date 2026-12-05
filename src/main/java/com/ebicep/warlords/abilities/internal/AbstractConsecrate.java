@@ -107,7 +107,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(getConsecrateDamage(), damageIntervalTicks / 20f, strikeDamageBoost, hitBox.getCalculatedValue(), tickDuration);
+        return List.of(getConsecrateDamage(), damageIntervalTicks, strikeDamageBoost, hitBox, tickDuration);
     }
 
     public abstract Value.RangedValueCritable getConsecrateDamage();

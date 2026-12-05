@@ -25,7 +25,7 @@ public class DimensionalWarp implements SpecBoostManager.SpecBoost<DimensionalWa
 
     private int maxEnergyGain;
     private float healthRestorePercent;
-    private int ticks;
+    private int timeWarpDurationReductionTicks;
     private float speedIncrease;
     private float damageIncrease;
 
@@ -33,9 +33,9 @@ public class DimensionalWarp implements SpecBoostManager.SpecBoost<DimensionalWa
     public void init() {
         this.maxEnergyGain = getValue("maxEnergyGain", int.class);
         this.healthRestorePercent = getValue("healthRestorePercent", float.class);
-        this.ticks = getValue("ticks", int.class);
-        this.speedIncrease = getValue("speedIncrease", float.class);
-        this.damageIncrease = getValue("damageIncrease", float.class);
+        this.timeWarpDurationReductionTicks = getValue("timeWarpDurationReductionTicks", int.class);
+        this.speedIncrease = getValue("speedIncreasePercent", float.class);
+        this.damageIncrease = getValue("damageIncreasePercent", float.class);
     }
 
     @Override
@@ -48,7 +48,7 @@ public class DimensionalWarp implements SpecBoostManager.SpecBoost<DimensionalWa
         return List.of(
                 maxEnergyGain,
                 healthRestorePercent,
-                ticks,
+                timeWarpDurationReductionTicks,
                 speedIncrease,
                 damageIncrease
         );
@@ -73,7 +73,7 @@ public class DimensionalWarp implements SpecBoostManager.SpecBoost<DimensionalWa
             this.warlordsEntity = warlordsPlayer;
             warlordsPlayer.getEnergy().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", maxEnergyGain);
             warlordsPlayer.getAbilitiesMatching(TimeWarpPyromancer.class).forEach(timeWarp -> {
-                timeWarp.setTickDuration(timeWarp.getTickDuration() - ticks);
+                timeWarp.setTickDuration(timeWarp.getTickDuration() - timeWarpDurationReductionTicks);
             });
         }
 

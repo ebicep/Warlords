@@ -23,7 +23,7 @@ public class Downpour implements SpecBoostManager.SpecBoost<Downpour> {
     public void init() {
         this.waterBoltSpeedIncreasePercent = getValue("waterBoltSpeedIncreasePercent", float.class);
         this.waterBoltHitboxIncreaseBlocks = getValue("waterBoltHitboxIncreaseBlocks", float.class);
-        this.waterBreathKnockbackIncrease = getValue("waterBreathKnockbackIncrease", float.class);
+        this.waterBreathKnockbackIncrease = getValue("waterBreathKnockbackIncreasePercent", float.class);
         this.healingRainMaxCharges = getValue("healingRainMaxCharges", int.class);
         this.healingRainCooldownReductionPercent = getValue("healingRainCooldownReductionPercent", float.class);
         this.healingRainDurationDecreasePercent = getValue("healingRainDurationDecreasePercent", float.class);

@@ -27,7 +27,7 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
 
     private final HealingValues healingValues = new HealingValues();
     private int markRadius = 15;
-    private int markDuration = 8;
+    private float markDurationSeconds = 8f;
     private int energyPerSecond = 6;
     private int markSpeed = 25;
 
@@ -39,7 +39,7 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.markRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markRadius"), int.class);
-        this.markDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDuration"), int.class);
+        this.markDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDurationSeconds"), float.class);
         this.energyPerSecond = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyPerSecond"), int.class);
         this.markSpeed = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markSpeed"), int.class);
     }
@@ -72,7 +72,7 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
                     modifiers.add(ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Unrivalled Radiance", -10));
                 }
             }
-            markTarget.addSpeedModifier(wp, "Crusader Mark Speed", markSpeed, 20 * markDuration);
+            markTarget.addSpeedModifier(wp, "Crusader Mark Speed", markSpeed, Math.round(markDurationSeconds * 20));
             markTarget.getCooldownManager().addCooldown(new RegularCooldown<>(
                     "Crusader's Mark",
                     "CRUS MARK",
@@ -87,7 +87,7 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
                             modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                         }
                     },
-                    markDuration * 20,
+                    Math.round(markDurationSeconds * 20),
                     Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                         if (ticksElapsed % 16 == 0) {
                             EffectUtils.playCylinderAnimation(markTarget.getLocation(), 1, 255, 170, 0, 6, 3, .4);
@@ -110,7 +110,7 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(healingValues.radianceHealing, (float) markDuration, energyPerSecond, markSpeed, markRadius);
+        return List.of(healingValues.radianceHealing, markDurationSeconds, energyPerSecond, markSpeed, markRadius);
     }
 
     @Override
@@ -123,12 +123,12 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
         return healingValues;
     }
 
-    public int getMarkDuration() {
-        return markDuration;
+    public float getMarkDuration() {
+        return markDurationSeconds;
     }
 
-    public void setMarkDuration(int markDuration) {
-        this.markDuration = markDuration;
+    public void setMarkDuration(float markDurationSeconds) {
+        this.markDurationSeconds = markDurationSeconds;
     }
 
     public int getEnergyPerSecond() {

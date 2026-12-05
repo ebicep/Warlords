@@ -16,7 +16,7 @@ public class Portal implements SpecBoostManager.SpecBoost<Portal> {
 
     @Override
     public void init() {
-        this.fireballCritChanceIncrease = getValue("fireballCritChanceIncrease", float.class);
+        this.fireballCritChanceIncrease = getValue("fireballCritChanceIncreasePercent", float.class);
         this.fireballRangeDecreaseBlocks = getValue("fireballRangeDecreaseBlocks", int.class);
     }
 
