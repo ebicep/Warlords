@@ -639,7 +639,7 @@
       },
       "EVENT_BOLTARO_SHADOW": {
         "name": "Shadow Boltaro",
-        "max_health": 7000,
+        "max_health": 8000,
         "walk_speed": 0.42,
         "damage_resistance": 10.0,
         "min_melee_damage": 200.0,
