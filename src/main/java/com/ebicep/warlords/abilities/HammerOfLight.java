@@ -310,9 +310,9 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     public List<Object> getDescriptionVariables() {
         return List.of(
                 damageValues.hammerDamage,
-                pulseIntervalTicks / 20f,
+                pulseIntervalTicks,
                 healingValues.hammerHealing,
-                pulseIntervalTicks / 20f,
+                pulseIntervalTicks,
                 hammerRadius,
                 tickDuration,
                 crownBonusHealing,

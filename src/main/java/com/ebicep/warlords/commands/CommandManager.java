@@ -337,8 +337,8 @@ public class CommandManager {
                         .toList()
 
         );
-        commandCompletions.registerAsyncCompletion("enabledisable", command -> Arrays.asList("enable", "disable"));
-        commandCompletions.registerAsyncCompletion("boolean", command -> Arrays.asList("true", "false"));
+        commandCompletions.registerStaticCompletion("enabledisable", "enable|disable");
+        commandCompletions.registerStaticCompletion("boolean", "true|false");
         commandCompletions.registerAsyncCompletion("maps", command ->
                 Arrays.stream(GameMap.VALUES)
                       .map(GameMap::getMapName)
@@ -368,7 +368,7 @@ public class CommandManager {
                                                                                      .map(uuid -> Bukkit.getOfflinePlayer(uuid).getName())
                                                                                      .toList()
         );
-        commandCompletions.registerAsyncCompletion("chatchannels", command -> Arrays.asList("a", "all", "p", "party", "g", "guild"));
+        commandCompletions.registerStaticCompletion("chatchannels", "a|all|p|party|g|guild");
         commandCompletions.registerAsyncCompletion("partymembers", command -> {
                     CommandSender sender = command.getSender();
                     if (sender instanceof Player) {

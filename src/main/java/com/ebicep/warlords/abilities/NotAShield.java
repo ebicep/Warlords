@@ -157,7 +157,7 @@ public class NotAShield extends AbstractPiercingProjectile<NotAShield, NotAShiel
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(
-                format(runeTickIncrease),
+                runeTickIncrease,
                 allyHitDamageReduction,
                 allyHexStacks,
                 allyHexTickDuration,

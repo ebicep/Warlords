@@ -247,9 +247,9 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
     @Override
     public List<Object> getDescriptionVariables() {
         if (inPve) {
-            return List.of(radius.getCalculatedValue(), healingValues.totemHealing, healingIncrement, tickDuration, crippleDurationSeconds);
+            return List.of(radius, healingValues.totemHealing, healingIncrement, tickDuration, crippleDurationSeconds);
         }
-        return List.of(radius.getCalculatedValue(), healingValues.totemHealing, healingIncrement, tickDuration);
+        return List.of(radius, healingValues.totemHealing, healingIncrement, tickDuration);
     }
 
     @Override

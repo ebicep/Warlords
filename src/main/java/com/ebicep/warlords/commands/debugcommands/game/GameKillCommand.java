@@ -83,7 +83,7 @@ public class GameKillCommand extends BaseCommand {
     @CommandCompletion("@gameids")
     @CommandPermission("warlords.game.end.remote")
     @Description("Kill all games with matching id")
-    public void killGameFromGameId(CommandIssuer issuer, @Values("@gameids") UUID uuid) {
+    public void killGameFromGameId(CommandIssuer issuer, UUID uuid) {
         killGameMatching(issuer, game -> Objects.equals(game.getGame().getGameId(), uuid), "GAMEID");
     }
 

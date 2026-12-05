@@ -127,7 +127,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
                 hexStacksPerHit != 1 ? "s" : "",
                 tickDuration,
                 damageReduction,
-                format(damageReductionFlagMultiplier),
+                damageReductionFlagMultiplier,
                 maxStacks,
                 maxFullDistance
         );

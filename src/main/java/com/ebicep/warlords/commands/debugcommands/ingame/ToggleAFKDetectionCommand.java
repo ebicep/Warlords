@@ -14,7 +14,7 @@ public class ToggleAFKDetectionCommand extends BaseCommand {
 
     @Default
     @CommandCompletion("@enabledisable")
-    public void toggleAFKDetection(CommandIssuer issuer, @Values("@enabledisable") String option) {
+    public void toggleAFKDetection(CommandIssuer issuer, @Values("enable|disable") String option) {
         AFKDetectionOption.enabled = option.equals("enable");
         ChatChannels.sendDebugMessage(issuer, Component.text("AFK Detection is now " + option + "d.", (AFKDetectionOption.enabled ? NamedTextColor.GREEN : NamedTextColor.RED)));
     }

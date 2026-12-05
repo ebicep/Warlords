@@ -104,7 +104,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
                     shieldValues.get(0),
                     shieldValues.get(1),
                     shieldValues.get(2),
-                    format(carrierBonusMultiplier),
+                    carrierBonusMultiplier,
                     tickDuration,
                     maxDistance
             );
@@ -113,7 +113,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
                 shieldValues.get(0),
                 shieldValues.get(1),
                 shieldValues.get(2),
-                format(carrierBonusMultiplier),
+                carrierBonusMultiplier,
                 tickDuration,
                 maxDistance
         );
