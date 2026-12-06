@@ -8,8 +8,8 @@ import com.ebicep.warlords.pve.Spendable;
 import com.ebicep.warlords.pve.newitems.NewItem;
 import com.ebicep.warlords.pve.newitems.NewItemsUtils;
 import com.ebicep.warlords.pve.newitems.gems.Gem;
+import com.ebicep.warlords.pve.newitems.gems.GemTier;
 import com.ebicep.warlords.pve.newitems.menu.NewItemEditorMenu;
-import com.ebicep.warlords.pve.newitems.tiers.NewItemTier;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import com.ebicep.warlords.util.bukkit.WordWrap;
 import net.kyori.adventure.text.Component;
@@ -21,7 +21,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -40,20 +39,20 @@ public class NewItemGemMenu {
             int slotIndex = slot;
             int column = FIRST_SLOT_COLUMN + slot;
             if (slot >= item.getUnlockedGemSlots()) {
-                menu.setItem(column, 2, lockedSlotItem(slotIndex), (m, e) -> openUnlockConfirmation(player, databasePlayer, item, slotIndex));
+                menu.setItem(column, 2, lockedSlotItem(item, slotIndex), (m, e) -> openUnlockConfirmation(player, databasePlayer, item, slotIndex));
                 continue;
             }
             Gem socketed = item.getSocketedGem(slotIndex);
             if (socketed == null) {
                 // sockets are stored densely, so a new gem always lands in the first empty one
                 int firstEmpty = item.getSocketedGems().size();
-                menu.setItem(column, 2, emptySlotItem(slotIndex), (m, e) -> GemSelectMenu.open(player, databasePlayer, item, firstEmpty));
+                menu.setItem(column, 2, emptySlotItem(slotIndex), (m, e) -> openGemSelect(player, databasePlayer, item, firstEmpty));
             } else {
                 menu.setItem(column, 2, socketedSlotItem(slotIndex, socketed), (m, e) -> {
                     if (e.getClick().isRightClick()) {
                         unsocket(player, databasePlayer, item, slotIndex, socketed);
                     } else {
-                        GemSelectMenu.open(player, databasePlayer, item, slotIndex);
+                        openGemSelect(player, databasePlayer, item, slotIndex);
                     }
                 });
             }
@@ -72,10 +71,19 @@ public class NewItemGemMenu {
             );
         }
 
-        menu.setItem(4, 3,
+        menu.setItem(3, 3,
+                new ItemBuilder(Material.CHEST)
+                        .name(Component.text("Gemstones", NamedTextColor.GREEN))
+                        .lore(WordWrap.wrap(Component.text("View every gemstone you own.", NamedTextColor.GRAY), 160))
+                        .get(),
+                (m, e) -> GemInventoryMenu.open(player, () -> open(player, item))
+        );
+        menu.setItem(5, 3,
                 new ItemBuilder(Material.ANVIL)
                         .name(Component.text("Merge Gems", NamedTextColor.GREEN))
-                        .lore(WordWrap.wrap(Component.text("Combine duplicate gems into a higher tier gem.", NamedTextColor.GRAY), 160))
+                        .lore(WordWrap.wrap(Component.text("Combine " + GemTier.MERGE_AMOUNT + " identical gems into a higher tier gem.",
+                                NamedTextColor.GRAY
+                        ), 160))
                         .get(),
                 (m, e) -> GemMergeMenu.open(player, () -> open(player, item))
         );
@@ -84,16 +92,20 @@ public class NewItemGemMenu {
         menu.openForPlayer(player);
     }
 
-    private static ItemStack lockedSlotItem(int slot) {
+    private static ItemStack lockedSlotItem(NewItem item, int slot) {
         List<Component> lore = new ArrayList<>(WordWrap.wrap(
                 Component.text("Unlock this socket so it can hold a gem.", NamedTextColor.GRAY), 160
         ));
-        lore.addAll(PvEUtils.getCostLore(NewItemTier.GEM_SLOT_UNLOCK_COST, true));
+        lore.addAll(PvEUtils.getCostLore(item.getTier().getGemSlotUnlockCost(slot), true));
         lore.add(Component.empty());
-        lore.add(Component.textOfChildren(
-                Component.text("CLICK ", NamedTextColor.YELLOW, TextDecoration.BOLD),
-                Component.text("to unlock this socket", NamedTextColor.GRAY)
-        ));
+        if (slot == item.getUnlockedGemSlots()) {
+            lore.add(Component.textOfChildren(
+                    Component.text("CLICK ", NamedTextColor.YELLOW, TextDecoration.BOLD),
+                    Component.text("to unlock this socket", NamedTextColor.GRAY)
+            ));
+        } else {
+            lore.add(Component.text("Unlock previous sockets first", NamedTextColor.RED));
+        }
         return new ItemBuilder(Material.GRAY_DYE)
                 .name(Component.text("Locked Socket " + (slot + 1), NamedTextColor.DARK_GRAY))
                 .lore(lore)
@@ -131,7 +143,7 @@ public class NewItemGemMenu {
             player.sendMessage(Component.text("You must unlock sockets in order!", NamedTextColor.RED));
             return;
         }
-        Map<Spendable, Long> cost = NewItemTier.GEM_SLOT_UNLOCK_COST;
+        Map<Spendable, Long> cost = item.getTier().getGemSlotUnlockCost(slot);
         if (!PvEUtils.hasEnough(player, databasePlayer, cost, "to unlock this socket")) {
             return;
         }
@@ -206,58 +218,20 @@ public class NewItemGemMenu {
     }
 
     /**
-     * Lists every gem the player currently owns so one can be placed into a socket.
+     * Lists every gem the player owns, one slot per gem, so one can be placed into a socket.
      */
-    private static class GemSelectMenu {
-
-        private static void open(Player player, DatabasePlayer databasePlayer, NewItem item, int slot) {
-            Menu menu = new Menu("Select a Gem", 9 * 4);
-
-            Map<Gem, Long> owned = new LinkedHashMap<>();
-            for (Gem gem : Gem.VALUES) {
-                long amount = databasePlayer.getPveStats().getGems(gem);
-                if (amount > 0) {
-                    owned.put(gem, amount);
-                }
-            }
-
-            if (owned.isEmpty()) {
-                menu.setItem(4, 1,
-                        new ItemBuilder(Material.BARRIER)
-                                .name(Component.text("No Gems", NamedTextColor.RED))
-                                .lore(WordWrap.wrap(Component.text("You do not own any gems. Gems are earned from raid reward caches.",
-                                        NamedTextColor.GRAY
-                                ), 160))
-                                .get(),
-                        Menu.ACTION_DO_NOTHING
-                );
-            }
-
-            int index = 0;
-            for (Map.Entry<Gem, Long> entry : owned.entrySet()) {
-                Gem gem = entry.getKey();
-                List<Component> lore = new ArrayList<>();
-                lore.add(gem.getAttributeComponent());
-                lore.add(Component.empty());
-                lore.add(Component.text("Owned: ", NamedTextColor.GRAY)
-                                  .append(Component.text(entry.getValue(), NamedTextColor.YELLOW)));
-                lore.add(Component.empty());
-                lore.add(Component.text("Click to socket this gem", NamedTextColor.YELLOW));
-                menu.setItem(index % 9, index / 9,
-                        new ItemBuilder(gem.getItem())
-                                .name(gem.getColoredName())
-                                .lore(lore)
-                                .amount((int) Math.min(64, entry.getValue()))
-                                .get(),
-                        (m, e) -> NewItemGemMenu.socket(player, databasePlayer, item, slot, gem)
-                );
-                index++;
-            }
-
-            menu.setItem(4, 3, Menu.MENU_BACK, (m, e) -> NewItemGemMenu.open(player, item));
-            menu.openForPlayer(player);
-        }
-
+    private static void openGemSelect(Player player, DatabasePlayer databasePlayer, NewItem item, int slot) {
+        GemInventoryMenu.open(player,
+                "Select a Gemstone",
+                gem -> true,
+                List.of(Component.textOfChildren(
+                        Component.text("CLICK ", NamedTextColor.YELLOW, TextDecoration.BOLD),
+                        Component.text("to socket this gemstone", NamedTextColor.GRAY)
+                )),
+                (gem, m, e) -> socket(player, databasePlayer, item, slot, gem),
+                () -> open(player, item),
+                0
+        );
     }
 
 }

@@ -58,6 +58,7 @@ public enum Gem implements Spendable, NamedEnum {
     public static final LinkedHashMap<Spendable, Long> MERGE_COST = new LinkedHashMap<>() {{
         put(Currencies.SYNTHETIC_SHARD, 2_000L);
         put(Currencies.COIN, 100_000L);
+        put(Currencies.ETHEREUM_CRYSTAL, 50L);
     }};
 
     private static final Map<GemType, Map<GemTier, Gem>> BY_TYPE_AND_TIER = new EnumMap<>(GemType.class);

@@ -10,6 +10,7 @@ import com.ebicep.warlords.commands.DatabasePlayerFuture;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.pve.newitems.gems.Gem;
+import com.ebicep.warlords.pve.newitems.gems.menu.GemInventoryMenu;
 import com.ebicep.warlords.pve.newitems.gems.menu.GemMergeMenu;
 import com.ebicep.warlords.pve.newitems.menu.NewItemCraftMenu;
 import com.ebicep.warlords.pve.newitems.menu.NewItemEquipMenu;
@@ -158,6 +159,11 @@ public class NewItemsCommand extends BaseCommand {
         @Subcommand("merge")
         public void merge(Player player) {
             GemMergeMenu.open(player);
+        }
+
+        @Subcommand("inventory")
+        public void inventory(Player player) {
+            GemInventoryMenu.open(player, null);
         }
 
         /**

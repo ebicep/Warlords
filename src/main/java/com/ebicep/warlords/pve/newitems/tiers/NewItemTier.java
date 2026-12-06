@@ -25,12 +25,14 @@ public enum NewItemTier implements ItemTier, NamedEnum {
 
     public static final NewItemTier[] VALUES = values();
     /**
-     * Paid once per socket, regardless of the item's tier or how many sockets are already unlocked.
+     * Star pieces paid to unlock each socket, indexed by socket. The star piece type depends on the item's tier, see
+     * {@link #getGemSlotUnlockCost(int)}.
      */
-    public static final LinkedHashMap<Spendable, Long> GEM_SLOT_UNLOCK_COST = new LinkedHashMap<>() {{
-        put(Currencies.LEGENDARY_STAR_PIECE, 3L);
-        put(Currencies.LEGEND_FRAGMENTS, 5_000L);
-    }};
+    private static final long[] GEM_SLOT_STAR_PIECES = {3, 5, 7};
+    /**
+     * Synthetic shards paid to unlock each socket, indexed by socket.
+     */
+    private static final long[] GEM_SLOT_SHARDS = {2_000, 4_000, 4_000};
 
     private final ItemTier itemTier;
     private final int maxGemSlots;
@@ -42,6 +44,20 @@ public enum NewItemTier implements ItemTier, NamedEnum {
 
     public int getMaxGemSlots() {
         return maxGemSlots;
+    }
+
+    /**
+     * Ascendant items pay in Ascendant Star Pieces, every other tier in Legendary Star Pieces. Costs rise with each socket.
+     *
+     * @param slot the socket index being unlocked
+     */
+    public LinkedHashMap<Spendable, Long> getGemSlotUnlockCost(int slot) {
+        int index = Math.max(0, Math.min(slot, GEM_SLOT_STAR_PIECES.length - 1));
+        Currencies starPiece = this == ASCENDANT ? Currencies.ASCENDANT_STAR_PIECE : Currencies.LEGENDARY_STAR_PIECE;
+        LinkedHashMap<Spendable, Long> cost = new LinkedHashMap<>();
+        cost.put(starPiece, GEM_SLOT_STAR_PIECES[index]);
+        cost.put(Currencies.SYNTHETIC_SHARD, GEM_SLOT_SHARDS[index]);
+        return cost;
     }
 
     @Override
