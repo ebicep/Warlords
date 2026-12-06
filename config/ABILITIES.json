@@ -1539,6 +1539,7 @@
         "energyCost": 70,
         "puddleRadius": 5,
         "puddleTickDuration": 80,
+        "puddleHealIntervalTicks": 20,
         "leechStacksApplied": 1,
         "damageValues": {
           "elixirDamage": {
