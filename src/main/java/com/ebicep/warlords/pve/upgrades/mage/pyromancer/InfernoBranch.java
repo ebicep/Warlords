@@ -23,7 +23,7 @@ public class InfernoBranch extends AbstractUpgradeBranch<Inferno> {
                     public void run(float value) {
                         ability.setCritMultiplierIncrease((int) (critMultiplierIncrease + value));
                     }
-                }, 20f)
+                }, 15f)
                 .addTo(treeA);
 
         UpgradeTreeBuilder

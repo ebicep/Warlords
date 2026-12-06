@@ -57,7 +57,7 @@ public class FlameburstBranch extends AbstractUpgradeBranch<FlameBurst> {
                         """,
                 50000,
                 () -> {
-                    ability.getHitBoxRadius().setBaseValue(ability.getSplashRadius().getCalculatedValue()/2.5f);
+                    ability.getHitBoxRadius().setBaseValue(ability.getSplashRadius().getCalculatedValue() / 2.5f);
                     ability.getMaxDistance().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", -132);
                     ability.getSplashRadius().setBaseValue(0);
                 }

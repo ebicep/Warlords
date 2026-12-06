@@ -156,7 +156,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
                             }
                             List<Soulbinding.SoulbindingData> soulbindingData = soulbindings.stream().map(soulbinding -> soulbinding.activeSoulbinding(wp)).toList();
                             float damageReduction = 1;
-                            for (int i = 0; i < enemies.size() && i < 10; i++) {
+                            for (int i = 0; i < enemies.size() && i < 7; i++) {
                                 WarlordsEntity enemy = enemies.get(i);
                                 soulbindingData.forEach(soulbinding -> soulbinding.bindPlayer(wp, enemy));
                                 damageReduction -= .025f;

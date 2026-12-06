@@ -29,12 +29,12 @@ public class MysticalBarrierBranch extends AbstractUpgradeBranch<MysticalBarrier
                         +3s Duration
                         +20% Additional Cooldown Reduction
                         
-                        Draw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by 3000 and increase amount of shield granted for each damage instance by 80.
+                        Draw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by 2500 and increase amount of shield granted for each damage instance by 80.
                         """,
                 50000,
                 () -> {
                     ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Transcendent Barrier", 0.8f);
-                    ability.setShieldMaxHealth(ability.getShieldMaxHealth() + 3000);
+                    ability.setShieldMaxHealth(ability.getShieldMaxHealth() + 2500);
                     ability.setShieldIncrease(ability.getShieldIncrease() + 80);
                     ability.setTickDuration(ability.getTickDuration() + 60);
                 }
@@ -43,11 +43,11 @@ public class MysticalBarrierBranch extends AbstractUpgradeBranch<MysticalBarrier
                 "Illusory Barrier",
                 "Mystical Barrier - Master Upgrade",
                 """
-                        Mystical Barrier, will now grant yourself and nearby allies the shield. Players under the effect of Mystical Barrier receive 3x more shields from Guardian Beam.
+                        Mystical Barrier, will now grant yourself and nearby allies the shield. Players under the effect of Mystical Barrier receive 2.5x more shields from Guardian Beam.
                         """,
                 50000,
                 () -> {
-                    ability.setGuardianBeamShieldMultiplier(3);
+                    ability.setGuardianBeamShieldMultiplier(2.5f);
                 }
         );
     }

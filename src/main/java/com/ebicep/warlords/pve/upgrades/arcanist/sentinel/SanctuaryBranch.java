@@ -34,7 +34,7 @@ public class SanctuaryBranch extends AbstractUpgradeBranch<Sanctuary> {
                 """
                         +5s Duration.
                         
-                        All allies with max stacks of Fortifying Hex gain an additional 15% damage reduction. Allies revived by Sanctuary deal true damage equal to 2x of the player's total health to all enemies within a 15 block radius.
+                        All allies with max stacks of Fortifying Hex gain an additional 10% damage reduction. Allies revived by Sanctuary deal true damage equal to 2x of the player's total health to all enemies within a 15 block radius.
                         """,
                 50000,
                 () -> {

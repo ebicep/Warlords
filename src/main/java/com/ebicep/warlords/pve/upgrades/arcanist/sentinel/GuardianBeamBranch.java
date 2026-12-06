@@ -30,8 +30,7 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
                     @Override
                     public void modifyFloatModifiable(FloatModifiable.FloatModifier modifier, float value) {
                         modifier.setModifier(value);
-                    }
-                            }, ability.getMaxDistance().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Upgrade Branch", 0), 4
+                    }}, ability.getMaxDistance().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Upgrade Branch", 0), 4
                 )
                 .addTo(treeB);
 
@@ -39,12 +38,12 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
                 "Sentry Beam",
                 "Guardian Beam - Master Upgrade",
                 """
-                        Enemy cooldowns are increased by an additional 3s. Additionally, shield health is increased by 75%.
+                        Enemy cooldowns are increased by an additional 3s. Additionally, shield health is increased by 50%.
                         """,
                 50000,
                 () -> {
                     ability.setRuneTimerIncrease(ability.getRuneTimerIncrease() + 3f);
-                    ability.getShieldValues().replaceAll(integer -> (int) (integer * 1.75f));
+                    ability.getShieldValues().replaceAll(integer -> (int) (integer * 1.5f));
                 }
         );
         masterUpgrade2 = new Upgrade(

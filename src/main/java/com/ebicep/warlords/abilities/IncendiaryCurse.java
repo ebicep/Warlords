@@ -106,7 +106,10 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
         EffectUtils.playFirework(newLoc, FireworkEffect.builder().withColor(Color.ORANGE).withColor(Color.RED).with(FireworkEffect.Type.BURST).build(), 1);
         EffectUtils.displayParticle(Particle.SMOKE, newLoc, 50, 0.4, 0.05, 0.4, 0.2);
         float hitboxValue = hitbox.getCalculatedValue();
-        List<WarlordsEntity> enemies = PlayerFilter.entitiesAround(newLoc, hitboxValue, hitboxValue, hitboxValue).aliveEnemiesOf(wp).toList();
+        List<WarlordsEntity> enemies = PlayerFilter
+                .entitiesAround(newLoc, hitboxValue, hitboxValue, hitboxValue)
+                .aliveEnemiesOf(wp)
+                .toList();
         for (WarlordsEntity nearEntity : enemies) {
             stats.playersHit++;
             float damageMultiplier = convertToMultiplicationDecimal(
@@ -143,10 +146,13 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
                         5 * 20
                 ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1.2f);
-                        }
-                ));
+                }));
             } else if (pveMasterUpgrade2) {
-                EffectUtils.displayParticle(Particle.DUST, nearEntity.getLocation().add(0, 1.2, 0), 3, 0.3, 0.2, 0.3, 0, new Particle.DustOptions(Color.fromRGB(255, 255, 0), 2));
+                EffectUtils.displayParticle(
+                        Particle.DUST,
+                        nearEntity.getLocation().add(0, 1.2, 0), 3, 0.3, 0.2, 0.3, 0,
+                        new Particle.DustOptions(Color.fromRGB(255, 255, 0), 2)
+                );
             }
         }
         if (pveMasterUpgrade2) {

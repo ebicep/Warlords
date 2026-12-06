@@ -118,7 +118,7 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                     float damageBonus = vulnerableDamageBonus;
                     if (pveMasterUpgrade && !LocationUtils.isLineOfSightAssassin(event.getWarlordsEntity(), event.getSource())) {
                         stats.numberOfBackstabs++;
-                        damageBonus += 70;
+                        damageBonus += 50;
                     }
                     currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + damageBonus / 100f);
         });

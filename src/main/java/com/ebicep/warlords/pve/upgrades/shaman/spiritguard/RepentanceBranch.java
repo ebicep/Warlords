@@ -33,10 +33,10 @@ public class RepentanceBranch extends AbstractUpgradeBranch<Repentance> {
         masterUpgrade = new Upgrade(
                 "Revengeance",
                 "Repentance - Master Upgrade",
-                "Repentance's pool decay per second is reduced by 90% and the energy conversion based on damage taken is increased by 50%.",
+                "Repentance's pool decay per second is reduced by 75% and the energy conversion based on damage taken is increased by 50%.",
                 50000,
                 () -> {
-                    ability.setPoolDecay((int) (ability.getPoolDecay() * 0.1f));
+                    ability.setPoolDecay((int) (ability.getPoolDecay() * 0.25f));
                     ability.setEnergyConvertPercent(ability.getEnergyConvertPercent() * 1.5f);
                 }
         );

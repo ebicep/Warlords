@@ -47,7 +47,7 @@ public class FreezingBreathBranch extends AbstractUpgradeBranch<FreezingBreath> 
                 """
                         Unleash a blizzard typhoon in front of you, dealing 50% more damage.
                         
-                        Additionally, gain 5% damage reduction for each enemy hit, lasts 4 seconds. (up to 30%)
+                        Additionally, gain 5% damage reduction for each enemy hit, lasts 4 seconds. (up to 25%)
                         """,
                 50000,
                 () -> {

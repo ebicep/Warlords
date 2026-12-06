@@ -157,11 +157,13 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
                                             EffectUtils.strikeLightning(resTarget.getLocation(), true);
                                             EffectUtils.playCrownAnimation(resTarget.getLocation(), Particle.CHERRY_LEAVES);
                                             float damage = warlordsEntity.getEntity() instanceof Player ? warlordsEntity.getMaxHealth() * 2 : warlordsEntity.getMaxHealth() * 0.1f;
-                                            resTarget.addInstance(InstanceBuilder.damage()
-                                                                                 .ability(Sanctuary.this)
-                                                                                 .source(warlordsEntity)
-                                                                                 .value(damage)
-                                                                                 .flag(InstanceFlags.TRUE_DAMAGE, true));
+                                            resTarget.addInstance(InstanceBuilder
+                                                    .damage()
+                                                    .ability(Sanctuary.this)
+                                                    .source(warlordsEntity)
+                                                    .value(damage)
+                                                    .flag(InstanceFlags.TRUE_DAMAGE, true)
+                                            );
                                         }
                                     }
                                     if (warlordsEntity.equals(wp)) {

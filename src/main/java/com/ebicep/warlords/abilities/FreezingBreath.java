@@ -109,7 +109,7 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
             breathTarget.addSpeedModifier(wp, "Freezing Breath", -slowness, Math.round(slowDurationSeconds * 20));
         }
         if (pveMasterUpgrade) {
-            damageReductionOnHit(wp, Math.min(counter, 6));
+            damageReductionOnHit(wp, Math.min(counter, 5));
         }
         return true;
     }

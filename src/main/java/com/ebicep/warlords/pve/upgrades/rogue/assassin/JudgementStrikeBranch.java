@@ -71,26 +71,28 @@ public class JudgementStrikeBranch extends AbstractUpgradeBranch<JudgementStrike
                             cm -> {},
                             false
                     ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                                if (event.getCause().equals("Judgement Strike")) {
-                                    currentDamageValue.addModifier(50, MultiFloatModifiable.ApplyFloatModifiableType.ADDITIVE, FloatModifiable.ModifierType.ADDITIVE,
-                                            "Death Strike", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * 0.01f)
-                                    );
-                                }
-                            }
-                    ));
+                        if (event.getCause().equals("Judgement Strike")) {
+                            currentDamageValue.addModifier(
+                                    50,
+                                    MultiFloatModifiable.ApplyFloatModifiableType.ADDITIVE,
+                                    FloatModifiable.ModifierType.ADDITIVE,
+                                    "Death Strike", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * 0.01f)
+                            );
+                        }
+                    }));
                 }
         );
         masterUpgrade2 = new Upgrade(
                 "Judgemental Fury",
                 "Judgement Strike - Master Upgrade",
                 """
-                        +30% Crit multiplier
+                        +25% Crit multiplier
                         
-                        Judgement Strike will hit an additional strike for 50% of the damage, the second strike is counted as an additional strike for a guaranteed crit.
+                        Judgement Strike will hit an additional strike for 0.5x of the damage, the second strike is counted as an additional strike for a guaranteed crit.
                         """,
                 50000,
                 () -> {
-                    ability.getDamageValues().getStrikeDamage().critMultiplier().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", 30);
+                    ability.getDamageValues().getStrikeDamage().critMultiplier().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", 25);
                 }
         );
     }

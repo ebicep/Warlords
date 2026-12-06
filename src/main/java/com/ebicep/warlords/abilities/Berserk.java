@@ -83,7 +83,7 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                             return;
                         }
                         float critBoost = (1f * multiplier.get());
-                        currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(60, critBoost));
+                        currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(40, critBoost));
                     }
                 }
         );
@@ -95,7 +95,7 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                             return;
                         }
                         float critBoost = (1f * multiplier.get());
-                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(60, critBoost));
+                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(40, critBoost));
 
                     }
                 }

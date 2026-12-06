@@ -46,7 +46,7 @@ public class TimeWarpBranchCryomancer extends AbstractUpgradeBranch<TimeWarpCryo
                 """
                         All enemies within a 30 block radius will be slowed by 80% for 5s.
                         
-                        Additionally, enemies that are actively being slowed by Time Warp will be more susceptible to damage from all sources by 20%.
+                        Additionally, enemies that are actively being slowed by Time Warp will be more susceptible to damage from all sources by 1.2x.
                         """,
                 50000,
                 () -> {
