@@ -84,7 +84,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 1.5
+            "value": 1.5,
+            "flat": true
           }
         ],
         "master": {
@@ -140,7 +141,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 2
+            "value": 2,
+            "flat": true
           }
         ],
         "master": {
@@ -168,7 +170,8 @@
           },
           {
             "slot": "duration",
-            "value": 1
+            "value": 1,
+            "flat": true
           }
         ],
         "master": {
@@ -240,7 +243,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 1
+            "value": 1,
+            "flat": true
           },
           {
             "slot": "cooldown",
@@ -346,7 +350,8 @@
             "slot": "duration",
             "values": {
               "4": 1
-            }
+            },
+            "flat": true
           }
         ],
         "master": {
@@ -389,7 +394,8 @@
             "slot": "shieldDuration",
             "values": {
               "4": 2.5
-            }
+            },
+            "flat": true
           }
         ],
         "treeB": [
@@ -470,7 +476,8 @@
               6,
               8,
               10
-            ]
+            ],
+            "flat": 2
           }
         ],
         "treeB": [
@@ -500,7 +507,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 0.5
+            "value": 0.5,
+            "flat": true
           }
         ],
         "master": {
@@ -518,7 +526,8 @@
         "treeA": [
           {
             "slot": "duration",
-            "value": 0.5
+            "value": 0.5,
+            "flat": true
           }
         ],
         "treeB": [
@@ -612,7 +621,8 @@
         "treeA": [
           {
             "slot": "duration",
-            "value": 0.5
+            "value": 0.5,
+            "flat": true
           }
         ],
         "treeB": [
@@ -636,7 +646,8 @@
         "treeA": [
           {
             "slot": "duration",
-            "value": 0.5
+            "value": 0.5,
+            "flat": true
           }
         ],
         "treeB": [
@@ -660,7 +671,8 @@
         "treeA": [
           {
             "slot": "duration",
-            "value": 0.5
+            "value": 0.5,
+            "flat": true
           }
         ],
         "treeB": [
@@ -830,7 +842,8 @@
               6,
               8,
               10
-            ]
+            ],
+            "flat": 2
           }
         ],
         "master": {
@@ -999,7 +1012,8 @@
             "slot": "duration",
             "values": {
               "4": 4
-            }
+            },
+            "flat": true
           }
         ],
         "master2": {
@@ -1179,7 +1193,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 1
+            "value": 1,
+            "flat": true
           },
           {
             "slot": "slownessOnMeleeHit",
@@ -1265,7 +1280,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 2
+            "value": 2,
+            "flat": true
           }
         ],
         "master": {
@@ -1289,7 +1305,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 1
+            "value": 1,
+            "flat": true
           },
           {
             "slot": "hitbox",
@@ -1317,7 +1334,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 0.5
+            "value": 0.5,
+            "flat": true
           }
         ],
         "master": {
@@ -1372,7 +1390,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 1
+            "value": 1,
+            "flat": true
           }
         ],
         "master": {
@@ -1431,7 +1450,8 @@
             "slot": "speedBuff",
             "values": {
               "4": 20
-            }
+            },
+            "flat": true
           }
         ],
         "master": {
@@ -1453,12 +1473,7 @@
           },
           {
             "slot": "speedBuff",
-            "values": [
-              20,
-              20,
-              20,
-              20
-            ]
+            "value": 5
           }
         ],
         "treeB": [
@@ -1642,7 +1657,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 0.5
+            "value": 0.5,
+            "flat": true
           }
         ],
         "master": {
@@ -1684,7 +1700,8 @@
         "treeA": [
           {
             "slot": "duration",
-            "value": 2
+            "value": 2,
+            "flat": true
           }
         ],
         "treeB": [
@@ -1748,7 +1765,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 1
+            "value": 1,
+            "flat": true
           }
         ],
         "master": {
@@ -1888,7 +1906,8 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 2
+            "value": 2,
+            "flat": true
           }
         ],
         "master": {
@@ -2052,7 +2071,8 @@
             "slot": "duration",
             "values": {
               "4": 2
-            }
+            },
+            "flat": true
           }
         ],
         "master2": {
@@ -2189,7 +2209,8 @@
               6,
               8,
               10
-            ]
+            ],
+            "flat": 2
           }
         ],
         "master": {
@@ -2309,12 +2330,14 @@
         "treeB": [
           {
             "slot": "duration",
-            "value": 1
+            "value": 1,
+            "flat": true
           },
           {
             "slot": "damageReductionDuration",
             "value": 1,
-            "line": null
+            "line": null,
+            "flat": true
           }
         ],
         "master": {
@@ -2332,7 +2355,8 @@
         "treeA": [
           {
             "slot": "duration",
-            "value": 0.1
+            "value": 0.1,
+            "flat": true
           }
         ],
         "treeB": [

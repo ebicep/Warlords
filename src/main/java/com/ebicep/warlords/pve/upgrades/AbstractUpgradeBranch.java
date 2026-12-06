@@ -329,7 +329,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
             if (totals.isEmpty()) {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + treeKey + "[" + i + "]: needs \"value\" or \"values\"");
             }
-            totals.forEach((level, total) -> builder.addTierUpgrade(type, total, level));
+            totals.forEach((level, total) -> builder.addTierUpgrade(type, total, UpgradeTierValues.getFlat(tier, total), level));
         }
         builder.addTo(tree, tierCost);
     }

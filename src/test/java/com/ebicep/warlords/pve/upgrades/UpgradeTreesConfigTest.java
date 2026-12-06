@@ -81,6 +81,13 @@ class UpgradeTreesConfigTest {
     }
 
     @Test
+    void flatIsThePartBonusesDoNotScale() {
+        assertEquals(0, UpgradeTierValues.getFlat(Document.parse("{\"value\": 5}"), 10));
+        assertEquals(2, UpgradeTierValues.getFlat(Document.parse("{\"value\": 5, \"flat\": 2}"), 10));
+        assertEquals(10, UpgradeTierValues.getFlat(Document.parse("{\"value\": 5, \"flat\": true}"), 10));
+    }
+
+    @Test
     void missingValueGivesNoTiers() {
         assertTrue(totals("{\"slot\": \"cooldown\"}").isEmpty());
     }

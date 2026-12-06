@@ -221,15 +221,17 @@ public class UpgradeTreeBuilder {
 
     /**
      * Adds one tier whose value is already the total for that tier, so it is never scaled by level.
+     *
+     * @param flat part of the total that upgrade effectiveness bonuses don't scale
      */
-    public UpgradeTreeBuilder addTierUpgrade(UpgradeTypes.UpgradeType upgradeType, float total, int tier) {
-        FloatModifiable modifiable = new FloatModifiable(total);
+    public UpgradeTreeBuilder addTierUpgrade(UpgradeTypes.UpgradeType upgradeType, float total, float flat, int tier) {
+        FloatModifiable modifiable = new FloatModifiable(total - flat);
         if (warlordsEntity.getGame() != null) {
             Bukkit.getPluginManager().callEvent(new WarlordsUpgradeTreeBuilderAddUpgradeEvent(warlordsEntity, this, modifiable));
         }
         modifiable.refresh();
         upgradeTypes.computeIfAbsent(tier, k -> new ArrayList<>())
-                    .add(new UpgradeTypeHolder(upgradeType, (List<FloatModifiable.FloatModifier>) null, modifiable.getCalculatedValue(), tier));
+                    .add(new UpgradeTypeHolder(upgradeType, (List<FloatModifiable.FloatModifier>) null, flat + modifiable.getCalculatedValue(), tier));
         return this;
     }
 
