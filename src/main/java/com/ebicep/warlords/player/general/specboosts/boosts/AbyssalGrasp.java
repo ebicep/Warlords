@@ -40,7 +40,7 @@ public class AbyssalGrasp implements SpecBoostManager.SpecBoost<AbyssalGrasp> {
 
     @Override
     public List<Object> getVariables() {
-        return List.of(soulShackleDamageIncreasePercent, soulShackleCooldownIncreaseTicks, soulShackleRangeDecrease, normalPullRange, flagCarrierPullRange, silenceDurationTicks);
+        return List.of(soulShackleDamageIncreasePercent, soulShackleCooldownIncreaseTicks, soulShackleRangeDecrease);
     }
 
     @Override

@@ -14,7 +14,7 @@
       "flameBreath": {
         "difficulty": 3,
         "name": "Shotgun Pyro",
-        "description": "Replace {{aqua:Flame Burst}} with {{aqua:Flame Breath}}, which has 2 charges. Replace {{aqua:Time Warp}} with {{aqua:Time Surge}}.",
+        "description": "Replace {{aqua:Flame Burst}} with {{aqua:Flame Breath}}, which has {{blue}} charges. Replace {{aqua:Time Warp}} with {{aqua:Time Surge}}.",
         "maxAbilityCharges": 2
       },
       "burstChain": {
@@ -269,7 +269,7 @@
       "ferventForce": {
         "difficulty": 2,
         "name": "Fervent Force",
-        "description": "Reduce the cooldown of {{aqua:Seismic Wave}} and {{aqua:Ground Slam}} by {{ticks;%}}.",
+        "description": "Reduce the cooldown of {{aqua:Seismic Wave}} by {{ticks;%}} and {{aqua:Ground Slam}} by {{ticks;%}}.",
         "seismicWaveCooldownReductionPercent": 15,
         "groundSlamCooldownReductionPercent": 15
       },
@@ -709,10 +709,10 @@
       "alchemistsFury": {
         "difficulty": 2,
         "name": "Alchemist's Fury",
-        "description": "Reduce the cooldown of {{aqua:Soothing Elixir}} by {{ticks}}, double the projectile speed, and increase the damage by {{damage;%}}, but it no longer heals over time. {{aqua:Volatile Brew}} deals full damage when activated early.",
+        "description": "Reduce the cooldown of {{aqua:Soothing Elixir}} by {{ticks}}, increase the damage by {{damage;%}} and the projectile speed by {{speed;%}}, but it no longer heals over time. {{aqua:Volatile Brew}} deals full damage when activated early.",
         "soothingElixirCooldownReductionSeconds": 0.5,
         "soothingElixirDamageIncreasePercent": 100,
-        "soothingElixirProjectileSpeedMultiplier": 2
+        "soothingElixirProjectileSpeedIncreasePercent": 100
       },
       "sustainedOnslaught": {
         "difficulty": 1,
