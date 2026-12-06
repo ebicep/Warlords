@@ -137,8 +137,8 @@ public class LightningBolt extends AbstractPiercingProjectile<LightningBolt, Lig
             if (playersHit == 1) {
                 damageMultiplier = 1.4f;
             } else {
-                // soft cap of 200 consecutive hits
-                damageMultiplier = Math.clamp(playersHit, 0, 200) * 0.10f + 1.4f;
+                // soft cap of 100 consecutive hits
+                damageMultiplier = Math.clamp(playersHit, 0, 100) * 0.10f + 1.4f;
             }
             EffectUtils.displayParticle(Particle.ENCHANTED_HIT, hit.getLocation().add(0, 1.2, 0), 5, .25, .25, .25, 0);
         }
