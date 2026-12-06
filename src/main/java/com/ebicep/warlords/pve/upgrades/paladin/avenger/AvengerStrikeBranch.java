@@ -25,116 +25,69 @@ public class AvengerStrikeBranch extends AbstractUpgradeBranch<AvengersStrike> {
         super(abilityTree, ability);
         WarlordsPlayer warlordsPlayer = abilityTree.getWarlordsPlayer();
 
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeDamage(ability.getDamageValues().getStrikeDamage(), 12.5f)
-                .addUpgrade(new UpgradeTypes.UpgradeType() {
-                                @Override
-                                public String getDescription0(String value) {
-                                    return "+" + value + " Energy Steal";
-                                }
+        masterUpgrade = masterEffect(() -> {
+            ability.getHitBoxRadius().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", 1);
+            ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", -5);
 
-                                @Override
-                                public void run(float value) {
-                                    ability.setEnergySteal(energySteal + value);
-                                }
-                            }, 7.5f
-                )
-                .addTo(treeA);
+            warlordsPlayer.getCooldownManager().addCooldown(new PermanentCooldown<>(
+                    "MAX HP DAMAGE (Avenger's Slash)",
+                    null,
+                    AvengerStrikeBranch.class,
+                    null,
+                    abilityTree.getWarlordsPlayer(),
+                    CooldownTypes.MASTERY,
+                    cm -> {},
+                    false
+            ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
+                        boolean isAboveElite = event.getWarlordsEntity() instanceof WarlordsNPC npc && npc.getMob().getInternalLevel() >= 4;
+                        boolean isNotDuplicateStrike =
+                                !event.getFlags().contains(InstanceFlags.AVENGER_WRATH_STRIKE) ||
+                                        !event.getFlags().contains(InstanceFlags.DUPLICATE_AVENGER_STRIKE);
 
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeEnergy(ability, 2.5f)
-                .addUpgradeHitBox(ability, 0.25f)
-                .addTo(treeB);
-
-        masterUpgrade = new Upgrade(
-                "Avenger's Slash",
-                "Avenger's Strike - Master Upgrade",
-                """
-                        -5 Additional energy cost.
-                        +1 Block Radius.
-                        
-                        Avenger's Strike hits 2 additional enemies.
-                        
-                        Deal 40% more damage against ADVANCED or lower enemies and deal 0.5% max health damage against ELITE or higher enemies.""",
-                50000,
-                () -> {
-                    ability.getHitBoxRadius().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", 1);
-                    ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", -5);
-
-                    warlordsPlayer.getCooldownManager().addCooldown(new PermanentCooldown<>(
-                            "MAX HP DAMAGE (Avenger's Slash)",
-                            null,
-                            AvengerStrikeBranch.class,
-                            null,
-                            abilityTree.getWarlordsPlayer(),
-                            CooldownTypes.MASTERY,
-                            cm -> {},
-                            false
-                    ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                                boolean isAboveElite = event.getWarlordsEntity() instanceof WarlordsNPC npc && npc.getMob().getInternalLevel() >= 4;
-                                boolean isNotDuplicateStrike =
-                                        !event.getFlags().contains(InstanceFlags.AVENGER_WRATH_STRIKE) ||
-                                                !event.getFlags().contains(InstanceFlags.DUPLICATE_AVENGER_STRIKE);
-
-                                if (isAboveElite && event.getCause().equals("Avenger's Strike") && isNotDuplicateStrike) {
-                                    currentDamageValue.addModifier(50, MultiFloatModifiable.ApplyFloatModifiableType.ADDITIVE, FloatModifiable.ModifierType.ADDITIVE,
-                                            "Avenger's Slash", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * 0.005f)
-                                    );
-                                }
+                        if (isAboveElite && event.getCause().equals("Avenger's Strike") && isNotDuplicateStrike) {
+                            currentDamageValue.addModifier(50, MultiFloatModifiable.ApplyFloatModifiableType.ADDITIVE, FloatModifiable.ModifierType.ADDITIVE,
+                                    "Avenger's Slash", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * 0.005f)
+                            );
+                        }
+                    }
+            ));
+        });
+        masterUpgrade2 = masterEffect(() -> {
+            ability.getHitBoxRadius().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", 1);
+            ability.getDamageValues().getStrikeDamage().critChance().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", 15);
+            MotionSystem calculateSpeed = warlordsPlayer.getSpeed();
+            MotionModifier modifier = new MotionModifierBuilder().setFrom(warlordsPlayer)
+                                                                 .setName("Avenging Strike")
+                                                                 .setModifier(0)
+                                                                 .setDuration(Integer.MAX_VALUE)
+                                                                 .build();
+            warlordsPlayer.addSpeedModifier(modifier);
+            warlordsPlayer.getCooldownManager().addCooldown(new PermanentCooldown<>(
+                    "Avenging Strike",
+                    null,
+                    AvengerStrikeBranch.class,
+                    null,
+                    warlordsPlayer,
+                    CooldownTypes.MASTERY,
+                    cooldownManager -> {
+                    },
+                    false,
+                    (cooldown, ticksElapsed) -> {
+                        if (ticksElapsed % 20 == 0) {
+                            long enemiesNearBy = PlayerFilter.entitiesAround(warlordsPlayer, 10, 10, 10)
+                                                             .aliveEnemiesOf(warlordsPlayer)
+                                                             .stream()
+                                                             .count();
+                            float oldModifier = modifier.getModifier();
+                            if (enemiesNearBy >= 7 && oldModifier != 20) {
+                                modifier.setModifier(20);
+                            } else if (oldModifier != 0) {
+                                modifier.setModifier(0);
                             }
-                    ));
-                }
-        );
-        masterUpgrade2 = new Upgrade(
-                "Avenging Strike",
-                "Avenger's Strike - Master Upgrade",
-                """
-                        +1 Block Radius.
-                        
-                        Strike damage is increased by 50%, and crit chance is increased by 15%.
-                        
-                        If there are at fewer than 7 enemies within 10 blocks, strike damage is increased by an additional 50% and movement speed is increased by 20%.
-                        """,
-                50000,
-                () -> {
-                    ability.getHitBoxRadius().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", 1);
-                    ability.getDamageValues().getStrikeDamage().critChance().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", 15);
-                    MotionSystem calculateSpeed = warlordsPlayer.getSpeed();
-                    MotionModifier modifier = new MotionModifierBuilder().setFrom(warlordsPlayer)
-                                                                         .setName("Avenging Strike")
-                                                                         .setModifier(0)
-                                                                         .setDuration(Integer.MAX_VALUE)
-                                                                         .build();
-                    warlordsPlayer.addSpeedModifier(modifier);
-                    warlordsPlayer.getCooldownManager().addCooldown(new PermanentCooldown<>(
-                            "Avenging Strike",
-                            null,
-                            AvengerStrikeBranch.class,
-                            null,
-                            warlordsPlayer,
-                            CooldownTypes.MASTERY,
-                            cooldownManager -> {
-                            },
-                            false,
-                            (cooldown, ticksElapsed) -> {
-                                if (ticksElapsed % 20 == 0) {
-                                    long enemiesNearBy = PlayerFilter.entitiesAround(warlordsPlayer, 10, 10, 10)
-                                                                     .aliveEnemiesOf(warlordsPlayer)
-                                                                     .stream()
-                                                                     .count();
-                                    float oldModifier = modifier.getModifier();
-                                    if (enemiesNearBy >= 7 && oldModifier != 20) {
-                                        modifier.setModifier(20);
-                                    } else if (oldModifier != 0) {
-                                        modifier.setModifier(0);
-                                    }
-                                }
-                            }
-                    ));
-                }
-        );
+                        }
+                    }
+            ));
+        });
     }
 
     @Override
@@ -144,4 +97,9 @@ public class AvengerStrikeBranch extends AbstractUpgradeBranch<AvengersStrike> {
         damage.max().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "PvE", .3f);
     }
 
+    @Override
+    protected void registerSlots() {
+        damageSlot("strikeDamage", ability.getDamageValues().getStrikeDamage());
+        slot("energySteal", () -> UpgradeSlot.stat(UpgradeCategory.ENERGIZE, "+{v} Energy Steal", ability::getEnergySteal, ability::setEnergySteal));
+    }
 }

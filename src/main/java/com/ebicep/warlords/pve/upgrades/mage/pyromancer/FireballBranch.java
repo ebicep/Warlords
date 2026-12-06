@@ -3,9 +3,6 @@ package com.ebicep.warlords.pve.upgrades.mage.pyromancer;
 import com.ebicep.warlords.abilities.Fireball;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
-import com.ebicep.warlords.pve.upgrades.UpgradeCategory;
-import com.ebicep.warlords.pve.upgrades.UpgradeSlot;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bson.Document;
 
 import java.util.List;
@@ -22,13 +19,7 @@ public class FireballBranch extends AbstractUpgradeBranch<Fireball> {
     @Override
     protected void registerSlots() {
         damageSlot("fireballDamage", ability.getDamageValues().getFireballDamage());
-        slot("projectileSpeed", () -> UpgradeSlot.modifier(
-                UpgradeCategory.SPEED,
-                "+{v}% Projectile Speed",
-                ability.getProjectileSpeed(),
-                FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                .01f
-        ));
+        projectileSpeedSlot(ability.getProjectileSpeed());
     }
 
     @Override

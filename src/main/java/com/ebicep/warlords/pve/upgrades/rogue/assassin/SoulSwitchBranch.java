@@ -14,49 +14,15 @@ public class SoulSwitchBranch extends AbstractUpgradeBranch<SoulSwitch> {
     public SoulSwitchBranch(AbilityTree abilityTree, SoulSwitch ability) {
         super(abilityTree, ability);
 
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeCooldown(ability, .1f)
-                .addUpgrade(new UpgradeTypes.UpgradeType() {
-                    @Override
-                    public String getDescription0(String value) {
-                        return "+" + value + "s Invisibility";
-                    }
+        masterUpgrade = masterEffect(() -> {
+            ability.setBlindnessTicks(ability.getBlindnessTicks() + 30);
+            ability.setDecoyMaxTicksLived(ability.getDecoyMaxTicksLived() + 40);
+        });
+    }
 
-                    @Override
-                    public void run(float value) {
-                        ability.setInvisTicks(ability.getInvisTicks() + (int) (value * 20));
-                    }
-                }, 2f, 4)
-                .addTo(treeA);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeHealing(ability.getHealValues().getSwitchHealing(), 5f)
-                .addUpgradeHitBox(ability, 7, 4)
-                .addTo(treeB);
-
-        masterUpgrade = new Upgrade(
-                "Tricky Switch",
-                "Soul Switch - Master Upgrade",
-                """
-                        While swapping and upon landing, gain 50% damage reduction and become invisible for 5 seconds. Additionally, at the start and end locations of the swap, increase movement speed by 25% for self and allies within a 3-block radius for 3 seconds
-                        """,
-                50000,
-                () -> {
-                    ability.setBlindnessTicks(ability.getBlindnessTicks() + 30);
-                    ability.setDecoyMaxTicksLived(ability.getDecoyMaxTicksLived() + 40);
-                }
-        );
-        masterUpgrade2 = new Upgrade(
-                "Soul Burst",
-                "Soul Switch - Master Upgrade",
-                """
-                        Swapping with an enemy causes it to violently explode. Dealing 844-1105 true damage to nearby enemies. Additionally increase your crit chance by 15% for 10 seconds.
-                        """,
-                50000,
-                () -> {
-                }
-        );
+    @Override
+    protected void registerSlots() {
+        healingSlot("switchHealing", ability.getHealValues().getSwitchHealing());
+        tickDurationSlot("invisibility", UpgradeCategory.DURATION, "+{v}s Invisibility", ability::getInvisTicks, ability::setInvisTicks);
     }
 }

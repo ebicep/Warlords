@@ -11,6 +11,699 @@
         "maxUpgrades": 6,
         "upgradesRequiredForMaster": 6
       },
+      "arcaneShield": {
+        "treeA": [
+          {
+            "slot": "shieldPercentage",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master2": {
+          "name": "Arcane Energy",
+          "subName": "Arcane Shield - Master Upgrade",
+          "description": "When arcane shield ends or breaks, gain the ARC status for 6s reducing the energy cost of Right-Click attacks by 25%."
+        },
+        "master": {
+          "name": "Arcane Aegis",
+          "subName": "Arcane Shield - Master Upgrade",
+          "description": "When arcane shield ends or breaks, unleash a shockwave that stuns enemies for 6 seconds within a 6 block radius."
+        }
+      },
+      "arcaneShieldAquamancer": {
+        "extends": "arcaneShield",
+        "master2": {
+          "name": "Arcane Energy",
+          "subName": "Arcane Shield - Master Upgrade",
+          "description": "When arcane shield ends or breaks, gain the ARC status for 6s reducing the energy cost of Right-Click attacks by 25%."
+        },
+        "master": {
+          "name": "Arcane Aegis",
+          "subName": "Arcane Shield - Master Upgrade",
+          "description": "When arcane shield ends or breaks, unleash a shockwave that stuns enemies for 6 seconds within a 6 block radius."
+        }
+      },
+      "arcaneShieldCryomancer": {
+        "extends": "arcaneShield",
+        "master2": {
+          "name": "Arcane Energy",
+          "subName": "Arcane Shield - Master Upgrade",
+          "description": "When arcane shield ends or breaks, gain the ARC status for 6s reducing the energy cost of Right-Click attacks by 25%."
+        },
+        "master": {
+          "name": "Arcane Aegis",
+          "subName": "Arcane Shield - Master Upgrade",
+          "description": "When arcane shield ends or breaks, unleash a shockwave that stuns enemies for 6 seconds within a 6 block radius."
+        }
+      },
+      "arcaneShieldPyromancer": {
+        "extends": "arcaneShield",
+        "master2": {
+          "name": "Blazing Anarchy",
+          "subName": "Arcane Shield - Master Upgrade",
+          "description": "+2s Duration\n\nWhile Arcane Shield is active, summon 3 blazing saw blades around you, dealing 150-225 damage. Each hit increases the damage by 3% (max 300%)."
+        },
+        "master": {
+          "name": "Arcane Energy",
+          "subName": "Arcane Shield - Master Upgrade",
+          "description": "When arcane shield ends or breaks, unleash a shockwave that stuns enemies for 6 seconds within a 6 block radius. Additionally, gain the ARC status for 6 seconds, reducing the energy cost of Right-Click attacks by 25%."
+        }
+      },
+      "astralPlague": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 1.5
+          }
+        ],
+        "master": {
+          "name": "Virulent State",
+          "subName": "Astral Plague - Master Upgrade",
+          "description": "+5s Duration\n\nFor the duration of Astral Plague, increase Crit Multiplier by 45%"
+        },
+        "master2": {
+          "name": "Crimson Catastrophe",
+          "subName": "Astral Plague - Master Upgrade",
+          "description": "For the duration of Astral Plague, if the first target hit by Soulfire Beam has max stacks reduce the cooldown of Soulfire Beam by 60%."
+        }
+      },
+      "avengersStrike": {
+        "treeA": [
+          {
+            "slot": "strikeDamage",
+            "value": 12.5
+          },
+          {
+            "slot": "energySteal",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          },
+          {
+            "slot": "hitbox",
+            "value": 0.25
+          }
+        ],
+        "master": {
+          "name": "Avenger's Slash",
+          "subName": "Avenger's Strike - Master Upgrade",
+          "description": "-5 Additional energy cost.\n+1 Block Radius.\n\nAvenger's Strike hits 2 additional enemies.\n\nDeal 40% more damage against ADVANCED or lower enemies and deal 0.5% max health damage against ELITE or higher enemies."
+        },
+        "master2": {
+          "name": "Avenging Strike",
+          "subName": "Avenger's Strike - Master Upgrade",
+          "description": "+1 Block Radius.\n\nStrike damage is increased by 50%, and crit chance is increased by 15%.\n\nIf there are at fewer than 7 enemies within 10 blocks, strike damage is increased by an additional 50% and movement speed is increased by 20%."
+        }
+      },
+      "avengersWrath": {
+        "treeA": [
+          {
+            "slot": "energyPerSecond",
+            "value": 2.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 2
+          }
+        ],
+        "master": {
+          "name": "Avenger’s Armageddon",
+          "subName": "Avenger's Wrath - Master Upgrade",
+          "description": "+20% Cooldown Reduction\n\nAvenger's Wrath hits 3 additional targets and double the hit radius."
+        },
+        "master2": {
+          "name": "Avenger's Vexation",
+          "subName": "Avenger's Wrath - Master Upgrade",
+          "description": "+20% Cooldown Reduction\n\nStrikes cast during Avenger's Wrath hit twice per opponent."
+        }
+      },
+      "berserk": {
+        "treeA": [
+          {
+            "slot": "damageIncrease",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "speedBuff",
+            "value": 3
+          },
+          {
+            "slot": "duration",
+            "value": 1
+          }
+        ],
+        "master": {
+          "name": "Maniacal Rage",
+          "subName": "Berserk - Master Upgrade",
+          "description": "+20% Additional damage increase\n\nGain 1% Crit chance and Crit Multiplier for each instance of damage you deal to an enemy while Berserk is active. (Max 60%)"
+        },
+        "master2": {
+          "name": "Visceral Rage",
+          "subName": "Berserk - Master Upgrade",
+          "description": "While Berserk is active, all damage you deal will stack up (max 50,000 damage). You may recast Berserk to convert all dealt damage into 0.2% energy and unleash a massive shockwave dealing 15% damage. The re-cast has unlimited uses."
+        }
+      },
+      "bloodLust": {
+        "treeA": [
+          {
+            "slot": "healReduction",
+            "value": 3.75
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 3.75
+          }
+        ],
+        "master": {
+          "name": "Sanguineous",
+          "subName": "Blood Lust - Master Upgrade",
+          "description": "+2s Duration\n\nWhile Blood Lust is active, each hit against enemies affected by bleed or wounding reduces the cooldown of your non-ultimate skills by 0.15 seconds. When Blood Lust ends heal yourself for 20% of your missing health."
+        },
+        "master2": {
+          "name": "Blood Thirsty",
+          "subName": "Blood Lust - Master Upgrade",
+          "description": "While Bloodlust is active, each strike hits again for 40% of the original damage (Additional strikes don't heal with Bloodlust) and enemies affected by BLEED take 30% more damage."
+        }
+      },
+      "boulder": {
+        "treeA": [
+          {
+            "slot": "boulderDamage",
+            "value": 10
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Terrestrial Meteor",
+          "subName": "Boulder - Master Upgrade",
+          "description": "Boulder throws upwards, deals 4x times the damage and increased hit range at the cost of higher cooldown and reduced knockback."
+        },
+        "master2": {
+          "name": "Tectonic Rival",
+          "subName": "Boulder - Master Upgrade",
+          "description": "Boulder will now deal 3x the damage and will explode on impact causing a small earthquake within a 5 block radius. The earthquake deals 450-630 damage."
+        }
+      },
+      "capacitorTotem": {
+        "treeA": [
+          {
+            "slot": "totemDamage",
+            "value": 12.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 1
+          },
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Incapacitating Totem",
+          "subName": "Capacitor Totem - Master Upgrade",
+          "description": "+20% Damage\n\nEach Capacitor Totem proc increases the hit radius by 0.5 blocks and permanently reduces the damage resistance of enemies hit by 5%"
+        },
+        "master2": {
+          "name": "Electric Artifact",
+          "subName": "Capacitor Totem - Master Upgrade",
+          "description": "Each Capacitor Totem proc increases the duration of the totem by 0.5s with a cap of 10s and for every enemy hit the caster gains 1% damage reduction for the duration of the totem with a cap of 15%."
+        }
+      },
+      "chainHeal": {
+        "treeA": [
+          {
+            "slot": "chainHealing",
+            "value": 10
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 5
+          },
+          {
+            "slot": "cooldown",
+            "value": 5,
+            "levels": [
+              3,
+              4
+            ]
+          }
+        ],
+        "master": {
+          "name": "Chain of Eradication",
+          "subName": "Chain Heal - Master Upgrade",
+          "description": "+5 Blocks cast and bounce range.\n+1 Ally hit\n\nIncrease the Crit Chance by 10% and Crit Multiplier by 25% of all healed allies for 8 seconds."
+        },
+        "master2": {
+          "name": "Chains of Blessings",
+          "subName": "Chain Heal - Master Upgrade",
+          "description": "+5 Blocks cast and bounce range.\n+2 Ally hit\n\nAllies healed by chain will be connected to the caster for 8 seconds. All connected players gain 12 energy per second and are healed every second for 2.5% of the caster max HP."
+        }
+      },
+      "chainLightning": {
+        "treeA": [
+          {
+            "slot": "chainDamage",
+            "value": 7.5
+          },
+          {
+            "slot": "range",
+            "value": 2
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          },
+          {
+            "slot": "additionalBounces",
+            "values": {
+              "4": 1
+            }
+          }
+        ],
+        "master": {
+          "name": "Electrifying Chains",
+          "subName": "Chain Lightning - Master Upgrade",
+          "description": "3x Chain Bounces\n\nChain Lightning now deals 10% more damage per bounce instead of less."
+        },
+        "master2": {
+          "name": "Aftershock",
+          "subName": "Chain Lightning - Master Upgrade",
+          "description": "Chain Lightning will now give enemies hit the SHOCKED status for 5s.\n\nSHOCKED: Enemies that are shocked take 20% more damage from the caster and reduces the caster's ultimate ability cooldown by 0.5s if killed by the caster."
+        }
+      },
+      "consecrate": {
+        "treeA": [
+          {
+            "slot": "consecrateDamage",
+            "value": 10
+          },
+          {
+            "slot": "cooldown",
+            "values": {
+              "4": 15
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "hitbox",
+            "value": 0.25
+          },
+          {
+            "slot": "duration",
+            "values": {
+              "4": 1
+            }
+          }
+        ],
+        "master": {
+          "name": "Sanctify",
+          "subName": "Consecrate - Master Upgrade",
+          "description": "+150% Damage\n-30 Energy cost\n+2 Additional blocks hit radius\n+20% Cooldown reduction"
+        }
+      },
+      "consecrateAvenger": {
+        "extends": "consecrate",
+        "master2": {
+          "name": "Sanctifying Ring",
+          "subName": "Consecrate - Master Upgrade",
+          "description": "Transform consecrate into a mobile ring that travels with you, damaging nearby enemies every 1.5s.\nEnemies hit by Sanctifying Ring take 30% more damage from your attacks while the ring is active."
+        }
+      },
+      "consecrateCrusader": {
+        "extends": "consecrate",
+        "master2": {
+          "name": "Sanctifying Ring",
+          "subName": "Consecrate - Master Upgrade",
+          "description": "Transform consecrate into a mobile ring that travels with you, damaging nearby enemies every 1.5s in a 5 block radius.\nEnemies hit by Sanctifying Ring will grant the you 10 energy, max 100 per proc."
+        }
+      },
+      "consecrateProtector": {
+        "extends": "consecrate",
+        "master2": {
+          "name": "Sanctifying Ring",
+          "subName": "Consecrate - Master Upgrade",
+          "description": "Transform consecrate into a mobile ring that travels with you, damaging nearby enemies every 1.5s in a 5 block radius.\nEvery enemy hit will reduce the cooldown of Hammer of Light by 0.25s."
+        }
+      },
+      "contagiousFacade": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          },
+          {
+            "slot": "shieldDuration",
+            "values": {
+              "4": 2.5
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "damageAbsorption",
+            "value": 2.5
+          }
+        ],
+        "master": {
+          "name": "Corrosive Facade",
+          "subName": "Contagious Facade - Master Upgrade",
+          "description": "+20% Cooldown Reduction\n\nWhen reactivating Contagious Facade, increase EPS by 10 for 8 seconds and Poisonous Hex infliction now affects all enemies within the radius."
+        },
+        "master2": {
+          "name": "Polluting Guise",
+          "subName": "Contagious Facade - Master Upgrade",
+          "description": "+20% Cooldown Reduction\n+20% Absorb Damage\n\n2.5x Shield Health"
+        }
+      },
+      "cripplingStrike": {
+        "treeA": [
+          {
+            "slot": "strikeDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Crippling Slash",
+          "subName": "Crippling Strike - Master Upgrade",
+          "description": "-10 Energy cost\n\nCrippling Strike deals damage to 4 additional targets, the cripple status now reduces enemy damage dealt by 40%"
+        },
+        "master2": {
+          "name": "Productive Strike",
+          "subName": "Crippling Strike - Master Upgrade",
+          "description": "-20 Energy cost\n\nCrippling Strikes deals damage to 3 additional targets, Strike kills will reduce the cooldown of Orbs of Life by 0.5s."
+        }
+      },
+      "crusadersStrike": {
+        "treeA": [
+          {
+            "slot": "strikeDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          },
+          {
+            "slot": "energyGiven",
+            "value": 1
+          }
+        ],
+        "master": {
+          "name": "Crusader’s Slash",
+          "subName": "Crusader's Strike - Master Upgrade",
+          "description": "+25% Damage\n\nDouble the energy given to allies radius and increase the amount of allies that receive energy by 1 but reduce the energy given by 5.\n\nAdditionally, Crusader's Strike hits 3 additional enemies. (excluding energy given)"
+        },
+        "master2": {
+          "name": "Crusading Strike",
+          "subName": "Crusader's Strike - Master Upgrade",
+          "description": "-10 Energy cost\n\nStrike crit chance is increased by 5%. Crit hits grant an additional 5 energy from strike while also providing a 10% speed increase to nearby allies for 2s."
+        }
+      },
+      "deathsDebt": {
+        "treeA": [
+          {
+            "slot": "radius",
+            "values": [
+              4,
+              6,
+              8,
+              10
+            ]
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Rite of the Unpaid",
+          "subName": "Death's Debt - Master Upgrade",
+          "description": "Death's Debt summons an infernal ritual. Death's Debt no longer deals damage but you take significantly reduced damage.\n\nFor every 10,000 damage you take while Spirit's Respite is active, the totem releases a ritual wave, reducing nearby allies' cooldowns by 0.8 seconds and increasing their melee attack speed by 200% for 5s."
+        },
+        "master2": {
+          "name": "Death Parade",
+          "subName": "Death's Debt - Master Upgrade",
+          "description": "Reduce damage taken by 40% and increase damage dealt based on damage taken by 50%.\n\nAll enemies struck by Death's Debt are afflicted with Soulbinding, max 10. For every enemy Soulbound by Death's Debt, gain 2.5% damage reduction for 5 seconds."
+        }
+      },
+      "divineBlessing": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Graceful Ascent",
+          "subName": "Divine Blessing - Master Upgrade",
+          "description": "+5s Duration\n\nHealing from all sources bonus increased by 10%. All allies restore another 800 health after Divine Blessing ends. Additionally, you and allies at max stacks are immune to debuffs for the duration of Divine Blessing."
+        },
+        "master2": {
+          "name": "Dampened Descent",
+          "subName": "Divine Blessing - Master Upgrade",
+          "description": "Upon cast, all allies within 10 blocks will have their current Merciful Hex duration reset. These reset stacks of Merciful Hex will be boosted by Divine Blessing.\n\nAdditionally, allies at max HEX stacks gain the ability to shred damage resistances at 0.25% per hit (excluding DoT)."
+        }
+      },
+      "drainingMiasma": {
+        "treeA": [
+          {
+            "slot": "duration",
+            "value": 0.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Liquidizing Miasma",
+          "subName": "Draining Miasma - Master Upgrade",
+          "description": "Draining Miasma deals 75% less damage but range and duration have been quadrupled. Additionally, afflicted enemies will permanently have their damage reduced by 25% and will explode on death, dealing 1% max health damage to all nearby enemies."
+        },
+        "master2": {
+          "name": "Toxic Immunity",
+          "subName": "Draining Miasma - Master Upgrade",
+          "description": "Draining Miasma deals 50% less damage but range and duration have been quadrupled. Allies within the radius will be healed for 2% of their max HP every second.\nAdditionally, the healing from Miasma can Overheal and all players, including the Apothecary, will be immune to debuffs for the duration."
+        }
+      },
+      "earthenSpike": {
+        "treeA": [
+          {
+            "slot": "spikeDamage",
+            "value": 10
+          },
+          {
+            "slot": "hitbox",
+            "values": {
+              "4": 5
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 5
+          },
+          {
+            "slot": "spikeSpeed",
+            "values": {
+              "4": 50
+            }
+          }
+        ],
+        "master": {
+          "name": "Earthen Rupture",
+          "subName": "Earthen Spike - Master Upgrade",
+          "description": "+1.5 Blocks hit radius\n\nEarthen Spike will emit an additional Earth Rupture on impact that deals 548-695 damage to all nearby enemies and slow them by 35% for 1 second."
+        },
+        "master2": {
+          "name": "Earthen Verdancy",
+          "subName": "Earthen Spike - Master Upgrade",
+          "description": "Earthen Spike becomes a single-target ability that chains between up to 4 enemies but dealing 3x the damage.\n\nEnemies hit are CRIPPLED for 5s, and killed enemies heal the user for 10% of the damage dealt."
+        }
+      },
+      "earthlivingWeapon": {
+        "treeA": [
+          {
+            "slot": "weaponDamage",
+            "value": 15
+          },
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "procChance",
+            "value": 4
+          },
+          {
+            "slot": "maxHits",
+            "values": {
+              "4": 1
+            }
+          }
+        ],
+        "master2": {
+          "name": "Gaianic Gift",
+          "subName": "Earthliving Weapon - Master Upgrade",
+          "description": "+5s Duration\n\nEPH is increased by 10 for the duration of Earthliving. Additionally, the first Earthliving proc on each enemy will be a guaranteed crit."
+        },
+        "master": {
+          "name": "Loamliving Weapon",
+          "subName": "Earthliving Weapon - Master Upgrade",
+          "description": "Each additional Earthliving Weapon proc on an enemy stuns them for 2 seconds. After 2 seconds they will emit a shockwave that heals all nearby allies for 10% of their missing health and restore energy equal to the same amount."
+        }
+      },
+      "energySeerConjurer": {
+        "treeA": [
+          {
+            "slot": "duration",
+            "value": 0.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Energizing Oracle",
+          "subName": "Energy Seer - Master Upgrade",
+          "description": "Remove energy loss.\n+20% damage bonus.\n+40 Energy."
+        },
+        "master2": {
+          "name": "Replicating Sight",
+          "subName": "Energy Seer - Master Upgrade",
+          "description": "Remove energy loss.\n+5s duration.\n\nWhen nearby allies within a 15 block radius expend energy while Energy Seer is active, gain 7.5% of their energy spent."
+        }
+      },
+      "energySeerLuminary": {
+        "treeA": [
+          {
+            "slot": "duration",
+            "value": 0.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Energizing Oracle",
+          "subName": "Energy Seer - Master Upgrade",
+          "description": "Remove energy loss.\n\nAdd an additional 20% healing bonus and triple energy restored."
+        },
+        "master2": {
+          "name": "Benevolent Gaze",
+          "subName": "Energy Seer - Master Upgrade",
+          "description": "Remove energy loss.\n\n+5s duration.\n+20% Additional Cooldown Reduction\n\nFor the duration of Energy Seer reduce the energy cost of Merciful hex by 10. (cannot stack.)"
+        }
+      },
+      "energySeerSentinel": {
+        "treeA": [
+          {
+            "slot": "duration",
+            "value": 0.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "seerHealingMultiplier",
+            "value": 25
+          }
+        ],
+        "master": {
+          "name": "Energizing Clairvoyant",
+          "subName": "Energy Seer - Master Upgrade",
+          "description": "Remove energy loss.\nIncrease damage reduction by 3% and double the energy restored."
+        },
+        "master2": {
+          "name": "Collective Vaticinator",
+          "subName": "Energy Seer - Master Upgrade",
+          "description": "Remove energy loss.\n+6s duration.\n+25% Additional Cooldown Reduction"
+        }
+      },
+      "fallenSouls": {
+        "treeA": [
+          {
+            "slot": "fallenSoulDamage",
+            "value": 15
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          }
+        ],
+        "master": {
+          "name": "Grave Compass",
+          "subName": "Fallen Souls - Master Upgrade",
+          "description": "Fallen Souls bends toward enemies targeting your allies within a 20 block radius.\n\nEnemies hit by Fallen Souls are forced to target you."
+        },
+        "master2": {
+          "name": "Soul Feast",
+          "subName": "Fallen Souls - Master Upgrade",
+          "description": "Enemies struck by Fallen Souls will have their damage dealt permanently reduced by 2.5%, stacking up to 25%."
+        }
+      },
       "fireball": {
         "treeA": [
           {
@@ -50,10 +743,188 @@
           "igniteRadius": 3
         }
       },
-      "arcaneShield": {
+      "flameBurst": {
         "treeA": [
           {
-            "slot": "shieldPercentage",
+            "slot": "flameBurstDamage",
+            "value": 7.5
+          },
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "splash",
+            "value": 0.5
+          },
+          {
+            "slot": "critMultiplier",
+            "values": {
+              "4": 15
+            }
+          }
+        ],
+        "master": {
+          "name": "Flame Awakening",
+          "subName": "Flame Burst - Master Upgrade",
+          "description": "Flame Burst deals significantly more damage and ramps up Crit Chance, Crit Multiplier and damage very quickly per blocks traveled at the cost of heavily reduced projectile speed."
+        },
+        "master2": {
+          "name": "Backfire",
+          "subName": "Flame Burst - Master Upgrade",
+          "description": "Converts the burst into a flaming boomerang that can pierce multiple targets dealing 5% more damage per target hit (Max 75%)."
+        }
+      },
+      "fortifyingHex": {
+        "treeA": [
+          {
+            "slot": "hexDamage",
+            "value": 5
+          },
+          {
+            "slot": "projectileSpeed",
+            "values": {
+              "4": 50
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          },
+          {
+            "slot": "hitbox",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Bolstering Hex",
+          "subName": "Fortifying Hex - Master Upgrade",
+          "description": "-10 Energy cost.\n\nFortifying Hex can now pierce through infinite targets. Additionally, increase the damage reduction of Fortifying Hex by 3%."
+        },
+        "master2": {
+          "name": "Augmenting Hex",
+          "subName": "Fortifying Hex - Master Upgrade",
+          "description": "Fortifying Hex now explodes on contact, targets hit receive a Weakening Hex stack. Each stack of Weakening Hex on enemies increases damage taken by 5% (max 4 stacks)."
+        }
+      },
+      "freezingBreath": {
+        "treeA": [
+          {
+            "slot": "freezingBreathDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          },
+          {
+            "slot": "slowness",
+            "values": [
+              4,
+              6,
+              8,
+              10
+            ]
+          }
+        ],
+        "master": {
+          "name": "Blizzard",
+          "subName": "Freezing Breath - Master Upgrade",
+          "description": "Unleash a blizzard typhoon in front of you, dealing 50% more damage.\n\nAdditionally, gain 5% damage reduction for each enemy hit, lasts 4 seconds. (up to 30%)"
+        },
+        "master2": {
+          "name": "Cold Front",
+          "subName": "Freezing Breath - Master Upgrade",
+          "description": "+1 Max Charges\n\nCondense the breath into a ball of ice and snow, now a projectile, will explode on impact. Enemies hit will be CHILLED for 5s. Damage increases based on blocks traveled.\n\nCHILLED: Become slowed by 50% and deal 40% less damage."
+        }
+      },
+      "frostBolt": {
+        "treeA": [
+          {
+            "slot": "boltDamage",
+            "value": 7.5
+          },
+          {
+            "slot": "projectileSpeed",
+            "values": {
+              "4": 50
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 3.75
+          },
+          {
+            "slot": "splash",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Shatter Bolt",
+          "subName": "Frostbolt - Master Upgrade",
+          "description": "Directly-hit enemies shatter after 1.5 seconds, dealing 409 - 554 damage to all nearby enemies and slow them by 50% for 2 seconds."
+        },
+        "master2": {
+          "name": "Splintered Ice",
+          "subName": "Frostbolt - Master Upgrade",
+          "description": "Now fires Icicles, becoming piercing shots, all enemies hit have their movement speed reduced by 35% for 2 seconds.\nAdditionally, enemies hit will take 6% more damage from all sources for 3 seconds."
+        }
+      },
+      "groundSlam": {
+        "treeA": [
+          {
+            "slot": "slamDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "hitbox",
+            "value": 1
+          }
+        ],
+        "master": {
+          "name": "Earthen Tremor",
+          "subName": "Ground Slam - Master Upgrade",
+          "description": "Casting Ground Slam will leap you in the air for a short duration. Upon landing, activate a second Ground Slam for 200% of the original damage."
+        }
+      },
+      "groundSlamBerserker": {
+        "extends": "groundSlam",
+        "master2": {
+          "name": "Reverberation",
+          "subName": "Ground Slam - Master Upgrade",
+          "description": "Casting Ground Slam will leap you in the air for a short duration. Upon landing, activate a second Ground Slam that will increase your damage by 5% per enemy hit for 5 seconds, max 25%."
+        }
+      },
+      "groundSlamDefender": {
+        "extends": "groundSlam",
+        "master2": {
+          "name": "Reverberation",
+          "subName": "Ground Slam - Master Upgrade",
+          "description": "Casting Ground Slam will leap you in the air for a short duration. Upon landing, activate a second Ground Slam that will increase your damage reduction by 5% per enemy hit for 5 seconds, max 25%."
+        }
+      },
+      "groundSlamRevenant": {
+        "extends": "groundSlam",
+        "master2": {
+          "name": "Reverberation",
+          "subName": "Ground Slam - Master Upgrade",
+          "description": "Casting Ground Slam will leap you in the air for a short duration. Upon Landing, active a second Ground Slam that will increase your healing output by 5% per enemy hit for 5 seconds, max 25%."
+        }
+      },
+      "guardianBeam": {
+        "treeA": [
+          {
+            "slot": "beamDamage",
             "value": 5
           }
         ],
@@ -61,17 +932,432 @@
           {
             "slot": "cooldown",
             "value": 5
+          },
+          {
+            "slot": "maxDistance",
+            "value": 4
           }
-        ]
+        ],
+        "master": {
+          "name": "Sentry Beam",
+          "subName": "Guardian Beam - Master Upgrade",
+          "description": "Enemy cooldowns are increased by an additional 3s. Additionally, shield health is increased by 75%."
+        },
+        "master2": {
+          "name": "Conservator Beam",
+          "subName": "Guardian Beam - Master Upgrade",
+          "description": "+10 Blocks range\n+25% Damage\n\nWhen Guardian Beam hits an enemy, reduce their speed by 25% for 5s. Additionally, when Guardian Beam hits an ally, reduce their cooldowns by 1.5 seconds."
+        }
       },
-      "arcaneShieldPyromancer": {
-        "extends": "arcaneShield"
+      "hammerOfLight": {
+        "treeA": [
+          {
+            "slot": "hammerDamage",
+            "value": 7.5
+          },
+          {
+            "slot": "hammerHealing",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          },
+          {
+            "slot": "duration",
+            "values": {
+              "4": 2
+            }
+          }
+        ],
+        "master": {
+          "name": "Hammer of Illusion",
+          "subName": "Hammer of Light - Master Upgrade",
+          "description": "Upon activating Crown of Light, release 4 additional light rays that deal quintuple the damage to all nearby enemies and heal allies for the same amount."
+        },
+        "master2": {
+          "name": "Hammer of Disillusion",
+          "subName": "Hammer of Light - Master Upgrade",
+          "description": "+8s Duration\n\nHammer of Light/Crown of Light now grants de-buff immunity. Additionally, enemies within the radius will take 15% more damage and the energy cost of Protector's Strike is reduced by an additional 15 energy."
+        }
       },
-      "arcaneShieldCryomancer": {
-        "extends": "arcaneShield"
+      "healingRain": {
+        "treeA": [
+          {
+            "slot": "rainHealing",
+            "value": 15
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "hitbox",
+            "value": 1
+          },
+          {
+            "slot": "duration",
+            "values": {
+              "4": 4
+            }
+          }
+        ],
+        "master2": {
+          "name": "Nimbus",
+          "subName": "Healing Rain - Master Upgrade",
+          "description": "Allies within the radius of Healing Rain are instead, granted a personal rain cloud that heals the same as the original, additionally increases EPS by 5 for the duration. The single clouds can follow allies up to 40 blocks away from you."
+        },
+        "master": {
+          "name": "Electrifying Storm",
+          "subName": "Healing Rain - Master Upgrade",
+          "description": "+4s Duration\n\nUp to 8 enemies in Healing Rain will be struck with lightning for 336 - 565 (+1% of their max health) damage every 2 seconds."
+        }
       },
-      "arcaneShieldAquamancer": {
-        "extends": "arcaneShield"
+      "healingTotem": {
+        "treeA": [
+          {
+            "slot": "hitbox",
+            "value": 2
+          },
+          {
+            "slot": "totemHealing",
+            "values": {
+              "4": 20
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Healing Obelisk",
+          "subName": "Healing Totem - Master Upgrade",
+          "description": "Double the duration of Healing Totem and reduce the decremental healing by 15%.\n\nAll enemies within the radius of Healing Totem are perpetually slowed and crippled, reducing their movement speed and damage dealt by 50%. Additionally, reduce their passive damage resistance by 2% for each second they are in range of your Healing Totem."
+        },
+        "master2": {
+          "name": "Void Totem",
+          "subName": "Healing Totem - Master Upgrade",
+          "description": "Enemies are perpetually sucked into your healing totem every second. Enemies within 4 blocks of the Totem take 750-900 damage every second. The totem will explode at the end removing 20% damage resistance and dealing high damage."
+        }
+      },
+      "heartToHeart": {
+        "treeA": [
+          {
+            "slot": "hitbox",
+            "value": 2
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Heart of Hearts",
+          "subName": "Heart To Heart - Master Upgrade",
+          "description": "Heart To Heart no longer targets allies and now deals 1635 - 2096 damage to all enemies you pass through. Enemies hit are stunned for 1 second. Deal an additional 1800 damage to your initial target."
+        },
+        "master2": {
+          "name": "Heart in Hearts",
+          "subName": "Heart To Heart - Master Upgrade",
+          "description": "+10 Additional Block Radius\n\nFor every block traveled, gain a 3% damage reduction for 6s."
+        }
+      },
+      "holyRadianceAvenger": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 10
+          },
+          {
+            "slot": "hitbox",
+            "values": {
+              "4": 1
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "radianceHealing",
+            "value": 10
+          },
+          {
+            "slot": "hitbox",
+            "values": {
+              "4": 1
+            }
+          }
+        ],
+        "master": {
+          "name": "Edifying Radiance",
+          "subName": "Holy Radiance - Master Upgrade",
+          "description": "Avenger's Mark is now AoE.\n\nAdditionally, marked targets take 40% more damage from Avenger's Strike and receive strike priority.\nMarked enemies also deal 10% less damage."
+        },
+        "master2": {
+          "name": "Unrivalled Radiance",
+          "subName": "Holy Radiance - Master Upgrade",
+          "description": "Avenger's Mark is now an AoE.\n\nMarked enemies take 20% more damage from all sources and receive strike priority."
+        }
+      },
+      "holyRadianceCrusader": {
+        "treeA": [
+          {
+            "slot": "radianceHealing",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Edifying Radiance",
+          "subName": "Holy Radiance - Master Upgrade",
+          "description": "Crusader's Holy Mark provides triple the energy per second and speed."
+        },
+        "master2": {
+          "name": "Unrivalled Radiance",
+          "subName": "Holy Radiance - Master Upgrade",
+          "description": "Crusader's Holy Mark provides 10 more energy per second and will have the energy cost of their abilities decreased by 10."
+        }
+      },
+      "holyRadianceProtector": {
+        "treeA": [
+          {
+            "slot": "radianceHealing",
+            "value": 10
+          },
+          {
+            "slot": "energy",
+            "values": {
+              "4": 30
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "markHealing",
+            "value": 5
+          },
+          {
+            "slot": "cooldown",
+            "values": {
+              "4": 5
+            }
+          }
+        ],
+        "master": {
+          "name": "Edifying Radiance",
+          "subName": "Holy Radiance - Master Upgrade",
+          "description": "Protector's Mark is now AoE with a 15 block radius and has no target limit. Additionally, the mark duration is increased by 2 seconds."
+        },
+        "master2": {
+          "name": "Unrivalled Radiance",
+          "subName": "Holy Radiance - Master Upgrade",
+          "description": "+12 Block Radius\n\nMarked players will now emit healing to any player within 10 blocks for 150-350 health every 1s for the duration of mark."
+        }
+      },
+      "iceBarrier": {
+        "treeA": [
+          {
+            "slot": "damageReduction",
+            "value": 3.75
+          },
+          {
+            "slot": "cooldown",
+            "values": {
+              "4": 10
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 1
+          },
+          {
+            "slot": "slownessOnMeleeHit",
+            "values": {
+              "4": 20
+            }
+          }
+        ],
+        "master": {
+          "name": "Aggravating Hailstorm",
+          "subName": "Ice Barrier - Master Upgrade",
+          "description": "Surround yourself in a glacial super shield, gaining 30% knockback resistance and slowing all nearby enemies by 75%. Additionally, reduce their damage reduction by 1% for every 0.5 seconds in your glacial shield."
+        },
+        "master2": {
+          "name": "Ice Wall",
+          "subName": "Ice Barrier - Master Upgrade",
+          "description": "Ice Barrier has been converted into a projected wall of ice. Enemies that pass through this wall will be slowed by 50% and take 35% more damage from all sources for the duration of Ice Barrier."
+        }
+      },
+      "impalingStrike": {
+        "treeA": [
+          {
+            "slot": "strikeDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          },
+          {
+            "slot": "leechAmount",
+            "value": 1.5
+          }
+        ],
+        "master": {
+          "name": "Impaling Slash",
+          "subName": "Impaling Strike - Master Upgrade",
+          "description": "-10 Energy cost\n\nYour Impaling strikes now hit 2 additional targets and double the damage to enemies afflicted by LEECH"
+        },
+        "master2": {
+          "name": "Impaling Assault",
+          "subName": "Impaling Strike - Master Upgrade",
+          "description": "-20 Energy cost\n\nImpaling Strike now hits 5 additional targets."
+        }
+      },
+      "incendiaryCurse": {
+        "treeA": [
+          {
+            "slot": "curseDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          },
+          {
+            "slot": "hitbox",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Blazing Curse",
+          "subName": "Incendiary Curse - Master Upgrade",
+          "description": "All enemies hit become disoriented. Increase the damage they take by 30% for 5 seconds."
+        },
+        "master2": {
+          "name": "Unforeseen Curse",
+          "subName": "Incendiary Curse - Master Upgrade",
+          "description": "+30% Damage\n\nIncrease the block radius by 3. Additionally, every enemy stunned gives 10 energy (Max 200)."
+        }
+      },
+      "inferno": {
+        "treeA": [
+          {
+            "slot": "critMultiplier",
+            "value": 20
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 2
+          }
+        ],
+        "master": {
+          "name": "Dante’s Inferno",
+          "subName": "Inferno - Master Upgrade",
+          "description": "Increase duration by 5s. While inferno is active fireball costs 5 less energy.\n\nAdditionally, damaging the same target will cause your damage against that target to increase by 5% (up to 50%) BURN now activates every 0.5s."
+        },
+        "master2": {
+          "name": "Promethean Gaze",
+          "subName": "Inferno - Master Upgrade",
+          "description": "While Inferno is active, increased damage by 20%, Ignition damage is doubled, and enemies killed by Ignition damage will refund the caster 30 energy."
+        }
+      },
+      "inspiringPresence": {
+        "treeA": [
+          {
+            "slot": "energyPerSecond",
+            "value": 2
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 1
+          },
+          {
+            "slot": "hitbox",
+            "value": 1.5
+          }
+        ],
+        "master": {
+          "name": "Transcendent Presence",
+          "subName": "Inspiring Presence - Master Upgrade",
+          "description": "+10% Cooldown Reduction\n\nReduce the cooldown on all caster's and nearby allies' abilities by 15 seconds (excluding Inspiring Presence.) Additionally, allies gain 20% cooldown reduction for the duration of Inspiring Presence"
+        },
+        "master2": {
+          "name": "Resilient Presence",
+          "subName": "Inspiring Presence - Master Upgrade",
+          "description": "+20% Cooldown Reduction\n+25% Speed\n+10% Passive damage reduction\n\nFor the duration of Inspiring Presence, every hit you take restores 15 energy to you and any other ally affected by Inspiring Presence."
+        }
+      },
+      "intervene": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Intersection",
+          "subName": "Intervene - Master Upgrade",
+          "description": "+2 Chain Targets\n\nRemove the damage, cast and break range limit on Intervene, and reduce damage taken by 35%."
+        },
+        "master2": {
+          "name": "Interference",
+          "subName": "Intervene - Master Upgrade",
+          "description": "+1 Chain Target\n\nRemove the damage, cast and break range limit on Intervene. Additionally, Intervene gives a 25% speed increase as well as knockback immunity."
+        }
+      },
+      "judgementStrike": {
+        "treeA": [
+          {
+            "slot": "strikeDamage",
+            "value": 15
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "strikeHealing",
+            "value": 100
+          },
+          {
+            "slot": "energy",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Death Strike",
+          "subName": "Judgement Strike - Master Upgrade",
+          "description": "+15% Damage\n+100 Healing on Strike Kill\n-10 Energy cost\n\nEach strike deals 1% of the target's max health as bonus damage. Additionally, strikes guaranteed crit occurs every 2 hits instead of 4."
+        },
+        "master2": {
+          "name": "Judgemental Fury",
+          "subName": "Judgement Strike - Master Upgrade",
+          "description": "+30% Crit multiplier\n\nJudgement Strike will hit an additional strike for 50% of the damage, the second strike is counted as an additional strike for a guaranteed crit."
+        }
       },
       "lastStand": {
         "runOnce": {
@@ -129,6 +1415,624 @@
           "seismicWaveEnergyCost": 30
         }
       },
+      "lightInfusionAvenger": {
+        "treeA": [
+          {
+            "slot": "energyGiven",
+            "value": 10
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 7.5
+          },
+          {
+            "slot": "speedBuff",
+            "values": {
+              "4": 20
+            }
+          }
+        ],
+        "master": {
+          "name": "Holy Imbusion",
+          "subName": "Light Infusion - Master Upgrade",
+          "description": "Each Avenger's Strike cast while Light Infusion is active will refund 20 energy when Light Infusion ends."
+        },
+        "master2": {
+          "name": "Stellar Light",
+          "subName": "Light Infusion - Master Upgrade",
+          "description": "+2s Duration\n\nFor the duration of Light Infusion gain +10 energy per second and +20 energy per hit."
+        }
+      },
+      "lightInfusionCrusader": {
+        "treeA": [
+          {
+            "slot": "energyGiven",
+            "value": 5
+          },
+          {
+            "slot": "speedBuff",
+            "values": [
+              20,
+              20,
+              20,
+              20
+            ]
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Holy Imbusion",
+          "subName": "Light Infusion - Master Upgrade",
+          "description": "+3s Duration\n\nCasting Light Infusion near other allies will give them Light Infusion. (Half the energy given.)"
+        },
+        "master2": {
+          "name": "Proxima Light",
+          "subName": "Light Infusion - Master Upgrade",
+          "description": "+2s Duration. Casting Light Infusion near allies will reduce their cooldowns by 2s and give them 25% of the energy given."
+        }
+      },
+      "lightInfusionProtector": {
+        "treeA": [
+          {
+            "slot": "energyGiven",
+            "value": 15
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          },
+          {
+            "slot": "speedBuff",
+            "values": {
+              "4": 20
+            }
+          }
+        ],
+        "master": {
+          "name": "Ornament of Light",
+          "subName": "Light Infusion - Master Upgrade",
+          "description": "Gain 90% damage reduction and 50% knockback resistance and immunity to de-buffs for 4 seconds and reset Holy Radiance's cooldown on cast."
+        },
+        "master2": {
+          "name": "Ornament of Darkness",
+          "subName": "Light Infusion - Master Upgrade",
+          "description": "+100% Cooldown increase\n+9s Duration\n\nFall into darkness, causing your healing to be reduced by 80% but all your attacks (excluding Consecrate) grant you a stack of corruption. Upon reactivating the ability, consume all stacks to increase your damage by 5% per stack (max 200%) for 3 seconds."
+        }
+      },
+      "lightningBolt": {
+        "treeA": [
+          {
+            "slot": "boltDamage",
+            "value": 12.5
+          },
+          {
+            "slot": "projectileSpeed",
+            "value": 20
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          },
+          {
+            "slot": "hitbox",
+            "value": 0.25
+          }
+        ],
+        "master": {
+          "name": "Lightning Volley",
+          "subName": "Lightning Bolt - Master Upgrade",
+          "description": "-10 Energy cost\n\nLightning Bolt shoots two additional projectiles."
+        },
+        "master2": {
+          "name": "Electric Bolt",
+          "subName": "Lightning Bolt - Master Upgrade",
+          "description": "+10 Energy cost\n\nThe first target hit takes 40% more damage, each subsequent enemy hit increases damage by an additional 10%."
+        }
+      },
+      "lightningRod": {
+        "treeA": [
+          {
+            "slot": "energyRestore",
+            "value": 10
+          },
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "healthRestore",
+            "value": 6
+          }
+        ],
+        "master": {
+          "name": "Thunderbolt",
+          "subName": "Lightning Rod - Master Upgrade",
+          "description": "Upon casting Lightning Rod, gain a 20% buff to speed and damage for 12 seconds.\n\nAdditionally, Lightning Rod will activate every 2s for a duration of 6s. The additional activations will only deal knockback, heal, and restore energy."
+        },
+        "master2": {
+          "name": "Call of Thunder",
+          "subName": "Lightning Rod - Master Upgrade",
+          "description": "Lightning Rod now applies SHOCKED and stuns enemies for 3s instead of knocking them away. Additionally, upon casting Lightning Rod, reduce the energy cost of chain lightning by 25 and gain +15 EPS for 10s."
+        }
+      },
+      "mercifulHex": {
+        "treeA": [
+          {
+            "slot": "healValues",
+            "value": 15
+          },
+          {
+            "slot": "hitbox",
+            "value": 1,
+            "levels": [
+              3,
+              4
+            ]
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          },
+          {
+            "slot": "hexDamage",
+            "value": 15,
+            "levels": [
+              3,
+              4
+            ]
+          }
+        ],
+        "master": {
+          "name": "Benevolent Hex",
+          "subName": "Merciful Hex - Master Upgrade",
+          "description": "+100% Projectile speed\n-5 Energy cost\n+100 Healing (excluding HoT)\n\nAll allies hit receive 1 extra stack of Merciful Hex."
+        },
+        "master2": {
+          "name": "Rainbow Hex",
+          "subName": "Merciful Hex - Master Upgrade",
+          "description": "-15 Energy cost\n\nMerciful Hex healing occurs every .5s instead of 2s."
+        }
+      },
+      "mirrorBlossom": {
+        "treeA": [
+          {
+            "slot": "hitbox",
+            "value": 0.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Marked for Blossom",
+          "subName": "Mirror Blossom - Master Upgrade",
+          "description": "Duration is doubled and the damage ticks twice as fast. Additionally, each subsequent hit causes your Judgement Strike to deal 5% (max 60%) more damage per hit they took from Mirror Blossom."
+        },
+        "master2": {
+          "name": "Mirror of Judgement",
+          "subName": "Mirror Blossom - Master Upgrade",
+          "description": "+20% Speed\n\nEnemies standing in your Mirror Blossom will be marked. Causing your Judgement Strike to chain to 2 additional targets within 6 blocks. When Mirror Blossom ends it will explode. Dealing 2205 - 2989 pierce damage to all enemies within range."
+        }
+      },
+      "mysticalBarrier": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Transcendent Barrier",
+          "subName": "Mystical Barrier - Master Upgrade",
+          "description": "+3s Duration\n+20% Additional Cooldown Reduction\n\nDraw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by 3000 and increase amount of shield granted for each damage instance by 80."
+        },
+        "master2": {
+          "name": "Illusory Barrier",
+          "subName": "Mystical Barrier - Master Upgrade",
+          "description": "Mystical Barrier, will now grant yourself and nearby allies the shield. Players under the effect of Mystical Barrier receive 3x more shields from Guardian Beam."
+        }
+      },
+      "orbsOfLife": {
+        "treeA": [
+          {
+            "slot": "orbHealing",
+            "value": 15
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Orbs of Time",
+          "subName": "Orbs of Life - Master Upgrade",
+          "description": "+30% Healing\n\nDouble orbs healing increase over time, and orbs last twice as long. Orbs of Life can now Overheal. Upon reactivation, orbs will now retain its healing increase."
+        },
+        "master2": {
+          "name": "Orbs of Eruption",
+          "subName": "Orbs of Life - Master Upgrade",
+          "description": "-50% Healing\n\nPicking up an orb of life will detonate it. Dealing 295-403 damage to nearby enemies."
+        }
+      },
+      "orderOfEviscerate": {
+        "treeA": [
+          {
+            "slot": "duration",
+            "value": 2
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Killing Order",
+          "subName": "Order of Eviscerate - Master Upgrade",
+          "description": "+4s Duration\n\nKills while Order of Eviscerate is active reduce the cooldown by an additional 4 seconds. Additionally, attacks from behind deal 70% more damage."
+        },
+        "master2": {
+          "name": "Cloaked Engagement",
+          "subName": "Order of Eviscerate - Master Upgrade",
+          "description": "Killing your mark will now increase your damage by 30% for 8s, max 2 stacks."
+        }
+      },
+      "poisonousHex": {
+        "treeA": [
+          {
+            "slot": "hexDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 3.75
+          },
+          {
+            "slot": "projectileSpeed",
+            "values": {
+              "4": 50
+            }
+          }
+        ],
+        "master": {
+          "name": "Intrusive Hex",
+          "subName": "Poisonous Hex - Master Upgrade",
+          "description": "+28 Pierce\n\nPoisonous Hex damage occurs every 0.5s instead of 2s."
+        },
+        "master2": {
+          "name": "Baneful Hex",
+          "subName": "Poisonous Hex - Master Upgrade",
+          "description": "+45% Damage\n+12 Pierce\n\nPHEX can now stack up to 5 times."
+        }
+      },
+      "prismGuard": {
+        "treeA": [
+          {
+            "slot": "bubbleBaseHealing",
+            "value": 100
+          },
+          {
+            "slot": "bubbleMissingHealthHealing",
+            "value": 1
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 1
+          }
+        ],
+        "master": {
+          "name": "Deflective Tesseract",
+          "subName": "Prism Guard - Master Upgrade",
+          "description": "Increase your passive damage reduction by 15%.\n\nGain 10% damage reduction and enemies in a 15 block radius will target you while Prism Guard is active. Additionally, double the range of Prism Guard."
+        },
+        "master2": {
+          "name": "Alacrity",
+          "subName": "Prism Guard - Master Upgrade",
+          "description": "Double the radius of Prism Guard and reduce the melee damage of enemies in the radius by 25% and deal 10% more damage to silenced enemies. Additionally, gain knockback immunity while protected by Prism Guard."
+        }
+      },
+      "protectorsStrike": {
+        "treeA": [
+          {
+            "slot": "strikeDamage",
+            "value": 7.5
+          },
+          {
+            "slot": "hitbox",
+            "values": {
+              "4": 1
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          }
+        ],
+        "master": {
+          "name": "Alleviating Strike",
+          "subName": "Protector's Strike - Master Upgrade",
+          "description": "Increase the healing of Protector's Strike on the lowest health allies and you by 50%. Additionally, double the healing range and increase the ally limit by 2."
+        },
+        "master2": {
+          "name": "Protecting Strike",
+          "subName": "Protector's Strike - Master Upgrade",
+          "description": "Increase the damage dealt by strike by 20% and strike crit chance by 15%. Additionally, double the healing range and increase the ally limit by 1."
+        }
+      },
+      "rayOfLight": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          },
+          {
+            "slot": "hitbox",
+            "values": {
+              "4": 2
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "rayHealing",
+            "value": 10
+          }
+        ],
+        "master": {
+          "name": "Divine Light",
+          "subName": "Ray of Light - Master Upgrade",
+          "description": "Ray of Light will grant allies a 5% damage bonus, 20% if the ally has max stacks of Merciful Hex, for 5 seconds."
+        },
+        "master2": {
+          "name": "Radiant Orb",
+          "subName": "Ray of Light - Master Upgrade",
+          "description": "+30% Cooldown\n\nCasting Ray of Light summons a floating orb above you for 12 seconds. Every 3 seconds, the orb fires 2 Ray of Light beams towards the nearest players."
+        }
+      },
+      "recklessCharge": {
+        "treeA": [
+          {
+            "slot": "chargeDamage",
+            "value": 10
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "immobilizeDuration",
+            "value": 0.25
+          },
+          {
+            "slot": "energy",
+            "value": 15,
+            "levels": [
+              3,
+              4
+            ]
+          }
+        ],
+        "master": {
+          "name": "Reckless Rampage",
+          "subName": "Reckless Charge - Master Upgrade",
+          "description": "+80% damage reduction on cast.\n+150% Damage.\n\nReckless Charge stuns enemies for 3 seconds. Additionally, stunned enemies take 25% more damage from all strikes."
+        },
+        "master2": {
+          "name": "Curated Charge",
+          "subName": "Reckless Charge - Master Upgrade",
+          "description": "+80% damage reduction on cast.\n+3 Block distance.\n\nAdditionally, allies you charge through receive 50% more healing for 8 seconds and have their active timers increased by 2 seconds."
+        }
+      },
+      "remedicChains": {
+        "treeA": [
+          {
+            "slot": "chainHealing",
+            "value": 12.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Crystallizing Chains",
+          "subName": "Remedic Chains - Master Upgrade",
+          "description": "+20 Block link break radius\n\nIncrease bonus damage dealt by an additional 80 and temporarily increase all linked allies' max health by 25%."
+        },
+        "master2": {
+          "name": "Counterstrike",
+          "subName": "Remedic Chains - Master Upgrade",
+          "description": "+20 Block link break radius\n\nIncrease linked ally damage by 15% and their EPS by 5."
+        }
+      },
+      "repentance": {
+        "treeA": [
+          {
+            "slot": "damageConversion",
+            "value": 1
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 2
+          }
+        ],
+        "master": {
+          "name": "Revengeance",
+          "subName": "Repentance - Master Upgrade",
+          "description": "Repentance's pool decay per second is reduced by 90% and the energy conversion based on damage taken is increased by 50%."
+        },
+        "master2": {
+          "name": "Remembrance",
+          "subName": "Repentance - Master Upgrade",
+          "description": "Repentance can now Overheal. Additionally, after Repentance ends, you gain an EPS buff equivalent to 3 EPS per 10 energy gained during Repentance for 8 seconds."
+        }
+      },
+      "righteousStrike": {
+        "treeA": [
+          {
+            "slot": "strikeDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 2.5
+          }
+        ],
+        "master": {
+          "name": "Righteous Slash",
+          "subName": "Righteous Strike - Master Upgrade",
+          "description": "Righteous Strike hits 4 additional enemies. Additionally, your initial strike target will be silenced for 6 seconds when struck, additional targets will be silenced for 4 seconds instead."
+        },
+        "master2": {
+          "name": "Righteous Assault",
+          "subName": "Righteous Strike - Master Upgrade",
+          "description": "-10 Energy Cost\n\nRighteous Strike hits 4 additional enemies. Every enemy hit, refund yourself 2.5 energy. Every 5 enemies, will reduce the cooldown of Soul Shackle by 1 second."
+        }
+      },
+      "sanctifiedBeacon": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "hitbox",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Beacon of Nine",
+          "subName": "Sanctified Beacon - Master Upgrade",
+          "description": "Sanctified Beacon's radius is doubled.\n\nThe beacon alternates between sending out 3 seeking projectiles that heal allies for 1000 health,\nor damage enemies for twice the amount. Additionally, the beacon will grant Merciful Hex stacks twice as fast."
+        },
+        "master2": {
+          "name": "Shadow Garden",
+          "subName": "Sanctified Beacon - Master Upgrade",
+          "description": "Sanctified Beacon's radius is doubled.\n\nAdditionally, allies within the radius will have their crit multiplier increased by 30% and knockback resistance by 50%.\n\nEnemies (excluding bosses) that walk through the beacon radius have their damage and movement speed permanently reduced by 15%."
+        }
+      },
+      "sanctuary": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "hexDuration",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Oasis",
+          "subName": "Sanctuary - Master Upgrade",
+          "description": "+5s Duration.\n\nAll allies with max stacks of Fortifying Hex gain an additional 15% damage reduction. Allies revived by Sanctuary deal true damage equal to 2x of the player's total health to all enemies within a 15 block radius."
+        },
+        "master2": {
+          "name": "Asylum",
+          "subName": "Sanctuary - Master Upgrade",
+          "description": "For the duration of Sanctuary, reduce the cooldown of Guardian Beam by 30% while Sanctuary is active and increase the shield provided to allies by 600."
+        }
+      },
+      "seismicWave": {
+        "treeA": [
+          {
+            "slot": "waveDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Seismic Smash",
+          "subName": "Seismic Wave - Master Upgrade",
+          "description": "Increase the size of Seismic Wave by 150% and deal increased damage the further away the enemy is. (Max 2x at 15 blocks). Additionally, all hit targets get wounded."
+        }
+      },
+      "seismicWaveBerserker": {
+        "extends": "seismicWave",
+        "master2": {
+          "name": "Wild Wave",
+          "subName": "Seismic Wave - Master Upgrade",
+          "description": "Increase the size of Seismic Wave by 150% and knockback is reduced by 50%.\n\nAfter seismic wave ends the area affected becomes unstable causing enemies to take 723-906 damage per second within the area for 4s."
+        }
+      },
+      "seismicWaveDefender": {
+        "extends": "seismicWave",
+        "master2": {
+          "name": "Wild Wave",
+          "subName": "Seismic Wave - Master Upgrade",
+          "description": "Increase the size of Seismic Wave by 150%. Additionally, enemies hit by Seismic Wave will reduce the cooldown of Last Stand by 0.25s (max 2s)."
+        }
+      },
+      "shadowStep": {
+        "treeA": [
+          {
+            "slot": "shadowStepDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Shadow Stagger",
+          "subName": "Shadow Step - Master Upgrade",
+          "description": "Gain 80% speed and knockback resistance upon landing for 5 seconds. Shadow Step can now hit the same enemy on leap and land and will do an additional hit after a small delay."
+        },
+        "master2": {
+          "name": "Shadow Dash",
+          "subName": "Shadow Step - Master Upgrade",
+          "description": "+10% Cooldown Reduction\n+1 Max Charges\n\nInstead of leaping forward gain 75% damage resistance and instantly dash forward 8 blocks dealing damage to enemies passed through.\nFor every enemy hit, increase your crit chance and crit multiplier by 2% for 5s (Max 20%)."
+        }
+      },
       "soothingElixir": {
         "runOnce": {
           "maxCharges": 2
@@ -150,27 +2054,391 @@
               "4": 2
             }
           }
-        ]
+        ],
+        "master2": {
+          "name": "Healing Elixir",
+          "subName": "Soothing Elixir - Master Upgrade",
+          "description": "Allies hit by Soothing Elixir, including the caster, have all current debuffs removed and become immune to debuffs for 5s. Additionally, for every target hit, increase the users max HP by 1.5% (max 25%) for 5s."
+        },
+        "master": {
+          "name": "Alleviating Elixir",
+          "subName": "Soothing Elixir - Master Upgrade",
+          "description": "Soothing Puddle now heals every 0.25s instead of 1s within the puddle radius and inflicts LEECH with 2 extra stacks."
+        }
       },
-      "healingRain": {
+      "soulShackle": {
         "treeA": [
           {
-            "slot": "rainHealing",
-            "value": 15
+            "slot": "shackleDamage",
+            "value": 10
           }
         ],
         "treeB": [
           {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Conscience Crush",
+          "subName": "Soul Shackle - Master Upgrade",
+          "description": "Soul Shackle now hits up to 8 enemies in a cone and increase silence duration by 4s."
+        },
+        "master2": {
+          "name": "Oppressive Chains",
+          "subName": "Soul Shackle - Master Upgrade",
+          "description": "Soul Shackle now hits up to 8 enemies, all enemies hit take 25% more damage from all sources for 3s."
+        }
+      },
+      "soulSwitch": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 10
+          },
+          {
+            "slot": "invisibility",
+            "values": {
+              "4": 2
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "switchHealing",
+            "value": 5
+          },
+          {
             "slot": "hitbox",
+            "values": {
+              "4": 7
+            }
+          }
+        ],
+        "master": {
+          "name": "Tricky Switch",
+          "subName": "Soul Switch - Master Upgrade",
+          "description": "While swapping and upon landing, gain 50% damage reduction and become invisible for 5 seconds. Additionally, at the start and end locations of the swap, increase movement speed by 25% for self and allies within a 3-block radius for 3 seconds"
+        },
+        "master2": {
+          "name": "Soul Burst",
+          "subName": "Soul Switch - Master Upgrade",
+          "description": "Swapping with an enemy causes it to violently explode. Dealing 844-1105 true damage to nearby enemies. Additionally increase your crit chance by 15% for 10 seconds."
+        }
+      },
+      "soulbinding": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "bindDuration",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Curse Binding",
+          "subName": "Soulbinding Weapon - Master Upgrade",
+          "description": "Soulbinding weapon's buffs affect 2 additional allies.\n\nGain 1 energy for each soulbound target hit by Fallen Souls and Spirit Link, increase the allied ability cooldown reduction by 0.3s"
+        },
+        "master2": {
+          "name": "Chain of Custody",
+          "subName": "Soulbinding Weapon - Master Upgrade",
+          "description": "When a BOUND enemy dies, BOUND jumps to the nearest unbound enemy within 6 blocks.\n\nEach jump releases a spirit wave from the fallen enemy, reducing nearby allies' cooldowns by 0.1s and slowing nearby enemies by 25% for 3s.\n\nBOUND can jump up to 3 times per Soulbinding cast."
+        }
+      },
+      "soulfireBeam": {
+        "treeA": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "beamDamage",
+            "value": 7.5
+          }
+        ],
+        "master": {
+          "name": "Eradicating Beam",
+          "subName": "Soulfire Beam - Master Upgrade",
+          "description": "Increase the damage based on hex stacks by 250%."
+        },
+        "master2": {
+          "name": "Volatile Beam",
+          "subName": "Soulfire Beam - Master Upgrade",
+          "description": "+1 Additional Block Radius\n+15 Block range\n-20 Energy Cost\n\nSoulfire Beam fires two additional beams and hit targets receive 1 stack of PHEX."
+        }
+      },
+      "spiritLink": {
+        "treeA": [
+          {
+            "slot": "energy",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "bounceRange",
+            "values": [
+              4,
+              6,
+              8,
+              10
+            ]
+          }
+        ],
+        "master": {
+          "name": "Court of Spirits",
+          "subName": "Spirit Link - Master Upgrade",
+          "description": "Spirit Link Judges enemies hit for 3 seconds.\n\nJudged enemies are punished based on their actions: damaging you causes 1000 additional damage, damaging allies applies BOUND and damaging nobody slows them by 50% for 3 seconds.\n\nJudging 4 or more enemies grants Tribunal Guard for 5 seconds. Granting you 20% damage reduction and 40% knockback resistance."
+        },
+        "master2": {
+          "name": "Puppet Strings",
+          "subName": "Spirit Link - Master Upgrade",
+          "description": "Duration of the damage reduction is doubled.\n\nSpirit Link now pulls the aggro of targets hit. Additionally, Spirit Link will bounce 4 more times instead of 2, and Soulbound targets no longer count as a bounce."
+        }
+      },
+      "timeWarpAquamancer": {
+        "treeA": [
+          {
+            "slot": "warpHealing",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Monsoon Leap",
+          "subName": "Time Warp - Master Upgrade",
+          "description": "Time Warp can now be re-activated to teleport you back early. Additionally, triple the duration of Time Warp and now leave a water altar that grants allies immunity to debuffs and slowness effects while near it. The altar is removed upon warping back."
+        },
+        "master2": {
+          "name": "Cyclone",
+          "subName": "Time Warp - Master Upgrade",
+          "description": "Time Warp forms a cyclone of water around you as you walk, enemies that are within 3 blocks of you while the ability is active are knocked back.\nAfter warping back, outgoing healing is increased by 15% for 5s."
+        }
+      },
+      "timeWarpCryomancer": {
+        "treeA": [
+          {
+            "slot": "warpHealing",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Frostbite Leap",
+          "subName": "Time Warp - Master Upgrade",
+          "description": "Time Warp can now be re-activated to teleport you back early. Additionally, double the duration of Time Warp\n and summon a cryopod that draws nearby enemies and shatters nearby enemies if destroyed, slowing them\n by 80% for 3 seconds. Upon warping back, you're granted 80% damage reduction for 5 seconds."
+        },
+        "master2": {
+          "name": "Freezing Cold",
+          "subName": "Time Warp - Master Upgrade",
+          "description": "All enemies within a 30 block radius will be slowed by 80% for 5s.\n\nAdditionally, enemies that are actively being slowed by Time Warp will be more susceptible to damage from all sources by 15%."
+        }
+      },
+      "timeWarpPyromancer": {
+        "treeA": [
+          {
+            "slot": "warpHealing",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Infernal Leap",
+          "subName": "Time Warp - Master Upgrade",
+          "description": "Time Warp can now be re-activated to teleport you back early.\n\nAdditionally, gain 1.25% damage for each block travelled, when Time Warp ends gain the accumulated damage buff for 8 seconds."
+        },
+        "master2": {
+          "name": "Accursed Leap",
+          "subName": "Time Warp - Master Upgrade",
+          "description": "-2s warp duration\n\nAfter warping back, enemies within 12 blocks will combust dealing 7.5% of their max hp as damage.\nThe cooldown of Time Warp is reduced by 2s for each enemy killed."
+        }
+      },
+      "undyingArmy": {
+        "treeA": [
+          {
+            "slot": "flatHealing",
+            "value": 50
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Relentless Army",
+          "subName": "Undying Army - Master Upgrade",
+          "description": "Double the range of Undying Army. Undying Army healing occurs every 0.5 seconds instead of 1 second.\n\nAdditionally, reduce the Cooldown of Reckless Charge and Ground Slam by 50% for the duration of Undying Army."
+        },
+        "master2": {
+          "name": "Vengeful Army",
+          "subName": "Undying Army - Master Upgrade",
+          "description": "Upon casting, enemies within the radius are marked for the duration of Undying Army. Marked enemies build up\nstacks of Vengeance that accrue every second, each stack equals 500 damage. After undying army ends marked\nenemies pop, taking damage based on stacks accrued as well as 2% of their max health.\n\nIf Orbs of Life is active, marked enemies that are killed will produce an orb."
+        }
+      },
+      "vindicate": {
+        "treeA": [
+          {
+            "slot": "damageReduction",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
             "value": 1
           },
           {
-            "slot": "duration",
-            "values": {
-              "4": 4
-            }
+            "slot": "damageReductionDuration",
+            "value": 1,
+            "line": null
           }
-        ]
+        ],
+        "master": {
+          "name": "Reflective Barrier",
+          "subName": "Vindicate - Master Upgrade",
+          "description": "Enemies who try to attack you while Vindicate is active are pushed back and reflect 90% of the damage you take back."
+        },
+        "master2": {
+          "name": "Liberation",
+          "subName": "Vindicate - Master Upgrade",
+          "description": "+4s VIND Buff Duration\n\nWhen activated, allies within the radius are granted 15% damage reduction and enemies within the radius are silenced for 10s."
+        }
+      },
+      "vitalityConcoction": {
+        "treeA": [
+          {
+            "slot": "duration",
+            "value": 0.1
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Concoction Zone",
+          "subName": "Vitality Concoction - Master Upgrade",
+          "description": "Vitality Concoction now grants allies the buff at half effect but for double the duration. Additionally, heal allies for  1045 - 1425 health in a 6 block radius."
+        },
+        "master2": {
+          "name": "Concoction Party",
+          "subName": "Vitality Concoction - Master Upgrade",
+          "description": "During the duration of Vitality concoction reduce the energy cost of Impaling strike by 75%."
+        }
+      },
+      "vitalityLiquor": {
+        "treeA": [
+          {
+            "slot": "waveHealing",
+            "value": 10
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          },
+          {
+            "slot": "energyPerSecond",
+            "value": 1
+          }
+        ],
+        "master": {
+          "name": "Liquor Of Life",
+          "subName": "Vitality Liquor - Master Upgrade",
+          "description": "Double the impact range and the duration of the bonus energy per second of Vitality Liquor. Additionally, all enemies hit are slowed by 30% for 3 seconds."
+        },
+        "master2": {
+          "name": "Medicinal Brew",
+          "subName": "Vitality Liquor - Master Upgrade",
+          "description": "Allies healed by Vitality, including the Apothecary, are given 30% speed and double energy duration."
+        }
+      },
+      "waterBolt": {
+        "treeA": [
+          {
+            "slot": "boltHealing",
+            "value": 15
+          },
+          {
+            "slot": "boltDamage",
+            "value": 15,
+            "levels": [
+              3,
+              4
+            ]
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 5
+          },
+          {
+            "slot": "splash",
+            "value": 0.5
+          }
+        ],
+        "master": {
+          "name": "Aquatic Assault",
+          "subName": "Water Bolt - Master Upgrade",
+          "description": "+6 Energy per hit\n+100% Projectile speed\n\nWater Bolt increases the energy per hit of all allies it hits by +6 for 5 seconds."
+        },
+        "master2": {
+          "name": "Hydro Shot",
+          "subName": "Water Bolt - Master Upgrade",
+          "description": "+100% Projectile speed\n+25% Crit Multiplier\n\nWater Bolt direct-hits on enemies and allies are guaranteed crits."
+        }
+      },
+      "waterBreath": {
+        "treeA": [
+          {
+            "slot": "breathHealing",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "force",
+            "value": 15
+          }
+        ],
+        "master": {
+          "name": "Typhoon",
+          "subName": "Water Breath - Master Upgrade",
+          "description": "+100% Additional cone range\n\nAll allies hit by Water Breath have their cooldowns reduced by 1.5 seconds and are healed for 2% of their max health per second for 5 seconds."
+        },
+        "master2": {
+          "name": "Bubble Blessing",
+          "subName": "Water Breath - Master Upgrade",
+          "description": "+15% Cooldown reduction\n\nHealing allies grants them knockback immunity for 4 seconds. Additionally, allies hit by Water Breath are given Bubble Blessing, causing all their attacks (excluding DoT) to have a 50% chance to hit enemies for an additional 372-441 damage."
+        }
       },
       "windfuryWeapon": {
         "treeA": [
@@ -213,31 +2481,64 @@
           "description": "Each hit deals {{damage;%}} of the target's max health as bonus damage.\n\nHits on an enemy will permanently reduce their damage reduction by {{damageReduction;%}} for each additional Windfury proc.",
           "maxHealthDamagePercent": 0.75,
           "damageResistanceShred": 2
+        },
+        "master2": {
+          "name": "Elemental Fury",
+          "subName": "Windfury - Master Upgrade",
+          "description": "+15% Proc chance\n\nFor every Windfury proc, increase movement speed by 2.5% and reduce damage taken by 2.5% for the duration of Windfury, max 25% and 15% respectively."
         }
       },
-      "earthlivingWeapon": {
+      "woundingStrikeBerserker": {
         "treeA": [
           {
-            "slot": "weaponDamage",
-            "value": 15
-          },
-          {
-            "slot": "cooldown",
-            "value": 5
+            "slot": "strikeDamage",
+            "value": 12.5
           }
         ],
         "treeB": [
           {
-            "slot": "procChance",
-            "value": 4
+            "slot": "energy",
+            "value": 5
           },
           {
-            "slot": "maxHits",
-            "values": {
-              "4": 1
-            }
+            "slot": "wounding",
+            "value": 2
           }
-        ]
+        ],
+        "master": {
+          "name": "Lacerating Strike",
+          "subName": "Wounding Strike - Master Upgrade",
+          "description": "-5 Energy cost\n+50% Damage\n\nWounding Strike now applies BLEED instead of wounding.\n\nBLEED: Enemies afflicted take 100% more damage from Wounding Strike while Blood Lust is active. Bleeding enemies have their healing reduced by 80% and lose 0.5% of their max health per second."
+        },
+        "master2": {
+          "name": "Lustful Strike",
+          "subName": "Wounding Strike - Master Upgrade",
+          "description": "-10 Energy cost\n\nWounding Strike now hits up to 3 enemies. Strikes deal 25% more damage while Blood Lust is active, additionally Blood lust healing is reduced by 25%."
+        }
+      },
+      "woundingStrikeDefender": {
+        "treeA": [
+          {
+            "slot": "strikeDamage",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "energy",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Lacerating Strike",
+          "subName": "Wounding Strike - Master Upgrade",
+          "description": "+100% Crit chance\n+50% Crit multiplier\n\nCritical Strikes grant you and nearby allies 30% damage reduction for 5 seconds."
+        },
+        "master2": {
+          "name": "Shredding Strike",
+          "subName": "Wounding Strike - Master Upgrade",
+          "description": "-10 Energy cost\n+800 Max health\n\nWounding Strike now hits up to 3 enemies. Striking an enemy draws their aggro towards yourself and they will deal 15% less damage for 4 seconds. Additionally, if Last Stand is active, each Strike will increase the duration by 0.5 seconds (max 2.5s)."
+        }
       }
     }
   }

@@ -141,7 +141,7 @@ class UpgradeTreesConfigTest {
     @Test
     void upgradeTypeDescribesTotalsAndCanBeHidden() {
         UpgradeSlot slot = UpgradeSlot.stat(UpgradeCategory.LUCK, "+{v}% Proc Chance", () -> 0f, v -> {});
-        UpgradeTypes.NamedUpgradeType type = UpgradeSlot.asUpgradeType(slot, slot.line());
+        UpgradeTypes.NamedUpgradeType type = (UpgradeTypes.NamedUpgradeType) UpgradeSlot.asUpgradeType(slot, slot.line());
         assertEquals("Fortune", type.getName());
         assertEquals("+16% Proc Chance", type.getDescription(16));
         assertEquals("+7.5% Proc Chance", type.getDescription(7.5));

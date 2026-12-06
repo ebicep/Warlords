@@ -7,58 +7,22 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 public class EarthenSpikeBranch extends AbstractUpgradeBranch<EarthenSpike> {
 
-    float speed = ability.getSpeed();
-
     public EarthenSpikeBranch(AbilityTree abilityTree, EarthenSpike ability) {
         super(abilityTree, ability);
 
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeDamage(ability.getDamageValues().getSpikeDamage(), 10f)
-                .addUpgradeHitBox(ability, 5f, 4)
-                .addTo(treeA);
+        masterUpgrade = masterEffect(() -> {
+            ability.setSpikeHitbox(ability.getSpikeHitbox() + 1.5);
+        });
+        masterUpgrade2 = masterEffect(() -> {
+            Value.RangedValueCritable damage = ability.getDamageValues().getSpikeDamage();
+            damage.min().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Master Upgrade Branch", 2);
+            damage.max().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Master Upgrade Branch", 2);
+        });
+    }
 
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeEnergy(ability)
-                .addUpgrade(new UpgradeTypes.UpgradeType() {
-                    @Override
-                    public String getDescription0(String value) {
-                        return "+" + value + "% Spike Speed";
-                    }
-
-                    @Override
-                    public void run(float value) {
-                        value = 1 + value / 100;
-                        ability.setSpeed(speed * value);
-                    }
-                }, 50f, 4)
-                .addTo(treeB);
-
-        masterUpgrade = new Upgrade(
-                "Earthen Rupture",
-                "Earthen Spike - Master Upgrade",
-                "+1.5 Blocks hit radius\n\nEarthen Spike will emit an additional Earth Rupture on impact that deals 548-695 damage to all nearby enemies and slow them by 35% for 1 second.",
-                50000,
-                () -> {
-                    ability.setSpikeHitbox(ability.getSpikeHitbox() + 1.5);
-
-                }
-        );
-        masterUpgrade2 = new Upgrade(
-                "Earthen Verdancy",
-                "Earthen Spike - Master Upgrade",
-                """                      
-                        Earthen Spike becomes a single-target ability that chains between up to 4 enemies but dealing 3x the damage.
-                        
-                        Enemies hit are CRIPPLED for 5s, and killed enemies heal the user for 10% of the damage dealt.
-                        """,
-                50000,
-                () -> {
-                    Value.RangedValueCritable damage = ability.getDamageValues().getSpikeDamage();
-                    damage.min().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Master Upgrade Branch", 2);
-                    damage.max().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Master Upgrade Branch", 2);
-                }
-        );
+    @Override
+    protected void registerSlots() {
+        damageSlot("spikeDamage", ability.getDamageValues().getSpikeDamage());
+        slot("spikeSpeed", () -> UpgradeSlot.percentStat(UpgradeCategory.SPEED, "+{v}% Spike Speed", ability::getSpeed, ability::setSpeed));
     }
 }

@@ -16,6 +16,8 @@ public enum UpgradeCategory {
     ENERGIZE("Energize"),
     SPEED("Agility"),
     LUCK("Fortune"),
+    FORCE("Force"),
+    DISARM("Disarm"),
 
     ;
 

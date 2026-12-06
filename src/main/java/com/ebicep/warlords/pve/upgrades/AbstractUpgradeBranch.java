@@ -46,6 +46,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import javax.annotation.Nullable;
 import java.time.Instant;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 
@@ -171,11 +172,11 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         int masterCost = masterCostDefault == null ? UpgradeTreesConfig.DEFAULT_MASTER_COST : masterCostDefault;
         Document master = entry.get("master", Document.class);
         if (master != null) {
-            masterUpgrade = buildMaster("master", master, masterCost);
+            masterUpgrade = buildMaster("master", master, masterCost, masterUpgrade);
         }
         Document master2 = entry.get("master2", Document.class);
         if (master2 != null) {
-            masterUpgrade2 = buildMaster("master2", master2, masterCost);
+            masterUpgrade2 = buildMaster("master2", master2, masterCost, masterUpgrade2);
         }
     }
 
@@ -209,8 +210,50 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.DAMAGE, "+{v}% Damage", values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
 
+    protected final void damageSlot(String key, Value.ValueHolder values) {
+        slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.DAMAGE, "+{v}% Damage", values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+    }
+
+    protected final void healingSlot(String key, Value.ValueHolder values) {
+        slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v}% Healing", values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+    }
+
+    /**
+     * Registers "projectileSpeed": +X% projectile speed.
+     */
+    protected final void projectileSpeedSlot(FloatModifiable projectileSpeed) {
+        slot("projectileSpeed", () -> UpgradeSlot.modifier(
+                UpgradeCategory.SPEED,
+                "+{v}% Projectile Speed",
+                projectileSpeed,
+                FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
+                .01f
+        ));
+    }
+
+    /**
+     * Registers a duration kept in ticks as a slot whose config values are seconds.
+     */
+    protected final void tickDurationSlot(String key, UpgradeCategory category, String line, Supplier<Integer> ticks, Consumer<Integer> setTicks) {
+        slot(key, () -> UpgradeSlot.stat(category, line, () -> ticks.get() / 20f, seconds -> setTicks.accept(Math.round(seconds * 20))));
+    }
+
+    /**
+     * A master upgrade's effect when its name, description and cost come from config.
+     * Runs after the config master's "stats" and {@link #onMasterUpgrade}.
+     */
+    protected static Upgrade masterEffect(Runnable effect) {
+        return new Upgrade("Name Placeholder", "Subname Placeholder", "Description Placeholder", 999999999, effect);
+    }
+
     protected final void healingSlot(String key, Value value) {
         slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v}% Healing", values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+    }
+
+    private static List<FloatModifiable> values(Value.ValueHolder holder) {
+        List<FloatModifiable> values = new ArrayList<>();
+        holder.getValues().forEach(value -> value.forEachValue(values::add));
+        return values;
     }
 
     private static List<FloatModifiable> values(Value value) {
@@ -254,12 +297,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         }
         if (ability instanceof Duration duration) {
             // config values are seconds
-            slot("duration", () -> UpgradeSlot.stat(
-                    UpgradeCategory.DURATION,
-                    "+{v}s Duration",
-                    () -> duration.getTickDuration() / 20f,
-                    seconds -> duration.setTickDuration(Math.round(seconds * 20))
-            ));
+            tickDurationSlot("duration", UpgradeCategory.DURATION, "+{v}s Duration", duration::getTickDuration, duration::setTickDuration);
         }
     }
 
@@ -306,7 +344,8 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         return tier -> perTier * tier;
     }
 
-    private Upgrade buildMaster(String key, Document master, int defaultCost) {
+    private Upgrade buildMaster(String key, Document master, int defaultCost, Upgrade javaUpgrade) {
+        Runnable javaEffect = javaUpgrade.getOnUpgrade();
         List<Object> variables = getMasterVariables(key, master);
         String template = master.getString("description");
         if (template == null) {
@@ -341,6 +380,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                         }
                     }
                     onMasterUpgrade(key, master);
+                    javaEffect.run();
                 }
         );
     }

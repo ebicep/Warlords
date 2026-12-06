@@ -46,6 +46,101 @@ public interface UpgradeSlot {
         return stat(category, line, () -> (float) getter.get(), v -> setter.accept((int) (float) v));
     }
 
+    /**
+     * For plain fields scaled by a percent: the base is read when the first tier is bought, then each tier sets base * (1 + total / 100).
+     */
+    static UpgradeSlot percentStat(UpgradeCategory category, String line, Supplier<Float> getter, Consumer<Float> setter) {
+        float[] base = {Float.NaN};
+        return custom(category, line, total -> {
+            if (Float.isNaN(base[0])) {
+                base[0] = getter.get();
+            }
+            setter.accept(base[0] * (1 + total / 100));
+        });
+    }
+
+    /**
+     * Applies the same total to several slots, e.g. two radii that always grow together.
+     */
+    static UpgradeSlot all(UpgradeCategory category, String line, UpgradeSlot... slots) {
+        return new UpgradeSlot() {
+            @Override
+            public UpgradeCategory category() {
+                return category;
+            }
+
+            @Override
+            public String line() {
+                return line;
+            }
+
+            @Override
+            public void applyTotal(float total) {
+                for (UpgradeSlot slot : slots) {
+                    slot.applyTotal(total);
+                }
+            }
+
+            @Override
+            public void add(float amount) {
+                for (UpgradeSlot slot : slots) {
+                    slot.add(amount);
+                }
+            }
+
+            @Override
+            public void multiply(float factor) {
+                for (UpgradeSlot slot : slots) {
+                    slot.multiply(factor);
+                }
+            }
+
+            @Override
+            public void bindTo(String id) {
+                for (int i = 0; i < slots.length; i++) {
+                    slots[i].bindTo(id + "[" + i + "]");
+                }
+            }
+        };
+    }
+
+    /**
+     * For effects that don't fit the other slots. The consumer gets the tier total and must not stack with earlier tiers.
+     * Master "stats" can't add to or multiply it.
+     */
+    static UpgradeSlot custom(UpgradeCategory category, String line, Consumer<Float> applyTotal) {
+        return new UpgradeSlot() {
+            @Override
+            public UpgradeCategory category() {
+                return category;
+            }
+
+            @Override
+            public String line() {
+                return line;
+            }
+
+            @Override
+            public void applyTotal(float total) {
+                applyTotal.accept(total);
+            }
+
+            @Override
+            public void add(float amount) {
+                throw new UnsupportedOperationException("Custom upgrade slots don't support master stats");
+            }
+
+            @Override
+            public void multiply(float factor) {
+                throw new UnsupportedOperationException("Custom upgrade slots don't support master stats");
+            }
+        };
+    }
+
+    /**
+     * @return the tier name, or null to take the name from the next slot in the same tier
+     */
+    @Nullable
     UpgradeCategory category();
 
     String line();
@@ -75,7 +170,22 @@ public interface UpgradeSlot {
     /**
      * Adapts a slot to the existing {@link UpgradeTreeBuilder}, which already handles tier names, costs and the effectiveness event.
      */
-    static UpgradeTypes.NamedUpgradeType asUpgradeType(UpgradeSlot slot, @Nullable String line) {
+    static UpgradeTypes.UpgradeType asUpgradeType(UpgradeSlot slot, @Nullable String line) {
+        if (slot.category() == null) {
+            // unnamed, so the tier takes its name from the next slot, like legacy unnamed upgrade types
+            return new UpgradeTypes.UpgradeType() {
+                @Nullable
+                @Override
+                public String getDescription0(String value) {
+                    return line == null ? null : line.replace("{v}", value);
+                }
+
+                @Override
+                public void run(float value) {
+                    slot.applyTotal(value);
+                }
+            };
+        }
         return new UpgradeTypes.NamedUpgradeType() {
             @Override
             public String getName() {
@@ -86,12 +196,6 @@ public interface UpgradeSlot {
             @Override
             public String getDescription0(String value) {
                 return line == null ? null : line.replace("{v}", value);
-            }
-
-            @Nullable
-            @Override
-            public String getDescription(double value) {
-                return getDescription0(NumberFormat.formatOptionalHundredths(value));
             }
 
             @Override

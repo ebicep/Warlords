@@ -22,19 +22,9 @@ public class WindfuryBranch extends AbstractUpgradeBranch<WindfuryWeapon> {
     public WindfuryBranch(AbilityTree abilityTree, WindfuryWeapon ability) {
         super(abilityTree, ability);
 
-        masterUpgrade2 = new Upgrade(
-                "Elemental Fury",
-                "Windfury - Master Upgrade",
-                """
-                        +15% Proc chance
-
-                        For every Windfury proc, increase movement speed by 2.5% and reduce damage taken by 2.5% for the duration of Windfury, max 25% and 15% respectively.
-                        """,
-                50000,
-                () -> {
-                    ability.setProcChance(ability.getProcChance() + 15);
-                }
-        );
+        masterUpgrade2 = masterEffect(() -> {
+            ability.setProcChance(ability.getProcChance() + 15);
+        });
     }
 
     @Override
@@ -76,5 +66,4 @@ public class WindfuryBranch extends AbstractUpgradeBranch<WindfuryWeapon> {
                 }
         ));
     }
-
 }
