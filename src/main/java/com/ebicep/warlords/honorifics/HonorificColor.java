@@ -1,7 +1,10 @@
 package com.ebicep.warlords.honorifics;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
+
+import javax.annotation.Nullable;
 
 public enum HonorificColor {
 
@@ -17,7 +20,10 @@ public enum HonorificColor {
     DARK_RED("Dark Red", TextColor.color(125, 35, 35), Material.NETHER_WART_BLOCK, true),
     BLACK("Black", TextColor.color(25, 25, 25), Material.OBSIDIAN, true),
     GRAY("Gray", TextColor.color(170, 170, 170), Material.GRAY_BANNER, true),
-    PINK("Pink", TextColor.color(255, 160, 200), Material.PINK_BANNER, true)
+    PINK("Pink", TextColor.color(255, 160, 200), Material.PINK_BANNER, true),
+    SILVER_FADE("Silver Fade", TextColor.color(255, 255, 255), TextColor.color(85, 85, 85), Material.LIGHT_GRAY_BANNER, true),
+    RED_FADE("Red Fade", TextColor.color(255, 85, 85), TextColor.color(110, 0, 0), Material.REDSTONE, true),
+    BLUE_FADE("Blue Fade", TextColor.color(85, 200, 255), TextColor.color(0, 0, 140), Material.LAPIS_LAZULI, true)
 
     ;
 
@@ -25,12 +31,22 @@ public enum HonorificColor {
 
     private final String displayName;
     private final TextColor textColor;
+    /**
+     * Non-null for gradient colors: text fades from {@link #textColor} (left) to this (right).
+     */
+    @Nullable
+    private final TextColor endColor;
     private final Material icon;
     private final boolean patreonExclusive;
 
     HonorificColor(String displayName, TextColor textColor, Material icon, boolean patreonExclusive) {
+        this(displayName, textColor, null, icon, patreonExclusive);
+    }
+
+    HonorificColor(String displayName, TextColor textColor, @Nullable TextColor endColor, Material icon, boolean patreonExclusive) {
         this.displayName = displayName;
         this.textColor = textColor;
+        this.endColor = endColor;
         this.icon = icon;
         this.patreonExclusive = patreonExclusive;
     }
@@ -39,8 +55,32 @@ public enum HonorificColor {
         return displayName;
     }
 
+    /**
+     * For gradient colors this is the starting (leftmost) color.
+     */
     public TextColor getTextColor() {
         return textColor;
+    }
+
+    public boolean isGradient() {
+        return endColor != null;
+    }
+
+    /**
+     * Color of the character at {@code index} in text of {@code length} characters.
+     */
+    public TextColor colorAt(int index, int length) {
+        if (endColor == null || length <= 1) {
+            return textColor;
+        }
+        return TextColor.lerp((float) index / (length - 1), textColor, endColor);
+    }
+
+    /**
+     * Renders text in this color with no font styling.
+     */
+    public Component render(String text) {
+        return HonorificFont.STANDARD.createComponent(text, this);
     }
 
     public Material getIcon() {

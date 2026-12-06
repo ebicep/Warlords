@@ -44,6 +44,24 @@ public enum HonorificFont {
         return builder.build();
     }
 
+    /**
+     * Like {@link #createComponent(String, TextColor)}, but colors each character for gradient colors.
+     */
+    public Component createComponent(String text, HonorificColor color) {
+        if (!color.isGradient()) {
+            return createComponent(text, color.getTextColor());
+        }
+        String renderedText = smallCaps ? toSmallCaps(text) : text;
+        int[] codePoints = renderedText.codePoints().toArray();
+        TextComponent.Builder builder = Component.text();
+        builder.decoration(TextDecoration.BOLD, bold);
+        builder.decoration(TextDecoration.ITALIC, italic);
+        for (int i = 0; i < codePoints.length; i++) {
+            builder.append(Component.text(new String(Character.toChars(codePoints[i])), color.colorAt(i, codePoints.length)));
+        }
+        return builder.build();
+    }
+
     public String getDisplayName() {
         return displayName;
     }

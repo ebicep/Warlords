@@ -126,7 +126,7 @@ public final class HonorificManager {
         }
         Component title = profile.getSelectedFont().createComponent(
                 honorific.getDisplayName(),
-                profile.getSelectedColor().getTextColor()
+                profile.getSelectedColor()
         );
         return Component.text("{", NamedTextColor.DARK_GRAY)
                 .append(title)
@@ -741,7 +741,7 @@ public final class HonorificManager {
         return pveStats.getOnslaughtStats().getLongestTicksLived();
     }
 
-    private static int getHighestPrestige(DatabasePlayer databasePlayer) {
+    public static int getHighestPrestige(DatabasePlayer databasePlayer) {
         return Arrays.stream(Specializations.VALUES)
                 .mapToInt(specialization -> databasePlayer.getSpec(specialization).getPrestige()).max().orElse(0);
     }

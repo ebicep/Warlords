@@ -18,6 +18,8 @@ import com.ebicep.warlords.game.option.marker.TeamMarker;
 import com.ebicep.warlords.game.option.pve.PveOption;
 import com.ebicep.warlords.game.option.pve.onslaught.OnslaughtOption;
 import com.ebicep.warlords.game.option.pve.wavedefense.WaveDefenseOption;
+import com.ebicep.warlords.honorifics.HonorificProfile;
+import com.ebicep.warlords.honorifics.PrestigeEmblem;
 import com.ebicep.warlords.permissions.Permissions;
 import com.ebicep.warlords.player.ingame.PlayerStatisticsMinute;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
@@ -389,15 +391,24 @@ public class ExperienceManager {
     public static TextComponent getPrestigeLevelString(UUID uuid, Specializations spec) {
         DatabasePlayer databasePlayer = DatabaseManager.getPlayer(uuid);
         int prestigeLevel = databasePlayer.getSpec(spec).getPrestige();
-        return Component.text("[", NamedTextColor.DARK_GRAY)
-                        .append(Component.text(prestigeLevel, getPrestigeColor(prestigeLevel)))
-                        .append(Component.text("]", NamedTextColor.DARK_GRAY));
+        HonorificProfile profile = databasePlayer.getHonorifics();
+        return getPrestigeLevelString(prestigeLevel, profile.resolvePrestigeEmblem(prestigeLevel), profile.isBoldPrestigePrefix());
     }
 
     public static TextComponent getPrestigeLevelString(int prestigeLevel) {
-        return Component.text("[", NamedTextColor.DARK_GRAY)
-                        .append(Component.text(prestigeLevel, getPrestigeColor(prestigeLevel)))
-                        .append(Component.text("]", NamedTextColor.DARK_GRAY));
+        return getPrestigeLevelString(prestigeLevel, PrestigeEmblem.NONE, false);
+    }
+
+    /**
+     * Builds the prestige prefix, e.g. {@code [♛ P40]}.
+     */
+    public static TextComponent getPrestigeLevelString(int prestigeLevel, PrestigeEmblem emblem, boolean bold) {
+        TextColor color = getPrestigeColor(prestigeLevel);
+        String inner = (emblem.getSymbol().isEmpty() ? "" : emblem.getSymbol() + " ") + "P" + prestigeLevel;
+        TextComponent prefix = Component.text("[", NamedTextColor.DARK_GRAY)
+                                        .append(Component.text(inner, color))
+                                        .append(Component.text("]", NamedTextColor.DARK_GRAY));
+        return bold ? prefix.decorate(TextDecoration.BOLD) : prefix;
     }
 
     public static double calculateExpFromLevel(int level) {
@@ -465,9 +476,9 @@ public class ExperienceManager {
                             Component.text(" Prestige " + value.name + " ", NamedTextColor.GOLD, TextDecoration.BOLD),
                             Component.text("###", NamedTextColor.WHITE, TextDecoration.OBFUSCATED)
                     ),
-                    Component.text(prestige - 1, getPrestigeColor(prestige - 1))
+                    Component.text("P" + (prestige - 1), getPrestigeColor(prestige - 1))
                              .append(Component.text(" > ", NamedTextColor.GRAY))
-                             .append(Component.text(prestige, getPrestigeColor(prestige))),
+                             .append(Component.text("P" + prestige, getPrestigeColor(prestige))),
                     Title.Times.times(Ticks.duration(20), Ticks.duration(140), Ticks.duration(20))
             ));
             //sumSmash is now prestige level 5 in Pyromancer!

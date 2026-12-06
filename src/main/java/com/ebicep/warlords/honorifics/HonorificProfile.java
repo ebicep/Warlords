@@ -17,6 +17,12 @@ public class HonorificProfile {
     private Honorific equippedHonorific;
     private HonorificColor selectedColor = HonorificColor.AQUA;
     private HonorificFont selectedFont = HonorificFont.STANDARD;
+    /**
+     * Null means "Auto": show the best emblem each spec has reached.
+     */
+    @Nullable
+    private PrestigeEmblem selectedPrestigeEmblem;
+    private boolean boldPrestigePrefix;
 
     private long itemRerolls;
     private long starPiecesSynthesized;
@@ -137,10 +143,60 @@ public class HonorificProfile {
         return true;
     }
 
+    @Nullable
+    public PrestigeEmblem getSelectedPrestigeEmblem() {
+        return selectedPrestigeEmblem;
+    }
+
+    /**
+     * @param emblem          the emblem to equip, or null for Auto
+     * @param highestPrestige the player's highest prestige across all specs
+     */
+    public boolean selectPrestigeEmblem(@Nullable PrestigeEmblem emblem, int highestPrestige) {
+        if (emblem != null && !emblem.isUnlocked(highestPrestige)) {
+            return false;
+        }
+        if (selectedPrestigeEmblem == emblem) {
+            return false;
+        }
+        selectedPrestigeEmblem = emblem;
+        return true;
+    }
+
+    /**
+     * The emblem shown for a spec: the selected one, but never above what that spec has reached.
+     */
+    public PrestigeEmblem resolvePrestigeEmblem(int specPrestige) {
+        PrestigeEmblem best = PrestigeEmblem.bestFor(specPrestige);
+        if (selectedPrestigeEmblem == null || selectedPrestigeEmblem.getMilestone() > best.getMilestone()) {
+            return best;
+        }
+        return selectedPrestigeEmblem;
+    }
+
+    public boolean isBoldPrestigePrefix() {
+        return boldPrestigePrefix;
+    }
+
+    public boolean setBoldPrestigePrefix(boolean bold, boolean hasPatreon) {
+        if (bold && !hasPatreon) {
+            return false;
+        }
+        if (boldPrestigePrefix == bold) {
+            return false;
+        }
+        boldPrestigePrefix = bold;
+        return true;
+    }
+
     public boolean validatePatreonAccess(boolean hasPatreon) {
         ensureDefaults();
         boolean changed = unlockedColors.removeIf(HonorificColor::isPatreonExclusive);
         changed |= unlockedFonts.removeIf(HonorificFont::isPatreonExclusive);
+        if (!hasPatreon && boldPrestigePrefix) {
+            boldPrestigePrefix = false;
+            changed = true;
+        }
         if (!hasPatreon && selectedColor.isPatreonExclusive()) {
             selectedColor = HonorificColor.AQUA;
             changed = true;

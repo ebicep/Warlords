@@ -9,7 +9,7 @@ public final class HonorificShopCosts {
 
     public static HonorificCost getColorCost(HonorificColor color) {
         return switch (color) {
-            case AQUA, GOLD, DARK_RED, BLACK, DARK_PURPLE, GRAY, PINK -> null;
+            case AQUA, GOLD, DARK_RED, BLACK, DARK_PURPLE, GRAY, PINK, SILVER_FADE, RED_FADE, BLUE_FADE -> null;
             case RED, GREEN, BLUE, YELLOW -> HonorificCost.of(Currencies.PRESTIGE_ORB, 2);
             case LIGHT_PURPLE, WHITE -> HonorificCost.of(Currencies.PRESTIGE_ORB, 4);
         };

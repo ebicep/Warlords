@@ -944,7 +944,7 @@ public class WarlordsNewHotbarMenu {
             menu.setItem(6, 1, ABILITY_TREE_MENU, (m, e) -> AbilityTreeCommand.open(player));
             menu.setItem(7, 1, VIAL_INVENTORY_MENU, (m, e) -> ConsumableMenu.openVialInventory(player));
             menu.setItem(1, 2, DISCOVERY_JOURNAL_MENU, (m, e) -> DiscoveryJournalMenu.open(player));
-            menu.setItem(2, 2, ArmorCustomizationMenu.MENU_ICON, (m, e) -> ArmorCustomizationMenu.open(player, () -> openPvEMenu(player)));
+            menu.setItem(3, 2, ArmorCustomizationMenu.MENU_ICON, (m, e) -> ArmorCustomizationMenu.open(player, () -> openPvEMenu(player)));
             if (AdventCalendar.isActive()) {
                 ItemBuilder adventIcon = new ItemBuilder(AdventCalendarMenu.MENU_ICON);
                 int claimable = AdventCalendar.getClaimable(databasePlayer).size();

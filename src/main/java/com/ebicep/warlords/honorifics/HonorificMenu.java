@@ -88,7 +88,7 @@ public final class HonorificMenu {
         menu.setItem(2, 5, new ItemBuilder(Material.PAINTING)
                 .name(Component.text("Honorific Colors", NamedTextColor.GREEN))
                 .lore(Component.text("Selected: ", NamedTextColor.GRAY)
-                                .append(Component.text(profile.getSelectedColor().getDisplayName(), profile.getSelectedColor().getTextColor())),
+                                .append(profile.getSelectedColor().render(profile.getSelectedColor().getDisplayName())),
                         Component.empty(), Component.text("Click to customize", NamedTextColor.YELLOW))
                 .get(), (m, event) -> openColors(player, currentPage));
         menu.setItem(4, 5, new ItemBuilder(Material.WRITABLE_BOOK)
@@ -119,13 +119,15 @@ public final class HonorificMenu {
         HonorificProfile profile = HonorificManager.getProfile(player);
         boolean hasPatreon = Permissions.isPatreon(player);
         validatePatreonAccess(player, profile);
-        Menu menu = new Menu("Honorific Colors", 9 * 4);
+        int colorRows = (HonorificColor.VALUES.length + 6) / 7;
+        int bottomRow = colorRows + 1;
+        Menu menu = new Menu("Honorific Colors", 9 * (bottomRow + 1));
         for (int i = 0; i < HonorificColor.VALUES.length; i++) {
             HonorificColor color = HonorificColor.VALUES[i];
             boolean available = color.isPatreonExclusive() ? hasPatreon : profile.isUnlocked(color);
             boolean selected = profile.getSelectedColor() == color;
             ItemBuilder builder = new ItemBuilder(color.getIcon())
-                    .name(Component.text(color.getDisplayName(), color.getTextColor()))
+                    .name(color.render(color.getDisplayName()))
                     .lore(getCustomizationLore(available, selected, color.getCost(), color.isPatreonExclusive(), hasPatreon));
             if (selected) {
                 builder.glow();
@@ -148,8 +150,8 @@ public final class HonorificMenu {
                 }
             });
         }
-        menu.setItem(3, 3, Menu.MENU_BACK, (m, event) -> open(player, returnPage));
-        menu.setItem(4, 3, Menu.MENU_CLOSE, Menu.ACTION_CLOSE_MENU);
+        menu.setItem(3, bottomRow, Menu.MENU_BACK, (m, event) -> open(player, returnPage));
+        menu.setItem(4, bottomRow, Menu.MENU_CLOSE, Menu.ACTION_CLOSE_MENU);
         menu.addBorder(Menu.GRAY_EMPTY_PANE, true);
         menu.openForPlayer(player);
     }
@@ -205,7 +207,7 @@ public final class HonorificMenu {
         }
         return List.of(Component.text("Current:", NamedTextColor.GRAY),
                 Component.text("[", NamedTextColor.DARK_GRAY)
-                        .append(profile.getSelectedFont().createComponent(equipped.getDisplayName(), profile.getSelectedColor().getTextColor()))
+                        .append(profile.getSelectedFont().createComponent(equipped.getDisplayName(), profile.getSelectedColor()))
                         .append(Component.text("] Player", NamedTextColor.DARK_GRAY)));
     }
 
@@ -291,7 +293,7 @@ public final class HonorificMenu {
         if (cost == null) {
             return;
         }
-        openPurchase(player, databasePlayer, "Purchase Color", Component.text(color.getDisplayName(), color.getTextColor()), cost,
+        openPurchase(player, databasePlayer, "Purchase Color", color.render(color.getDisplayName()), cost,
                 () -> HonorificManager.getProfile(player).isUnlocked(color), () -> {
                     HonorificProfile profile = HonorificManager.getProfile(player);
                     profile.unlock(color);
@@ -341,18 +343,18 @@ public final class HonorificMenu {
         });
     }
 
-    private static void validatePatreonAccess(Player player, HonorificProfile profile) {
+    static void validatePatreonAccess(Player player, HonorificProfile profile) {
         if (profile.validatePatreonAccess(Permissions.isPatreon(player))) {
             saveAndRefresh(player);
         }
     }
 
-    private static void sendPatreonRequired(Player player) {
+    static void sendPatreonRequired(Player player) {
         player.sendMessage(Component.text("This Honorific style requires the Patreon rank.", NamedTextColor.RED));
         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1, 0.7f);
     }
 
-    private static void saveAndRefresh(Player player) {
+    static void saveAndRefresh(Player player) {
         DatabaseManager.queueUpdatePlayerAsync(DatabaseManager.getPlayer(player));
         HonorificManager.refreshDisplays(player);
     }

@@ -9,6 +9,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePl
 import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayerPvE;
 import com.ebicep.warlords.honorifics.HonorificManager;
 import com.ebicep.warlords.honorifics.HonorificMenu;
+import com.ebicep.warlords.honorifics.PrestigePrefixMenu;
 import com.ebicep.warlords.menu.Menu;
 import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.Spendable;
@@ -63,6 +64,13 @@ public class PrestigeVendorTrait extends WarlordsTrait implements HasNPCLabelHol
                     .get(), (m, e) -> openPurchaseConfirmation(player, databasePlayer, databasePlayerWeekly, reward));
         }
 
+        menu.setItem(6, 1, new ItemBuilder(Material.EXPERIENCE_BOTTLE)
+                .name(Component.text("Prestige Prefix", NamedTextColor.GOLD))
+                .lore(Component.text("Current: ", NamedTextColor.GRAY).append(PrestigePrefixMenu.getPreview(databasePlayer)),
+                        Component.text("Equip prestige emblems and style", NamedTextColor.GRAY),
+                        Component.text("your prestige prefix.", NamedTextColor.GRAY),
+                        Component.empty(), Component.text("Click to open", NamedTextColor.YELLOW))
+                .get(), (m, e) -> PrestigePrefixMenu.open(player, () -> openPrestigeVendor(player, databasePlayer, databasePlayerWeekly)));
         if (HonorificManager.honorificsEnabled(player)) {
             menu.setItem(7, 1, new ItemBuilder(Material.NAME_TAG)
                     .name(Component.text("Honorifics", NamedTextColor.GOLD))
