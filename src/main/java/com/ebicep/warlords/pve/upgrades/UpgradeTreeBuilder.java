@@ -12,7 +12,9 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 
 public class UpgradeTreeBuilder {
@@ -217,46 +219,68 @@ public class UpgradeTreeBuilder {
         );
     }
 
+    /**
+     * Adds one tier whose value is already the total for that tier, so it is never scaled by level.
+     */
+    public UpgradeTreeBuilder addTierUpgrade(UpgradeTypes.UpgradeType upgradeType, float total, int tier) {
+        FloatModifiable modifiable = new FloatModifiable(total);
+        if (warlordsEntity.getGame() != null) {
+            Bukkit.getPluginManager().callEvent(new WarlordsUpgradeTreeBuilderAddUpgradeEvent(warlordsEntity, this, modifiable));
+        }
+        modifiable.refresh();
+        upgradeTypes.computeIfAbsent(tier, k -> new ArrayList<>())
+                    .add(new UpgradeTypeHolder(upgradeType, (List<FloatModifiable.FloatModifier>) null, modifiable.getCalculatedValue(), tier));
+        return this;
+    }
+
     public void addTo(List<Upgrade> upgrades) {
-        upgradeTypes.forEach((integer, upgradeTypeHolders) -> {
-            String name = null;
-            StringBuilder description = new StringBuilder();
-            for (int i = 0; i < upgradeTypeHolders.size(); i++) {
-                UpgradeTypeHolder type = upgradeTypeHolders.get(i);
-                UpgradeTypes.UpgradeType upgradeType = type.upgradeType;
-                if (name == null && upgradeType instanceof UpgradeTypes.NamedUpgradeType namedUpgradeType) {
-                    name = namedUpgradeType.getName() + " - Tier " + RomanNumber.toRoman(integer);
-                }
-                float value = type.value * (upgradeType.autoScaleDescription() ? integer - type.scalingStart + 1 : 1);
-                String desc = upgradeType.getDescription(value);
-                if (desc != null) {
-                    description.append(desc);
-                    if (i != upgradeTypeHolders.size() - 1) {
-                        description.append("\n");
-                    }
-                }
+        upgradeTypes.forEach((tier, holders) -> addTier(upgrades, t -> 5000 * t, tier, holders));
+    }
+
+    /**
+     * Adds tiers in level order, whatever order they were added in.
+     */
+    public void addTo(List<Upgrade> upgrades, IntUnaryOperator tierCost) {
+        upgradeTypes.entrySet()
+                    .stream()
+                    .sorted(Map.Entry.comparingByKey())
+                    .forEachOrdered(entry -> addTier(upgrades, tierCost, entry.getKey(), entry.getValue()));
+    }
+
+    private void addTier(List<Upgrade> upgrades, IntUnaryOperator tierCost, Integer integer, List<UpgradeTypeHolder> upgradeTypeHolders) {
+        String name = null;
+        List<String> description = new ArrayList<>();
+        for (UpgradeTypeHolder type : upgradeTypeHolders) {
+            UpgradeTypes.UpgradeType upgradeType = type.upgradeType;
+            if (name == null && upgradeType instanceof UpgradeTypes.NamedUpgradeType namedUpgradeType) {
+                name = namedUpgradeType.getName() + " - Tier " + RomanNumber.toRoman(integer);
             }
-            if (name == null) {
-                ChatUtils.MessageType.WARLORDS.sendErrorMessage("Upgrade name is null for " + upgradeTypeHolders.get(0).upgradeType.getDescription0("TEST"));
-                name = "ERROR";
+            float value = type.value * (upgradeType.autoScaleDescription() ? integer - type.scalingStart + 1 : 1);
+            String desc = upgradeType.getDescription(value);
+            if (desc != null) {
+                description.add(desc);
             }
-            upgrades.add(new Upgrade(
-                    name,
-                    description.toString(),
-                    5000 * integer,
-                    () -> {
-                        upgradeTypeHolders.forEach(type -> {
-                            UpgradeTypes.UpgradeType upgradeType = type.upgradeType;
-                            List<FloatModifiable.FloatModifier> modifier = type.modifier;
-                            float value = type.value * (upgradeType.autoScaleEffect() ? integer - type.scalingStart + 1 : 1);
-                            if (modifier != null) {
-                                modifier.forEach(floatModifier -> upgradeType.modifyFloatModifiable(floatModifier, value));
-                            }
-                            upgradeType.run(value);
-                        });
-                    }
-            ));
-        });
+        }
+        if (name == null) {
+            ChatUtils.MessageType.WARLORDS.sendErrorMessage("Upgrade name is null for " + upgradeTypeHolders.get(0).upgradeType.getDescription0("TEST"));
+            name = "ERROR";
+        }
+        upgrades.add(new Upgrade(
+                name,
+                String.join("\n", description),
+                tierCost.applyAsInt(integer),
+                () -> {
+                    upgradeTypeHolders.forEach(type -> {
+                        UpgradeTypes.UpgradeType upgradeType = type.upgradeType;
+                        List<FloatModifiable.FloatModifier> modifier = type.modifier;
+                        float value = type.value * (upgradeType.autoScaleEffect() ? integer - type.scalingStart + 1 : 1);
+                        if (modifier != null) {
+                            modifier.forEach(floatModifier -> upgradeType.modifyFloatModifiable(floatModifier, value));
+                        }
+                        upgradeType.run(value);
+                    });
+                }
+        ));
     }
 
     public AbstractUpgradeBranch<?> getUpgradeBranch() {

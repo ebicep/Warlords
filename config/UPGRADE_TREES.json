@@ -1,0 +1,244 @@
+{
+  "_id": {
+    "$oid": "5af71ee6f1f233e7a4f7fe87"
+  },
+  "type": "UPGRADE_TREES",
+  "data": {
+    "pve": {
+      "defaults": {
+        "tierCost": 5000,
+        "masterCost": 50000,
+        "maxUpgrades": 6,
+        "upgradesRequiredForMaster": 6
+      },
+      "fireball": {
+        "treeA": [
+          {
+            "slot": "fireballDamage",
+            "value": 15
+          },
+          {
+            "slot": "projectileSpeed",
+            "values": {
+              "4": 50
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "splash",
+            "value": 0.5
+          },
+          {
+            "slot": "energy",
+            "value": 5
+          }
+        ],
+        "master": {
+          "name": "Fiery Fusillade",
+          "description": "+{{upgrade;%}} Direct Hit Damage\n\nDirect-hits apply the {{red:BURN}} status for {{ticks}}.\n\n{{red:BURN}}: Enemies take {{damage;%}} more damage from all sources and burn for {{damage;%}} of their max health every second.",
+          "directHitMultiplierIncrease": 50,
+          "burnDurationTicks": 100,
+          "burnDamageTakenPercent": 15,
+          "burnMaxHealthPercent": 0.5
+        },
+        "master2": {
+          "name": "Volatile Flames",
+          "description": "Fires {{blue}} projectiles. Direct-hits apply the {{red:IGNITE}} status.\n\n{{red:IGNITE}}: Enemies will explode after {{ticks}} dealing {{damage}} true damage to nearby enemies.",
+          "shotsFired": 2,
+          "igniteDelayTicks": 20,
+          "igniteRadius": 3
+        }
+      },
+      "arcaneShield": {
+        "treeA": [
+          {
+            "slot": "shieldPercentage",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ]
+      },
+      "arcaneShieldPyromancer": {
+        "extends": "arcaneShield"
+      },
+      "arcaneShieldCryomancer": {
+        "extends": "arcaneShield"
+      },
+      "arcaneShieldAquamancer": {
+        "extends": "arcaneShield"
+      },
+      "lastStand": {
+        "runOnce": {
+          "teammateDamageReductionPercent": 40
+        },
+        "treeA": [
+          {
+            "slot": "selfDamageReduction",
+            "value": 2.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "duration",
+            "value": 1
+          }
+        ],
+        "master": {
+          "name": "Final Stand",
+          "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Self Damage Reduction\nDouble the radius of Last Stand and take {{damageReduction;%}} less knockback while active.",
+          "stats": [
+            {
+              "slot": "cooldown",
+              "multiply": 0.75
+            },
+            {
+              "slot": "selfDamageReduction",
+              "add": 10
+            },
+            {
+              "slot": "radius",
+              "multiply": 2
+            }
+          ],
+          "knockbackReductionPercent": 50
+        },
+        "master2": {
+          "name": "Enduring Defense",
+          "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Ally Damage Reduction\nDouble the radius of Last Stand and Seismic Wave and Ground Slam cooldowns are reduced by {{upgrade;%}} and Seismic Wave's energy cost is reduced to {{energy}} while active.",
+          "stats": [
+            {
+              "slot": "cooldown",
+              "multiply": 0.75
+            },
+            {
+              "slot": "teammateDamageReduction",
+              "add": 15
+            },
+            {
+              "slot": "radius",
+              "multiply": 2
+            }
+          ],
+          "abilityCooldownMultiplier": 0.5,
+          "seismicWaveEnergyCost": 30
+        }
+      },
+      "soothingElixir": {
+        "runOnce": {
+          "maxCharges": 2
+        },
+        "treeA": [
+          {
+            "slot": "elixirHealing",
+            "value": 7.5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "hitbox",
+            "value": 1.5
+          },
+          {
+            "slot": "duration",
+            "values": {
+              "4": 2
+            }
+          }
+        ]
+      },
+      "healingRain": {
+        "treeA": [
+          {
+            "slot": "rainHealing",
+            "value": 15
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "hitbox",
+            "value": 1
+          },
+          {
+            "slot": "duration",
+            "values": {
+              "4": 4
+            }
+          }
+        ]
+      },
+      "windfuryWeapon": {
+        "treeA": [
+          {
+            "slot": "weaponDamage",
+            "values": [
+              25,
+              50,
+              100,
+              150
+            ]
+          },
+          {
+            "slot": "cooldown",
+            "values": {
+              "4": 20
+            }
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "procChance",
+            "values": [
+              2,
+              4,
+              6,
+              16
+            ]
+          },
+          {
+            "slot": "maxHits",
+            "values": {
+              "4": 1
+            }
+          }
+        ],
+        "master": {
+          "name": "Shredding Fury",
+          "subName": "Windfury - Master Upgrade",
+          "description": "Each hit deals {{damage;%}} of the target's max health as bonus damage.\n\nHits on an enemy will permanently reduce their damage reduction by {{damageReduction;%}} for each additional Windfury proc.",
+          "maxHealthDamagePercent": 0.75,
+          "damageResistanceShred": 2
+        }
+      },
+      "earthlivingWeapon": {
+        "treeA": [
+          {
+            "slot": "weaponDamage",
+            "value": 15
+          },
+          {
+            "slot": "cooldown",
+            "value": 5
+          }
+        ],
+        "treeB": [
+          {
+            "slot": "procChance",
+            "value": 4
+          },
+          {
+            "slot": "maxHits",
+            "values": {
+              "4": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

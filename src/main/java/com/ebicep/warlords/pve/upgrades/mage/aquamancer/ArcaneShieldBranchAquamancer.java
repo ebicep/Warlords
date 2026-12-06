@@ -6,31 +6,8 @@ import com.ebicep.warlords.pve.upgrades.*;
 
 public class ArcaneShieldBranchAquamancer extends AbstractUpgradeBranch<ArcaneShieldAquamancer> {
 
-    float shieldPercentage = ability.getShieldPercentage();
-
     public ArcaneShieldBranchAquamancer(AbilityTree abilityTree, ArcaneShieldAquamancer ability) {
         super(abilityTree, ability);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgrade(new UpgradeTypes.ShieldUpgradeType() {
-                    @Override
-                    public String getDescription0(String value) {
-                        return "+" + value + "% Shield Health";
-                    }
-
-                    @Override
-                    public void run(float value) {
-                        ability.setShieldPercentage(shieldPercentage + value);
-                        ability.updateCustomStats(abilityTree.getWarlordsPlayer());
-                    }
-                }, 5f)
-                .addTo(treeA);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeCooldown(ability)
-                .addTo(treeB);
 
         masterUpgrade = new Upgrade(
                 "Arcane Aegis",
@@ -52,5 +29,18 @@ public class ArcaneShieldBranchAquamancer extends AbstractUpgradeBranch<ArcaneSh
 
                 }
         );
+    }
+
+    @Override
+    protected void registerSlots() {
+        slot("shieldPercentage", () -> UpgradeSlot.stat(
+                UpgradeCategory.SHIELD,
+                "+{v}% Shield Health",
+                ability::getShieldPercentage,
+                value -> {
+                    ability.setShieldPercentage(value);
+                    ability.updateCustomStats(abilityTree.getWarlordsPlayer());
+                }
+        ));
     }
 }

@@ -2,6 +2,7 @@ package com.ebicep.warlords.pve.upgrades.shaman.earthwarden;
 
 import com.ebicep.warlords.abilities.EarthlivingWeapon;
 import com.ebicep.warlords.pve.upgrades.*;
+import com.ebicep.warlords.pve.upgrades.shaman.WeaponImbueSlots;
 
 public class EarthlivingWeaponBranch extends AbstractUpgradeBranch<EarthlivingWeapon> {
 
@@ -10,58 +11,8 @@ public class EarthlivingWeaponBranch extends AbstractUpgradeBranch<EarthlivingWe
         ability.setRadius(8);
     }
 
-    int weaponDamage = ability.getWeaponDamage();
-    int maxHits = ability.getMaxHits();
-
     public EarthlivingWeaponBranch(AbilityTree abilityTree, EarthlivingWeapon ability) {
         super(abilityTree, ability);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgrade(new UpgradeTypes.DamageUpgradeType() {
-                    @Override
-                    public String getDescription0(String value) {
-                        return "+" + value + "% Weapon Damage";
-                    }
-
-                    @Override
-                    public void run(float value) {
-                        ability.setWeaponDamage(weaponDamage + (int) value);
-                    }
-                }, 15f)
-                .addUpgradeCooldown(ability)
-                .addTo(treeA);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgrade(new UpgradeTypes.LuckUpgradeType() {
-                    @Override
-                    public String getDescription0(String value) {
-                        return "+" + value + "% Proc Chance";
-                    }
-
-                    @Override
-                    public void run(float value) {
-                        ability.setProcChance(ability.getProcChance() + value);
-                    }
-
-                    @Override
-                    public boolean autoScaleEffect() {
-                        return false;
-                    }
-                }, 4f)
-                .addUpgrade(new UpgradeTypes.UpgradeType() {
-                    @Override
-                    public String getDescription0(String value) {
-                        return "+" + value + " Earthliving Weapon Hit";
-                    }
-
-                    @Override
-                    public void run(float value) {
-                        ability.setMaxHits(maxHits + (int) value);
-                    }
-                }, 1f, 4)
-                .addTo(treeB);
 
         masterUpgrade = new Upgrade(
                 "Loamliving Weapon",
@@ -86,5 +37,16 @@ public class EarthlivingWeaponBranch extends AbstractUpgradeBranch<EarthlivingWe
                     ability.setTickDuration(ability.getTickDuration() + 100);
                 }
         );
+    }
+
+    @Override
+    protected void registerSlots() {
+        WeaponImbueSlots.register(
+                this::slot,
+                () -> (float) ability.getWeaponDamage(),
+                value -> ability.setWeaponDamage((int) (float) value),
+                "Weapon Damage"
+        );
+        WeaponImbueSlots.registerProcs(this::slot, ability::getProcChance, ability::setProcChance, ability::getMaxHits, ability::setMaxHits, "Earthliving Weapon Hit");
     }
 }

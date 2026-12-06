@@ -4,29 +4,16 @@ import com.ebicep.warlords.abilities.SoothingElixir;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.Upgrade;
-import com.ebicep.warlords.pve.upgrades.UpgradeTreeBuilder;
 
 public class SoothingElixirBranch extends AbstractUpgradeBranch<SoothingElixir> {
 
     @Override
     public void runOnce() {
-        ability.setMaxCharges(2);
+        ability.setMaxCharges(getConfigInt("runOnce.maxCharges"));
     }
 
     public SoothingElixirBranch(AbilityTree abilityTree, SoothingElixir ability) {
         super(abilityTree, ability);
-
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeHealing(ability.getHealValues().getElixirHealing(), 7.5f)
-                .addTo(treeA);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeHitBox(ability, 1.5f)
-                .addUpgradeDuration(ability, 40f, 4)
-                .addTo(treeB);
 
         masterUpgrade = new Upgrade(
                 "Alleviating Elixir",
@@ -48,5 +35,10 @@ public class SoothingElixirBranch extends AbstractUpgradeBranch<SoothingElixir> 
 
                 }
         );
+    }
+
+    @Override
+    protected void registerSlots() {
+        healingSlot("elixirHealing", ability.getHealValues().getElixirHealing());
     }
 }

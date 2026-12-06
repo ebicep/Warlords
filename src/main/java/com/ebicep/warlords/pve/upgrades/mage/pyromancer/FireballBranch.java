@@ -1,63 +1,68 @@
 package com.ebicep.warlords.pve.upgrades.mage.pyromancer;
 
 import com.ebicep.warlords.abilities.Fireball;
-import com.ebicep.warlords.pve.upgrades.*;
+import com.ebicep.warlords.pve.upgrades.AbilityTree;
+import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
+import com.ebicep.warlords.pve.upgrades.UpgradeCategory;
+import com.ebicep.warlords.pve.upgrades.UpgradeSlot;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
+import org.bson.Document;
 
+import java.util.List;
+
+/**
+ * Trees and master upgrades come from the UPGRADE_TREES config ("fireball").
+ */
 public class FireballBranch extends AbstractUpgradeBranch<Fireball> {
 
     public FireballBranch(AbilityTree abilityTree, Fireball ability) {
         super(abilityTree, ability);
+    }
 
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeDamage(ability.getDamageValues().getFireballDamage(), 15f, 1, 2, 3, 4)
-                .addUpgrade(new UpgradeTypes.UpgradeType() {
-                    @Override
-                    public String getDescription0(String value) {
-                        return "+" + value + "% Projectile Speed";
-                    }
+    @Override
+    protected void registerSlots() {
+        damageSlot("fireballDamage", ability.getDamageValues().getFireballDamage());
+        slot("projectileSpeed", () -> UpgradeSlot.modifier(
+                UpgradeCategory.SPEED,
+                "+{v}% Projectile Speed",
+                ability.getProjectileSpeed(),
+                FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
+                .01f
+        ));
+    }
 
-                    @Override
-                    public void modifyFloatModifiable(FloatModifiable.FloatModifier modifier, float value) {
-                        modifier.setModifier(value / 100);
-                    }
+    @Override
+    protected List<Object> getMasterVariables(String key, Document master) {
+        return switch (key) {
+            case "master" -> List.of(
+                    getConfigFloat("master.directHitMultiplierIncrease"),
+                    getConfigInt("master.burnDurationTicks"),
+                    getConfigFloat("master.burnDamageTakenPercent"),
+                    getConfigFloat("master.burnMaxHealthPercent")
+            );
+            case "master2" -> List.of(
+                    getConfigInt("master2.shotsFired"),
+                    getConfigInt("master2.igniteDelayTicks"),
+                    ability.getDamageValues().getIgniteDamage()
+            );
+            default -> List.of();
+        };
+    }
 
-                }, ability.getProjectileSpeed().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Upgrade Branch", 0), 50f, 4)
-                .addTo(treeA);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeSplash(ability, 0.5f)
-                .addUpgradeEnergy(ability, 5f)
-                .addTo(treeB);
-
-        masterUpgrade = new Upgrade(
-                "Fiery Fusillade",
-                "Fireball - Master Upgrade",
-                """
-                        +50% Direct Hit Damage
-                        
-                        Direct-hits apply the BURN status for 5s.
-
-                        BURN: Enemies take 15% more damage from all sources and burn for 0.5% of their max health every second.""",
-                50000,
-                () -> {
-                    ability.setDirectHitMultiplier(ability.getDirectHitMultiplier() + 50);
-                }
-        );
-
-        masterUpgrade2 = new Upgrade(
-                "Volatile Flames",
-                "Fireball - Master Upgrade",
-                """
-                        Fires 2 projectiles. Direct-hits apply the IGNITE status.
-                        
-                        IGNITE: Enemies will explode after 1s dealing 450-650 true damage to nearby enemies.""",
-                50000,
-                () -> {
-                    ability.setShotsFiredAtATime(2);
-                }
-        );
+    @Override
+    protected void onMasterUpgrade(String key, Document master) {
+        switch (key) {
+            case "master" -> {
+                ability.setDirectHitMultiplier(ability.getDirectHitMultiplier() + getConfigFloat("master.directHitMultiplierIncrease"));
+                ability.setBurnDurationTicks(getConfigInt("master.burnDurationTicks"));
+                ability.setBurnDamageTakenPercent(getConfigFloat("master.burnDamageTakenPercent"));
+                ability.setBurnMaxHealthPercent(getConfigFloat("master.burnMaxHealthPercent"));
+            }
+            case "master2" -> {
+                ability.setShotsFiredAtATime(getConfigInt("master2.shotsFired"));
+                ability.setIgniteDelayTicks(getConfigInt("master2.igniteDelayTicks"));
+                ability.setIgniteRadius(getConfigFloat("master2.igniteRadius"));
+            }
+        }
     }
 }

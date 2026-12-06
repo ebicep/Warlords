@@ -92,6 +92,7 @@ public abstract class AbstractPlayerClass {
         abilities.stream()
                  .map((AbstractAbility ability) -> ability.getUpgradeBranch(abilityTree))
                  .filter(Objects::nonNull)
+                 .peek(AbstractUpgradeBranch::loadConfig)
                  .forEach(branch::add);
     }
 

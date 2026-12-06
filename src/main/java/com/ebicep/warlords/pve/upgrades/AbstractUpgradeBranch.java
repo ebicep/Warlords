@@ -3,6 +3,12 @@ package com.ebicep.warlords.pve.upgrades;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.abilities.internal.Ability;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
+import com.ebicep.warlords.abilities.internal.Duration;
+import com.ebicep.warlords.abilities.internal.HitBox;
+import com.ebicep.warlords.abilities.internal.Splash;
+import com.ebicep.warlords.abilities.internal.Value;
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
+import com.ebicep.warlords.database.repositories.config.UpgradeTreesConfig;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayerPvE;
@@ -18,13 +24,17 @@ import com.ebicep.warlords.pve.PvEUtils;
 import com.ebicep.warlords.pve.Spendable;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import com.ebicep.warlords.util.bukkit.WordWrap;
+import com.ebicep.warlords.util.chat.ChatUtils;
+import com.ebicep.warlords.util.chat.DescriptionBuilder;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -33,8 +43,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import javax.annotation.Nullable;
 import java.time.Instant;
 import java.util.*;
+import java.util.function.IntUnaryOperator;
+import java.util.function.Supplier;
 
 import static com.ebicep.warlords.menu.Menu.*;
 
@@ -86,6 +99,302 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     // for boosting ability variables in the constructor
     public void runOnce() {
 
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Config (UPGRADE_TREES)
+    // ---------------------------------------------------------------------------------------------
+
+    private final Map<String, Supplier<UpgradeSlot>> slots = new LinkedHashMap<>();
+    @Nullable
+    private Document configEntry;
+    private int configVersion = -1;
+
+    /**
+     * @return this branch's key in the UPGRADE_TREES config, the ability's config field name by default
+     */
+    public String getConfigKey() {
+        return ability.getBuilder().getFieldName();
+    }
+
+    /**
+     * @return this branch's config entry with "extends" merged in, or null if the branch is not in config yet
+     */
+    @Nullable
+    public Document getConfigEntry() {
+        int version = ConfigManager.UPGRADE_TREES_CONFIG.getVersion();
+        if (version != configVersion) {
+            configEntry = ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getConfigKey());
+            configVersion = version;
+        }
+        return configEntry;
+    }
+
+    /**
+     * Builds the trees and master upgrades from config. Does nothing for branches without a config entry,
+     * which keep whatever their constructor built. Called once after construction so subclass fields are set.
+     */
+    public final void loadConfig() {
+        Document entry = getConfigEntry();
+        if (entry == null) {
+            return;
+        }
+        Document defaults = ConfigManager.UPGRADE_TREES_CONFIG.getDefaults();
+        slots.clear();
+        registerDefaultSlots();
+        registerSlots();
+
+        Integer maxUpgrades = getInt(entry, defaults, "maxUpgrades");
+        if (maxUpgrades != null) {
+            this.maxUpgrades = maxUpgrades;
+        }
+        Integer upgradesRequiredForMaster = getInt(entry, defaults, "upgradesRequiredForMaster");
+        if (upgradesRequiredForMaster != null) {
+            this.upgradesRequiredForMaster = upgradesRequiredForMaster;
+        }
+        Integer freeUpgrades = getInt(entry, null, "freeUpgrades");
+        if (freeUpgrades != null) {
+            setFreeUpgrades(freeUpgrades);
+        }
+
+        IntUnaryOperator tierCost = getTierCost(entry, defaults);
+        if (entry.containsKey("treeA")) {
+            treeA.clear();
+            buildTree(entry, "treeA", treeA, tierCost);
+        }
+        if (entry.containsKey("treeB")) {
+            treeB.clear();
+            buildTree(entry, "treeB", treeB, tierCost);
+        }
+
+        Integer masterCostDefault = getInt(entry, defaults, "masterCost");
+        int masterCost = masterCostDefault == null ? UpgradeTreesConfig.DEFAULT_MASTER_COST : masterCostDefault;
+        Document master = entry.get("master", Document.class);
+        if (master != null) {
+            masterUpgrade = buildMaster("master", master, masterCost);
+        }
+        Document master2 = entry.get("master2", Document.class);
+        if (master2 != null) {
+            masterUpgrade2 = buildMaster("master2", master2, masterCost);
+        }
+    }
+
+    /**
+     * Register slots that config can reference beyond the defaults (cooldown, energy, splash, hitbox, duration).
+     * Use {@link #damageSlot}, {@link #healingSlot} and {@link #slot} with {@link UpgradeSlot#stat} for plain fields.
+     */
+    protected void registerSlots() {
+
+    }
+
+    /**
+     * @return the values for a config master upgrade's description placeholders, in order
+     */
+    protected List<Object> getMasterVariables(String key, Document master) {
+        return List.of();
+    }
+
+    /**
+     * Runs when a config master upgrade is bought, after its "stats" are applied.
+     */
+    protected void onMasterUpgrade(String key, Document master) {
+
+    }
+
+    protected final void slot(String key, Supplier<UpgradeSlot> slot) {
+        slots.put(key, slot);
+    }
+
+    protected final void damageSlot(String key, Value value) {
+        slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.DAMAGE, "+{v}% Damage", values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+    }
+
+    protected final void healingSlot(String key, Value value) {
+        slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v}% Healing", values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+    }
+
+    private static List<FloatModifiable> values(Value value) {
+        List<FloatModifiable> values = new ArrayList<>();
+        value.forEachValue(values::add);
+        return values;
+    }
+
+    private void registerDefaultSlots() {
+        slot("cooldown", () -> UpgradeSlot.modifier(
+                UpgradeCategory.COOLDOWN,
+                "+{v}% Cooldown Reduction",
+                ability.getCooldown(),
+                FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
+                -.01f
+        ));
+        slot("energy", () -> UpgradeSlot.modifier(
+                UpgradeCategory.ENERGY,
+                "-{v} Energy Cost",
+                ability.getEnergyCost(),
+                FloatModifiable.ModifierType.ADDITIVE,
+                -1
+        ));
+        if (ability instanceof Splash splash) {
+            slot("splash", () -> UpgradeSlot.modifier(
+                    UpgradeCategory.SPLASH,
+                    "+{v} Splash Radius",
+                    splash.getSplashRadius(),
+                    FloatModifiable.ModifierType.ADDITIVE,
+                    1
+            ));
+        }
+        if (ability instanceof HitBox hitBox) {
+            slot("hitbox", () -> UpgradeSlot.modifier(
+                    UpgradeCategory.HITBOX,
+                    "+{v} Block Radius",
+                    hitBox.getHitBoxRadius(),
+                    FloatModifiable.ModifierType.ADDITIVE,
+                    1
+            ));
+        }
+        if (ability instanceof Duration duration) {
+            // config values are seconds
+            slot("duration", () -> UpgradeSlot.stat(
+                    UpgradeCategory.DURATION,
+                    "+{v}s Duration",
+                    () -> duration.getTickDuration() / 20f,
+                    seconds -> duration.setTickDuration(Math.round(seconds * 20))
+            ));
+        }
+    }
+
+    @Nullable
+    private UpgradeSlot resolveSlot(String id, String key) {
+        Supplier<UpgradeSlot> supplier = slots.get(key);
+        if (supplier == null) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + id + ": unknown slot '" + key + "', known: " + slots.keySet());
+            return null;
+        }
+        UpgradeSlot slot = supplier.get();
+        slot.bindTo(id);
+        return slot;
+    }
+
+    private void buildTree(Document entry, String treeKey, List<Upgrade> tree, IntUnaryOperator tierCost) {
+        UpgradeTreeBuilder builder = UpgradeTreeBuilder.create(abilityTree, this);
+        List<Document> tiers = entry.getList(treeKey, Document.class, List.of());
+        for (int i = 0; i < tiers.size(); i++) {
+            Document tier = tiers.get(i);
+            String key = tier.getString("slot");
+            UpgradeSlot slot = resolveSlot(treeKey + "[" + i + "]." + key, key);
+            if (slot == null) {
+                continue;
+            }
+            String line = tier.containsKey("line") ? tier.getString("line") : slot.line();
+            UpgradeTypes.UpgradeType type = UpgradeSlot.asUpgradeType(slot, line);
+            SortedMap<Integer, Float> totals = UpgradeTierValues.getTierTotals(tier);
+            if (totals.isEmpty()) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + treeKey + "[" + i + "]: needs \"value\" or \"values\"");
+            }
+            totals.forEach((level, total) -> builder.addTierUpgrade(type, total, level));
+        }
+        builder.addTo(tree, tierCost);
+    }
+
+    private IntUnaryOperator getTierCost(Document entry, Document defaults) {
+        List<Integer> tierCosts = entry.getList("tierCosts", Number.class, List.of()).stream().map(Number::intValue).toList();
+        if (!tierCosts.isEmpty()) {
+            return tier -> tierCosts.get(Math.min(tier, tierCosts.size()) - 1);
+        }
+        Integer tierCost = getInt(entry, defaults, "tierCost");
+        int perTier = tierCost == null ? UpgradeTreesConfig.DEFAULT_TIER_COST : tierCost;
+        return tier -> perTier * tier;
+    }
+
+    private Upgrade buildMaster(String key, Document master, int defaultCost) {
+        List<Object> variables = getMasterVariables(key, master);
+        String template = master.getString("description");
+        if (template == null) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": missing description");
+            template = "";
+        }
+        int placeholders = DescriptionBuilder.countVariablePlaceholders(template);
+        if (placeholders != variables.size()) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": " + placeholders + " placeholders, " + variables.size() + " variables");
+        }
+        String subName = master.getString("subName");
+        Number cost = master.get("cost", Number.class);
+        List<Document> stats = master.getList("stats", Document.class, List.of());
+        return new Upgrade(
+                Objects.requireNonNullElse(master.getString("name"), "ERROR"),
+                subName != null ? subName : ability.getName() + " - Master Upgrade",
+                DescriptionBuilder.fromTemplate(template, variables),
+                cost != null ? cost.intValue() : defaultCost,
+                () -> {
+                    for (int i = 0; i < stats.size(); i++) {
+                        Document stat = stats.get(i);
+                        String slotKey = stat.getString("slot");
+                        UpgradeSlot slot = resolveSlot(key + ".stats[" + i + "]." + slotKey, slotKey);
+                        if (slot == null) {
+                            continue;
+                        }
+                        if (stat.get("add") instanceof Number add) {
+                            slot.add(add.floatValue());
+                        }
+                        if (stat.get("multiply") instanceof Number multiply) {
+                            slot.multiply(multiply.floatValue());
+                        }
+                    }
+                    onMasterUpgrade(key, master);
+                }
+        );
+    }
+
+    @Nullable
+    private static Integer getInt(@Nullable Document entry, @Nullable Document defaults, String key) {
+        if (entry != null && entry.get(key) instanceof Number value) {
+            return value.intValue();
+        }
+        if (defaults != null && defaults.get(key) instanceof Number value) {
+            return value.intValue();
+        }
+        return null;
+    }
+
+    /**
+     * @return the "add" or "multiply" amount of the first master "stats" entry for a slot, so descriptions can show it
+     */
+    protected final float getMasterStat(Document master, String slot, String operation) {
+        for (Document stat : master.getList("stats", Document.class, List.of())) {
+            if (slot.equals(stat.getString("slot")) && stat.get(operation) instanceof Number number) {
+                return number.floatValue();
+            }
+        }
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + ": no master stat " + slot + " " + operation);
+        return 0;
+    }
+
+    /**
+     * Reads a number from this branch's config entry by dot path, e.g. "master.burnDurationTicks".
+     */
+    protected final float getConfigFloat(String path) {
+        Object value = getConfigValue(path);
+        if (value instanceof Number number) {
+            return number.floatValue();
+        }
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + path + ": expected a number, got " + value);
+        return 0;
+    }
+
+    protected final int getConfigInt(String path) {
+        return (int) getConfigFloat(path);
+    }
+
+    @Nullable
+    private Object getConfigValue(String path) {
+        Object current = getConfigEntry();
+        for (String part : path.split("\\.")) {
+            if (!(current instanceof Document document)) {
+                return null;
+            }
+            current = document.get(part);
+        }
+        return current;
     }
 
     public void openUpgradeBranchMenu() {

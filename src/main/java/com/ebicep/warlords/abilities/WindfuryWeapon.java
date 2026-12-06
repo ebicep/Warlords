@@ -36,6 +36,8 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
     private int tickDuration = 160;
     private float procChance = 35;
     private int maxHits = 2;
+    // master upgrade, set from the UPGRADE_TREES config by WindfuryBranch
+    private float damageResistanceShred = 2;
     private float weaponDamage = 135;
     private int guaranteedHits = 1;
 
@@ -118,9 +120,9 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
                                                               .critChance(25)
                                                               .critMultiplier(200));
                             if (pveMasterUpgrade) {
-                                victim.setDamageResistance(victim.getSpec().getDamageResistance() - 2);
+                                victim.setDamageResistance(victim.getSpec().getDamageResistance() - damageResistanceShred);
                                 if (victim instanceof WarlordsNPC npc) {
-                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - 2);
+                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - damageResistanceShred);
                                 }
                             }
                             counter++;
@@ -189,6 +191,10 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
 
     public void setMaxHits(int maxHits) {
         this.maxHits = maxHits;
+    }
+
+    public void setDamageResistanceShred(float damageResistanceShred) {
+        this.damageResistanceShred = damageResistanceShred;
     }
 
     public float getWeaponDamage() {

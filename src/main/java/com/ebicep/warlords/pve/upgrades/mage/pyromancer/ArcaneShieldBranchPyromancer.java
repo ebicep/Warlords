@@ -5,31 +5,8 @@ import com.ebicep.warlords.pve.upgrades.*;
 
 public class ArcaneShieldBranchPyromancer extends AbstractUpgradeBranch<ArcaneShieldPyromancer> {
 
-    float shieldPercentage = ability.getShieldPercentage();
-
     public ArcaneShieldBranchPyromancer(AbilityTree abilityTree, ArcaneShieldPyromancer ability) {
         super(abilityTree, ability);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgrade(new UpgradeTypes.ShieldUpgradeType() {
-                    @Override
-                    public String getDescription0(String value) {
-                        return "+" + value + "% Shield Health";
-                    }
-
-                    @Override
-                    public void run(float value) {
-                        ability.setShieldPercentage(shieldPercentage + value);
-                        ability.updateCustomStats(abilityTree.getWarlordsPlayer());
-                    }
-                }, 5f)
-                .addTo(treeA);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeCooldown(ability)
-                .addTo(treeB);
 
         masterUpgrade = new Upgrade(
                 "Arcane Energy",
@@ -55,5 +32,18 @@ public class ArcaneShieldBranchPyromancer extends AbstractUpgradeBranch<ArcaneSh
                     ability.setTickDuration(ability.getTickDuration() + 40);
                 }
         );
+    }
+
+    @Override
+    protected void registerSlots() {
+        slot("shieldPercentage", () -> UpgradeSlot.stat(
+                UpgradeCategory.SHIELD,
+                "+{v}% Shield Health",
+                ability::getShieldPercentage,
+                value -> {
+                    ability.setShieldPercentage(value);
+                    ability.updateCustomStats(abilityTree.getWarlordsPlayer());
+                }
+        ));
     }
 }

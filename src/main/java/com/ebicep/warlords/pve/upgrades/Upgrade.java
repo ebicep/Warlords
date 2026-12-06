@@ -2,7 +2,11 @@ package com.ebicep.warlords.pve.upgrades;
 
 import com.ebicep.warlords.util.bukkit.WordWrap;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+
+import javax.annotation.Nullable;
 
 import java.util.List;
 
@@ -11,6 +15,11 @@ public class Upgrade {
     private String name;
     private String subName;
     private String description;
+    /**
+     * Colored description built from a config template, used instead of {@link #description} when set
+     */
+    @Nullable
+    private TextComponent descriptionComponent;
     private int currencyCost;
     private Runnable onUpgrade;
     private boolean isUnlocked = false;
@@ -43,6 +52,14 @@ public class Upgrade {
         this.onUpgrade = onUpgrade;
     }
 
+    /**
+     * @param description description built from a config template, keeps its placeholder colors
+     */
+    public Upgrade(String name, String subName, TextComponent description, int currencyCost, Runnable onUpgrade) {
+        this(name, subName, PlainTextComponentSerializer.plainText().serialize(description), currencyCost, onUpgrade);
+        this.descriptionComponent = description;
+    }
+
     public String getName() {
         return name;
     }
@@ -56,6 +73,9 @@ public class Upgrade {
     }
 
     public List<Component> getDescription(NamedTextColor textColor) {
+        if (descriptionComponent != null) {
+            return WordWrap.wrap(descriptionComponent.color(textColor), 150);
+        }
         return WordWrap.wrap(Component.text(description, textColor), 150);
     }
 
@@ -65,6 +85,7 @@ public class Upgrade {
 
     public void setDescription(String description) {
         this.description = description;
+        this.descriptionComponent = null;
     }
 
     public boolean isUnlocked() {
