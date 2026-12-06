@@ -181,7 +181,7 @@
         },
         "benevolent": {
           "name": "Benevolent",
-          "description": "Increase healing provided by {{upgrade;%}}.",
+          "description": "Increase base healing provided by {{upgrade;x}}.",
           "meleeDamageMin": 120,
           "meleeDamageMax": 140,
           "critChance": 20,
@@ -190,8 +190,8 @@
           "speedBonus": 10,
           "skillCritChanceBonus": 5,
           "skillCritMultiplierBonus": 5,
-          "healingIncreasePercent": 20,
-          "healingIncreasePercentPerLevel": 7.5
+          "healingIncreaseMultiplier": 1.2,
+          "healingIncreaseMultiplierPerLevel": 0.075
         },
         "vorpal": {
           "name": "Vorpal",
@@ -209,7 +209,7 @@
           "procChanceIncreasePercent": 5,
           "procChanceIncreasePercentPerLevel": 2.5,
           "meleeHitsPerProc": 4,
-          "procDamageMultiplier": 5
+          "procDamageMultiplier": 4
         },
         "divine": {
           "name": "Divine",

@@ -16,9 +16,9 @@ import java.util.UUID;
 public class LegendaryBenevolent extends AbstractLegendaryWeapon {
 
     @Transient
-    private int healingIncreasePercent;
+    private int healingIncreaseMultiplier;
     @Transient
-    private float healingIncreasePercentPerLevel;
+    private float healingIncreaseMultiplierPerLevel;
 
     public LegendaryBenevolent() {
     }
@@ -39,7 +39,7 @@ public class LegendaryBenevolent extends AbstractLegendaryWeapon {
             @EventHandler
             public void onEvent(WarlordsDamageHealingEvent event) {
                 if (event.isHealingInstance() && event.getSource().equals(player)) {
-                    float healingIncrease = 1 + (healingIncreasePercent + healingIncreasePercentPerLevel * getTitleLevel()) / 100f;
+                    float healingIncrease = healingIncreaseMultiplier + healingIncreaseMultiplierPerLevel * getTitleLevel() / 100f;
                     event.applyToMinMax(floatModifiable ->
                             floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), healingIncrease)
                     );
@@ -51,14 +51,14 @@ public class LegendaryBenevolent extends AbstractLegendaryWeapon {
     @Override
     protected void loadConfig() {
         super.loadConfig();
-        healingIncreasePercent = getValue("healingIncreasePercent", int.class);
-        healingIncreasePercentPerLevel = getValue("healingIncreasePercentPerLevel", float.class);
+        healingIncreaseMultiplier = getValue("healingIncreaseMultiplier", int.class);
+        healingIncreaseMultiplierPerLevel = getValue("healingIncreaseMultiplierPerLevel", float.class);
     }
 
     @Override
     public List<Object> getPassiveEffectVariables(int titleLevel) {
         return List.of(
-                healingIncreasePercent + healingIncreasePercentPerLevel * titleLevel
+                healingIncreaseMultiplier + healingIncreaseMultiplierPerLevel * titleLevel
         );
     }
 
