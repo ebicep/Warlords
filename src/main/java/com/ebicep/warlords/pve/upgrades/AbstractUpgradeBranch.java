@@ -416,10 +416,9 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     private Upgrade buildMaster(String key, Document master, int defaultCost, Upgrade javaUpgrade) {
         Runnable javaEffect = javaUpgrade.getOnUpgrade();
         List<Object> variables = getMasterVariables(key, master);
-        String template = master.getString("description");
-        if (template == null) {
+        String template = Objects.requireNonNullElse(master.getString("description"), "");
+        if (template.isEmpty()) {
             ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": missing description");
-            template = "";
         }
         int placeholders = DescriptionBuilder.countVariablePlaceholders(template);
         if (placeholders != variables.size()) {
@@ -431,7 +430,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         return new Upgrade(
                 Objects.requireNonNullElse(master.getString("name"), "ERROR"),
                 subName != null ? subName : ability.getName() + " - Master Upgrade",
-                DescriptionBuilder.fromTemplate(template, variables),
+                () -> DescriptionBuilder.fromTemplate(template, getMasterVariables(key, master)),
                 cost != null ? cost.intValue() : defaultCost,
                 () -> {
                     applyStats(key + ".stats", stats);

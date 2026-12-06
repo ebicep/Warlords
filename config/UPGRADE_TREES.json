@@ -4242,7 +4242,7 @@
         "master2": {
           "name": "Shadow Dash",
           "subName": "Shadow Step - Master Upgrade",
-          "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade}} Max Charges\n\nInstead of leaping forward gain {{damageReduction;%}} damage resistance and instantly dash forward {{blocks}} dealing damage to enemies passed through.\nFor every enemy hit, increase your crit chance and crit multiplier by {{damage;%}} for {{ticks}} (counts your last {{blue}} dashes).",
+          "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade}} Max Charges\n\nInstead of leaping forward gain {{damageReduction;%}} damage resistance and instantly dash forward {{blocks}} dealing damage to enemies passed through.\nEach dash that hits an enemy increases your crit chance and crit multiplier by {{damage;%}} for {{ticks}} for every enemy hit by your previous dashes that are still active (max {{blue}}).",
           "variables": [
             "cooldown",
             "maxCharges",
@@ -4754,7 +4754,7 @@
         "master": {
           "name": "Infernal Leap",
           "subName": "Time Warp - Master Upgrade",
-          "description": "Time Warp can now be re-activated to teleport you back early.\n\nAdditionally, gain {{damage;%}} damage for each block travelled, when Time Warp ends gain the accumulated damage buff for {{ticks}}.",
+          "description": "Time Warp can now be re-activated to teleport you back early.\n\nAdditionally, gain {{damage;%}} damage for each block travelled, when Time Warp ends gain the accumulated damage buff for {{ticks}}. The buff keeps growing as you move.",
           "variables": [
             "damagePerBlockPercent",
             "damageTicks"

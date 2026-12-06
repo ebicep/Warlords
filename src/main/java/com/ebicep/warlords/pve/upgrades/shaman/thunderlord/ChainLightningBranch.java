@@ -20,6 +20,6 @@ public class ChainLightningBranch extends AbstractUpgradeBranch<ChainLightning> 
         ));
         slot("additionalBounces", () -> UpgradeSlot.intStat(UpgradeCategory.LUCK, "+{v} Chain Bounce", ability::getAdditionalBounces, ability::setAdditionalBounces));
         addSlot("damageDecreasePerBounce", ability.getDamageDecreasePerBounce());
-        variable("damagePerBounce", () -> ability.getDamageDecreasePerBounce().getCalculatedValue());
+        variable("damagePerBounce", () -> Math.abs(ability.getDamageDecreasePerBounce().getCalculatedValue()));
     }
 }

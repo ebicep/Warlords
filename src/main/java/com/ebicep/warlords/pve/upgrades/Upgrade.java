@@ -9,6 +9,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import javax.annotation.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class Upgrade {
 
@@ -16,10 +17,11 @@ public class Upgrade {
     private String subName;
     private String description;
     /**
-     * Colored description built from a config template, used instead of {@link #description} when set
+     * Builds the colored description from a config template each time it is shown, so its values include bought upgrades.
+     * Used instead of {@link #description} when set
      */
     @Nullable
-    private TextComponent descriptionComponent;
+    private Supplier<TextComponent> descriptionSupplier;
     private int currencyCost;
     private Runnable onUpgrade;
     private boolean isUnlocked = false;
@@ -53,11 +55,11 @@ public class Upgrade {
     }
 
     /**
-     * @param description description built from a config template, keeps its placeholder colors
+     * @param description builds the description from a config template, keeps its placeholder colors
      */
-    public Upgrade(String name, String subName, TextComponent description, int currencyCost, Runnable onUpgrade) {
-        this(name, subName, PlainTextComponentSerializer.plainText().serialize(description), currencyCost, onUpgrade);
-        this.descriptionComponent = description;
+    public Upgrade(String name, String subName, Supplier<TextComponent> description, int currencyCost, Runnable onUpgrade) {
+        this(name, subName, "", currencyCost, onUpgrade);
+        this.descriptionSupplier = description;
     }
 
     public String getName() {
@@ -73,19 +75,19 @@ public class Upgrade {
     }
 
     public List<Component> getDescription(NamedTextColor textColor) {
-        if (descriptionComponent != null) {
-            return WordWrap.wrap(descriptionComponent.color(textColor), 150);
+        if (descriptionSupplier != null) {
+            return WordWrap.wrap(descriptionSupplier.get().color(textColor), 150);
         }
         return WordWrap.wrap(Component.text(description, textColor), 150);
     }
 
     public String getDescriptionRaw() {
-        return description;
+        return descriptionSupplier == null ? description : PlainTextComponentSerializer.plainText().serialize(descriptionSupplier.get());
     }
 
     public void setDescription(String description) {
         this.description = description;
-        this.descriptionComponent = null;
+        this.descriptionSupplier = null;
     }
 
     public boolean isUnlocked() {
