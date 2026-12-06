@@ -25,11 +25,9 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
@@ -56,6 +54,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     private int tickDuration = 200;
     private int crownEnergyReduction = 10;
     private float crownBonusHealing = 35;
+    private int pulseIntervalTicks = 20;
 
     public HammerOfLight() {
         super(AbstractAbilityBuilder.create("hammerOfLight").pvp());
@@ -69,6 +68,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.crownEnergyReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crownEnergyReduction"), int.class);
         this.crownBonusHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crownBonusHealing"), float.class);
+        this.pulseIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("pulseIntervalTicks"), int.class);
     }
 
     @Override
@@ -148,7 +148,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                         }
                     }
 
-                    if (ticksElapsed % 20 != 0) {
+                    if (ticksElapsed % pulseIntervalTicks != 0) {
                         return;
                     }
 
@@ -307,27 +307,17 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Throw down a Hammer of Light on the ground, dealing ")
-                                               .damage(damageValues.hammerDamage)
-                                               .text(" damage every ")
-                                               .durationSeconds(1)
-                                               .text(" to enemies and healing allies for ")
-                                               .heal(healingValues.hammerHealing)
-                                               .text(" every ")
-                                               .durationSeconds(1)
-                                               .text(" within ")
-                                               .blocks(hammerRadius)
-                                               .text(". Your attacks pierces shields and defenses of enemies standing on top of the Hammer of Light. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Recast to turn your hammer into Crown of Light. Removing the damage and piercing BUT increasing the healing by ")
-                                               .percent(crownBonusHealing, NamedTextColor.GREEN)
-                                               .text(" and reducing the energy cost of your Protector's Strike by ")
-                                               .energy(crownEnergyReduction)
-                                               .text(". You cannot put the Hammer of Light back down after you converted it.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.hammerDamage,
+                pulseIntervalTicks,
+                healingValues.hammerHealing,
+                pulseIntervalTicks,
+                hammerRadius,
+                tickDuration,
+                crownBonusHealing,
+                crownEnergyReduction
+        );
     }
 
     @Override

@@ -13,9 +13,7 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -36,7 +34,7 @@ public class Solitary extends AbstractAbility implements OrangeAbilityIcon, Dura
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
-        this.damageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReduction"), float.class);
+        this.damageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPercent"), float.class);
         this.healthPercentageHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healthPercentageHealing"), float.class);
     }
 
@@ -76,15 +74,8 @@ public class Solitary extends AbstractAbility implements OrangeAbilityIcon, Dura
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Enter a defensive stance, reducing all damage you take by ")
-                                               .percent(damageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" and true heal for ")
-                                               .percent(healthPercentageHealing, NamedTextColor.GREEN)
-                                               .text(" of your max health.")
-                                               .emptyLine()
-                                               .text("Resets the cooldown of Intervene.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageReduction, healthPercentageHealing);
     }
 
     @Override

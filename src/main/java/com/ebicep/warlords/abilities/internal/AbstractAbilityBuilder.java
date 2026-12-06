@@ -18,6 +18,7 @@ public class AbstractAbilityBuilder {
     private Float cooldown;
     private Float energyCost;
     private Float startCooldown = 0f;
+    private String descriptionFallback;
 
     public AbstractAbilityBuilder(String fieldName) {
         this.fieldName = fieldName;
@@ -94,6 +95,18 @@ public class AbstractAbilityBuilder {
     public AbstractAbilityBuilder startFullCooldown() {
         this.startCooldown = this.cooldown;
         return this;
+    }
+
+    /**
+     * @param descriptionFallback field name to read the description from when this field name has none
+     */
+    public AbstractAbilityBuilder descriptionFallback(String descriptionFallback) {
+        this.descriptionFallback = descriptionFallback;
+        return this;
+    }
+
+    public List<String> getDescriptionFieldNames() {
+        return descriptionFallback == null ? List.of(fieldName) : List.of(fieldName, descriptionFallback);
     }
 
     public String getName() {

@@ -17,10 +17,8 @@ import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -168,25 +166,15 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Strike the targeted enemy player, causing ")
-                                               .damage(damageValues.strikeDamage)
-                                               .text(" damage and restoring ")
-                                               .energy(energyGiven)
-                                               .text(" to ")
-                                               .text(energyMaxAllies, NamedTextColor.BLUE)
-                                               .text(" nearby allies within ")
-                                               .blocks(energyRadius)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Allies with ")
-                                               .text("MARK", NamedTextColor.DARK_GREEN)
-                                               .text(" get priority in restoring energy and gain ")
-                                               .percent(allySpeedBoost, NamedTextColor.WHITE)
-                                               .text(" movement speed for ")
-                                               .durationTicks(allySpeedBoostDurationInTicks)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.strikeDamage,
+                energyGiven,
+                energyMaxAllies,
+                energyRadius,
+                allySpeedBoost,
+                allySpeedBoostDurationInTicks
+        );
     }
 
     @Override

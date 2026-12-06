@@ -19,12 +19,10 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -40,7 +38,7 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
     private final HealingValues healingValues = new HealingValues();
     private FloatModifiable radius = new FloatModifiable(15);
     private float flagDistance;
-    private int vindDuration = 6;
+    private float vindDurationSeconds = 6f;
     private boolean targetEnemies = false;
 
     public HeartToHeart() {
@@ -52,7 +50,7 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
         super.init(builder);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.flagDistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("flagDistance"), float.class);
-        this.vindDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindDuration"), int.class);
+        this.vindDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindDurationSeconds"), float.class);
     }
 
     @Override
@@ -112,18 +110,8 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Throw a chain towards an ally, grappling yourself towards them. You and the targeted ally gain ")
-                                               .text("VIND", NamedTextColor.DARK_GREEN)
-                                               .text(" for ")
-                                               .durationSeconds(vindDuration)
-                                               .text(" and heal ")
-                                               .heal(healingValues.heartToHeartHealing)
-                                               .text(" health.")
-                                               .maxRange(radius)
-                                               .emptyLine()
-                                               .text("Heart to Heart has reduced vertical range and travel distance when holding a flag.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(vindDurationSeconds, healingValues.heartToHeartHealing, radius);
     }
 
     @Override
@@ -139,9 +127,9 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
         }
         Utils.playGlobalSound(wp.getLocation(), "rogue.hearttoheart.activation", 2, 1);
         Utils.playGlobalSound(wp.getLocation(), "rogue.hearttoheart.activation.alt", 2, 1.2f);
-        Vindicate.giveVindicateCooldown(wp, wp, HeartToHeart.class, null, vindDuration * 20);
+        Vindicate.giveVindicateCooldown(wp, wp, HeartToHeart.class, null, Math.round(vindDurationSeconds * 20));
         if (heartTarget.isTeammateAlive(wp)) {
-            Vindicate.giveVindicateCooldown(wp, heartTarget, HeartToHeart.class, null, vindDuration * 20);
+            Vindicate.giveVindicateCooldown(wp, heartTarget, HeartToHeart.class, null, Math.round(vindDurationSeconds * 20));
         }
         List<WarlordsEntity> playersHit = new ArrayList<>();
 

@@ -11,15 +11,10 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.springframework.data.annotation.Transient;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -31,25 +26,33 @@ public class LegendaryConduit extends AbstractLegendaryWeapon implements Passive
         boolean granted;
     }
 
-    public static final int HEAL_THRESHOLD_PERCENT = 10;
+    @Transient
+    private int healThresholdPercent;
 
-    public static final int ENERGY_ON_TRIGGER_BASE = 15;
-    public static final int ENERGY_ON_TRIGGER_INC_PER_LEVEL = 3;
+    @Transient
+    private int energyOnTrigger;
+    @Transient
+    private int energyOnTriggerPerLevel;
 
-    public static final int ENERGY_ON_PAIR_PROC_BASE = 25;
-    public static final int ENERGY_ON_PAIR_PROC_INC_PER_LEVEL = 5;
+    @Transient
+    private int energyOnPairProc;
+    @Transient
+    private int energyOnPairProcPerLevel;
 
-    public static final double CDR_ON_PAIR_PROC_SECONDS_BASE = 2.5;
-    public static final double CDR_ON_PAIR_PROC_INC_PER_LEVEL = 0.5;
+    @Transient
+    private double cooldownReductionOnPairProcSeconds;
+    @Transient
+    private double cooldownReductionOnPairProcSecondsPerLevel;
 
-    public static final int LINK_DURATION_SECONDS = 3;
-    public static final int PAIR_ICD_SECONDS = 8;
+    @Transient
+    private int linkDurationSeconds;
+    @Transient
+    private int pairCooldownSeconds;
 
     @Transient
     private final Map<UUID, Instant> pairIcdUntil = new ConcurrentHashMap<>();
 
     public LegendaryConduit() {
-
     }
 
     public LegendaryConduit(UUID uuid) {
@@ -58,19 +61,6 @@ public class LegendaryConduit extends AbstractLegendaryWeapon implements Passive
 
     public LegendaryConduit(AbstractLegendaryWeapon copy) {
         super(copy);
-    }
-
-    @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Receiving a heal of at least " + HEAL_THRESHOLD_PERCENT + "% of your max health grants ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(getEnergyOnTrigger()))
-                        .append(Component.text(" energy and links you to the healer for " + LINK_DURATION_SECONDS + "s. If they deal damage during the link, you both gain ",
-                                NamedTextColor.GRAY
-                        ))
-                        .append(formatTitleUpgrade(getEnergyOnPairProc()))
-                        .append(Component.text(" energy and ", NamedTextColor.GRAY))
-                        .append(formatTitleUpgrade(getCdrOnPairProcSeconds(), "s"))
-                        .append(Component.text(" active ability cooldowns. Has a cooldown of " + PAIR_ICD_SECONDS + " seconds.", NamedTextColor.GRAY));
     }
 
     private int getEnergyOnTrigger() {
@@ -86,40 +76,46 @@ public class LegendaryConduit extends AbstractLegendaryWeapon implements Passive
     }
 
     private int getEnergyOnTriggerAtLevel(int level) {
-        return ENERGY_ON_TRIGGER_BASE + ENERGY_ON_TRIGGER_INC_PER_LEVEL * level;
+        return energyOnTrigger + energyOnTriggerPerLevel * level;
     }
 
     private int getEnergyOnPairProcAtLevel(int level) {
-        return ENERGY_ON_PAIR_PROC_BASE + ENERGY_ON_PAIR_PROC_INC_PER_LEVEL * level;
+        return energyOnPairProc + energyOnPairProcPerLevel * level;
     }
 
     private double getCdrOnPairProcSecondsAtLevel(int level) {
-        return CDR_ON_PAIR_PROC_SECONDS_BASE + CDR_ON_PAIR_PROC_INC_PER_LEVEL * level;
+        return cooldownReductionOnPairProcSeconds + cooldownReductionOnPairProcSecondsPerLevel * level;
+    }
+
+    @Override
+    protected void loadConfig() {
+        super.loadConfig();
+        healThresholdPercent = getValue("healThresholdPercent", int.class);
+        energyOnTrigger = getValue("energyOnTrigger", int.class);
+        energyOnTriggerPerLevel = getValue("energyOnTriggerPerLevel", int.class);
+        energyOnPairProc = getValue("energyOnPairProc", int.class);
+        energyOnPairProcPerLevel = getValue("energyOnPairProcPerLevel", int.class);
+        cooldownReductionOnPairProcSeconds = getValue("cooldownReductionOnPairProcSeconds", double.class);
+        cooldownReductionOnPairProcSecondsPerLevel = getValue("cooldownReductionOnPairProcSecondsPerLevel", double.class);
+        linkDurationSeconds = getValue("linkDurationSeconds", int.class);
+        pairCooldownSeconds = getValue("pairCooldownSeconds", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                healThresholdPercent,
+                getEnergyOnTriggerAtLevel(titleLevel),
+                (float) linkDurationSeconds,
+                getEnergyOnPairProcAtLevel(titleLevel),
+                (float) getCdrOnPairProcSecondsAtLevel(titleLevel),
+                (float) pairCooldownSeconds
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.CONDUIT;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 120;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 350;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 6;
-    }
-
-    @Override
-    public float getSkillCritMultiplierBonusValue() {
-        return 10;
     }
 
     @Override
@@ -136,7 +132,7 @@ public class LegendaryConduit extends AbstractLegendaryWeapon implements Passive
                 cm -> {},
                 false
         ).addModifier(Modifier.ON_INCOMING_HEALING, (event, currentHealingValue, isCrit) -> {
-                    float threshold = player.getMaxHealth() * (HEAL_THRESHOLD_PERCENT / 100f);
+                    float threshold = player.getMaxHealth() * (healThresholdPercent / 100f);
                     if (currentHealingValue < threshold) {
                         return;
                     }
@@ -148,7 +144,7 @@ public class LegendaryConduit extends AbstractLegendaryWeapon implements Passive
                         Instant now = Instant.now();
                         Instant until = pairIcdUntil.getOrDefault(healer.getUuid(), Instant.EPOCH);
                         if (!now.isBefore(until)) {
-                            pairIcdUntil.put(healer.getUuid(), now.plus(PAIR_ICD_SECONDS, ChronoUnit.SECONDS));
+                            pairIcdUntil.put(healer.getUuid(), now.plus(pairCooldownSeconds, ChronoUnit.SECONDS));
                             PairProcState pairProcState = new PairProcState();
                             healer.getCooldownManager().addCooldown(new RegularCooldown<>(
                                     "Conduit Link",
@@ -158,7 +154,7 @@ public class LegendaryConduit extends AbstractLegendaryWeapon implements Passive
                                     healer,
                                     CooldownTypes.WEAPON,
                                     cm -> {},
-                                    LINK_DURATION_SECONDS * 20
+                                    linkDurationSeconds * 20
                             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (e, currentDamageValue) -> {
                                         if (!pairProcState.granted) {
                                             pairProcState.granted = true;
@@ -178,52 +174,7 @@ public class LegendaryConduit extends AbstractLegendaryWeapon implements Passive
     }
 
     @Override
-    protected float getMeleeDamageMaxValue() {
-        return 150;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 25;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 175;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(getEnergyOnTriggerAtLevel(getTitleLevel())),
-                        formatTitleUpgrade(getEnergyOnTriggerAtLevel(getTitleLevelUpgraded()))
-                ),
-                new Pair<>(
-                        Component.text("+" + getEnergyOnPairProcAtLevel(getTitleLevel()) + " energy / -" + trim(getCdrOnPairProcSecondsAtLevel(getTitleLevel())) + "s CDR",
-                                NamedTextColor.GREEN
-                        ),
-                        Component.text("+" + getEnergyOnPairProcAtLevel(getTitleLevelUpgraded()) + " energy / -" + trim(getCdrOnPairProcSecondsAtLevel(getTitleLevelUpgraded())) + "s CDR",
-                                NamedTextColor.GREEN
-                        )
-                )
-        );
-    }
-
-    private String trim(double v) {
-        String s = String.format(java.util.Locale.US, "%.2f", v);
-        if (s.endsWith("00")) {
-            return s.substring(0, s.length() - 3);
-        }
-        if (s.endsWith("0")) {
-            return s.substring(0, s.length() - 1);
-        }
-        return s;
-    }
-
-    @Override
     public int getCounter() {
         return 0;
     }
-
 }

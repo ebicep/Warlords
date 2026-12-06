@@ -333,7 +333,7 @@ public enum SkillBoosts {
             Berserk.class,
             abstractAbility -> {
                 if (abstractAbility instanceof Berserk berserk) {
-                    berserk.setDamageIncrease(berserk.getDamageIncrease() + 15);
+                    berserk.setDamageIncreasePercent(berserk.getDamageIncreasePercent() + 15);
                     berserk.setSpeedBuff(berserk.getSpeedBuff() + 10);
                 }
             }

@@ -1,6 +1,5 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.AbilityDescriptionBuilder;
 import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
 import com.ebicep.warlords.abilities.internal.AbstractEnergySeer;
 import com.ebicep.warlords.abilities.internal.Heals;
@@ -12,13 +11,11 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.luminary.EnergySeerBranchLuminary;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.EnergySeerData> implements PurpleAbilityIcon, Heals<EnergySeerLuminary.HealingValues> {
 
@@ -46,32 +43,19 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
     }
 
     @Override
-    public void updateDescription(Player player) {
-        AbilityDescriptionBuilder builder = AbilityDescriptionBuilder.create("");
+    public List<Object> getDescriptionVariables() {
         if (inPve) {
-            builder.append(getBonus()).text(", gain ");
-        } else {
-            builder.text("Gain ");
+            List<Object> variables = new ArrayList<>();
+            variables.add(healingIncrease);
+            variables.add(energyRestore);
+            variables.add(hexPierceIncrease);
+            variables.add(tickDuration);
+            variables.add(epsDecrease);
+            variables.add(speedBuff);
+            variables.add(postEffectTickDuration);
+            return variables;
         }
-        description = builder
-                .energy(energyRestore)
-                .text(" and add ")
-                .text(hexPierceIncrease, NamedTextColor.BLUE)
-                .text(" pierce to Merciful Hex. For ")
-                .durationTicks(tickDuration)
-                .text(". When Energy Seer ends, lose ")
-                .energy(epsDecrease)
-                .text(" per second and gain")
-                .percent(speedBuff, NamedTextColor.YELLOW)
-                .text(" speed for ")
-                .durationTicks(postEffectTickDuration)
-                .text(".")
-                .build();
-    }
-
-    @Override
-    public TextComponent getBonus() {
-        return Component.text("Increase your healing by ").append(Component.text(healingIncrease + "%", NamedTextColor.GREEN));
+        return List.of(energyRestore, hexPierceIncrease, tickDuration, epsDecrease, speedBuff, postEffectTickDuration);
     }
 
     @Override

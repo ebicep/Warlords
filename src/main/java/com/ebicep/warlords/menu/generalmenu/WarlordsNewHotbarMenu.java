@@ -22,6 +22,8 @@ import com.ebicep.warlords.player.general.settings.ParticleQuality;
 import com.ebicep.warlords.player.general.settings.actionbar.ActionBarSettings;
 import com.ebicep.warlords.player.general.specboosts.SpecBoostMenu;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
+import com.ebicep.warlords.pve.events.advent.AdventCalendar;
+import com.ebicep.warlords.pve.events.advent.AdventCalendarMenu;
 import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.Spendable;
 import com.ebicep.warlords.pve.commands.AbilityTreeCommand;
@@ -943,6 +945,15 @@ public class WarlordsNewHotbarMenu {
             menu.setItem(7, 1, VIAL_INVENTORY_MENU, (m, e) -> ConsumableMenu.openVialInventory(player));
             menu.setItem(1, 2, DISCOVERY_JOURNAL_MENU, (m, e) -> DiscoveryJournalMenu.open(player));
             //menu.setItem(2, 2, ArmorCustomizationMenu.MENU_ICON, (m, e) -> ArmorCustomizationMenu.open(player, () -> openPvEMenu(player)));
+            if (AdventCalendar.isActive()) {
+                ItemBuilder adventIcon = new ItemBuilder(AdventCalendarMenu.MENU_ICON);
+                int claimable = AdventCalendar.getClaimable(databasePlayer).size();
+                if (claimable > 0) {
+                    adventIcon.addLore(Component.empty(), Component.text(claimable + " unclaimed day" + (claimable == 1 ? "" : "s") + "!", NamedTextColor.GREEN))
+                              .glow();
+                }
+                menu.setItem(2, 2, adventIcon.get(), (m, e) -> AdventCalendarMenu.open(player));
+            }
 
             menu.setItem(3, 4, MENU_BACK, (m, e) -> WarlordsNewHotbarMenu.SelectionMenu.openWarlordsMenu(player));
             menu.setItem(4, 4, MENU_CLOSE, ACTION_CLOSE_MENU);

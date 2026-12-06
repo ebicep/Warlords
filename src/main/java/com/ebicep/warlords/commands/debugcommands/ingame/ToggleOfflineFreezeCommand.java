@@ -14,7 +14,7 @@ public class ToggleOfflineFreezeCommand extends BaseCommand {
 
     @Default
     @CommandCompletion("@enabledisable")
-    public void toggleOfflineFreeze(CommandIssuer issuer, @Values("@enabledisable") String option) {
+    public void toggleOfflineFreeze(CommandIssuer issuer, @Values("enable|disable") String option) {
         GameFreezeWhenOfflineOption.enabled = option.equals("enable");
         ChatChannels.sendDebugMessage(issuer,
                 Component.text("Offline Freeze is now " + option + "d.", (GameFreezeWhenOfflineOption.enabled ? NamedTextColor.GREEN : NamedTextColor.RED))

@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractHolyRadiance;
+import com.ebicep.warlords.abilities.internal.Heals;
+import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
@@ -18,7 +21,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collections;
@@ -28,7 +30,7 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
 
     private final HealingValues healingValues = new HealingValues();
     private FloatModifiable markRadius = new FloatModifiable(15);
-    private int markDuration = 8;
+    private float markDurationSeconds = 8f;
     private float markBonusHealing = 10;
 
     public HolyRadianceProtector() {
@@ -39,7 +41,7 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.markRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markRadius"), float.class));
-        this.markDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDuration"), int.class);
+        this.markDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDurationSeconds"), float.class);
         this.markBonusHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markBonusHealing"), float.class);
     }
 
@@ -86,21 +88,8 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Radiate with holy energy, healing yourself and all nearby allies for ")
-                .heal(healingValues.radianceHealing)
-                .text(" health.")
-                .emptyLine()
-                .text("You may look at an ally to grant them with ")
-                .text("MARK", NamedTextColor.DARK_GREEN)
-                .text(" for ")
-                .durationSeconds(markDuration)
-                .text(". Marked allies receive ")
-                .percent(markBonusHealing, NamedTextColor.GREEN)
-                .text(" more healing from all sources.")
-                .maxRange(markRadius)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.radianceHealing, markDurationSeconds, markBonusHealing, markRadius);
     }
 
     private void emitMarkRadiance(WarlordsEntity giver, WarlordsEntity target) {
@@ -113,7 +102,7 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
                 CooldownTypes.BUFF,
                 cooldownManager -> {
                 },
-                markDuration * 20,
+                Math.round(markDurationSeconds * 20),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 16 == 0) {
                         EffectUtils.playCylinderAnimation(target.getLocation(), 1, 0, 255, 70, 6, 3, .4);
@@ -154,12 +143,12 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
         this.markBonusHealing = markBonusHealing;
     }
 
-    public int getMarkDuration() {
-        return markDuration;
+    public float getMarkDuration() {
+        return markDurationSeconds;
     }
 
-    public void setMarkDuration(int markDuration) {
-        this.markDuration = markDuration;
+    public void setMarkDuration(float markDurationSeconds) {
+        this.markDurationSeconds = markDurationSeconds;
     }
 
     public static class HealingValues implements Value.ValueHolder {

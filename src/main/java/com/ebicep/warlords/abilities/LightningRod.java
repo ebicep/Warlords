@@ -17,11 +17,9 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import javax.annotation.Nonnull;
@@ -104,15 +102,8 @@ public class LightningRod extends AbstractAbility implements BlueAbilityIcon, He
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Call down an energizing bolt of lightning upon yourself, restoring ")
-                                               .percent(healingValues.healthRestore.getValue(), NamedTextColor.GREEN)
-                                               .text(" health and ")
-                                               .energy(energyRestore)
-                                               .text(" and knocking all nearby enemies in a ")
-                                               .blocks(knockbackRadius)
-                                               .text(" radius back.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(healingValues.healthRestore.getValue(), energyRestore, knockbackRadius);
     }
 
     @Override

@@ -30,7 +30,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.Nullable;
@@ -117,33 +116,21 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Fling a wave of protective energy forward, hitting ")
-                .text(maxEnemiesHit, NamedTextColor.BLUE)
-                .text((maxEnemiesHit == 1 ? " enemy" : " enemies") + " and ")
-                .text(maxAlliesHit, NamedTextColor.BLUE)
-                .text((maxAlliesHit == 1 ? " ally" : " allies") + ". Enemies take ")
-                .damage(damageValues.hexDamage)
-                .text(" damage. You and allies receive ")
-                .text(hexStacksPerHit, NamedTextColor.BLUE)
-                .text(" stack" + (hexStacksPerHit != 1 ? "s" : "") + " of ")
-                .text("FHEX", NamedTextColor.YELLOW)
-                .text(".")
-                .emptyLine()
-                .text("Each stack of ")
-                .text("FHEX", NamedTextColor.YELLOW)
-                .text(" lasts ")
-                .durationTicks(tickDuration)
-                .text(" and grants")
-                .percent(damageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" damage reduction, increased by ")
-                .text(format(damageReductionFlagMultiplier) + "x", AbilityDescriptionBuilder.COLOR_BROWN)
-                .text("on flag carriers. Stacks up to")
-                .text(maxStacks, NamedTextColor.BLUE)
-                .text(" times.")
-                .maxRange(maxFullDistance)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                maxEnemiesHit,
+                maxEnemiesHit == 1 ? " enemy" : " enemies",
+                maxAlliesHit,
+                maxAlliesHit == 1 ? " ally" : " allies",
+                damageValues.hexDamage,
+                hexStacksPerHit,
+                hexStacksPerHit != 1 ? "s" : "",
+                tickDuration,
+                damageReduction,
+                damageReductionFlagMultiplier,
+                maxStacks,
+                maxFullDistance
+        );
     }
 
     @Override
@@ -310,7 +297,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.damageReduction = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReduction"), float.class));
+        this.damageReduction = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPercent"), float.class));
         this.damageReductionFlagMultiplier = ConfigManager.getAbilityConfigValue(builder.getNamespaces(),
                 builder.getAppendedFieldName("damageReductionFlagMultiplier"),
                 float.class

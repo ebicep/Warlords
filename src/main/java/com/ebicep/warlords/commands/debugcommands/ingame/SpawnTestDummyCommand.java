@@ -27,8 +27,8 @@ public class SpawnTestDummyCommand extends BaseCommand {
     @Description("Spawns a test dummy on the specified team and true/false for whether it will take damage")
     public void spawnTestDummy(
             @Conditions("requireGame:withAddon=PRIVATE_GAME") WarlordsPlayer warlordsPlayer,
-            @Values("@gameteams") Team team,
-            @Values("@boolean") Boolean takeDamage,
+            Team team,
+            @Values("true|false") Boolean takeDamage,
             @Default("1") @Conditions("limits:min=1,max=5") Integer amount
     ) {
         Game game = warlordsPlayer.getGame();

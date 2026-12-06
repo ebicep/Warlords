@@ -61,7 +61,7 @@ public class NPCManager {
                 createStarPieceSynthesizerNPC();
                 createItemCrafterNPC();
                 createIllusionVendorNPC();
-                //createSeasonalVendorNPC();
+                createSeasonalVendorNPC();
                 createAnomalyNPC();
                 createRaidOneNPC();
                 createPrestigeVendorNPC();
@@ -363,7 +363,7 @@ public class NPCManager {
     public static void createSeasonalVendorNPC() {
         registerTrait(SeasonalTraderTrait.class, "SeasonalVendorTrait");
 
-        NPC npc = NPC_REGISTRY.createNPC(EntityType.ARMADILLO, "seasonal-vendor");
+        NPC npc = NPC_REGISTRY.createNPC(EntityType.SNOW_GOLEM, "seasonal-vendor");
         npc.addTrait(SeasonalTraderTrait.class);
         LookClose lookClose = npc.getOrAddTrait(LookClose.class);
         lookClose.setPerPlayer(true);

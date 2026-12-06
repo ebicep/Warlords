@@ -25,7 +25,7 @@ public class WitheringPlague implements SpecBoostManager.SpecBoost<WitheringPlag
     @Override
     public void init() {
         this.poisonousHexTicksIncrease = getValue("poisonousHexTicksIncrease", int.class);
-        this.damageIncrease = getValue("damageIncrease", float.class);
+        this.damageIncrease = getValue("damageIncreasePercent", float.class);
     }
 
     @Override

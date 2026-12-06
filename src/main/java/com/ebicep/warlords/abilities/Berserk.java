@@ -22,7 +22,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -36,7 +35,7 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
     private final BerserkStats stats = new BerserkStats();
     private int tickDuration = 360;
     private int speedBuff = 30;
-    private float damageIncrease = 30;
+    private float damageIncreasePercent = 30;
 
     public Berserk() {
         super(AbstractAbilityBuilder.create("berserk").pvp());
@@ -47,7 +46,7 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
         super.init(builder);
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.speedBuff = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBuff"), int.class);
-        this.damageIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncrease"), float.class);
+        this.damageIncreasePercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncreasePercent"), float.class);
     }
 
     @Override
@@ -107,7 +106,7 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                     stats.hitsDoneAmplified++;
                     multiplier.getAndIncrement();
                     absorbedDamage.addAndGet((int) currentDamageValue.getCalculatedValue());
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, damageIncrease / 100);
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, damageIncreasePercent / 100);
                 }
         );
         wp.getCooldownManager().addCooldown(berserkCooldown);
@@ -158,15 +157,8 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("You go into a berserker rage, increasing your damage by ")
-                                               .percent(damageIncrease, NamedTextColor.RED)
-                                               .text(" and movement speed by ")
-                                               .percent(speedBuff, NamedTextColor.WHITE)
-                                               .text(". Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageIncreasePercent, speedBuff, tickDuration);
     }
 
     @Override
@@ -189,12 +181,12 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
         return stats;
     }
 
-    public float getDamageIncrease() {
-        return damageIncrease;
+    public float getDamageIncreasePercent() {
+        return damageIncreasePercent;
     }
 
-    public void setDamageIncrease(float damageIncrease) {
-        this.damageIncrease = damageIncrease;
+    public void setDamageIncreasePercent(float damageIncreasePercent) {
+        this.damageIncreasePercent = damageIncreasePercent;
     }
 
     public int getSpeedBuff() {

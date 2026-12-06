@@ -471,6 +471,8 @@ public class WeaponManagerMenu {
                     new ItemBuilder(Material.ANVIL)
                             .name(Component.text("Upgrade Weapon", NamedTextColor.GREEN))
                             .lore(upgradeable.getUpgradeCostLore())
+                            .addLore(Component.empty())
+                            .addLore(Component.text("10% OFF MATERIALS!", NamedTextColor.RED))
                             .get(),
                     (m, e) -> {
                         if (upgradeable.getUpgradeLevel() >= upgradeable.getMaxUpgradeLevel()) {
@@ -553,6 +555,8 @@ public class WeaponManagerMenu {
             ));
             upgradeWeaponTitleLore.addAll(WordWrap.wrap(Component.text("Upgrade your weapon title to increase its passive effect.", NamedTextColor.GRAY), 180));
             upgradeWeaponTitleLore.addAll(legendaryWeapon.getTitleUpgradeCostLore());
+            upgradeWeaponTitleLore.add(Component.empty());
+            upgradeWeaponTitleLore.add(Component.text("10% OFF MATERIALS!", NamedTextColor.RED));
             weaponOptions.add(new Pair<>(
                     new ItemBuilder(Material.NAME_TAG)
                             .name(Component.textOfChildren(

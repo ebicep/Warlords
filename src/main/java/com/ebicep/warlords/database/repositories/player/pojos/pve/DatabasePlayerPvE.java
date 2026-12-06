@@ -182,6 +182,8 @@ public class DatabasePlayerPvE implements MultiPvEStats<
     //etc
     @Field("alternative_masteries_unlocked")
     private Map<Specializations, Map<Integer, Instant>> alternativeMasteriesUnlocked = new HashMap<>();
+    @Field("advent_calendar_claimed")
+    private Map<Integer, Set<Integer>> adventCalendarClaimed = new HashMap<>(); // event year -> claimed days
     @Transient
     private Set<Ability<?>> alternativeMasteriesUnlockedAbilities = new HashSet<>();
 
@@ -733,6 +735,10 @@ public class DatabasePlayerPvE implements MultiPvEStats<
 
     public Set<Ability<?>> getAlternativeMasteriesUnlockedAbilities() {
         return alternativeMasteriesUnlockedAbilities;
+    }
+
+    public Map<Integer, Set<Integer>> getAdventCalendarClaimed() {
+        return adventCalendarClaimed;
     }
 
 

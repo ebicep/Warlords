@@ -44,9 +44,11 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     private int maxAlliesHit = 2;
     private int maxStacks = 1;
     private int kbRes = 10;
+    private float kbResDurationSeconds = 1.2f;
+    private float kbResMaxDurationSeconds = 3.6f;
 
     public Soulbinding() {
-        super(AbstractAbilityBuilder.create("soulbindingWeapon").pvp());
+        super(AbstractAbilityBuilder.create("soulbinding").pvp());
     }
 
     @Override
@@ -55,10 +57,13 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.selfCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("selfCooldownReduction"), float.class);
         this.allyCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyCooldownReduction"), float.class);
-        this.bindDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("bindDuration"), int.class);
+        this.bindDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("bindDurationTicks"), int.class);
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), int.class);
         this.maxAlliesHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAlliesHit"), int.class);
         this.maxStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxStacks"), int.class);
+        this.kbRes = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("kbRes"), int.class);
+        this.kbResDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("kbResDurationSeconds"), float.class);
+        this.kbResMaxDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("kbResMaxDurationSeconds"), float.class);
     }
 
     @Override
@@ -68,37 +73,20 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Your melee attacks give enemies ")
-                                               .text("BOUND", NamedTextColor.LIGHT_PURPLE)
-                                               .text(" for ")
-                                               .durationTicks(bindDuration)
-                                               .text(". Against ")
-                                               .text("BOUND", NamedTextColor.LIGHT_PURPLE)
-                                               .text(" targets, your next Spirit Link will heal you for ")
-                                               .heal(healingValues.selfHealing)
-                                               .text(" health and ")
-                                               .text(maxAlliesHit, NamedTextColor.BLUE)
-                                               .text(" nearby allies for ")
-                                               .heal(healingValues.allyHealing)
-                                               .text(". Your next Fallen Souls will reduce the cooldown of all abilities by ")
-                                               .durationSeconds(selfCooldownReduction)
-                                               .text(". (")
-                                               .durationSeconds(allyCooldownReduction)
-                                               .text(" for ")
-                                               .text(maxAlliesHit, NamedTextColor.BLUE)
-                                               .text(" nearby allies). Both buffs may be activated for every melee hit. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("Successful soulbind procs with Spirit Link will grant you ")
-                                               .percent(kbRes, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" knockback resistance for ")
-                                               .durationSeconds(1.2f)
-                                               .text(" (Max ")
-                                               .durationSeconds(3.6f)
-                                               .text(").")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                bindDuration,
+                healingValues.selfHealing,
+                maxAlliesHit,
+                healingValues.allyHealing,
+                selfCooldownReduction,
+                allyCooldownReduction,
+                maxAlliesHit,
+                tickDuration,
+                kbRes,
+                kbResDurationSeconds,
+                kbResMaxDurationSeconds
+        );
     }
 
     @Override

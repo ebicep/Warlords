@@ -19,10 +19,8 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.warrior.berserker.BloodlustBranch;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Color;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -170,24 +168,11 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
     }
 
     @Override
-    public void updateDescription(Player player) {
+    public List<Object> getDescriptionVariables() {
         if (inPve) {
-            description = AbilityDescriptionBuilder.create("You lust for blood, healing yourself for ")
-                                                   .percent(damageConvertPercent, NamedTextColor.GREEN)
-                                                   .text(" of all the damage you deal. All AOE damage done after the first hit reduces the healing to ")
-                                                   .percent(healReductionPercent, NamedTextColor.GREEN)
-                                                   .text(". Lasts ")
-                                                   .durationTicks(tickDuration)
-                                                   .text(".")
-                                                   .build();
-        } else {
-            description = AbilityDescriptionBuilder.create("You lust for blood, healing yourself for ")
-                                                   .percent(damageConvertPercent, NamedTextColor.GREEN)
-                                                   .text(" of all the damage you deal. Lasts ")
-                                                   .durationTicks(tickDuration)
-                                                   .text(".")
-                                                   .build();
+            return List.of(damageConvertPercent, healReductionPercent, tickDuration);
         }
+        return List.of(damageConvertPercent, tickDuration);
     }
 
     @Override

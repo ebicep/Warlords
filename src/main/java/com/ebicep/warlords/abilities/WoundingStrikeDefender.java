@@ -19,9 +19,7 @@ import com.ebicep.warlords.pve.upgrades.warrior.defender.WoundingStrikeBranchDef
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -145,17 +143,8 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Strike the targeted enemy player, causing")
-                                               .damage(damageValues.strikeDamage)
-                                               .text(" damage and ")
-                                               .text("wounding", NamedTextColor.RED)
-                                               .text(" them for ")
-                                               .durationTicks(woundingTickDuration)
-                                               .text(", making them receive ")
-                                               .percent(wounding, NamedTextColor.RED)
-                                               .text(" less healing.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.strikeDamage, woundingTickDuration, wounding);
     }
 
     @Override

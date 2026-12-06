@@ -8,12 +8,8 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.springframework.data.annotation.Transient;
 
@@ -22,17 +18,24 @@ import java.util.UUID;
 
 public class LegendaryAnchor extends AbstractLegendaryWeapon implements PassiveCounter {
 
-    public static final int STATIONARY_START_TICKS = 20;
-    public static final int FORTIFY_GAIN_INTERVAL_TICKS = 10;
+    @Transient
+    private int stationaryStartTicks;
+    @Transient
+    private int fortifyGainIntervalTicks;
 
-    public static final float DR_PER_STACK_PERCENT = 3f;
-    public static final float DR_PER_STACK_INC_PER_LEVEL = 0.5f;
+    @Transient
+    private float damageReductionPerStackPercent;
+    @Transient
+    private float damageReductionPerStackPercentPerLevel;
 
-    public static final int KB_RESIST_PER_STACK_PERCENT = 10;
+    @Transient
+    private int knockbackResistancePerStackPercent;
 
-    public static final int BASE_MAX_STACKS = 10;
+    @Transient
+    private int maxStacks;
 
-    public static final int HEAL_PER_STACK_PERCENT = 3;
+    @Transient
+    private int healPerStackPercent;
 
     public static final double MOVE_EPSILON_SQ = 0.01;
 
@@ -41,14 +44,13 @@ public class LegendaryAnchor extends AbstractLegendaryWeapon implements PassiveC
     @Transient
     private int stationaryTicks = 0;
     @Transient
-    private int gainCountdown = FORTIFY_GAIN_INTERVAL_TICKS;
+    private int gainCountdown;
     @Transient
     private Location lastLoc = null;
     @Transient
     private boolean wasStationary = false;
 
     public LegendaryAnchor() {
-
     }
 
     public LegendaryAnchor(UUID uuid) {
@@ -59,19 +61,32 @@ public class LegendaryAnchor extends AbstractLegendaryWeapon implements PassiveC
         super(copy);
     }
 
-    @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("After standing still for 1 second, gain Fortify every 0.5", NamedTextColor.GRAY)
-                        .append(Component.text("seconds. Fortify stacks grant you ", NamedTextColor.GRAY))
-                        .append(formatTitleUpgrade(getDrPerStack(), "%"))
-                        .append(Component.text(" damage reduction and " + KB_RESIST_PER_STACK_PERCENT + "%", NamedTextColor.GRAY))
-                        .append(Component.text(" knockback resistance per stack, up to " + BASE_MAX_STACKS, NamedTextColor.GRAY))
-                        .append(Component.text(" stacks. Moving consumes all stacks to heal " + HEAL_PER_STACK_PERCENT + "%", NamedTextColor.GRAY))
-                        .append(Component.text(" of your max health per stack.", NamedTextColor.GRAY));
+    private float getDrPerStack() {
+        return damageReductionPerStackPercent + damageReductionPerStackPercentPerLevel * getTitleLevel();
     }
 
-    private float getDrPerStack() {
-        return DR_PER_STACK_PERCENT + DR_PER_STACK_INC_PER_LEVEL * getTitleLevel();
+    @Override
+    protected void loadConfig() {
+        super.loadConfig();
+        stationaryStartTicks = getValue("stationaryStartTicks", int.class);
+        fortifyGainIntervalTicks = getValue("fortifyGainIntervalTicks", int.class);
+        damageReductionPerStackPercent = getValue("damageReductionPerStackPercent", float.class);
+        damageReductionPerStackPercentPerLevel = getValue("damageReductionPerStackPercentPerLevel", float.class);
+        knockbackResistancePerStackPercent = getValue("knockbackResistancePerStackPercent", int.class);
+        maxStacks = getValue("maxStacks", int.class);
+        healPerStackPercent = getValue("healPerStackPercent", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                stationaryStartTicks,
+                fortifyGainIntervalTicks,
+                damageReductionPerStackPercent + damageReductionPerStackPercentPerLevel * titleLevel,
+                knockbackResistancePerStackPercent,
+                maxStacks,
+                healPerStackPercent
+        );
     }
 
     @Override
@@ -80,19 +95,10 @@ public class LegendaryAnchor extends AbstractLegendaryWeapon implements PassiveC
     }
 
     @Override
-    protected float getMeleeDamageMinValue() {
-        return 90;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 1200;
-    }
-
-    @Override
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
         lastLoc = null;
+        gainCountdown = fortifyGainIntervalTicks;
 
         player.getCooldownManager().addCooldown(new PermanentCooldown<>(
                 "Anchor",
@@ -115,7 +121,7 @@ public class LegendaryAnchor extends AbstractLegendaryWeapon implements PassiveC
                 if (!player.isOnline() || player.isDead()) {
                     stacks = 0;
                     stationaryTicks = 0;
-                    gainCountdown = FORTIFY_GAIN_INTERVAL_TICKS;
+                    gainCountdown = fortifyGainIntervalTicks;
                     lastLoc = player.getLocation();
                     wasStationary = false;
                     return;
@@ -132,20 +138,20 @@ public class LegendaryAnchor extends AbstractLegendaryWeapon implements PassiveC
 
                 if (!moving) {
                     stationaryTicks = Math.min(stationaryTicks + 1, Integer.MAX_VALUE);
-                    if (stationaryTicks >= STATIONARY_START_TICKS) {
+                    if (stationaryTicks >= stationaryStartTicks) {
                         if (--gainCountdown <= 0) {
                             if (stacks < getMaxStacks()) {
                                 stacks++;
                                 player.addKnockbackModifier(player, "Legendary Anchor", -getCurrentKnockbackResistancePercent(), 100000);
                             }
-                            gainCountdown = FORTIFY_GAIN_INTERVAL_TICKS;
+                            gainCountdown = fortifyGainIntervalTicks;
                         }
                     } else {
-                        gainCountdown = FORTIFY_GAIN_INTERVAL_TICKS;
+                        gainCountdown = fortifyGainIntervalTicks;
                     }
                 } else {
                     if (wasStationary && stacks > 0) {
-                        float heal = player.getMaxHealth() * (HEAL_PER_STACK_PERCENT / 100f) * stacks;
+                        float heal = player.getMaxHealth() * (healPerStackPercent / 100f) * stacks;
                         player.addInstance(com.ebicep.warlords.player.ingame.instances.InstanceBuilder
                                 .healing()
                                 .cause("Anchor")
@@ -156,7 +162,7 @@ public class LegendaryAnchor extends AbstractLegendaryWeapon implements PassiveC
                     player.getKnockback().removeNegativeModifiers();
                     stacks = 0;
                     stationaryTicks = 0;
-                    gainCountdown = FORTIFY_GAIN_INTERVAL_TICKS;
+                    gainCountdown = fortifyGainIntervalTicks;
                 }
 
                 wasStationary = !moving;
@@ -169,41 +175,15 @@ public class LegendaryAnchor extends AbstractLegendaryWeapon implements PassiveC
     }
 
     public float getCurrentKnockbackResistancePercent() {
-        return Math.min(100f, stacks * KB_RESIST_PER_STACK_PERCENT);
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 120;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 15;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 130;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return List.of(
-                new Pair<>(
-                        formatTitleUpgrade(DR_PER_STACK_PERCENT + DR_PER_STACK_INC_PER_LEVEL * getTitleLevel(), "%"),
-                        formatTitleUpgrade(DR_PER_STACK_PERCENT + DR_PER_STACK_INC_PER_LEVEL * getTitleLevelUpgraded(), "%")
-                )
-        );
+        return Math.min(100f, stacks * knockbackResistancePerStackPercent);
     }
 
     private int getMaxStacksAtLevel(int level) {
-        return BASE_MAX_STACKS;
+        return maxStacks;
     }
 
     @Override
     public int getCounter() {
         return stacks;
     }
-
 }

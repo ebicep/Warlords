@@ -11,6 +11,8 @@ import com.ebicep.warlords.menu.Menu;
 import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.Spendable;
 import com.ebicep.warlords.pve.SpendableBuyShopDistinct;
+import com.ebicep.warlords.pve.events.advent.AdventCalendar;
+import com.ebicep.warlords.pve.events.advent.AdventCalendarMenu;
 import com.ebicep.warlords.pve.mobs.MobDrop;
 import com.ebicep.warlords.util.bukkit.ComponentBuilder;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
@@ -163,9 +165,9 @@ public class SeasonalTraderTrait extends WarlordsTrait implements HasNPCLabelHol
         ComponentBuilder componentBuilder;
         if (timeTill != null) {
             componentBuilder = ComponentBuilder.create("Trader leaving in " + timeTill, NamedTextColor.RED, TextDecoration.BOLD)
-                    .newLine("Spring Cleaner", NamedTextColor.GOLD);
+                    .newLine("Advent Snowman", NamedTextColor.GOLD);
         } else {
-            componentBuilder = ComponentBuilder.create("Spring Cleaner", NamedTextColor.GOLD);
+            componentBuilder = ComponentBuilder.create("Advent Snowman", NamedTextColor.GOLD);
         }
         labelHologram.update(npc, componentBuilder.build());
     }
@@ -173,10 +175,11 @@ public class SeasonalTraderTrait extends WarlordsTrait implements HasNPCLabelHol
     @Override
     public void rightClick(NPCRightClickEvent event) {
         Player player = event.getClicker();
-        UUID uuid = player.getUniqueId();
-        DatabasePlayer databasePlayer = DatabaseManager.getPlayer(uuid);
-        DatabasePlayer databasePlayerMonthly = DatabaseManager.getPlayer(uuid, PlayersCollections.MONTHLY);
-        openSeasonalVendor(player, databasePlayer, databasePlayerMonthly);
+//        UUID uuid = player.getUniqueId();
+//        DatabasePlayer databasePlayer = DatabaseManager.getPlayer(uuid);
+//        DatabasePlayer databasePlayerMonthly = DatabaseManager.getPlayer(uuid, PlayersCollections.MONTHLY);
+//        openSeasonalVendor(player, databasePlayer, databasePlayerMonthly);
+        AdventCalendarMenu.open(player);
     }
 
 }

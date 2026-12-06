@@ -168,7 +168,7 @@ public class DebugCommand extends BaseCommand {
     @Subcommand("energy")
     @CommandCompletion("@enabledisable @warlordsplayers")
     @Description("Toggles ability energy usage for a player or sender if there is no target")
-    public void setEnergy(CommandIssuer issuer, @Values("@enabledisable") String option, @Optional WarlordsPlayer target) {
+    public void setEnergy(CommandIssuer issuer, @Values("enable|disable") String option, @Optional WarlordsPlayer target) {
         boolean enable = option.equals("enable");
         target.setNoEnergyConsumption(enable);
         sendDebugMessage(issuer, Component.empty()
@@ -179,7 +179,7 @@ public class DebugCommand extends BaseCommand {
     @Subcommand("cooldown")
     @CommandCompletion("@enabledisable @warlordsplayers")
     @Description("Toggles ability cooldowns for a player or sender if there is no target")
-    public void setCooldown(CommandIssuer issuer, @Values("@enabledisable") String option, @Optional WarlordsPlayer target) {
+    public void setCooldown(CommandIssuer issuer, @Values("enable|disable") String option, @Optional WarlordsPlayer target) {
         boolean disable = option.equals("disable");
         target.setDisableCooldowns(disable);
         if (disable) {
@@ -193,7 +193,7 @@ public class DebugCommand extends BaseCommand {
     @Subcommand("takedamage")
     @CommandCompletion("@enabledisable @warlordsplayers")
     @Description("Toggles if a player takes damage or sender if there is no target")
-    public void setTakeDamage(CommandIssuer issuer, @Values("@enabledisable") String option, @Optional WarlordsPlayer target) {
+    public void setTakeDamage(CommandIssuer issuer, @Values("enable|disable") String option, @Optional WarlordsPlayer target) {
         boolean enable = option.equals("enable");
         target.setTakeDamage(enable);
         sendDebugMessage(issuer, Component.empty()
@@ -204,7 +204,7 @@ public class DebugCommand extends BaseCommand {
     @Subcommand("crits")
     @CommandCompletion("@enabledisable @warlordsplayers")
     @Description("Toggles if a player can crit or sender if there is no target")
-    public void setCrits(CommandIssuer issuer, @Values("@enabledisable") String option, @Optional WarlordsPlayer target) {
+    public void setCrits(CommandIssuer issuer, @Values("enable|disable") String option, @Optional WarlordsPlayer target) {
         boolean enable = option.equals("enable");
         target.setCanCrit(enable);
         sendDebugMessage(issuer, Component.empty()

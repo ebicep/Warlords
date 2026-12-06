@@ -16,10 +16,8 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.mage.pyromancer.InfernoBranch;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -134,15 +132,8 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Combust into a molten inferno, increasing your Crit Chance by ")
-                                               .percent(critChanceIncrease, NamedTextColor.RED)
-                                               .text(" and your Crit Multiplier by ")
-                                               .percent(critMultiplierIncrease, NamedTextColor.RED)
-                                               .text(". Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(critChanceIncrease, critMultiplierIncrease, tickDuration);
     }
 
     @Override

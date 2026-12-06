@@ -17,13 +17,11 @@ import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.EulerAngle;
@@ -40,7 +38,7 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
 
     private final FreezingBreathStats stats = new FreezingBreathStats();
     private final DamageValues damageValues = new DamageValues();
-    private int slowDuration = 4;
+    private float slowDurationSeconds = 4f;
     private int slowness = 40;
     private FloatModifiable hitbox = new FloatModifiable(10);
     private int maxAnimationTime = 12;
@@ -56,7 +54,7 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.slowDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDuration"), int.class);
+        this.slowDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationSeconds"), float.class);
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
         this.hitbox = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitbox"), float.class));
         this.maxAnimationTime = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAnimationTime"), int.class);
@@ -108,7 +106,7 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
                     .source(wp)
                     .value(damageValues.freezingBreathDamage)
                     .uuid(uuid));
-            breathTarget.addSpeedModifier(wp, "Freezing Breath", -slowness, slowDuration * 20);
+            breathTarget.addSpeedModifier(wp, "Freezing Breath", -slowness, Math.round(slowDurationSeconds * 20));
         }
         if (pveMasterUpgrade) {
             damageReductionOnHit(wp, Math.min(counter, 6));
@@ -251,15 +249,8 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Breathe cold air in a cone in front of you, dealing ")
-                                               .damage(damageValues.freezingBreathDamage)
-                                               .text(" damage to all enemies hit and slowing them by ")
-                                               .percent(slowness, NamedTextColor.WHITE)
-                                               .text(" for ")
-                                               .durationSeconds(slowDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.freezingBreathDamage, slowness, slowDurationSeconds);
     }
 
     @Override

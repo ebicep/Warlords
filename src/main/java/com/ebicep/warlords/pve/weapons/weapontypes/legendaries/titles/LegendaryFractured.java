@@ -10,13 +10,10 @@ import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceFlags;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
-import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.springframework.data.annotation.Transient;
@@ -25,12 +22,18 @@ import java.util.*;
 
 public class LegendaryFractured extends AbstractLegendaryWeapon implements LibraryArchivesTitle {
 
-    public static final float BASE_CRIT_CHANCE_BONUS_PER_STACK = 2f;
-    public static final float CRIT_CHANCE_BONUS_PER_STACK_PER_UPGRADE = .3f;
-    public static final float BASE_CRIT_MULTIPLIER_BONUS_PER_STACK = 4f;
-    public static final float CRIT_MULTIPLIER_BONUS_PER_STACK_PER_UPGRADE = 2f;
-    public static final int MAX_STACKS = 10;
-    public static final int STACK_DURATION_SECONDS = 6;
+    @Transient
+    private float critChanceBonusPerStack;
+    @Transient
+    private float critChanceBonusPerStackPerLevel;
+    @Transient
+    private float critMultiplierBonusPerStack;
+    @Transient
+    private float critMultiplierBonusPerStackPerLevel;
+    @Transient
+    private int maxStacks;
+    @Transient
+    private int stackDurationSeconds;
 
     @Transient
     private final Map<UUID, FracturedData> fracturedTargets = new HashMap<>();
@@ -47,27 +50,23 @@ public class LegendaryFractured extends AbstractLegendaryWeapon implements Libra
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Critical hits apply Fractured to enemies for " + STACK_DURATION_SECONDS + "s, stacking up to ", NamedTextColor.GRAY)
-                .append(formatTitleUpgrade(MAX_STACKS, ""))
-                .append(Component.text(" times. Each stack increases your crit chance by "))
-                .append(formatTitleUpgrade(getCritChanceBonusPerStack(), "%"))
-                .append(Component.text(" and crit multiplier by "))
-                .append(formatTitleUpgrade(getCritMultiplierBonusPerStack(), "%"))
-                .append(Component.text(" against that target. Applying Fractured refreshes its duration."));
+    protected void loadConfig() {
+        super.loadConfig();
+        critChanceBonusPerStack = getValue("critChanceBonusPerStack", float.class);
+        critChanceBonusPerStackPerLevel = getValue("critChanceBonusPerStackPerLevel", float.class);
+        critMultiplierBonusPerStack = getValue("critMultiplierBonusPerStack", float.class);
+        critMultiplierBonusPerStackPerLevel = getValue("critMultiplierBonusPerStackPerLevel", float.class);
+        maxStacks = getValue("maxStacks", int.class);
+        stackDurationSeconds = getValue("stackDurationSeconds", int.class);
     }
 
     @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(getCritChanceBonusPerStack(), "%"),
-                        formatTitleUpgrade(getCritChanceBonusPerStackUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(getCritMultiplierBonusPerStack(), "%"),
-                        formatTitleUpgrade(getCritMultiplierBonusPerStackUpgraded(), "%")
-                )
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                (float) stackDurationSeconds,
+                maxStacks,
+                critChanceBonusPerStack + critChanceBonusPerStackPerLevel * titleLevel,
+                critMultiplierBonusPerStack + critMultiplierBonusPerStackPerLevel * titleLevel
         );
     }
 
@@ -174,54 +173,11 @@ public class LegendaryFractured extends AbstractLegendaryWeapon implements Libra
     }
 
     private float getCritChanceBonusPerStack() {
-        return BASE_CRIT_CHANCE_BONUS_PER_STACK + CRIT_CHANCE_BONUS_PER_STACK_PER_UPGRADE * getTitleLevel();
-    }
-
-    private float getCritChanceBonusPerStackUpgraded() {
-        return BASE_CRIT_CHANCE_BONUS_PER_STACK + CRIT_CHANCE_BONUS_PER_STACK_PER_UPGRADE * getTitleLevelUpgraded();
+        return critChanceBonusPerStack + critChanceBonusPerStackPerLevel * getTitleLevel();
     }
 
     private float getCritMultiplierBonusPerStack() {
-        return BASE_CRIT_MULTIPLIER_BONUS_PER_STACK + CRIT_MULTIPLIER_BONUS_PER_STACK_PER_UPGRADE * getTitleLevel();
-    }
-
-    private float getCritMultiplierBonusPerStackUpgraded() {
-        return BASE_CRIT_MULTIPLIER_BONUS_PER_STACK + CRIT_MULTIPLIER_BONUS_PER_STACK_PER_UPGRADE * getTitleLevelUpgraded();
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 120;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 150;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 30;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 300;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 150;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 5;
-    }
-
-    @Override
-    protected float getSkillCritMultiplierBonusValue() {
-        return 30;
+        return critMultiplierBonusPerStack + critMultiplierBonusPerStackPerLevel * getTitleLevel();
     }
 
     private class FracturedData {
@@ -238,8 +194,8 @@ public class LegendaryFractured extends AbstractLegendaryWeapon implements Libra
         }
 
         private void addStack() {
-            stacks = Math.min(MAX_STACKS, stacks + 1);
-            ticksLeft = STACK_DURATION_SECONDS * 20;
+            stacks = Math.min(maxStacks, stacks + 1);
+            ticksLeft = stackDurationSeconds * 20;
         }
 
         private void updateHologram() {
@@ -259,7 +215,7 @@ public class LegendaryFractured extends AbstractLegendaryWeapon implements Libra
             return Component.text("Fractured: ", NamedTextColor.RED)
                     .append(Component.text(stacks, NamedTextColor.GRAY))
                     .append(Component.text("/", NamedTextColor.DARK_GRAY))
-                    .append(Component.text(MAX_STACKS, NamedTextColor.GRAY));
+                    .append(Component.text(maxStacks, NamedTextColor.GRAY));
         }
 
         private void removeHologram() {
@@ -275,13 +231,5 @@ public class LegendaryFractured extends AbstractLegendaryWeapon implements Libra
 
             hologramLine = null;
         }
-
-    }
-
-    @Override
-    public LinkedHashMap<Currencies, Long> getCost() {
-        LinkedHashMap<Currencies, Long> baseCost = super.getCost();
-        baseCost.put(Currencies.TITLE_TOKEN_LIBRARY_ARCHIVES, 1L);
-        return baseCost;
     }
 }

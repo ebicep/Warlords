@@ -19,6 +19,10 @@ description = "Warlords"
 val archiveVersionSuffix: String
     get() = version.toString().replace(" ", "-")
 
+// Pinned snapshot build from https://repo.aikar.co/.../acf-paper/0.5.1-SNAPSHOT/maven-metadata.xml
+// Bare 0.5.1-SNAPSHOT can resolve to different timestamps per machine or CI cache.
+val acfPaperVersion = "0.5.1-20260511.221425-52"
+
 fun gitOutput(vararg args: String): String = runCatching {
     providers.exec {
         commandLine(listOf("git") + args)
@@ -92,7 +96,7 @@ dependencies {
     implementation("org.springframework:spring-context:6.0.6")
     compileOnly("jakarta.annotation:jakarta.annotation-api:2.1.1")
 
-    implementation("co.aikar:acf-paper:0.5.1-SNAPSHOT")
+    implementation("co.aikar:acf-paper:$acfPaperVersion")
 
     implementation("de.rapha149.signgui:signgui:2.5.4")
 

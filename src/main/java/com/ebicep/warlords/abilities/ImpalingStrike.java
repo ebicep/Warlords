@@ -8,9 +8,7 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.rogue.apothecary.ImpalingStrikeBranch;
 import com.ebicep.warlords.util.warlords.Utils;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -87,19 +85,8 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Impale an enemy, dealing")
-                                               .damage(damageValues.strikeDamage)
-                                               .text("damage and inflicting them with ")
-                                               .text("LEECH", NamedTextColor.DARK_GREEN)
-                                               .text(" for ")
-                                               .durationTicks(leechTickDuration)
-                                               .text(". Whenever you or an ally deals damage to an enemy with")
-                                               .text("LEECH", NamedTextColor.DARK_GREEN)
-                                               .text(", they heal for ")
-                                               .percent(leechAmount, NamedTextColor.GREEN)
-                                               .text(" of true damage dealt.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.strikeDamage, leechTickDuration, leechAmount);
     }
 
     @Override

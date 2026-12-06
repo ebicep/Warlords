@@ -22,7 +22,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -56,7 +55,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
         this.shieldTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("shieldTickDuration"), int.class);
         this.poisonRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("poisonRadius"), float.class);
         this.speedIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedIncrease"), int.class);
-        this.speedIncreaseDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedIncreaseDuration"), int.class);
+        this.speedIncreaseDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedIncreaseDurationTicks"), int.class);
         this.stacksGranted = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("stacksGranted"), int.class);
         this.infectedPlayers = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("infectedPlayers"), int.class);
     }
@@ -152,32 +151,17 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Cover yourself in a protective layer that absorbs ")
-                .percent(damageAbsorption, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" of all incoming damage for ")
-                .durationTicks(tickDuration)
-                .text(".")
-                .emptyLine()
-                .text("Reactivate the ability to increase your speed by")
-                .percent(speedIncrease, NamedTextColor.WHITE)
-                .text(" for ")
-                .durationTicks(speedIncreaseDuration)
-                .text(" and inflict ")
-                .text(stacksGranted, NamedTextColor.BLUE)
-                .text(" stacks of ")
-                .text("PHEX", NamedTextColor.DARK_RED)
-                .text(" on ")
-                .text(infectedPlayers, NamedTextColor.BLUE)
-                .text(" enemies within ")
-                .blocks(poisonRadius)
-                .text(".")
-                .emptyLine()
-                .text("Not reactivating the ability will grant yourself a shield equal to all the damage you have absorbed during " + name + ". Lasts ")
-                .durationTicks(shieldTickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageAbsorption,
+                tickDuration,
+                speedIncrease,
+                speedIncreaseDuration,
+                stacksGranted,
+                infectedPlayers,
+                poisonRadius,
+                shieldTickDuration
+        );
     }
 
     @Override

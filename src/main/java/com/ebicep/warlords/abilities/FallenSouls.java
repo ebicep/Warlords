@@ -30,7 +30,6 @@ import org.bukkit.Particle;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -301,14 +300,8 @@ public class FallenSouls extends AbstractPiercingProjectile<FallenSouls, FallenS
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Summon a wave of fallen souls, dealing")
-                                               .damage(damageValues.fallenSoulDamage)
-                                               .text(" damage to all enemies they pass through. Each target hit reduces the cooldown of Spirit Link by ")
-                                               .durationSeconds(cooldownReduction)
-                                               .text(".")
-                                               .maxRange(maxDistance)
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.fallenSoulDamage, (float) cooldownReduction, maxDistance);
     }
 
     @Override

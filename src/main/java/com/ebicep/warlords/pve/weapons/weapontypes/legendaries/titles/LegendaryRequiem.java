@@ -12,13 +12,9 @@ import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendary
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
 import com.ebicep.warlords.util.bukkit.HeadUtils;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.java.RandomCollection;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.Utils;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.inventory.ItemStack;
@@ -28,11 +24,13 @@ import java.util.*;
 
 public class LegendaryRequiem extends AbstractLegendaryWeapon implements PassiveCounter {
 
-    public static final RandomCollection<Integer> SPAWN_AMOUNT = new RandomCollection<Integer>()
-            .add(2, 4)
-            .add(2, 5)
-            .add(1, 6)
-            .add(1, 7);
+    @Transient
+    private int summonDurationSeconds;
+    @Transient
+    private int shiftTicks;
+
+    @Transient
+    private RandomCollection<Integer> spawnAmounts;
     public static final HashMap<DifficultyIndex, Mob> DIFFICULTY_SPAWNS = new HashMap<>() {{
         put(DifficultyIndex.EASY, Mob.REQUIEM_GUARDIAN);
         put(DifficultyIndex.NORMAL, Mob.REQUIEM_GUARDIAN);
@@ -43,9 +41,12 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon implements Passive
     public static final ItemStack CHESTPLATE = com.ebicep.warlords.util.warlords.Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 255, 200, 0);
     public static final ItemStack LEGGINGS = com.ebicep.warlords.util.warlords.Utils.applyColorTo(Material.LEATHER_LEGGINGS, 255, 200, 0);
     public static final ItemStack BOOTS = com.ebicep.warlords.util.warlords.Utils.applyColorTo(Material.LEATHER_BOOTS, 255, 200, 0);
-    public static final int SPAWN_LIMIT = 12;
-    public static final int COOLDOWN = 60;
-    public static final int COOLDOWN_INCREASE_PER_UPGRADE = -5;
+    @Transient
+    private int spawnLimit;
+    @Transient
+    private int cooldownSeconds;
+    @Transient
+    private int cooldownSecondsPerLevel;
 
     @Transient
     private int counter = 0;
@@ -69,7 +70,7 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon implements Passive
         DifficultyIndex difficulty = pveOption.getDifficulty();
 
         Game game = player.getGame();
-        int cooldown = (COOLDOWN + COOLDOWN_INCREASE_PER_UPGRADE * getTitleLevel()) * 20;
+        int cooldown = (cooldownSeconds + cooldownSecondsPerLevel * getTitleLevel()) * 20;
 
         new GameRunnable(game) {
 
@@ -87,7 +88,7 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon implements Passive
                 if (player.isSneaking()) {
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, .5f + .05f * shiftTickTime);
                     shiftTickTime++;
-                    if (shiftTickTime == 20) {
+                    if (shiftTickTime == shiftTicks) {
                         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 2);
                         allSpawnedMobs.forEach(mob -> {
                             if (pveOption.getMobs().contains(mob)) {
@@ -104,12 +105,12 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon implements Passive
                 if (ticksElapsed % cooldown != 0) {
                     return;
                 }
-                int spawnAmount = SPAWN_AMOUNT.next();
+                int spawnAmount = spawnAmounts.next();
                 int alliedNPCs = (int) game.warlordsNPCs()
                                            .filter(warlordsNPC -> warlordsNPC.isTeammate(player))
                                            .count();
-                if (alliedNPCs + spawnAmount > SPAWN_LIMIT) {
-                    spawnAmount = SPAWN_LIMIT - alliedNPCs;
+                if (alliedNPCs + spawnAmount > spawnLimit) {
+                    spawnAmount = spawnLimit - alliedNPCs;
                 }
                 if (spawnAmount <= 0) {
                     return;
@@ -139,10 +140,9 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon implements Passive
                         });
                         spawnedMobs.clear();
                     }
-                }.runTaskLater(20 * 90);
+                }.runTaskLater(20 * summonDurationSeconds);
             }
         }.runTaskTimer(100, 0);
-
     }
 
     private static void updateMobEquipment(AbstractMob mob, WarlordsPlayer player) {
@@ -158,10 +158,24 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon implements Passive
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Every ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(COOLDOWN + COOLDOWN_INCREASE_PER_UPGRADE * getTitleLevel(), "s"))
-                        .append(Component.text(" summon a random assortment of mobs to fight for you for 90 seconds. Shift for 1 second to remove all summoned mobs."));
+    protected void loadConfig() {
+        super.loadConfig();
+        spawnLimit = getValue("spawnLimit", int.class);
+        cooldownSeconds = getValue("cooldownSeconds", int.class);
+        cooldownSecondsPerLevel = getValue("cooldownSecondsPerLevel", int.class);
+        summonDurationSeconds = getValue("summonDurationSeconds", int.class);
+        shiftTicks = getValue("shiftTicks", int.class);
+        spawnAmounts = new RandomCollection<>();
+        getMapValue("spawnAmountWeights", double.class).forEach((amount, weight) -> spawnAmounts.add(weight, Integer.parseInt(amount)));
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                cooldownSeconds + cooldownSecondsPerLevel * titleLevel,
+                (float) summonDurationSeconds,
+                shiftTicks
+        );
     }
 
     @Override
@@ -170,45 +184,7 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon implements Passive
     }
 
     @Override
-    protected float getMeleeDamageMinValue() {
-        return 160;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 800;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 8;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 180;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 175;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Collections.singletonList(new Pair<>(
-                formatTitleUpgrade(COOLDOWN + COOLDOWN_INCREASE_PER_UPGRADE * getTitleLevel(), "s"),
-                formatTitleUpgrade(COOLDOWN + COOLDOWN_INCREASE_PER_UPGRADE * getTitleLevelUpgraded(), "s")
-        ));
-    }
-
-    @Override
     public int getCounter() {
-        return (COOLDOWN + COOLDOWN_INCREASE_PER_UPGRADE * getTitleLevel()) - counter;
+        return (cooldownSeconds + cooldownSecondsPerLevel * getTitleLevel()) - counter;
     }
 }

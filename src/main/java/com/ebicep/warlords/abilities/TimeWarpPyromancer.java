@@ -37,7 +37,7 @@ import static java.lang.Math.sin;
 public class TimeWarpPyromancer extends AbstractTimeWarp {
 
     public TimeWarpPyromancer() {
-        super(AbstractAbilityBuilder.create("timeWarpPyromancer").pvp());
+        super(AbstractAbilityBuilder.create("timeWarpPyromancer").descriptionFallback("timeWarp").pvp());
     }
 
     @Override

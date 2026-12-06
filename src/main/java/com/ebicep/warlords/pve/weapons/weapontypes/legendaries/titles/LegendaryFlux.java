@@ -10,12 +10,8 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.springframework.data.annotation.Transient;
 
 import java.util.*;
@@ -23,20 +19,29 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class LegendaryFlux extends AbstractLegendaryWeapon implements PassiveCounter {
 
-    public static final int FLUX_THRESHOLD = 10;
-    public static final int ENERGY_PER_FLUX_BASE = 100;
-    public static final int ENERGY_PER_FLUX_DEC_PER_LEVEL = 2;
+    @Transient
+    private int fluxThreshold;
+    @Transient
+    private int energyPerFlux;
+    @Transient
+    private int energyPerFluxDecreasePerLevel;
 
-    public static final float REGEN_BONUS_PERCENT_BASE = 50f;
-    public static final float REGEN_BONUS_INC_PER_LEVEL = 5f;
+    @Transient
+    private float regenBonusPercent;
+    @Transient
+    private float regenBonusPercentPerLevel;
 
-    public static final float CDR_PERCENT_BASE = 30f;
-    public static final float CDR_PERCENT_INC_PER_LEVEL = 2.5f;
+    @Transient
+    private float cooldownReductionPercent;
+    @Transient
+    private float cooldownReductionPercentPerLevel;
 
-    public static final int BUFF_DURATION_SECONDS = 8;
+    @Transient
+    private int buffDurationSeconds;
     public static final String CDR_MOD_KEY = "Flux Master";
     private static final String FLUX_BUFF_NAME = "Flux (Buff)";
-    private static final int COOLDOWN = 20;
+    @Transient
+    private int cooldownSeconds;
     @Transient
     private final Set<UUID> seenCastIds = Collections.newSetFromMap(new ConcurrentHashMap<>());
     @Transient
@@ -45,10 +50,9 @@ public class LegendaryFlux extends AbstractLegendaryWeapon implements PassiveCou
     private double flux = 0.0;
     @Transient
     private long tickCounter = 0L;
-    private int cooldown = COOLDOWN;
+    private int cooldown;
 
     public LegendaryFlux() {
-
     }
 
     public LegendaryFlux(UUID uuid) {
@@ -57,19 +61,6 @@ public class LegendaryFlux extends AbstractLegendaryWeapon implements PassiveCou
 
     public LegendaryFlux(AbstractLegendaryWeapon copy) {
         super(copy);
-    }
-
-    @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Spending energy grants Flux (", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(getEnergyPerFlux()))
-                        .append(Component.text(" energy per 1 Flux). At " + FLUX_THRESHOLD + " Flux, consume all stacks to gain ", NamedTextColor.GRAY))
-                        .append(formatTitleUpgrade(getRegenBonusPercent(), "%"))
-                        .append(Component.text(" more energy per second and ", NamedTextColor.GRAY))
-                        .append(formatTitleUpgrade(getCdrPercent(), "%"))
-                        .append(Component.text(" ability cooldown reduction for " + BUFF_DURATION_SECONDS + " seconds. Has a cooldown of " + COOLDOWN + " seconds.",
-                                NamedTextColor.GRAY
-                        ));
     }
 
     private int getEnergyPerFlux() {
@@ -85,15 +76,41 @@ public class LegendaryFlux extends AbstractLegendaryWeapon implements PassiveCou
     }
 
     private int getEnergyPerFluxAtLevel(int level) {
-        return Math.max(ENERGY_PER_FLUX_DEC_PER_LEVEL, ENERGY_PER_FLUX_BASE - ENERGY_PER_FLUX_DEC_PER_LEVEL * level);
+        return Math.max(energyPerFluxDecreasePerLevel, energyPerFlux - energyPerFluxDecreasePerLevel * level);
     }
 
     private float getRegenBonusPercentAtLevel(int level) {
-        return Math.max(REGEN_BONUS_INC_PER_LEVEL, REGEN_BONUS_PERCENT_BASE + REGEN_BONUS_INC_PER_LEVEL * level);
+        return Math.max(regenBonusPercentPerLevel, regenBonusPercent + regenBonusPercentPerLevel * level);
     }
 
     private float getCdrPercentAtLevel(int level) {
-        return Math.max(CDR_PERCENT_INC_PER_LEVEL, CDR_PERCENT_BASE + CDR_PERCENT_INC_PER_LEVEL * level);
+        return Math.max(cooldownReductionPercentPerLevel, cooldownReductionPercent + cooldownReductionPercentPerLevel * level);
+    }
+
+    @Override
+    protected void loadConfig() {
+        super.loadConfig();
+        fluxThreshold = getValue("fluxThreshold", int.class);
+        energyPerFlux = getValue("energyPerFlux", int.class);
+        energyPerFluxDecreasePerLevel = getValue("energyPerFluxDecreasePerLevel", int.class);
+        regenBonusPercent = getValue("regenBonusPercent", float.class);
+        regenBonusPercentPerLevel = getValue("regenBonusPercentPerLevel", float.class);
+        cooldownReductionPercent = getValue("cooldownReductionPercent", float.class);
+        cooldownReductionPercentPerLevel = getValue("cooldownReductionPercentPerLevel", float.class);
+        buffDurationSeconds = getValue("buffDurationSeconds", int.class);
+        cooldownSeconds = getValue("cooldownSeconds", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                getEnergyPerFluxAtLevel(titleLevel),
+                fluxThreshold,
+                getRegenBonusPercentAtLevel(titleLevel),
+                getCdrPercentAtLevel(titleLevel),
+                (float) buffDurationSeconds,
+                (float) cooldownSeconds
+        );
     }
 
     @Override
@@ -102,33 +119,9 @@ public class LegendaryFlux extends AbstractLegendaryWeapon implements PassiveCou
     }
 
     @Override
-    protected float getMeleeDamageMinValue() {
-        return 150;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 600;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 7;
-    }
-
-    @Override
-    protected float getEnergyPerHitBonusValue() {
-        return -4;
-    }
-
-    @Override
-    public float getSkillCritMultiplierBonusValue() {
-        return 20;
-    }
-
-    @Override
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
+        cooldown = cooldownSeconds;
 
         player.getCooldownManager().addCooldown(new PermanentCooldown<>(
                 "Flux",
@@ -199,7 +192,7 @@ public class LegendaryFlux extends AbstractLegendaryWeapon implements PassiveCou
             return;
         }
         flux += (double) energyCost / getEnergyPerFlux();
-        if (flux >= FLUX_THRESHOLD) {
+        if (flux >= fluxThreshold) {
             flux = 0.0;
             startFluxBuff(player);
         }
@@ -227,42 +220,9 @@ public class LegendaryFlux extends AbstractLegendaryWeapon implements PassiveCou
                             ab.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, CDR_MOD_KEY, 1f)
                     );
                 },
-                BUFF_DURATION_SECONDS * 20
+                buffDurationSeconds * 20
         ));
-        cooldown = 20;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 180;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 160;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(getEnergyPerFluxAtLevel(getTitleLevel())),
-                        formatTitleUpgrade(getEnergyPerFluxAtLevel(getTitleLevelUpgraded()))
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(REGEN_BONUS_PERCENT_BASE + REGEN_BONUS_INC_PER_LEVEL * getTitleLevel(), "%"),
-                        formatTitleUpgrade(REGEN_BONUS_PERCENT_BASE + REGEN_BONUS_INC_PER_LEVEL * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(CDR_PERCENT_BASE + CDR_PERCENT_INC_PER_LEVEL * getTitleLevel(), "%"),
-                        formatTitleUpgrade(CDR_PERCENT_BASE + CDR_PERCENT_INC_PER_LEVEL * getTitleLevelUpgraded(), "%")
-                )
-        );
+        cooldown = cooldownSeconds;
     }
 
     @Override
@@ -270,7 +230,6 @@ public class LegendaryFlux extends AbstractLegendaryWeapon implements PassiveCou
         if (cooldown > 0) {
             return cooldown;
         }
-        return (int) Math.floor(Math.min(FLUX_THRESHOLD, flux));
+        return (int) Math.floor(Math.min(fluxThreshold, flux));
     }
-
 }

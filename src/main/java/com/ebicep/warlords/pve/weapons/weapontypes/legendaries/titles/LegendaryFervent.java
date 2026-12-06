@@ -10,22 +10,22 @@ import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendary
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
 import com.ebicep.warlords.util.java.NumberFormat;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.annotation.Transient;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 public class LegendaryFervent extends AbstractLegendaryWeapon implements PassiveCounter {
+
+    @Transient
+    private int shiftTicks;
+    @Transient
+    private int abilityCooldownSeconds;
 
     private static final class FerventSession {
         double damageTaken;
@@ -33,16 +33,24 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
         RegularCooldown<LegendaryFervent> stackCooldown;
     }
 
-    public static final int DAMAGE_BOOST = 7;
-    public static final int DAMAGE_TO_TAKE = 4000;
-    public static final int DURATION = 45;
+    @Transient
+    private int damageBoostPercentPerStack;
+    @Transient
+    private int damageTakenPerStack;
+    @Transient
+    private int stackDurationSeconds;
 
-    public static final int ABILITY_STRIKE_DAMAGE_BOOST = 1;
-    public static final float ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE = 0.1f;
-    public static final int ABILITY_DURATION = 12;
-    public static final int ABILITY_DURATION_PER_UPGRADE = 1;
+    @Transient
+    private int abilityStrikeDamageBoostPercent;
+    @Transient
+    private int abilityStrikeDamageBoostPercentPerLevel;
+    @Transient
+    private int abilityDurationSeconds;
+    @Transient
+    private int abilityDurationSecondsPerLevel;
 
-    public static final int MAX_STACKS = 3;
+    @Transient
+    private int maxStacks;
 
     @Transient
     private int passiveCooldown = 0;
@@ -59,48 +67,38 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Gain a " + DAMAGE_BOOST + "% damage boost for " + DURATION + " seconds when you lose " + NumberFormat.addCommas(DAMAGE_TO_TAKE) +
-                                        " health (Pre damage reduction). Maximum 3 stacks.",
-                                NamedTextColor.GRAY
-                        )
-                        .append(Component.newline())
-                        .append(Component.newline())
-                        .append(Component.text("When at max stacks, shift for 1 second to consume all 3 stacks and your strikes deal "))
-                        .append(formatTitleUpgrade(1 + ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "x"))
-                        .append(Component.text(" more damage for "))
-                        .append(formatTitleUpgrade(ABILITY_DURATION + ABILITY_DURATION_PER_UPGRADE * getTitleLevel()))
-                        .append(Component.text(" seconds. Can be triggered every 40 seconds."));
+    protected void loadConfig() {
+        super.loadConfig();
+        damageBoostPercentPerStack = getValue("damageBoostPercentPerStack", int.class);
+        damageTakenPerStack = getValue("damageTakenPerStack", int.class);
+        stackDurationSeconds = getValue("stackDurationSeconds", int.class);
+        abilityStrikeDamageBoostPercent = getValue("abilityStrikeDamageBoostPercent", int.class);
+        abilityStrikeDamageBoostPercentPerLevel = getValue("abilityStrikeDamageBoostPercentPerLevel", int.class);
+        abilityDurationSeconds = getValue("abilityDurationSeconds", int.class);
+        abilityDurationSecondsPerLevel = getValue("abilityDurationSecondsPerLevel", int.class);
+        maxStacks = getValue("maxStacks", int.class);
+        shiftTicks = getValue("shiftTicks", int.class);
+        abilityCooldownSeconds = getValue("abilityCooldownSeconds", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                damageBoostPercentPerStack,
+                (float) stackDurationSeconds,
+                NumberFormat.addCommas(damageTakenPerStack),
+                maxStacks,
+                shiftTicks,
+                maxStacks,
+                abilityStrikeDamageBoostPercent + abilityStrikeDamageBoostPercentPerLevel * titleLevel,
+                abilityDurationSeconds + abilityDurationSecondsPerLevel * titleLevel,
+                (float) abilityCooldownSeconds
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.FERVENT;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 170;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 800;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 10;
-    }
-
-    @Override
-    protected float getSkillCritChanceBonusValue() {
-        return 5;
-    }
-
-    @Override
-    protected float getSkillCritMultiplierBonusValue() {
-        return 10;
     }
 
     @Override
@@ -124,9 +122,9 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
                     return;
                 }
 
-                if ((session.damageTaken += event.getValueBeforeAllReduction()) >= DAMAGE_TO_TAKE) {
+                if ((session.damageTaken += event.getValueBeforeAllReduction()) >= damageTakenPerStack) {
                     session.damageTaken = 0;
-                    session.damageBoost = Math.min(MAX_STACKS, session.damageBoost + 1);
+                    session.damageBoost = Math.min(maxStacks, session.damageBoost + 1);
 
                     if (session.stackCooldown == null || !player.getCooldownManager().hasCooldown(session.stackCooldown)) {
                         RegularCooldown<LegendaryFervent> regularCooldown = new RegularCooldown<>(
@@ -142,24 +140,23 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
                                     session.stackCooldown = null;
                                     session.damageBoost = 0;
                                 },
-                                DURATION * 20
+                                stackDurationSeconds * 20
                         );
                         regularCooldown.addModifier(
                                 Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE,
                                 (e, currentDamageValue) -> {
-                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), session.damageBoost * DAMAGE_BOOST / 100f);
+                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), 1 + session.damageBoost * damageBoostPercentPerStack / 100f);
                                 }
                         );
                         session.stackCooldown = regularCooldown;
                         player.getCooldownManager().addCooldown(regularCooldown);
                     } else {
-                        session.stackCooldown.setTicksLeft(DURATION * 20);
+                        session.stackCooldown.setTicksLeft(stackDurationSeconds * 20);
                         session.stackCooldown.setName("Fervent " + session.damageBoost);
                         session.stackCooldown.setNameAbbreviation("FER " + session.damageBoost);
                     }
                 }
             }
-
         });
 
         new GameRunnable(player.getGame()) {
@@ -175,13 +172,13 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
                     }
                     return;
                 }
-                if (session.stackCooldown == null || !player.getCooldownManager().hasCooldown(session.stackCooldown) || !session.stackCooldown.getName().equals("Fervent 3")) {
+                if (session.stackCooldown == null || !player.getCooldownManager().hasCooldown(session.stackCooldown) || !session.stackCooldown.getName().equals("Fervent " + maxStacks)) {
                     return;
                 }
                 if (player.isSneaking()) {
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, .5f + .05f * shiftTickTime);
                     shiftTickTime++;
-                    if (shiftTickTime == 20) {
+                    if (shiftTickTime == shiftTicks) {
                         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 2);
                         player.getCooldownManager().removeCooldown(session.stackCooldown);
                         player.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -195,7 +192,7 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
                                 },
                                 cooldownManager -> {
                                 },
-                                (ABILITY_DURATION + ABILITY_DURATION_PER_UPGRADE * getTitleLevel()) * 20
+                                (abilityDurationSeconds + abilityDurationSecondsPerLevel * getTitleLevel()) * 20
                         ).addModifier(
                                 Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE,
                                 (event, currentDamageValue) -> {
@@ -209,11 +206,11 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
                                         return;
                                     }
 
-                                    float strikeDamageBoost = 1 + (ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel());
+                                    float strikeDamageBoost = 1 + (abilityStrikeDamageBoostPercent + abilityStrikeDamageBoostPercentPerLevel * getTitleLevel()) / 100f;
                                     currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), strikeDamageBoost);
                                 }
                         ));
-                        passiveCooldown = 40 * GameRunnable.SECOND;
+                        passiveCooldown = abilityCooldownSeconds * GameRunnable.SECOND;
                     }
                 } else {
                     shiftTickTime = 0;
@@ -223,38 +220,7 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
     }
 
     @Override
-    protected float getMeleeDamageMaxValue() {
-        return 190;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 15;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 200;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "x"),
-                        formatTitleUpgrade(ABILITY_STRIKE_DAMAGE_BOOST + ABILITY_STRIKE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevelUpgraded(), "x")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(ABILITY_DURATION + ABILITY_DURATION_PER_UPGRADE * getTitleLevel()),
-                        formatTitleUpgrade(ABILITY_DURATION + ABILITY_DURATION_PER_UPGRADE * getTitleLevelUpgraded()
-                        )
-                )
-        );
-    }
-
-    @Override
     public int getCounter() {
         return passiveCooldown / 20;
     }
-
 }

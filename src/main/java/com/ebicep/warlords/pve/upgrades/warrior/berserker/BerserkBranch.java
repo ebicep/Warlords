@@ -5,7 +5,7 @@ import com.ebicep.warlords.pve.upgrades.*;
 
 public class BerserkBranch extends AbstractUpgradeBranch<Berserk> {
 
-    float damageBoost = ability.getDamageIncrease();
+    float damageBoost = ability.getDamageIncreasePercent();
     int speedBuff = ability.getSpeedBuff();
 
     public BerserkBranch(AbilityTree abilityTree, Berserk ability) {
@@ -22,7 +22,7 @@ public class BerserkBranch extends AbstractUpgradeBranch<Berserk> {
 
                     @Override
                     public void run(float value) {
-                        ability.setDamageIncrease(damageBoost + value);
+                        ability.setDamageIncreasePercent(damageBoost + value);
                     }
                 }, 7.5f)
                 .addTo(treeA);
@@ -53,7 +53,7 @@ public class BerserkBranch extends AbstractUpgradeBranch<Berserk> {
                         Gain 1% Crit chance and Crit Multiplier for each instance of damage you deal to an enemy while Berserk is active. (Max 60%)""",
                 50000,
                 () -> {
-                    ability.setDamageIncrease(ability.getDamageIncrease() + 20);
+                    ability.setDamageIncreasePercent(ability.getDamageIncreasePercent() + 20);
 
                 }
         );

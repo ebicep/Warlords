@@ -22,7 +22,7 @@ public class GroundSlamBerserker extends AbstractGroundSlam implements Damages<G
     private final DamageValues damageValues = new DamageValues();
 
     public GroundSlamBerserker() {
-        super(AbstractAbilityBuilder.create("groundSlamBerserker").pvp());
+        super(AbstractAbilityBuilder.create("groundSlamBerserker").descriptionFallback("groundSlam").pvp());
     }
 
     public GroundSlamBerserker(AbstractAbilityBuilder builder) {

@@ -22,7 +22,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -38,6 +37,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
     private int vindTickDuration = 240;
     private int damageReductionTickDuration = 160;
     private float vindicateDamageReduction = 30;
+    private int knockbackResistance = 35;
 
     public Vindicate() {
         super(AbstractAbilityBuilder.create("vindicate").pvp());
@@ -49,7 +49,8 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), int.class);
         this.vindTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindTickDuration"), int.class);
         this.damageReductionTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionTickDuration"), int.class);
-        this.vindicateDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindicateDamageReduction"), float.class);
+        this.vindicateDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindicateDamageReductionPercent"), float.class);
+        this.knockbackResistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("knockbackResistance"), int.class);
     }
 
     @Override
@@ -145,7 +146,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
                     }
                 }
         );
-        target.addKnockbackModifier(from, "Vindicate", -getKnockbackResistance(), vindiateCooldown);
+        target.addKnockbackModifier(from, "Vindicate", -knockbackResistanceFor(from), vindiateCooldown);
         target.getCooldownManager().addCooldown(vindiateCooldown);
         if (vindPveMaster2) {
             EffectUtils.playParticleLinkAnimation(from.getLocation(), target.getLocation(), Particle.FALLING_HONEY, 1, 1, -1);
@@ -156,27 +157,30 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
         return (100 - vindicateDamageReduction) / 100f;
     }
 
-    private static int getKnockbackResistance() {
+    public int getKnockbackResistance() {
+        return knockbackResistance;
+    }
+
+    private static int knockbackResistanceFor(WarlordsEntity from) {
+        return from.getAbilitiesMatching(Vindicate.class).stream()
+                .findFirst()
+                .map(Vindicate::getKnockbackResistance)
+                .orElseGet(Vindicate::defaultKnockbackResistance);
+    }
+
+    private static int defaultKnockbackResistance() {
         return ConfigManager.getAbilityConfigValue(ConfigManager.DEFAULT_NAMESPACES, "vindicate.knockbackResistance", int.class);
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("All allies within ")
-                .blocks(radius)
-                .text(" gain the status ")
-                .text("VIND", NamedTextColor.DARK_GREEN)
-                .text(" for ")
-                .durationTicks(vindTickDuration)
-                .text(", granting an immunity to de-buffs and ")
-                .percent(getKnockbackResistance(), AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" knockback resistance. You gain")
-                .percent(vindicateDamageReduction, AbilityDescriptionBuilder.COLOR_BROWN)
-                .text(" damage reduction for ")
-                .durationTicks(damageReductionTickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                radius,
+                vindTickDuration,
+                knockbackResistance,
+                vindicateDamageReduction,
+                damageReductionTickDuration
+        );
     }
 
     @Override

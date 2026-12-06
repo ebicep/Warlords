@@ -32,7 +32,7 @@ import java.util.List;
 public class TimeWarpAquamancer extends AbstractTimeWarp {
 
     public TimeWarpAquamancer() {
-        super(AbstractAbilityBuilder.create("timeWarpPyromancer").pvp());
+        super(AbstractAbilityBuilder.create("timeWarpAquamancer").descriptionFallback("timeWarp").pvp());
     }
 
     @Override

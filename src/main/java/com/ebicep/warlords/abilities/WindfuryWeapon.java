@@ -20,9 +20,7 @@ import com.ebicep.warlords.pve.upgrades.shaman.thunderlord.WindfuryBranch;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nonnull;
@@ -145,21 +143,8 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Imbue your weapon with the power of the wind, causing each of your melee attacks to have a ")
-                                               .percent(procChance, NamedTextColor.BLUE)
-                                               .text(" chance to hit ")
-                                               .text(maxHits, NamedTextColor.BLUE)
-                                               .text(" additional times for ")
-                                               .percent(weaponDamage, NamedTextColor.RED)
-                                               .text(" weapon damage. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .emptyLine()
-                                               .text("The first ")
-                                               .text(guaranteedHits, NamedTextColor.BLUE)
-                                               .text(" hits is guaranteed to activate Windfury.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(procChance, maxHits, weaponDamage, tickDuration, guaranteedHits);
     }
 
     @Override

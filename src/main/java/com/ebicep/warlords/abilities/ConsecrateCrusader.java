@@ -34,7 +34,7 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
     private final DamageValues damageValues = new DamageValues();
 
     public ConsecrateCrusader() {
-        super(AbstractAbilityBuilder.create("consecrateCrusader").pvp());
+        super(AbstractAbilityBuilder.create("consecrateCrusader").descriptionFallback("consecrate").pvp());
     }
 
     @Override

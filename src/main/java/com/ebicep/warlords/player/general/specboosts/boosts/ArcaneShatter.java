@@ -34,7 +34,7 @@ public class ArcaneShatter implements SpecBoostManager.SpecBoost<ArcaneShatter> 
     public void init() {
         this.energyPerMelee = getValue("energyPerMelee", float.class);
         this.healthIncrease = getValue("healthIncrease", float.class);
-        this.damageIncrease = getValue("damageIncrease", float.class);
+        this.damageIncrease = getValue("damageIncreasePercent", float.class);
         this.range = getValue("range", float.class);
         this.stunTicks = getValue("stunTicks", int.class);
     }

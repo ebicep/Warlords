@@ -26,7 +26,7 @@ import java.util.List;
 public class ArcaneShieldCryomancer extends AbstractArcaneShield {
 
     public ArcaneShieldCryomancer() {
-        super(AbstractAbilityBuilder.create("arcaneShieldCryomancer").pvp());
+        super(AbstractAbilityBuilder.create("arcaneShieldCryomancer").descriptionFallback("arcaneShield").pvp());
     }
 
     @Override

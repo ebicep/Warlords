@@ -19,13 +19,11 @@ import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.Nullable;
@@ -66,32 +64,20 @@ public class PoisonousHex extends AbstractPiercingProjectile<PoisonousHex, Poiso
     }
 
     @Override
-    public void updateDescription(Player player) {
+    public List<Object> getDescriptionVariables() {
         boolean infiniteHit = maxEnemiesHit >= 200;
-        description = AbilityDescriptionBuilder
-                .create("Throw Hex Fangs in front of you, dealing ")
-                .damage(damageValues.hexDamage)
-                .text(" damage " + (infiniteHit ? "" : "to up to "))
-                .text((infiniteHit ? "infinite" : "" + maxEnemiesHit), NamedTextColor.RED)
-                .text(" enemies. Additionally, hit targets receive ")
-                .text(hexStacksPerHit, NamedTextColor.BLUE)
-                .text(" stack" + (hexStacksPerHit != 1 ? "s" : "") + " of ")
-                .text("PHEX", NamedTextColor.DARK_RED)
-                .text(".")
-                .emptyLine()
-                .text("Each stack of ")
-                .text("PHEX", NamedTextColor.DARK_RED)
-                .text(" deals ")
-                .damage(damageValues.hexDOTDamage)
-                .text(" damage every ")
-                .durationTicks(ticksBetweenDot)
-                .text(" for ")
-                .durationTicks(tickDuration)
-                .text(". Stacks up to ")
-                .text(maxStacks, NamedTextColor.BLUE)
-                .text(" times.")
-                .maxRange(maxDistance)
-                .build();
+        return List.of(
+                damageValues.hexDamage,
+                infiniteHit ? "" : "to up to ",
+                infiniteHit ? "infinite" : maxEnemiesHit,
+                hexStacksPerHit,
+                hexStacksPerHit != 1 ? "s" : "",
+                damageValues.hexDOTDamage,
+                ticksBetweenDot,
+                tickDuration,
+                maxStacks,
+                maxDistance
+        );
     }
 
     @Override

@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbilityStats;
+import com.ebicep.warlords.abilities.internal.AbstractAbility;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityStats;
 import com.ebicep.warlords.abilities.internal.icon.PurpleAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
@@ -16,7 +19,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -106,22 +108,15 @@ public class Triage extends AbstractAbility implements PurpleAbilityIcon, Listen
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Teleport to your most recent flag carrier, consuming energy equal to the blocks travelled. If they are dead or within ")
-                .blocks(speedBuffRange)
-                .text(", instead gain ")
-                .percent(speedBuff, NamedTextColor.WHITE)
-                .text(" speed for ")
-                .durationTicks(speedBuffDurationTicks)
-                .text(" and consume ")
-                .energy(castEnergyCost)
-                .text(". Increase your healing on them by ")
-                .percent(targetBonusHealing, NamedTextColor.GREEN)
-                .text(" for ")
-                .durationTicks(bonusHealingDurationTicks)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                speedBuffRange,
+                speedBuff,
+                speedBuffDurationTicks,
+                castEnergyCost,
+                targetBonusHealing,
+                bonusHealingDurationTicks
+        );
     }
 
     @Override

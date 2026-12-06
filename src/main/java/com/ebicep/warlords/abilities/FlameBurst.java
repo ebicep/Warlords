@@ -14,11 +14,9 @@ import com.ebicep.warlords.util.bukkit.Matrix4d;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,6 +32,8 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
     private FloatModifiable splash = new FloatModifiable(5.125f);
     private double acceleration = 1.0275;
     private double projectileWidth = 0.24D;
+    private float critChancePerBlock = 1f;
+    private float maxBonusCritChance = 100f;
 
     public FlameBurst() {
         super(AbstractAbilityBuilder.create("flameBurst").pvp());
@@ -49,6 +49,8 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
         this.splash = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("splash"), float.class));
         this.acceleration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("acceleration"), float.class);
         this.projectileWidth = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("projectileWidth"), float.class);
+        this.critChancePerBlock = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critChancePerBlock"), float.class);
+        this.maxBonusCritChance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxBonusCritChance"), float.class);
     }
 
     @Override
@@ -140,7 +142,7 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
                     .source(shooter)
                     .min(damageValues.flameBurstDamage.getMinValue() * damageBoost)
                     .max(damageValues.flameBurstDamage.getMaxValue() * damageBoost)
-                    .critChance(damageValues.flameBurstDamage.getCritChanceValue() + Math.min(100, blocksTravelled))
+                    .critChance(damageValues.flameBurstDamage.getCritChanceValue() + Math.min(maxBonusCritChance, blocksTravelled * critChancePerBlock))
                     .critMultiplier(damageValues.flameBurstDamage.getCritMultiplierValue())
                     .uuid(projectile.getUuid())
             );
@@ -236,15 +238,8 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Launch a flame burst that will explode for ")
-                                               .damage(damageValues.flameBurstDamage)
-                                               .text(" damage. The Crit Chance increases by ")
-                                               .percent(1, NamedTextColor.RED)
-                                               .text(" for each travelled block. Up to ")
-                                               .percent(100, NamedTextColor.RED)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.flameBurstDamage, critChancePerBlock, maxBonusCritChance);
     }
 
     @Override

@@ -24,7 +24,7 @@ public class GetPlayerLastAbilityStatsCommand extends BaseCommand {
     @Default
     @CommandCompletion("@playerabilitystats")
     @Description("Prints the last ability stats of a player")
-    public void getLastAbilityStats(Player player, @Values("@playerabilitystats") String name) {
+    public void getLastAbilityStats(Player player, String name) {
         for (UUID uuid : PLAYER_LAST_ABILITY_STATS.keySet()) {
             OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(uuid);
             if (Objects.equals(offlinePlayer.getName(), name)) {

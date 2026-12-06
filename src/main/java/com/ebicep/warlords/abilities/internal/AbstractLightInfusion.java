@@ -4,9 +4,7 @@ import com.ebicep.warlords.abilities.internal.icon.PurpleAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -46,16 +44,8 @@ public abstract class AbstractLightInfusion extends AbstractAbility implements P
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("You become infused with light, restoring ")
-                .energy(energyGiven)
-                .text(" and increasing your movement speed by ")
-                .percent(speedBuff, NamedTextColor.WHITE)
-                .text(" for ")
-                .durationTicks(tickDuration)
-                .text(".")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(energyGiven, speedBuff, tickDuration);
     }
 
     @Override

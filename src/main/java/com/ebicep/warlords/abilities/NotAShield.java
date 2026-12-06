@@ -1,6 +1,5 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.AbilityDescriptionBuilder;
 import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
 import com.ebicep.warlords.abilities.internal.AbstractPiercingProjectile;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
@@ -8,14 +7,12 @@ import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.warlords.Utils;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
@@ -29,7 +26,7 @@ public class NotAShield extends AbstractPiercingProjectile<NotAShield, NotAShiel
 
     private final NotAShieldStats stats = new NotAShieldStats();
     private double hitBox = 3;
-    private float runeTickIncrease = 1.5f;
+    private float runeTimerIncreaseSeconds = 1.5f;
     private int allyHitDamageReduction = 10;
     private int allyHexStacks = 1;
     private int allyHexTickDuration = 60;
@@ -43,7 +40,7 @@ public class NotAShield extends AbstractPiercingProjectile<NotAShield, NotAShiel
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.hitBox = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitBox"), float.class);
-        this.runeTickIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("runeTickIncrease"), float.class);
+        this.runeTimerIncreaseSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("runeTimerIncreaseSeconds"), float.class);
         this.allyHitDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyHitDamageReduction"), int.class);
         this.allyHexStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyHexStacks"), int.class);
         this.allyHexTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyHexTickDuration"), int.class);
@@ -147,7 +144,7 @@ public class NotAShield extends AbstractPiercingProjectile<NotAShield, NotAShiel
             //                    critChance,
             //                    critMultiplier
             //            );
-            hit.getSpec().increaseAllCooldownTimersBy(runeTickIncrease);
+            hit.getSpec().increaseAllCooldownTimersBy(runeTimerIncreaseSeconds);
             wp.playSound(impactLocation, Sound.ITEM_SHIELD_BLOCK, 1, 1);
         }
     }
@@ -158,25 +155,16 @@ public class NotAShield extends AbstractPiercingProjectile<NotAShield, NotAShiel
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Throw a large shield forward that cuts through all enemies and allies. Enemies hit take ")
-                                               .text(" damage and have their rune timers increase by ")
-                                               .text(format(runeTickIncrease), NamedTextColor.GOLD)
-                                               .text(". Allies hit pick up a piece of the shield, reducing its damage by ")
-                                               .percent(allyHitDamageReduction, NamedTextColor.RED)
-                                               .text(" while giving them ")
-                                               .text(allyHexStacks, NamedTextColor.BLUE)
-                                               .text(" stack of Fortifying Hex that lasts ")
-                                               .durationTicks(allyHexTickDuration)
-                                               .text("seconds.")
-                                               .maxRange(maxDistance)
-                                               .emptyLine()
-                                               .text("After traveling ")
-                                               .blocks(maxDistance.getCalculatedValue() / 2f)
-                                               .text(", the shield returns to the location you threw it at, hitting all possible targets again. If ")
-                                               .text(maxAlliesHit, NamedTextColor.BLUE)
-                                               .text(" allies are hit with this shield, the shield shatters, ending its trajectory.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                runeTimerIncreaseSeconds,
+                allyHitDamageReduction,
+                allyHexStacks,
+                allyHexTickDuration,
+                maxDistance,
+                maxDistance.getCalculatedValue() / 2f,
+                maxAlliesHit
+        );
     }
 
     @Override

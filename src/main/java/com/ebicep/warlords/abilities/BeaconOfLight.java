@@ -8,7 +8,6 @@ import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -33,13 +32,8 @@ public class BeaconOfLight extends AbstractBeaconAbility<BeaconOfLight, BeaconOf
     }
 
     @Override
-    public Component getBonusDescription() {
-        return AbilityDescriptionBuilder.create("All allies within a ")
-                                        .blocks(radius.getCalculatedValue())
-                                        .text(" radius restore ")
-                                        .heal(healingValues.beaconHealing)
-                                        .text("  health every 2 seconds.")
-                                        .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(tickDuration, radius, healingValues.beaconHealing, getMaxBeaconsAtATime());
     }
 
     @Override

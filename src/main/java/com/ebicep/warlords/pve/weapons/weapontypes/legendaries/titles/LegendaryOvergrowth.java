@@ -13,19 +13,16 @@ import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceFlags;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
-import com.ebicep.warlords.pve.Currencies;
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.springframework.data.annotation.Transient;
 
 import javax.annotation.Nonnull;
@@ -33,17 +30,23 @@ import java.util.*;
 
 public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements LibraryArchivesTitle {
 
-    public static final int LINK_RANGE = 24;
-    public static final int RELINK_COOLDOWN_SECONDS = 40;
+    @Transient
+    private int linkRange;
 
-    public static final float DAMAGE_BONUS_PER_150_SHIELD = 4f;
-    public static final float DAMAGE_BONUS_PER_150_SHIELD_PER_UPGRADE = 0.4f;
+    @Transient
+    private float damageBonusPerShieldIntervalPercent;
+    @Transient
+    private float damageBonusPerShieldIntervalPercentPerLevel;
 
-    public static final float SHIELD_FROM_DAMAGE_PERCENT = 2.5f;
-    public static final float SHIELD_FROM_DAMAGE_PERCENT_PER_UPGRADE = .5f;
+    @Transient
+    private float shieldFromDamagePercent;
+    @Transient
+    private float shieldFromDamagePercentPerLevel;
 
-    public static final int SHIELD_HEALTH_INTERVAL = 150;
-    public static final int MAX_SHIELD_PERCENT_OF_LINKED_ALLY_HEALTH = 15;
+    @Transient
+    private int shieldHealthInterval;
+    @Transient
+    private int maxShieldPercent;
 
     @Transient
     private LegendaryOvergrowthAbility ability;
@@ -73,25 +76,26 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Activate to link to one ally within " + LINK_RANGE + " blocks. While linked, they deal ", NamedTextColor.GRAY)
-                .append(formatTitleUpgrade(getDamageBonusPerShieldInterval(), "%"))
-                .append(Component.text(" more damage for every " + SHIELD_HEALTH_INTERVAL + " Overgrowth shield health they have. When they deal damage, they gain an Overgrowth shield equal to "))
-                .append(formatTitleUpgrade(getShieldFromDamagePercent(), "%"))
-                .append(Component.text(" of the damage dealt, up to " + MAX_SHIELD_PERCENT_OF_LINKED_ALLY_HEALTH + "% of their max health. The link lasts until broken or recast. Has a cooldown of " + RELINK_COOLDOWN_SECONDS + " seconds."));
+    protected void loadConfig() {
+        super.loadConfig();
+        linkRange = getValue("linkRange", int.class);
+        damageBonusPerShieldIntervalPercent = getValue("damageBonusPerShieldIntervalPercent", float.class);
+        damageBonusPerShieldIntervalPercentPerLevel = getValue("damageBonusPerShieldIntervalPercentPerLevel", float.class);
+        shieldFromDamagePercent = getValue("shieldFromDamagePercent", float.class);
+        shieldFromDamagePercentPerLevel = getValue("shieldFromDamagePercentPerLevel", float.class);
+        shieldHealthInterval = getValue("shieldHealthInterval", int.class);
+        maxShieldPercent = getValue("maxShieldPercent", int.class);
     }
 
     @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(getDamageBonusPerShieldInterval(), "%"),
-                        formatTitleUpgrade(getDamageBonusPerShieldIntervalUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(getShieldFromDamagePercent(), "%"),
-                        formatTitleUpgrade(getShieldFromDamagePercentUpgraded(), "%")
-                )
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                linkRange,
+                damageBonusPerShieldIntervalPercent + damageBonusPerShieldIntervalPercentPerLevel * titleLevel,
+                shieldHealthInterval,
+                shieldFromDamagePercent + shieldFromDamagePercentPerLevel * titleLevel,
+                maxShieldPercent,
+                ConfigManager.ABILITIES_CONFIG.getValue(List.of("weapon"), "overgrowth.cooldown", float.class)
         );
     }
 
@@ -108,41 +112,6 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
     @Override
     public AbstractAbility getAbility() {
         return ability;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 100;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 130;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 25;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 160;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 100;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 10;
-    }
-
-    @Override
-    protected float getEnergyPerSecondBonusValue() {
-        return 8;
     }
 
     @Override
@@ -171,7 +140,7 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
             return false;
         }
 
-        if (source.getLocation().distanceSquared(ally.getLocation()) > LINK_RANGE * LINK_RANGE) {
+        if (source.getLocation().distanceSquared(ally.getLocation()) > linkRange * linkRange) {
             source.sendMessage(Component.text("That ally is too far away to link Overgrowth.", NamedTextColor.RED));
             return false;
         }
@@ -197,14 +166,14 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
             }
 
             float shieldHealth = Math.max(0, getOvergrowthShieldHealth(linkedAlly));
-            int stacks = (int) (shieldHealth / SHIELD_HEALTH_INTERVAL);
+            int stacks = (int) (shieldHealth / shieldHealthInterval);
 
             if (stacks <= 0) {
                 return;
             }
 
-            float multiplier = stacks * getDamageBonusPerShieldInterval() / 100f;
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), multiplier);
+            float multiplier = 1 + stacks * getDamageBonusPerShieldInterval() / 100f;
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), multiplier);
         }).addModifier(Modifier.ON_OUTGOING_DAMAGE, (event, currentDamageValue, isCrit) -> {
             if (!isLinkActiveFor(event.getSource())) {
                 return;
@@ -249,7 +218,7 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
         if (warlordsPlayer.getWorld() != linkedAlly.getWorld()) {
             return false;
         }
-        return warlordsPlayer.getLocation().distanceSquared(linkedAlly.getLocation()) <= LINK_RANGE * LINK_RANGE;
+        return warlordsPlayer.getLocation().distanceSquared(linkedAlly.getLocation()) <= linkRange * linkRange;
     }
 
     private void breakLink(boolean notify) {
@@ -283,7 +252,7 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
         }
 
         WarlordsEntity ally = data.linkedAlly;
-        float shieldCap = ally.getMaxHealth() * MAX_SHIELD_PERCENT_OF_LINKED_ALLY_HEALTH / 100f;
+        float shieldCap = ally.getMaxHealth() * maxShieldPercent / 100f;
         Optional<RegularCooldown<Shield>> existingShield = getExistingOvergrowthShield(ally);
 
         if (existingShield.isPresent()) {
@@ -331,9 +300,7 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
             public PlayerNameData addPrefixFromOther() {
                 return PlayerNameData.shieldHealth(shield, we -> we.isTeammate(data.source), NamedTextColor.GREEN);
             }
-
         });
-
     }
 
     @SuppressWarnings("unchecked")
@@ -365,19 +332,11 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
     }
 
     private float getDamageBonusPerShieldInterval() {
-        return DAMAGE_BONUS_PER_150_SHIELD + DAMAGE_BONUS_PER_150_SHIELD_PER_UPGRADE * getTitleLevel();
-    }
-
-    private float getDamageBonusPerShieldIntervalUpgraded() {
-        return DAMAGE_BONUS_PER_150_SHIELD + DAMAGE_BONUS_PER_150_SHIELD_PER_UPGRADE * getTitleLevelUpgraded();
+        return damageBonusPerShieldIntervalPercent + damageBonusPerShieldIntervalPercentPerLevel * getTitleLevel();
     }
 
     private float getShieldFromDamagePercent() {
-        return SHIELD_FROM_DAMAGE_PERCENT + SHIELD_FROM_DAMAGE_PERCENT_PER_UPGRADE * getTitleLevel();
-    }
-
-    private float getShieldFromDamagePercentUpgraded() {
-        return SHIELD_FROM_DAMAGE_PERCENT + SHIELD_FROM_DAMAGE_PERCENT_PER_UPGRADE * getTitleLevelUpgraded();
+        return shieldFromDamagePercent + shieldFromDamagePercentPerLevel * getTitleLevel();
     }
 
     private static class OvergrowthLinkData {
@@ -390,7 +349,6 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
             this.source = source;
             this.linkedAlly = linkedAlly;
         }
-
     }
 
     private static class LegendaryOvergrowthAbility extends AbstractAbility {
@@ -398,7 +356,7 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
         private final LegendaryOvergrowth weapon;
 
         public LegendaryOvergrowthAbility(LegendaryOvergrowth weapon) {
-            super(AbstractAbilityBuilder.create("overgrowth").weapon().cooldown(RELINK_COOLDOWN_SECONDS).energyCost(0).startNoCooldown());
+            super(AbstractAbilityBuilder.create("overgrowth").weapon().startNoCooldown());
             this.weapon = weapon;
         }
 
@@ -409,14 +367,14 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
             }
 
             Optional<WarlordsEntity> target = PlayerFilter
-                    .entitiesAround(player, LINK_RANGE, LINK_RANGE, LINK_RANGE)
+                    .entitiesAround(player, weapon.linkRange, weapon.linkRange, weapon.linkRange)
                     .aliveTeammatesOfExcludingSelf(player)
                     .requireLineOfSight(player)
                     .lookingAtFirst(player)
                     .findFirst();
 
             if (target.isEmpty()) {
-                player.sendMessage(Component.text("Look at an ally within " + LINK_RANGE + " blocks to link Overgrowth.", NamedTextColor.RED));
+                player.sendMessage(Component.text("Look at an ally within " + weapon.linkRange + " blocks to link Overgrowth.", NamedTextColor.RED));
                 return false;
             }
 
@@ -426,16 +384,8 @@ public class LegendaryOvergrowth extends AbstractLegendaryWeapon implements Libr
         }
 
         @Override
-        public void updateDescription(Player player) {
-            description = Component.text("Link to one ally within " + LINK_RANGE + " blocks. The linked ally gains damage based on their Overgrowth shield health and gains an absorption shield whenever they deal damage. Recasting links a new ally.");
+        public List<Object> getDescriptionVariables() {
+            return List.of(weapon.linkRange);
         }
-
-    }
-
-    @Override
-    public LinkedHashMap<Currencies, Long> getCost() {
-        LinkedHashMap<Currencies, Long> baseCost = super.getCost();
-        baseCost.put(Currencies.TITLE_TOKEN_LIBRARY_ARCHIVES, 1L);
-        return baseCost;
     }
 }

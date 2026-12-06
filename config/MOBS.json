@@ -109,6 +109,14 @@
         "min_melee_damage": 100.0,
         "max_melee_damage": 200.0
       },
+      "SNOWMAN": {
+        "name": "Snowman",
+        "max_health": 4500,
+        "walk_speed": 0.2,
+        "damage_resistance": 10.0,
+        "min_melee_damage": 0.0,
+        "max_melee_damage": 0.0
+      },
       "WANDER_KNIGHTS": {
         "name": "Wander Knights",
         "max_health": 5000,
@@ -558,7 +566,7 @@
         "max_melee_damage": 765.0
       },
       "NARMERS_DEATH_CHARGE": {
-        "name": "Narmer\u0027s Death Charge",
+        "name": "Narmer's Death Charge",
         "max_health": 2000,
         "walk_speed": 0.0,
         "damage_resistance": 0.0,
@@ -631,7 +639,7 @@
       },
       "EVENT_BOLTARO_SHADOW": {
         "name": "Shadow Boltaro",
-        "max_health": 6000,
+        "max_health": 8000,
         "walk_speed": 0.42,
         "damage_resistance": 10.0,
         "min_melee_damage": 200.0,

@@ -10,19 +10,14 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.springframework.data.annotation.Transient;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -34,26 +29,36 @@ public class LegendaryAegis extends AbstractLegendaryWeapon implements PassiveCo
         Instant pulseReadyAt = Instant.EPOCH;
     }
 
-    public static final float OVERHEAL_CONVERT_PERCENT = 50;
-    public static final float OVERHEAL_CONVERT_INC_PER_LEVEL = 5;
+    @Transient
+    private float overhealConvertPercent;
+    @Transient
+    private float overhealConvertPercentPerLevel;
 
-    public static final float BARRIER_CAP_PERCENT = 25;
-    public static final float BARRIER_CAP_INC_PER_LEVEL = 3;
+    @Transient
+    private float barrierCapPercent;
+    @Transient
+    private float barrierCapPercentPerLevel;
 
-    public static final int DMG_BONUS_WHILE_BARRIER_PERCENT = 20;
+    @Transient
+    private int damageBonusWhileBarrierPercent;
 
-    public static final int PULSE_HEAL_ALLIES_PERCENT = 5;
-    public static final int PULSE_RADIUS = 8;
-    public static final int PULSE_SLOW_DURATION_TICKS = 40; // 2s
-    public static final int PULSE_SLOW_PERCENT = 30;
+    @Transient
+    private int pulseHealPercent;
+    @Transient
+    private int pulseRadius;
+    @Transient
+    private int pulseSlowDurationTicks;
+    @Transient
+    private int pulseSlowPercent;
 
-    public static final int BARRIER_TIMEOUT_SECONDS = 10;
-    public static final int PULSE_INTERNAL_COOLDOWN_SECONDS = 8;
+    @Transient
+    private int barrierTimeoutSeconds;
+    @Transient
+    private int pulseCooldownSeconds;
     @Transient
     private AegisSession session;
 
     public LegendaryAegis() {
-
     }
 
     public LegendaryAegis(UUID uuid) {
@@ -64,45 +69,46 @@ public class LegendaryAegis extends AbstractLegendaryWeapon implements PassiveCo
         super(copy);
     }
 
-    @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Convert ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(getOverhealConvertPercent(), "%"))
-                        .append(Component.text(" of overhealing into a Barrier (absorbs damage) up to ", NamedTextColor.GRAY))
-                        .append(formatTitleUpgrade(getBarrierCapPercent(), "%"))
-                        .append(Component.text(" of your max health. While the Barrier persists, deal " + DMG_BONUS_WHILE_BARRIER_PERCENT + "%", NamedTextColor.GRAY))
-                        .append(Component.text(" more damage. When the Barrier breaks or expires, heal nearby allies for ", NamedTextColor.GRAY))
-                        .append(Component.text(PULSE_HEAL_ALLIES_PERCENT + "%")
-                                         .append(Component.text(" of your max health and slow enemies by " + PULSE_SLOW_PERCENT + "%", NamedTextColor.GRAY))
-                                         .append(Component.text(" for 2s. Has a cooldown of " + PULSE_INTERNAL_COOLDOWN_SECONDS + " seconds.", NamedTextColor.GRAY)));
-    }
-
     private float getOverhealConvertPercent() {
-        return OVERHEAL_CONVERT_PERCENT + OVERHEAL_CONVERT_INC_PER_LEVEL * getTitleLevel();
+        return overhealConvertPercent + overhealConvertPercentPerLevel * getTitleLevel();
     }
 
     private float getBarrierCapPercent() {
-        return BARRIER_CAP_PERCENT + BARRIER_CAP_INC_PER_LEVEL * getTitleLevel();
+        return barrierCapPercent + barrierCapPercentPerLevel * getTitleLevel();
+    }
+
+    @Override
+    protected void loadConfig() {
+        super.loadConfig();
+        overhealConvertPercent = getValue("overhealConvertPercent", float.class);
+        overhealConvertPercentPerLevel = getValue("overhealConvertPercentPerLevel", float.class);
+        barrierCapPercent = getValue("barrierCapPercent", float.class);
+        barrierCapPercentPerLevel = getValue("barrierCapPercentPerLevel", float.class);
+        damageBonusWhileBarrierPercent = getValue("damageBonusWhileBarrierPercent", int.class);
+        pulseHealPercent = getValue("pulseHealPercent", int.class);
+        pulseRadius = getValue("pulseRadius", int.class);
+        pulseSlowDurationTicks = getValue("pulseSlowDurationTicks", int.class);
+        pulseSlowPercent = getValue("pulseSlowPercent", int.class);
+        barrierTimeoutSeconds = getValue("barrierTimeoutSeconds", int.class);
+        pulseCooldownSeconds = getValue("pulseCooldownSeconds", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                overhealConvertPercent + overhealConvertPercentPerLevel * titleLevel,
+                barrierCapPercent + barrierCapPercentPerLevel * titleLevel,
+                damageBonusWhileBarrierPercent,
+                pulseHealPercent,
+                pulseSlowPercent,
+                pulseSlowDurationTicks,
+                (float) pulseCooldownSeconds
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.AEGIS;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 135;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 1100;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 5;
     }
 
     @Override
@@ -131,13 +137,13 @@ public class LegendaryAegis extends AbstractLegendaryWeapon implements PassiveCo
                         float gained = overheal * (getOverhealConvertPercent() / 100f);
                         float cap = max * (getBarrierCapPercent() / 100f);
                         session.barrierPool = Math.min(cap, session.barrierPool + gained);
-                        session.barrierExpireAt = Instant.now().plus(BARRIER_TIMEOUT_SECONDS, ChronoUnit.SECONDS);
+                        session.barrierExpireAt = Instant.now().plus(barrierTimeoutSeconds, ChronoUnit.SECONDS);
                         player.playSound(player.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1, 1.4f);
                     }
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
             if (barrierActive(session)) {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), DMG_BONUS_WHILE_BARRIER_PERCENT / 100f);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), 1f + damageBonusWhileBarrierPercent / 100f);
             }
         }).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
             if (!barrierActive(session)) {
@@ -175,13 +181,13 @@ public class LegendaryAegis extends AbstractLegendaryWeapon implements PassiveCo
         if (now.isBefore(session.pulseReadyAt)) {
             return;
         }
-        session.pulseReadyAt = now.plus(PULSE_INTERNAL_COOLDOWN_SECONDS, ChronoUnit.SECONDS);
+        session.pulseReadyAt = now.plus(pulseCooldownSeconds, ChronoUnit.SECONDS);
 
         float selfMax = player.getMaxHealth();
-        float healValue = selfMax * (PULSE_HEAL_ALLIES_PERCENT / 100f);
+        float healValue = selfMax * (pulseHealPercent / 100f);
 
         for (WarlordsEntity ally : PlayerFilter
-                .entitiesAround(player, PULSE_RADIUS, PULSE_RADIUS, PULSE_RADIUS)
+                .entitiesAround(player, pulseRadius, pulseRadius, pulseRadius)
                 .aliveTeammatesOfExcludingSelf(player)
         ) {
             ally.addInstance(InstanceBuilder
@@ -193,42 +199,13 @@ public class LegendaryAegis extends AbstractLegendaryWeapon implements PassiveCo
         }
 
         for (WarlordsEntity enemy : PlayerFilter
-                .entitiesAround(player, PULSE_RADIUS, PULSE_RADIUS, PULSE_RADIUS)
+                .entitiesAround(player, pulseRadius, pulseRadius, pulseRadius)
                 .aliveEnemiesOf(player)
         ) {
-            enemy.addSpeedModifier(player, "Aegis Weapon", PULSE_SLOW_PERCENT, PULSE_SLOW_DURATION_TICKS);
+            enemy.addSpeedModifier(player, "Aegis Weapon", pulseSlowPercent, pulseSlowDurationTicks);
         }
 
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 2, 1.6f);
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 150;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 35;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 150;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(OVERHEAL_CONVERT_PERCENT + OVERHEAL_CONVERT_INC_PER_LEVEL * getTitleLevel(), "%"),
-                        formatTitleUpgrade(OVERHEAL_CONVERT_PERCENT + OVERHEAL_CONVERT_INC_PER_LEVEL * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(BARRIER_CAP_PERCENT + BARRIER_CAP_INC_PER_LEVEL * getTitleLevel(), "%"),
-                        formatTitleUpgrade(BARRIER_CAP_PERCENT + BARRIER_CAP_INC_PER_LEVEL * getTitleLevelUpgraded(), "%")
-                )
-        );
     }
 
     @Override
@@ -249,5 +226,4 @@ public class LegendaryAegis extends AbstractLegendaryWeapon implements PassiveCo
         Instant now = Instant.now();
         return now.isBefore(session.pulseReadyAt) ? (int) ChronoUnit.SECONDS.between(now, session.pulseReadyAt) : 0;
     }
-
 }

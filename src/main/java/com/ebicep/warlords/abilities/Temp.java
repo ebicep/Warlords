@@ -1,8 +1,10 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbilityStats;
+import com.ebicep.warlords.abilities.internal.AbstractAbility;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityStats;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -19,11 +21,6 @@ public class Temp extends AbstractAbility implements AbilityStats<Temp, Temp.Tem
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-    }
-
-    @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Placeholder Ability").build();
     }
 
     @Override

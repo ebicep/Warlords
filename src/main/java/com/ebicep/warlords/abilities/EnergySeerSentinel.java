@@ -1,6 +1,5 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.AbilityDescriptionBuilder;
 import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
 import com.ebicep.warlords.abilities.internal.AbstractEnergySeer;
 import com.ebicep.warlords.abilities.internal.Heals;
@@ -8,8 +7,9 @@ import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.sentinel.EnergySeerBranchSentinel;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class EnergySeerSentinel extends AbstractEnergySeer<AbstractEnergySeer.EnergySeerData> implements Heals<EnergySeerSentinel.HealingValues> {
 
@@ -36,10 +36,14 @@ public class EnergySeerSentinel extends AbstractEnergySeer<AbstractEnergySeer.En
     }
 
     @Override
-    public TextComponent getBonus() {
-        return Component.text("Your Fortifying Hexes gain an additional ")
-                        .append(Component.text(damageResistance + "%", AbilityDescriptionBuilder.COLOR_BROWN))
-                        .append(Component.text(" damage resistance"));
+    public List<Object> getDescriptionVariables() {
+        if (inPve) {
+            List<Object> variables = new ArrayList<>();
+            variables.add(damageResistance);
+            variables.addAll(getSharedEnergySeerDescriptionVariables());
+            return variables;
+        }
+        return getSharedEnergySeerDescriptionVariables();
     }
 
     @Override

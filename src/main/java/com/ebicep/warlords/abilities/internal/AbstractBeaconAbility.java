@@ -13,15 +13,12 @@ import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -34,7 +31,7 @@ public abstract class AbstractBeaconAbility<T extends AbstractBeaconAbility<T, R
 
     protected FloatModifiable radius;
     protected int tickDuration;
-    private int maxBeaconsAtATime = 2;
+    private int maxBeaconsAtATime;
 
     public AbstractBeaconAbility(AbstractAbilityBuilder builder) {
         super(builder);
@@ -45,23 +42,12 @@ public abstract class AbstractBeaconAbility<T extends AbstractBeaconAbility<T, R
         super.init(builder);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.maxBeaconsAtATime = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxBeaconsAtATime"), int.class);
     }
 
-    @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("Place a stationary beacon on the ground that lasts ")
-                .durationTicks(tickDuration)
-                .text(". ")
-                .append(getBonusDescription())
-                .emptyLine()
-                .text("Up to ")
-                .text(maxBeaconsAtATime, NamedTextColor.BLUE)
-                .text(" beacons can be present on the field at once.")
-                .build();
+    protected int getMaxBeaconsAtATime() {
+        return maxBeaconsAtATime;
     }
-
-    public abstract Component getBonusDescription();
 
     @Override
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {

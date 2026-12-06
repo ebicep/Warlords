@@ -7,29 +7,29 @@ import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
-import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.annotation.Transient;
 
 public class LegendaryJuggernaut extends AbstractLegendaryWeapon implements FightersGloryTitle {
 
-    public static final int DAMAGE_BOOST = 10;
-    public static final float DAMAGE_BOOST_INCREASE_PER_UPGRADE = 1;
-    public static final int HEALTH_BOOST = 5;
-    public static final float HEALTH_BOOST_INCREASE_PER_UPGRADE = 0.5f;
-    public static final List<Integer> KILL_MILESTONES = Arrays.asList(100, 200, 400, 800, 1600);
+    @Transient
+    private int damageBoostPercent;
+    @Transient
+    private float damageBoostPercentPerLevel;
+    @Transient
+    private int healthBoostPercent;
+    @Transient
+    private float healthBoostPercentPerLevel;
+    @Transient
+    private List<Integer> killMilestones;
 
     public LegendaryJuggernaut() {
     }
@@ -43,42 +43,27 @@ public class LegendaryJuggernaut extends AbstractLegendaryWeapon implements Figh
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Gain a ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(getDamageBoost(), "%"))
-                        .append(Component.text(" Damage and "))
-                        .append(formatTitleUpgrade(getHealthBoost(), "%"))
-                        .append(Component.text(" Health boost when you hit the following kill milestones:"))
-                        .append(Component.newline())
-                        .append(Component.text("100 Kills"))
-                        .append(Component.newline())
-                        .append(Component.text("200 Kills"))
-                        .append(Component.newline())
-                        .append(Component.text("400 Kills"))
-                        .append(Component.newline())
-                        .append(Component.text("800 Kills"))
-                        .append(Component.newline())
-                        .append(Component.text("1600 Kills"));
+    protected void loadConfig() {
+        super.loadConfig();
+        damageBoostPercent = getValue("damageBoostPercent", int.class);
+        damageBoostPercentPerLevel = getValue("damageBoostPercentPerLevel", float.class);
+        healthBoostPercent = getValue("healthBoostPercent", int.class);
+        healthBoostPercentPerLevel = getValue("healthBoostPercentPerLevel", float.class);
+        killMilestones = getListValue("killMilestones", Integer.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                damageBoostPercent + damageBoostPercentPerLevel * titleLevel,
+                healthBoostPercent + healthBoostPercentPerLevel * titleLevel,
+                killMilestones.stream().map(kills -> Component.text(kills + " Kills")).collect(Component.toComponent(Component.newline()))
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.JUGGERNAUT;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 180;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 500;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 5;
     }
 
     @Override
@@ -95,7 +80,7 @@ public class LegendaryJuggernaut extends AbstractLegendaryWeapon implements Figh
                 WarlordsEntity killer = event.getKiller();
 
                 if (killer == player) {
-                    if (KILL_MILESTONES.contains(player.getMinuteStats().total().getKills())) {
+                    if (killMilestones.contains(player.getMinuteStats().total().getKills())) {
                         modifier.setModifier(modifier.getModifier() + getCalculatedHealthBoost());
                     }
                 }
@@ -113,8 +98,8 @@ public class LegendaryJuggernaut extends AbstractLegendaryWeapon implements Figh
                 false
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     int playerKills = player.getMinuteStats().total().getKills();
-                    for (int i = KILL_MILESTONES.size() - 1; i >= 0; i--) {
-                        int killMilestone = KILL_MILESTONES.get(i);
+                    for (int i = killMilestones.size() - 1; i >= 0; i--) {
+                        int killMilestone = killMilestones.get(i);
                         if (playerKills >= killMilestone) {
                             currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), (getDamageBoost() * (i + 1)) / 100f);
                             return;
@@ -124,52 +109,15 @@ public class LegendaryJuggernaut extends AbstractLegendaryWeapon implements Figh
         ));
     }
 
-    @Override
-    public LinkedHashMap<Currencies, Long> getCost() {
-        LinkedHashMap<Currencies, Long> baseCost = super.getCost();
-        baseCost.put(Currencies.TITLE_TOKEN_JUGGERNAUT, 1L);
-        return baseCost;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 200;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 180;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(DAMAGE_BOOST + DAMAGE_BOOST_INCREASE_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(DAMAGE_BOOST + DAMAGE_BOOST_INCREASE_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(HEALTH_BOOST + HEALTH_BOOST_INCREASE_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(HEALTH_BOOST + HEALTH_BOOST_INCREASE_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                )
-        );
-    }
-
     private float getCalculatedHealthBoost() {
         return getHealthBoost() / 100f;
     }
 
     private float getDamageBoost() {
-        return DAMAGE_BOOST + DAMAGE_BOOST_INCREASE_PER_UPGRADE * getTitleLevel();
+        return damageBoostPercent + damageBoostPercentPerLevel * getTitleLevel();
     }
 
     private float getHealthBoost() {
-        return HEALTH_BOOST + HEALTH_BOOST_INCREASE_PER_UPGRADE * getTitleLevel();
+        return healthBoostPercent + healthBoostPercentPerLevel * getTitleLevel();
     }
-
 }

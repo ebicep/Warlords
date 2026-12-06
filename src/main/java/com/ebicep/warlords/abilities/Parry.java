@@ -17,7 +17,6 @@ import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -49,7 +48,7 @@ public class Parry extends AbstractAbility implements AbilityStats<Parry, Parry.
         super.init(builder);
         this.blockTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("blockTickDuration"), int.class);
         this.knockbackTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("knockbackTickDuration"), int.class);
-        this.damageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReduction"), float.class);
+        this.damageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPercent"), float.class);
         this.damageReductionTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionTickDuration"), int.class);
         this.knockbackMagnitude = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("knockbackMagnitude"), float.class);
     }
@@ -194,18 +193,8 @@ public class Parry extends AbstractAbility implements AbilityStats<Parry, Parry.
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder
-                .create("For ")
-                .durationTicks(blockTickDuration)
-                .text(", you block the damage of the first skill that hits you and gain ")
-                .damageReduction(damageReduction)
-                .text(" damage reduction for ")
-                .durationTicks(damageReductionTickDuration)
-                .text(". For ")
-                .durationTicks(knockbackTickDuration)
-                .text(", your next Crusader's Strike deals knockback.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(blockTickDuration, damageReduction, damageReductionTickDuration, knockbackTickDuration);
     }
 
     @Override

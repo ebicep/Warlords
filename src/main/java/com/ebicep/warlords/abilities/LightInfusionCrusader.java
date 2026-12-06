@@ -20,7 +20,7 @@ import java.util.Collections;
 public class LightInfusionCrusader extends AbstractLightInfusion implements CanReduceCooldowns {
 
     public LightInfusionCrusader() {
-        super(AbstractAbilityBuilder.create("lightInfusionCrusader").pvp());
+        super(AbstractAbilityBuilder.create("lightInfusionCrusader").descriptionFallback("lightInfusion").pvp());
     }
 
     @Override

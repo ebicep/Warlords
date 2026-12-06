@@ -20,7 +20,6 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -28,7 +27,6 @@ import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.EulerAngle;
@@ -45,7 +43,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
     private int maxFullDistance = 30;
     private float directHitMultiplier = 15;
     private FloatModifiable splash = new FloatModifiable(4.125f);
-    private int slowDuration = 2;
+    private float slowDurationSeconds = 2f;
     private int slowness = 30;
     private int directHitAdditionalSlowness = 0;
 
@@ -60,7 +58,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
         this.maxFullDistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxFullDistance"), int.class);
         this.directHitMultiplier = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("directHitMultiplier"), float.class);
         this.splash = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("splash"), float.class));
-        this.slowDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDuration"), int.class);
+        this.slowDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationSeconds"), float.class);
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
         this.directHitAdditionalSlowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("directHitAdditionalSlowness"), int.class);
     }
@@ -152,7 +150,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
             if (hit.onHorse()) {
                 stats.addNumberOfDismounts();
             }
-            hit.addSpeedModifier(shooter, "Frostbolt", -(slowness + directHitAdditionalSlowness), slowDuration * 20);
+            hit.addSpeedModifier(shooter, "Frostbolt", -(slowness + directHitAdditionalSlowness), Math.round(slowDurationSeconds * 20));
             hit.addInstance(InstanceBuilder.damage()
                     .ability(this)
                     .source(shooter)
@@ -245,7 +243,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
         if (nearEntity.onHorse()) {
             stats.addNumberOfDismounts();
         }
-        nearEntity.addSpeedModifier(shooter, "Frostbolt", -slowness, slowDuration * 20);
+        nearEntity.addSpeedModifier(shooter, "Frostbolt", -slowness, Math.round(slowDurationSeconds * 20));
         nearEntity.addInstance(InstanceBuilder.damage()
                 .ability(this)
                 .source(shooter)
@@ -261,18 +259,8 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Shoot a frostbolt that will shatter for ")
-                .damage(damageValues.boltDamage)
-                .text(" damage and slow by ")
-                .percent(slowness, NamedTextColor.WHITE)
-                .text(" for ")
-                .durationSeconds(slowDuration)
-                .text(". A direct hit will cause the enemy to take an additional ")
-                .percent(directHitMultiplier, NamedTextColor.RED)
-                .text(" extra damage.")
-                .optimalRange(maxFullDistance)
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.boltDamage, slowness, slowDurationSeconds, directHitMultiplier, maxFullDistance);
     }
 
     @Override

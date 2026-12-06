@@ -1,6 +1,9 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.AbstractStrike;
+import com.ebicep.warlords.abilities.internal.Damages;
+import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.events.player.ingame.WarlordsDamageHealingFinalEvent;
@@ -17,10 +20,8 @@ import com.ebicep.warlords.pve.upgrades.paladin.protector.ProtectorStrikeBranch;
 import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.Player;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -171,17 +172,8 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Strike the targeted enemy player, causing ")
-                                               .damage(damageValues.strikeDamage)
-                                               .text(" damage and healing ")
-                                               .text(maxAllies, NamedTextColor.GREEN)
-                                               .text(" nearby allies for ")
-                                               .percent(allyHealing, NamedTextColor.GREEN)
-                                               .text(" of the damage done. Also heals yourself by ")
-                                               .percent(selfHealing, NamedTextColor.GREEN)
-                                               .text(" of the damage done.")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(damageValues.strikeDamage, maxAllies, allyHealing, selfHealing);
     }
 
     @Override

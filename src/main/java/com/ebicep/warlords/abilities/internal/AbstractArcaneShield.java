@@ -4,7 +4,6 @@ import com.ebicep.warlords.abilities.internal.icon.BlueAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.events.player.ingame.AbstractWarlordsEntityEvent;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -86,13 +85,8 @@ public abstract class AbstractArcaneShield extends AbstractAbility implements Bl
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Surround yourself with arcane energy, creating a shield that will absorb up to ")
-                                               .percent(shieldPercentage, AbilityDescriptionBuilder.COLOR_BROWN)
-                                               .text(" of your maximum health. Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(shieldPercentage, tickDuration);
     }
 
     public static class WarlordsArcaneShieldBrokenEvent extends AbstractWarlordsEntityEvent {

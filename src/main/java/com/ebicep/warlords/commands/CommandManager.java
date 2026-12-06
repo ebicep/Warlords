@@ -47,6 +47,7 @@ import com.ebicep.warlords.poll.AbstractPoll;
 import com.ebicep.warlords.poll.PollCommand;
 import com.ebicep.warlords.pve.bountysystem.BountyCommand;
 import com.ebicep.warlords.pve.commands.*;
+import com.ebicep.warlords.pve.events.advent.AdventCalendarCommand;
 import com.ebicep.warlords.pve.events.mastersworkfair.MasterworksFairCommand;
 import com.ebicep.warlords.pve.gameevents.libraryarchives.PlayerCodexCommand;
 import com.ebicep.warlords.pve.items.ItemsCommand;
@@ -336,8 +337,8 @@ public class CommandManager {
                         .toList()
 
         );
-        commandCompletions.registerAsyncCompletion("enabledisable", command -> Arrays.asList("enable", "disable"));
-        commandCompletions.registerAsyncCompletion("boolean", command -> Arrays.asList("true", "false"));
+        commandCompletions.registerStaticCompletion("enabledisable", "enable|disable");
+        commandCompletions.registerStaticCompletion("boolean", "true|false");
         commandCompletions.registerAsyncCompletion("maps", command ->
                 Arrays.stream(GameMap.VALUES)
                       .map(GameMap::getMapName)
@@ -367,7 +368,7 @@ public class CommandManager {
                                                                                      .map(uuid -> Bukkit.getOfflinePlayer(uuid).getName())
                                                                                      .toList()
         );
-        commandCompletions.registerAsyncCompletion("chatchannels", command -> Arrays.asList("a", "all", "p", "party", "g", "guild"));
+        commandCompletions.registerStaticCompletion("chatchannels", "a|all|p|party|g|guild");
         commandCompletions.registerAsyncCompletion("partymembers", command -> {
                     CommandSender sender = command.getSender();
                     if (sender instanceof Player) {
@@ -623,6 +624,7 @@ public class CommandManager {
 
     public static void registerCommands() {
         manager.registerCommand(new NPCCommand());
+        manager.registerCommand(new AbilityDescriptionsCommand());
 
         manager.registerCommand(new CompGameCommand());
         manager.registerCommand(new GameDebugCommand());
@@ -741,6 +743,8 @@ public class CommandManager {
         manager.registerCommand(new TowerDefenseCommand());
 
         manager.registerCommand(new WhackAMoleCommand());
+
+        manager.registerCommand(new AdventCalendarCommand());
     }
 
     @Nullable

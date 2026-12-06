@@ -18,7 +18,6 @@ import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -27,7 +26,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -238,31 +236,18 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Spawn ")
-                                               .text(initialOrbs, NamedTextColor.BLUE)
-                                               .text(" orbs on cast.")
-                                               .emptyLine()
-                                               .text("Striking and hitting enemies with abilities causes them to drop an orb of life that lasts ")
-                                               .durationSeconds(8)
-                                               .text(", restoring ")
-                                               .heal(healingValues.orbHealing)
-                                               .text(" health to the ally that picks it up. Other nearby allies recover ")
-                                               .heal(healingValues.orbHealing)
-                                               .text(" health. After ")
-                                               .durationTicks(healingIncreaseTickDelay)
-                                               .text(" the healing will increase by ")
-                                               .percent(healingIncrease, NamedTextColor.GREEN)
-                                               .text(" over ")
-                                               .durationTicks(healingIncreaseTickTime)
-                                               .text(". Lasts ")
-                                               .durationTicks(tickDuration)
-                                               .text("seconds.")
-                                               .emptyLine()
-                                               .text("Recast to make the orbs levitate towards you or the nearest ally within ")
-                                               .blocks(floatingOrbRadius)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                initialOrbs,
+                orbTickDuration,
+                healingValues.orbHealing,
+                healingValues.orbHealing,
+                healingIncreaseTickDelay,
+                healingIncrease,
+                healingIncreaseTickTime,
+                tickDuration,
+                floatingOrbRadius
+        );
     }
 
     @Override

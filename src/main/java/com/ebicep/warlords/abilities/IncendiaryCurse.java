@@ -17,9 +17,7 @@ import com.ebicep.warlords.pve.upgrades.rogue.assassin.IncendiaryCurseBranch;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -85,17 +83,13 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Ignite the targeted area with a cross flame, dealing")
-                                               .damage(damageValues.curseDamage)
-                                               .text("damage. Deals ")
-                                               .percent(damageIncreasePercent, NamedTextColor.RED)
-                                               .text(" more damage to enemies above ")
-                                               .percent(damageIncreaseHealthThreshold, NamedTextColor.RED)
-                                               .text("health. Enemies hit are " + (inPve ? "stunned" : "blinded") + " for ")
-                                               .durationTicks(blindDurationInTicks)
-                                               .text(".")
-                                               .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(
+                damageValues.curseDamage,
+                damageIncreasePercent,
+                damageIncreaseHealthThreshold,
+                blindDurationInTicks
+        );
     }
 
     @Override

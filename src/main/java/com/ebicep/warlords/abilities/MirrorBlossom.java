@@ -1,7 +1,13 @@
 package com.ebicep.warlords.abilities;
 
-import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.abilities.internal.AbstractAbility;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.abilities.internal.Damages;
+import com.ebicep.warlords.abilities.internal.Duration;
+import com.ebicep.warlords.abilities.internal.HitBox;
+import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.abilities.internal.icon.BlueAbilityIcon;
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
@@ -17,26 +23,36 @@ import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, HitBox, Duration {
+public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, HitBox, Duration, Damages<MirrorBlossom.DamageValues> {
 
-    private final FloatModifiable radius = new FloatModifiable(6);
-    private int tickDuration = 100;
-    private final int slowness = 25;
-    private final int critMultiplierIncrease = 50;
+    private final DamageValues damageValues = new DamageValues();
+    private FloatModifiable radius;
+    private int tickDuration;
+    private int pulseIntervalTicks;
+    private int slowness;
+    private int critMultiplierIncrease;
 
     public MirrorBlossom() {
         super(AbstractAbilityBuilder.create("mirrorBlossom").pvp());
+    }
+
+    @Override
+    public void init(AbstractAbilityBuilder builder) {
+        super.init(builder);
+        this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
+        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.pulseIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("pulseIntervalTicks"), int.class);
+        this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
+        this.critMultiplierIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critMultiplierIncrease"), int.class);
     }
 
     @Override
@@ -82,7 +98,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                 },
                 tickDuration,
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
-                    if (ticksElapsed % (pveMasterUpgrade ? 5 : 10) == 0) {
+                    if (ticksElapsed % (pveMasterUpgrade ? pulseIntervalTicks / 2 : pulseIntervalTicks) == 0) {
                         Utils.playGlobalSound(groundLocation, "notreadyalert", 2, 0.5f);
                         EffectUtils.playBlossomAnimation(groundLocation, hitbox, Particle.CHERRY_LEAVES, ticksElapsed);
                         PlayerFilter.entitiesAround(groundLocation, hitbox, hitbox, hitbox)
@@ -92,10 +108,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                             .damage()
                                             .cause("Mirror Blossom")
                                             .source(wp)
-                                            .min(127)
-                                            .max(163)
-                                            .critChance(20)
-                                            .critMultiplier(175)
+                                            .value(damageValues.blossomDamage)
                                     );
                                     enemy.addSpeedModifier(wp, getName(), -slowness, 20 * 2);
 
@@ -155,10 +168,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                 .damage()
                                 .cause("Mirror Blossom")
                                 .source(wp)
-                                .min(809)
-                                .max(1205)
-                                .critChance(20)
-                                .critMultiplier(175)
+                                .value(damageValues.recastDamage)
                         );
                     });
             new GameRunnable(wp.getGame()) {
@@ -177,28 +187,38 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
     }
 
     @Override
+    public DamageValues getDamageValues() {
+        return damageValues;
+    }
+
+    public static class DamageValues implements Value.ValueHolder {
+
+        private Value.RangedValueCritable blossomDamage = new Value.RangedValueCritable(127, 163, 20, 175);
+        private Value.RangedValueCritable recastDamage = new Value.RangedValueCritable(809, 1205, 20, 175);
+        private List<Value> values = List.of(blossomDamage, recastDamage);
+
+        @Override
+        public List<Value> getValues() {
+            return values;
+        }
+
+        @Override
+        public void init(AbstractAbilityBuilder builder) {
+            this.blossomDamage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldNameDamage("blossomDamage"), Value.RangedValueCritable.class);
+            this.recastDamage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldNameDamage("recastDamage"), Value.RangedValueCritable.class);
+            this.values = List.of(blossomDamage, recastDamage);
+        }
+
+    }
+
+    @Override
     public FloatModifiable getHitBoxRadius() {
         return radius;
     }
 
     @Override
-    public void updateDescription(Player player) {
-        description = AbilityDescriptionBuilder.create("Summon a Mirror Blossom for ")
-                .durationTicks(tickDuration)
-                .text(" on the ground dealing ")
-                .text("127 - 163", NamedTextColor.RED)
-                .text(" damage every 0.5 seconds to enemies within ")
-                .text(radius, NamedTextColor.BLUE)
-                .text(" blocks. Enemies hit are slowed by ")
-                .percent(slowness, NamedTextColor.YELLOW)
-                .text(". Additionally, increase your crit multiplier by ")
-                .percent(critMultiplierIncrease, NamedTextColor.RED)
-                .text(" while Mirror Blossom is active.")
-                .emptyLine()
-                .text("You may re-cast Mirror Blossom once to jump into the air, dealing")
-                .text("809 - 1205", NamedTextColor.RED)
-                .text(" damage to nearby enemies and cleanse yourself from all de-buffs.")
-                .build();
+    public List<Object> getDescriptionVariables() {
+        return List.of(tickDuration, damageValues.blossomDamage, pulseIntervalTicks, radius, slowness, critMultiplierIncrease, damageValues.recastDamage);
     }
 
     @Override

@@ -273,47 +273,27 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
     }
 
     @Override
-    public void updateDescription(Player player) {
-        AbilityDescriptionBuilder builder = AbilityDescriptionBuilder
-                .create("Cloak yourself for ")
-                .durationTicks(tickDuration)
-                .text(", granting you ")
-                .percent(speedBuff, NamedTextColor.WHITE)
-                .text(" extra movement speed and making you ")
-                .text("INVIS", NamedTextColor.DARK_GREEN)
-                .text(" to the enemy for the duration. However, taking up to ")
-                .text(maxDamageThreshold, NamedTextColor.RED)
-                .text(" fall damage or any type of ability damage will end your invisibility.")
-                .emptyLine()
-                .text("All your attacks against an enemy will mark them vulnerable. Vulnerable enemies take ")
-                .percent(vulnerableDamageBonus, NamedTextColor.RED)
-                .text(" more damage.")
-                .emptyLine()
-                .text("Successfully killing your mark will ");
+    public List<Object> getDescriptionVariables() {
         if (inPve) {
-            // 2 for shadow
             int killReduction = pveMasterUpgrade ? 10 : 6;
-            // 0 for shadow
             int assistReduction = pveMasterUpgrade ? 5 : 3;
-            builder.text("reduce", NamedTextColor.YELLOW)
-                   .text(" your Shadow Step cooldown by ")
-                   .text(2, NamedTextColor.GOLD)
-                   .text(" seconds and Order of Eviscerate by ")
-                   .text(killReduction, NamedTextColor.GOLD)
-                   .text(" seconds. Assisting in killing your mark will ")
-                   .text("reduce", NamedTextColor.YELLOW)
-                   .text(" your Order of Eviscerate cooldown by ")
-                   .text(assistReduction, NamedTextColor.GOLD)
-                   .text(" seconds.");
-        } else {
-            builder.text(" reduce your Order of Eviscerate's cooldown by ")
-                   .durationSeconds(orderKillCooldownReduction)
-                   .text(". Assists only reduce ")
-                   .durationSeconds(orderAssistCooldownReduction)
-                   .emptyLine()
-                   .text("If your mark dies, the cooldown of Soul Switch is reset.");
+            return List.of(
+                    tickDuration,
+                    speedBuff,
+                    maxDamageThreshold,
+                    vulnerableDamageBonus,
+                    (float) killReduction,
+                    (float) assistReduction
+            );
         }
-        description = builder.build();
+        return List.of(
+                tickDuration,
+                speedBuff,
+                maxDamageThreshold,
+                vulnerableDamageBonus,
+                orderKillCooldownReduction,
+                orderAssistCooldownReduction
+        );
     }
 
     @Override

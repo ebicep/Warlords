@@ -7,6 +7,7 @@
     "pvp": {
       "arcaneShield": {
         "name": "Arcane Shield",
+        "description": "Surround yourself with arcane energy, creating a shield that will absorb up to {{damageReduction;%}} of your maximum health. Lasts {{ticks}}.",
         "cooldown": 31,
         "energyCost": 40,
         "shieldPercentage": 50,
@@ -35,6 +36,10 @@
       },
       "astralPlague": {
         "name": "Astral Plague",
+        "description": "Grant yourself Astral Energy, increasing {{dark_red:PHEX}} duration by {{ticks}} and causing {{aqua:Soulfire Beam}} to not consume {{dark_red:PHEX}} stacks and always crit.\n\n{{aqua:Soulfire Beam}} pierces the shields and defenses of enemies with max stacks of {{dark_red:PHEX}}. Lasts {{ticks}}.",
+        "descriptionVariants": {
+          "pve": "Grant yourself Astral Energy, increasing {{dark_red:PHEX}} duration by {{ticks}} and causing {{aqua:Soulfire Beam}} to not consume {{dark_red:PHEX}} stacks and always crit.\n\n{{aqua:Soulfire Beam}} pierces the shields and defenses of enemies with max stacks of {{dark_red:PHEX}}. For the duration of {{aqua:Astral Plague}} the damage from {{aqua:Poisonous Hex}} stacks are increased by {{damage;%}}. Lasts {{ticks}}."
+        },
         "cooldown": 50,
         "energyCost": 40,
         "tickDuration": 240,
@@ -42,6 +47,7 @@
       },
       "avengersStrike": {
         "name": "Avenger's Strike",
+        "description": "Strike the targeted enemy player, causing {{damage}} damage and removing {{energy}} energy.",
         "cooldown": 0,
         "energyCost": 90,
         "energySteal": 10,
@@ -57,6 +63,7 @@
       },
       "avengersWrath": {
         "name": "Avenger's Wrath",
+        "description": "Burst with incredible holy power, causing your Avenger's Strikes to hit up to {{blue}} additional enemies that are within {{blocks}} of your target. Your energy per second is increased by {{energy}} for the duration of the effect. Lasts {{ticks}}.",
         "cooldown": 53,
         "energyCost": 0,
         "tickDuration": 240,
@@ -66,10 +73,12 @@
       },
       "beaconOfLight": {
         "name": "Beacon of Light",
+        "description": "Place a stationary beacon on the ground that lasts {{ticks}}. All allies within a {{blocks}} radius restore {{heal}} health every 2 seconds.\n\nUp to {{blue}} beacons can be present on the field at once.",
         "cooldown": 20,
         "energyCost": 40,
         "radius": 4,
         "tickDuration": 20,
+        "maxBeaconsAtATime": 2,
         "healingValues": {
           "beaconHealing": {
             "min": 170,
@@ -81,15 +90,17 @@
       },
       "berserk": {
         "name": "Berserk",
+        "description": "You go into a berserker rage, increasing your damage by {{damage;%}} and movement speed by {{speed;%}}. Lasts {{ticks}}.",
         "cooldown": 47,
         "energyCost": 30,
         "tickDuration": 360,
         "speedBuff": 30,
-        "damageIncrease": 25,
-        "damageTakenIncrease": 0
+        "damageTakenIncrease": 0,
+        "damageIncreasePercent": 25
       },
       "blink": {
         "name": "Blink",
+        "description": "Teleport {{blocks}} forward, heal for {{heal}} health, and instantly activate your passive regeneration.\n\n{{aqua:Blink}} has low vertical range.",
         "cooldown": 11,
         "energyCost": 30,
         "radius": 12,
@@ -105,6 +116,10 @@
       },
       "bloodLust": {
         "name": "Blood Lust",
+        "description": "You lust for blood, healing yourself for {{heal;%}} of all the damage you deal. Lasts {{ticks}}.",
+        "descriptionVariants": {
+          "pve": "You lust for blood, healing yourself for {{heal;%}} of all the damage you deal. All AOE damage done after the first hit reduces the healing to {{heal;%}}. Lasts {{ticks}}."
+        },
         "cooldown": 31.5,
         "energyCost": 20,
         "tickDuration": 300,
@@ -113,6 +128,7 @@
       },
       "boulder": {
         "name": "Boulder",
+        "description": "Launch a giant boulder that shatters and deals {{damage}} damage to all enemies near the impact point and knocks them back slightly.",
         "cooldown": 7,
         "energyCost": 80,
         "boulderSpeed": 0.29,
@@ -133,6 +149,7 @@
       },
       "bullRush": {
         "name": "Bull Rush",
+        "description": "Heal for {{heal}} and gain knockback and stun immunity and {{speed;%}} speed for {{ticks}}. Enemies within {{blocks}} will take {{damage}} damage and will be knocked opposite the direction you are travelling.",
         "cooldown": 16,
         "energyCost": 20,
         "damageValues": {
@@ -155,6 +172,7 @@
       },
       "capacitorTotem": {
         "name": "Capacitor Totem",
+        "description": "Place a highly conductive totem on the ground. Casting {{aqua:Chain Lightning}} or {{aqua:Lightning Rod}} on the totem will cause it to pulse, dealing {{damage}} damage to all enemies within {{blocks}}. Lasts {{ticks}}.",
         "cooldown": 63,
         "energyCost": 20,
         "tickDuration": 160,
@@ -170,6 +188,7 @@
       },
       "chainHeal": {
         "name": "Chain Heal",
+        "description": "Discharge a beam of energizing lightning that heals you and a targeted ally for {{heal}} health and jumps to {{blue}} additional target within {{blocks}}.\n\nEach ally healed reduces the cooldown of {{aqua:Boulder}} by {{ticks}}.\n\nHas an initial cast range of {{blocks}}.",
         "cooldown": 8,
         "energyCost": 40,
         "cooldownReductionInSeconds": 2.5,
@@ -187,6 +206,7 @@
       },
       "chainLightning": {
         "name": "Chain Lightning",
+        "description": "Discharge a bolt of lightning at the targeted enemy player that deals {{damage}} damage and jumps to {{blue}} additional targets within {{blocks}}. Each time the lightning jumps, the damage is decreased by {{damage;%}}. You gain {{damageReduction;%}} damage resistance for each target hit, up to {{damageReduction;%}} damage resistance. This buff lasts {{ticks}}.\n\nHas an initial cast range of {{blocks}}.",
         "cooldown": 9.5,
         "energyCost": 40,
         "damageReductionPerBounce": 10,
@@ -207,6 +227,7 @@
       },
       "clairvoyance": {
         "name": "Clairvoyance",
+        "description": "Heal for {{heal}} health, gain {{energy}} energy, and increase your healing output by {{heal;%}} and speed by {{speed;%}} for {{ticks}}.",
         "cooldown": 28,
         "energyCost": 30,
         "energyRestore": 45,
@@ -218,6 +239,10 @@
             "value": 300
           }
         }
+      },
+      "consecrate": {
+        "description": "Consecrate the ground below your feet, declaring it sacred. Enemies standing on it will take {{damage}} damage every {{ticks}} and take {{damage;%}} increased damage from your paladin strikes. Has a radius of {{blocks}}. Lasts {{ticks}}.",
+        "damageIntervalTicks": 20
       },
       "consecrateAvenger": {
         "name": "Consecrate",
@@ -233,7 +258,8 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "damageIntervalTicks": 20
       },
       "consecrateCrusader": {
         "name": "Consecrate",
@@ -249,7 +275,8 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "damageIntervalTicks": 20
       },
       "consecrateProtector": {
         "name": "Consecrate",
@@ -265,10 +292,12 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "damageIntervalTicks": 20
       },
       "contagiousFacade": {
         "name": "Contagious Facade",
+        "description": "Cover yourself in a protective layer that absorbs {{damageReduction;%}} of all incoming damage for {{ticks}}.\n\nReactivate the ability to increase your speed by {{speed;%}} for {{ticks}} and inflict {{blue}} stacks of {{dark_red:PHEX}} on {{blue}} enemies within {{blocks}}.\n\nNot reactivating the ability will grant yourself a shield equal to all the damage you have absorbed during {{aqua:Contagious Facade}}. Lasts {{ticks}}.",
         "cooldown": 30,
         "energyCost": 20,
         "damageAbsorption": 30,
@@ -276,15 +305,15 @@
         "shieldTickDuration": 100,
         "poisonRadius": 8,
         "speedIncrease": 40,
-        "speedIncreaseDuration": 100,
         "stacksGranted": 2,
-        "infectedPlayers": 2
+        "infectedPlayers": 2,
+        "speedIncreaseDurationTicks": 100
       },
       "cripplingStrike": {
         "name": "Crippling Strike",
+        "description": "Strike the targeted enemy player, causing {{damage}} damage and inflicting them with {{dark_red:CRIP}} for {{ticks}}, reducing their damage by {{damage;%}}. Adds {{damage;%}} less damage dealt per additional strike (max {{damage;%}}).",
         "cooldown": 0,
         "energyCost": 100,
-        "crippleDuration": 3,
         "cripple": 10,
         "cripplePerStrike": 5,
         "hitBox": 4.8,
@@ -295,10 +324,12 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "crippleDurationSeconds": 3
       },
       "crusadersStrike": {
         "name": "Crusader's Strike",
+        "description": "Strike the targeted enemy player, causing {{damage}} damage and restoring {{energy}} energy to {{blue}} nearby allies within {{blocks}}.\n\nAllies with {{dark_green:MARK}} get priority in restoring energy and gain {{speed;%}} movement speed for {{ticks}}.",
         "cooldown": 0,
         "energyCost": 90,
         "energyGiven": 15,
@@ -319,6 +350,7 @@
       },
       "crystalOfHealing": {
         "name": "Crystal of Healing",
+        "description": "Create a crystal of healing that absorbs surrounding light over {{ticks}}, gradually increasing the amount of health it will restore to one ally when they absorb it, to a maximum of {{heal}} health. Grants 3 stacks of {{aqua:Merciful Hex}} at maximum charge. The crystal of healing has a lifespan of {{ticks}} after its completion.",
         "cooldown": 20,
         "energyCost": 20,
         "duration": 15,
@@ -327,6 +359,10 @@
       },
       "deathsDebt": {
         "name": "Death's Debt",
+        "description": "{{dark_aqua:Spirits' Respite}}: Place down a totem that delays {{damageReduction;%}} of incoming damage towards yourself. Transforms into {{light_purple:Death's Debt}} after {{gold}} - {{gold}} seconds (increases with higher health), or when you exit its {{blocks}} radius.\n\n{{light_purple:Death's Debt}}: Take {{damage;%}} of the damage delayed by {{dark_aqua:Spirits' Respite}} over {{ticks}}. The totem will heal nearby allies for {{heal;%}} of all damage that you take. If you survive, deal {{damage;%}} of the damage delayed to nearby enemies in a {{blocks}} radius.",
+        "descriptionVariants": {
+          "pve": "{{dark_aqua:Spirits' Respite}}: Place down a totem that delays {{damageReduction;%}} of incoming damage towards yourself and takes aggro of nearby mobs. Transforms into {{light_purple:Death's Debt}} after {{gold}} - {{gold}} seconds (increases with higher health), or when you exit its {{blocks}} radius.\n\n{{light_purple:Death's Debt}}: Take {{damage;%}} of the damage delayed by {{dark_aqua:Spirits' Respite}} over {{ticks}}. The totem will heal nearby allies for {{heal;%}} of all damage that you take. If you survive, deal {{damage;%}} of the damage delayed to nearby enemies in a {{blocks}} radius."
+        },
         "cooldown": 70.5,
         "energyCost": 20,
         "tickDuration": 120,
@@ -334,10 +370,12 @@
         "debtRadius": 8,
         "damagePercent": 15,
         "delayedDamageTaken": 90,
-        "debtTickDuration": 120
+        "debtTickDuration": 120,
+        "respiteDamageDelayPercent": 100
       },
       "divineBlessing": {
         "name": "Divine Blessing",
+        "description": "Imbue yourself with Holy Energy, increasing {{dark_green:MHEX}} duration by {{ticks}} and causing {{aqua:Ray of Light}} to not consume {{dark_green:MHEX}} stacks.\n\nAllies with max stacks of {{dark_green:MHEX}} receive {{heal;%}} more healing from all sources. After {{ticks}} all allies restore {{heal}} health. Lasts {{ticks}}.",
         "cooldown": 50,
         "energyCost": 40,
         "hexTickDurationIncrease": 40,
@@ -353,6 +391,7 @@
       },
       "drainingMiasma": {
         "name": "Draining Miasma",
+        "description": "Summon a toxin-filled cloud around you, poisoning all enemies inside the area. Poisoned enemies take {{damage}} + {{damage;%}} of their max health as damage per second, for {{ticks}}. Enemies poisoned by your {{aqua:Draining Miasma}} are slowed by {{speed;%}} for {{ticks}} on cast. Has a radius of {{blocks}}.\n\nEach enemy hit will be afflicted with {{dark_green:LEECH}} for {{ticks}}.",
         "cooldown": 50,
         "energyCost": 40,
         "maxHealthDamage": 3,
@@ -362,15 +401,16 @@
         "leechSelfAmount": 25,
         "leechAllyAmount": 15,
         "slowness": 25,
-        "slownessDuration": 3,
         "damageValues": {
           "miasmaDamage": {
             "value": 50
           }
-        }
+        },
+        "slownessDurationSeconds": 3
       },
       "earthenSpike": {
         "name": "Earthen Spike",
+        "description": "Send forth an underground earth spike that locks onto a targeted enemy player. When the spike reaches its target it emerges from the ground, dealing {{damage}} damage to any nearby enemies and launches them up into the air.\n\nHas an initial cast range of {{blocks}}.",
         "cooldown": 0,
         "energyCost": 100,
         "radius": 10,
@@ -392,6 +432,7 @@
       },
       "earthlivingWeapon": {
         "name": "Earthliving Weapon",
+        "description": "Imbue your weapon with the power of the Earth, causing each of your melee attacks to have a {{blue;%}} chance to heal you and {{blue}} nearby allies for {{heal;%}} weapon damage. Lasts {{ticks}}.\n\nThe first hit is guaranteed to activate Earthliving.",
         "cooldown": 15.5,
         "energyCost": 30,
         "tickDuration": 160,
@@ -411,6 +452,10 @@
       },
       "energySeerConjurer": {
         "name": "Energy Seer",
+        "description": "Gain {{energy}} energy and heal for {{heal;%}} of the energy expended for the next {{ticks}}. When {{aqua:Energy Seer}} ends, lose {{energy}} energy per second and gain {{speed;%}} speed for {{ticks}}.",
+        "descriptionVariants": {
+          "pve": "Increase your damage by {{damage;%}}, gain {{energy}} energy and heal for {{heal;%}} of the energy expended for the next {{ticks}}. When {{aqua:Energy Seer}} ends, lose {{energy}} energy per second and gain {{speed;%}} speed for {{ticks}}."
+        },
         "cooldown": 16,
         "energyCost": 0,
         "damageIncrease": 10,
@@ -427,6 +472,10 @@
       },
       "energySeerLuminary": {
         "name": "Energy Seer",
+        "description": "Gain {{energy}} energy and add {{blue}} pierce to {{aqua:Merciful Hex}}. For {{ticks}}. When {{aqua:Energy Seer}} ends, lose {{energy}} energy per second and gain {{speed;%}} speed for {{ticks}}.",
+        "descriptionVariants": {
+          "pve": "Increase your healing by {{heal;%}}, gain {{energy}} energy and add {{blue}} pierce to {{aqua:Merciful Hex}}. For {{ticks}}. When {{aqua:Energy Seer}} ends, lose {{energy}} energy per second and gain {{speed;%}} speed for {{ticks}}."
+        },
         "cooldown": 16,
         "energyCost": 0,
         "healingIncrease": 20,
@@ -444,6 +493,10 @@
       },
       "energySeerSentinel": {
         "name": "Energy Seer",
+        "description": "Gain {{energy}} energy and heal for {{heal;%}} of the energy expended for the next {{ticks}}. When {{aqua:Energy Seer}} ends, lose {{energy}} energy per second and gain {{speed;%}} speed for {{ticks}}.",
+        "descriptionVariants": {
+          "pve": "Your Fortifying Hexes gain an additional {{damageReduction;%}} damage resistance, gain {{energy}} energy and heal for {{heal;%}} of the energy expended for the next {{ticks}}. When {{aqua:Energy Seer}} ends, lose {{energy}} energy per second and gain {{speed;%}} speed for {{ticks}}."
+        },
         "cooldown": 16,
         "energyCost": 0,
         "damageResistance": 5,
@@ -460,6 +513,7 @@
       },
       "fallenSouls": {
         "name": "Fallen Souls",
+        "description": "Summon a wave of fallen souls, dealing {{damage}} damage to all enemies they pass through. Each target hit reduces the cooldown of {{aqua:Spirit Link}} by {{ticks}}.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 0,
         "energyCost": 55,
         "cooldownReduction": 2,
@@ -477,6 +531,7 @@
       },
       "fireball": {
         "name": "Fireball",
+        "description": "Shoot a fireball that will explode for {{damage}} damage. A direct hit will cause the enemy to take an additional {{damage;%}} extra damage.\n\nHas an optimal range of {{blocks}}.",
         "cooldown": 0,
         "energyCost": 70,
         "maxFullDistance": 50,
@@ -500,6 +555,7 @@
       },
       "flameBurst": {
         "name": "Flame Burst",
+        "description": "Launch a flame burst that will explode for {{damage}} damage. The Crit Chance increases by {{damage;%}} for each travelled block. Up to {{damage;%}}.",
         "cooldown": 9.5,
         "energyCost": 60,
         "splash": 5.125,
@@ -515,12 +571,15 @@
             "critChance": 25,
             "critMultiplier": 185
           }
-        }
+        },
+        "critChancePerBlock": 1,
+        "maxBonusCritChance": 100
       },
       "flameBreath": {
         "name": "Flame Breath",
+        "description": "Breathe flames in a cone in front of you, knocking back enemies, dealing {{damage}} damage to enemies hit.",
         "cooldown": 7.5,
-        "energyCost": 60,
+        "energyCost": 55,
         "maxAnimationTime": 12,
         "maxAnimationEffects": 4,
         "hitbox": 10,
@@ -536,9 +595,9 @@
       },
       "fortifyingHex": {
         "name": "Fortifying Hex",
+        "description": "Fling a wave of protective energy forward, hitting {{blue}}{{gray}} and {{blue}}{{gray}}. Enemies take {{damage}} damage. You and allies receive {{blue}} stack{{gray}} of {{yellow:FHEX}}.\n\nEach stack of {{yellow:FHEX}} lasts {{ticks}} and grants {{damageReduction;%}} damage reduction, increased by {{damageReduction;x}} on flag carriers. Stacks up to {{blue}} times.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 0,
         "energyCost": 60,
-        "damageReduction": 2,
         "damageReductionFlagMultiplier": 2,
         "maxEnemiesHit": 1,
         "maxAlliesHit": 2,
@@ -556,13 +615,14 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "damageReductionPercent": 2
       },
       "freezingBreath": {
         "name": "Freezing Breath",
+        "description": "Breathe cold air in a cone in front of you, dealing {{damage}} damage to all enemies hit and slowing them by {{speed;%}} for {{ticks}}.",
         "cooldown": 6.5,
         "energyCost": 60,
-        "slowDuration": 4,
         "slowness": 35,
         "hitbox": 10,
         "maxAnimationTime": 12,
@@ -576,16 +636,17 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "slowDurationSeconds": 4
       },
       "frostBolt": {
         "name": "Frostbolt",
+        "description": "Shoot a frostbolt that will shatter for {{damage}} damage and slow by {{speed;%}} for {{ticks}}. A direct hit will cause the enemy to take an additional {{damage;%}} extra damage.\n\nHas an optimal range of {{blocks}}.",
         "cooldown": 0,
         "energyCost": 70,
         "maxFullDistance": 30,
         "directHitMultiplier": 30,
         "splash": 4,
-        "slowDuration": 2,
         "slowness": 25,
         "directHitAdditionalSlowness": 0,
         "projectileSpeed": 2.25,
@@ -602,7 +663,11 @@
             "min": 409,
             "max": 554
           }
-        }
+        },
+        "slowDurationSeconds": 2
+      },
+      "groundSlam": {
+        "description": "Slam the ground, creating a shockwave around you that deals {{damage}} damage and knocks enemies back slightly."
       },
       "groundSlamBerserker": {
         "name": "Ground Slam",
@@ -651,6 +716,10 @@
       },
       "guardianBeam": {
         "name": "Guardian Beam",
+        "description": "Unleash a concentrated beam of mystical power, piercing all enemies and allies. You and any hit allies with stacks of {{yellow:FHEX}} are granted shields with {{damageReduction}}/{{damageReduction}}/{{damageReduction}} health and all stacks are removed. Shield health on flag carriers is increased by {{damageReduction;x}}. Lasts {{ticks}}.\n\nHas a maximum range of {{blocks}}.",
+        "descriptionVariants": {
+          "pve": "Unleash a concentrated beam of mystical power, piercing all enemies and allies. Enemies hit take {{damage}} damage and have their cooldowns increased by {{ticks}}. You and any hit allies with stacks of {{yellow:FHEX}} are granted shields with {{damageReduction}}/{{damageReduction}}/{{damageReduction}} health and all stacks are removed. Shield health on flag carriers is increased by {{damageReduction;x}}. Lasts {{ticks}}.\n\nHas a maximum range of {{blocks}}."
+        },
         "cooldown": 10,
         "energyCost": 40,
         "carrierBonusMultiplier": 2,
@@ -675,6 +744,7 @@
       },
       "hammerOfLight": {
         "name": "Hammer of Light",
+        "description": "Throw down a {{aqua:Hammer of Light}} on the ground, dealing {{damage}} damage every {{ticks}} to enemies and healing allies for {{heal}} every {{ticks}} within {{blocks}}. Your attacks pierces shields and defenses of enemies standing on top of the {{aqua:Hammer of Light}}. Lasts {{ticks}}.\n\nRecast to turn your hammer into Crown of Light. Removing the damage and piercing BUT increasing the healing by {{heal;%}} and reducing the energy cost of your {{aqua:Protector's Strike}} by {{energy}} energy. You cannot put the {{aqua:Hammer of Light}} back down after you converted it.",
         "cooldown": 65,
         "energyCost": 30,
         "radius": 6,
@@ -698,15 +768,16 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "pulseIntervalTicks": 20
       },
       "haze": {
         "name": "Haze",
+        "description": "Cloak yourself for {{ticks}}, gaining {{speed;%}} extra speed, reducing incoming damage by {{damage;%}}, and heal for {{heal}} health.\n\nDuring this period, you will create a haze of smoke around you, dealing {{damage}} damage per second to all enemies within {{blocks}} and slowing them by {{speed;%}} for {{ticks}}. {{aqua:Judgement Strike}} and melee attacks will end the ability.\n\nWhen {{aqua:Haze}} expires, all nearby enemies will be marked as Vulnerable, taking {{damage;%}} more damage for {{ticks}}.",
         "cooldown": 50,
         "energyCost": 0,
         "tickDuration": 160,
         "speedBuff": 35,
-        "incomingDamageReduction": 20,
         "hazeRadius": 6.5,
         "hazeSlowness": 30,
         "hazeSlowDurationTicks": 20,
@@ -721,10 +792,12 @@
           "hazeHealing": {
             "value": 1000
           }
-        }
+        },
+        "incomingDamageReductionPercent": 20
       },
       "healingLink": {
         "name": "Healing Link",
+        "description": "Link yourself to an ally, healing them for {{heal}} health every second for {{ticks}}. You receive damage equal to {{damage;%}} of the amount healed.",
         "cooldown": 10,
         "energyCost": 30,
         "radius": 15,
@@ -739,6 +812,7 @@
       },
       "healingRain": {
         "name": "Healing Rain",
+        "description": "Cast a {{aqua:Healing Rain}} upon an ally or yourself that will restore {{heal}} health every {{ticks}} to allies. Lasts {{ticks}}.\n\nRecast to retarget the {{aqua:Healing Rain}}.\n\n{{aqua:Healing Rain}} can overheal allies for up to {{heal;%}} of their max health as bonus health for {{ticks}}.",
         "cooldown": 54,
         "energyCost": 20,
         "tickDuration": 200,
@@ -757,17 +831,22 @@
             "critChance": 25,
             "critMultiplier": 180
           }
-        }
+        },
+        "healIntervalTicks": 10,
+        "overhealMaxHealthPercent": 10,
+        "overhealDurationSeconds": 15
       },
       "healingTotem": {
         "name": "Healing Totem",
+        "description": "Place a totem on the ground that pulses constantly, healing nearby allies in a {{blocks}} radius for {{heal}} health every second. The healing will gradually decrease by {{heal;%}} until the final proc which heals for the normal amount once again. Lasts {{ticks}}.",
+        "descriptionVariants": {
+          "pve": "Place a totem on the ground that pulses constantly, healing allies within {{blocks}} for {{heal}} health every second. The healing will gradually decrease by {{heal;%}} until the final proc which heals for the normal amount once again. Lasts {{ticks}}.\n\nReactivating the ability causes your totem to pulse with immense force, crippling all enemies for {{ticks}}. Crippled enemies deal {{damage:25;%}} less damage."
+        },
         "cooldown": 68,
         "energyCost": 60,
         "radius": 7,
         "tickDuration": 100,
-        "crippleDuration": 6,
         "healingIncrement": 25,
-        "healingPeriod": 20,
         "healingValues": {
           "totemHealing": {
             "min": 547,
@@ -775,15 +854,17 @@
             "critChance": 25,
             "critMultiplier": 175
           }
-        }
+        },
+        "crippleDurationSeconds": 6,
+        "healingPeriodTicks": 20
       },
       "heartToHeart": {
         "name": "Heart to Heart",
+        "description": "Throw a chain towards an ally, grappling yourself towards them. You and the targeted ally gain {{dark_green:VIND}} for {{ticks}} and heal {{heal}} health.\n\nHas a maximum range of {{blocks}}.\n\n{{aqua:Heart to Heart}} has reduced vertical range and travel distance when holding a flag.",
         "cooldown": 12,
         "energyCost": 20,
         "radius": 15,
         "flagDistance": 7.5,
-        "vindDuration": 3,
         "damageValues": {
           "heartOfHeartsDamage": {
             "min": 1635,
@@ -794,13 +875,14 @@
           "heartToHeartHealing": {
             "value": 600
           }
-        }
+        },
+        "vindDurationSeconds": 3
       },
       "holyRadianceAvenger": {
         "name": "Holy Radiance",
+        "description": "Radiate with holy energy, healing yourself and all nearby allies for {{heal}} health.\n\nYou may look at an enemy to inflict them with {{dark_red:MARK}} for {{ticks}}, causing them to lose {{energy}} energy per second.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 19.5,
         "energyCost": 20,
-        "markDuration": 8,
         "markRadius": 15,
         "energyDrainPerSecond": 8,
         "radius": 7,
@@ -812,14 +894,15 @@
             "critChance": 15,
             "critMultiplier": 175
           }
-        }
+        },
+        "markDurationSeconds": 8
       },
       "holyRadianceCrusader": {
         "name": "Holy Radiance",
+        "description": "Radiate with holy energy, healing yourself and all nearby allies for {{heal}} health.\n\nYou may look at an ally to grant them with {{dark_green:MARK}} for {{ticks}}, granting them {{energy}} energy per second and {{speed;%}} extra speed.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 19.5,
         "energyCost": 20,
         "markRadius": 15,
-        "markDuration": 8,
         "energyPerSecond": 6,
         "markSpeed": 25,
         "radius": 7,
@@ -831,14 +914,15 @@
             "critChance": 15,
             "critMultiplier": 175
           }
-        }
+        },
+        "markDurationSeconds": 8
       },
       "holyRadianceProtector": {
         "name": "Holy Radiance",
+        "description": "Radiate with holy energy, healing yourself and all nearby allies for {{heal}} health.\n\nYou may look at an ally to grant them with {{dark_green:MARK}} for {{ticks}}. Marked allies receive {{heal;%}} more healing from all sources.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 10,
         "energyCost": 60,
         "markRadius": 15,
-        "markDuration": 8,
         "markBonusHealing": 10,
         "radius": 7,
         "speed": 1.1,
@@ -853,19 +937,25 @@
             "min": 150,
             "max": 350
           }
-        }
+        },
+        "markDurationSeconds": 8
       },
       "iceBarrier": {
         "name": "Ice Barrier",
+        "description": "Surround yourself with a layer of cold air, reducing damage taken by {{damageReduction;%}}, while active, taking melee damage reduces the attacker's movement speed by {{speed;%}} for {{ticks}}. Lasts {{ticks}}.",
+        "descriptionVariants": {
+          "pve": "Surround yourself with a layer of cold air, reducing damage taken by {{damageReduction;%}}, while active, taking melee damage reduces the attacker's movement speed by {{speed;%}} for {{ticks}} and take aggro of nearby mobs. Lasts {{ticks}}."
+        },
         "cooldown": 47,
         "energyCost": 0,
         "tickDuration": 140,
         "damageReductionPercent": 50,
         "slownessOnMeleeHit": 20,
-        "slowDuration": 2
+        "slowDurationSeconds": 2
       },
       "impalingStrike": {
         "name": "Impaling Strike",
+        "description": "Impale an enemy, dealing {{damage}} damage and inflicting them with {{dark_green:LEECH}} for {{ticks}}. Whenever you or an ally deals damage to an enemy with {{dark_green:LEECH}}, they heal for {{heal;%}} of true damage dealt.",
         "cooldown": 0,
         "energyCost": 90,
         "leechTickDuration": 100,
@@ -882,6 +972,10 @@
       },
       "incendiaryCurse": {
         "name": "Incendiary Curse",
+        "description": "Ignite the targeted area with a cross flame, dealing {{damage}} damage. Deals {{damage;%}} more damage to enemies above {{damage;%}} health. Enemies hit are blinded for {{ticks}}.",
+        "descriptionVariants": {
+          "pve": "Ignite the targeted area with a cross flame, dealing {{damage}} damage. Deals {{damage;%}} more damage to enemies above {{damage;%}} health. Enemies hit are stunned for {{ticks}}."
+        },
         "cooldown": 6.5,
         "energyCost": 60,
         "hitbox": 5,
@@ -899,6 +993,7 @@
       },
       "inferno": {
         "name": "Inferno",
+        "description": "Combust into a molten inferno, increasing your Crit Chance by {{damage;%}} and your Crit Multiplier by {{damage;%}}. Lasts {{ticks}}.",
         "cooldown": 47,
         "energyCost": 0,
         "tickDuration": 360,
@@ -907,6 +1002,7 @@
       },
       "inspiringPresence": {
         "name": "Inspiring Presence",
+        "description": "Your presence on the battlefield inspires your allies within {{blocks}}, granting them {{energy}} energy per second and {{speed;%}} extra movement speed for {{ticks}}.",
         "cooldown": 65,
         "energyCost": 0,
         "speedBuff": 30,
@@ -916,6 +1012,10 @@
       },
       "intervene": {
         "name": "Intervene",
+        "description": "Protect the target ally, reducing the damage they take by {{damageReduction;%}} and redirecting {{damage;%}} of the damage they would have taken back to you. You can protect the target for a maximum of {{damageReduction}} damage. You must remain within {{blocks}} of each other. Lasts {{ticks}}.\n\nHas an initial cast range of {{blocks}}.",
+        "descriptionVariants": {
+          "pve": "Protect up to 2 target allies, reducing the damage they take by {{damageReduction;%}} and redirecting {{damage;%}} of the damage they would have taken back to you. You can protect the target for a maximum of {{damageReduction}} damage. You must remain within {{blocks}} of each other. For every 100 damage prevented, increase your damage by 1%. Lasts {{ticks}}.\n\nHas an initial cast range of {{blocks}}."
+        },
         "cooldown": 14,
         "energyCost": 20,
         "tickDuration": 100,
@@ -923,16 +1023,16 @@
         "damageReduction": 50,
         "radius": 10,
         "breakRadius": 15,
-        "maxTargets": 1
+        "maxTargets": 1,
+        "damageRedirectPercent": 100
       },
       "judgementStrike": {
         "name": "Judgement Strike",
+        "description": "Strike the targeted enemy, dealing {{damage}} damage. Deals {{damage;%}} more damage to enemies below {{damage;%}} health.\n\nEvery strike reduces the cooldown of {{aqua:Order of Eviscerate}} by {{ticks}}. Every {{blue}}th strike is a guaranteed critical strike. Critical strikes temporarily increase your movement speed by {{speed;%}} for {{ticks}}.",
         "cooldown": 0,
         "energyCost": 70,
         "attacksDone": 0,
         "speedOnCrit": 25,
-        "speedOnCritDuration": 2,
-        "strikeCritInterval": 4,
         "hitBox": 4.8,
         "damageIncrease": 20,
         "damageIncreaseHealthThreshold": 60,
@@ -949,10 +1049,13 @@
           "strikeHealing": {
             "value": 0
           }
-        }
+        },
+        "speedOnCritDurationSeconds": 2,
+        "strikeCritInterval": 4
       },
       "lastStand": {
         "name": "Last Stand",
+        "description": "Enter a defensive stance, reducing all damage you take by {{damageReduction;%}} for {{ticks}} and also reduces all damage allies within {{blocks}} by {{damageReduction;%}} for {{ticks}}. You are healed for the amount of damage prevented on allies.",
         "cooldown": 57,
         "energyCost": 40,
         "radius": 7,
@@ -960,6 +1063,9 @@
         "allyTickDuration": 120,
         "selfDamageReductionPercent": 40,
         "teammateDamageReductionPercent": 40
+      },
+      "lightInfusion": {
+        "description": "You become infused with light, restoring {{energy}} energy and increasing your movement speed by {{speed;%}} for {{ticks}}."
       },
       "lightInfusionAvenger": {
         "name": "Light Infusion",
@@ -987,6 +1093,7 @@
       },
       "lightningBolt": {
         "name": "Lightning Bolt",
+        "description": "Hurl a fast, piercing bolt of lightning that deals {{damage}} to all enemies it passes through. Each target hit reduces the cooldown of {{aqua:Chain Lightning}} by {{ticks}}.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 0,
         "energyCost": 60,
         "splash": 3,
@@ -1005,6 +1112,7 @@
       },
       "lightningRod": {
         "name": "Lightning Rod",
+        "description": "Call down an energizing bolt of lightning upon yourself, restoring {{heal;%}} health and {{energy}} energy and knocking all nearby enemies in a {{blocks}} radius back.",
         "cooldown": 31.5,
         "energyCost": 0,
         "knockbackRadius": 5,
@@ -1021,6 +1129,7 @@
       },
       "mercifulHex": {
         "name": "Merciful Hex",
+        "description": "Send a wave of energy forward. The first {{blue}} ally hit heals {{heal}} health and receives {{blue}} stack{{gray}} of {{dark_green:MHEX}}; the first ally hit after receives {{blue}} stack{{gray}} of {{dark_green:MHEX}}. {{gray}}{{damage}} damage. You also heal for {{heal}} and receive {{blue}} stack{{gray}} of {{dark_green:MHEX}}.\n\nEach stack of {{dark_green:MHEX}} heals {{heal}} health every {{ticks}} for {{ticks}}. Stacks up to {{blue}} times.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 0,
         "energyCost": 60,
         "hexStacksPerHit": 1,
@@ -1063,25 +1172,27 @@
       },
       "mysticalBarrier": {
         "name": "Mystical Barrier",
+        "description": "Grant the target ally {{blue}} stacks of {{yellow:FHEX}} and the protection of magical spirits that reduce all melee damage taken by {{damageReduction;%}}.\n\nAfter {{ticks}} the spirits transform into a shield equal to {{damageReduction}} + {{damageReduction}} for each instance of damage taken, up to a maximum of {{damageReduction}} health, that lasts {{ticks}}. Players under {{aqua:Mystical Barrier}} receive {{damageReduction;x}} more shields from {{aqua:Guardian Beam}}.\n\nIf you are holding the flag or no ally is targeted, receive the {{aqua:Mystical Barrier}} yourself.",
         "cooldown": 20,
         "energyCost": 20,
         "runeTimerIncrease": 0.5,
         "tickDuration": 100,
-        "meleeDamageReduction": 60,
         "radius": 12,
         "shieldBase": 200,
         "shieldIncrease": 40,
         "shieldMaxHealth": 1200,
         "reactivateTickDuration": 100,
         "stacksGranted": 3,
-        "guardianBeamShieldMultiplier": 2
+        "guardianBeamShieldMultiplier": 2,
+        "meleeDamageReductionPercent": 60
       },
       "notAShield": {
         "name": "Not A Shield",
+        "description": "Throw a large shield forward that cuts through all enemies and allies. Enemies hit take damage and have their rune timers increase by {{gold}}. Allies hit pick up a piece of the shield, reducing its damage by {{damage;%}} while giving them {{blue}} stack of {{aqua:Fortifying Hex}} that lasts {{ticks}}.\n\nHas a maximum range of {{blocks}}.\n\nAfter traveling {{blocks}}, the shield returns to the location you threw it at, hitting all possible targets again. If {{blue}} allies are hit with this shield, the shield shatters, ending its trajectory.",
         "cooldown": 12,
         "energyCost": 45,
         "hitBox": 3,
-        "runeTickIncrease": 1.5,
+        "runeTimerIncreaseSeconds": 1.5,
         "allyHitDamageReduction": 10,
         "allyHexStacks": 1,
         "allyHexTickDuration": 60,
@@ -1092,6 +1203,7 @@
       },
       "orbsOfLife": {
         "name": "Orbs of Life",
+        "description": "Spawn {{blue}} orbs on cast.\n\nStriking and hitting enemies with abilities causes them to drop an orb of life that lasts {{ticks}}, restoring {{heal}} health to the ally that picks it up. Other nearby allies recover {{heal}} health. After {{ticks}} the healing will increase by {{heal;%}} over {{ticks}}. Lasts {{ticks}}.\n\nRecast to make the orbs levitate towards you or the nearest ally within {{blocks}}.",
         "cooldown": 23,
         "energyCost": 20,
         "floatingOrbRadius": 20,
@@ -1110,6 +1222,10 @@
       },
       "orderOfEviscerate": {
         "name": "Order of Eviscerate",
+        "description": "Cloak yourself for {{ticks}}, granting you {{speed;%}} extra movement speed and making you {{dark_green:INVIS}} to the enemy for the duration. However, taking up to {{damage}} fall damage or any type of ability damage will end your invisibility.\n\nAll your attacks against an enemy will mark them vulnerable. Vulnerable enemies take {{damage;%}} more damage.\n\nSuccessfully killing your mark will reduce your {{aqua:Order of Eviscerate}}'s cooldown by {{ticks}}. Assists only reduce {{ticks}}.\n\nIf your mark dies, the cooldown of {{aqua:Soul Switch}} is reset.",
+        "descriptionVariants": {
+          "pve": "Cloak yourself for {{ticks}}, granting you {{speed;%}} extra movement speed and making you {{dark_green:INVIS}} to the enemy for the duration. However, taking up to {{damage}} fall damage or any type of ability damage will end your invisibility.\n\nAll your attacks against an enemy will mark them vulnerable. Vulnerable enemies take {{damage;%}} more damage.\n\nSuccessfully killing your mark will {{yellow:reduce}} your {{aqua:Shadow Step}} cooldown by {{gold:2}} seconds and {{aqua:Order of Eviscerate}} by {{ticks}}. Assisting in killing your mark will {{yellow:reduce}} your {{aqua:Order of Eviscerate}} cooldown by {{ticks}}."
+        },
         "cooldown": 50,
         "energyCost": 20,
         "tickDuration": 160,
@@ -1122,16 +1238,21 @@
       },
       "parry": {
         "name": "Parry",
+        "description": "For {{ticks}}, you block the damage of the first skill that hits you and gain {{damageReduction;%}} damage reduction for {{ticks}}. For {{ticks}}, your next {{aqua:Crusader's Strike}} deals knockback.",
         "cooldown": 9,
         "energyCost": 0,
         "blockTickDuration": 26,
         "knockbackTickDuration": 50,
-        "damageReduction": 10,
         "damageReductionTickDuration": 60,
-        "knockbackMagnitude": 1.25
+        "knockbackMagnitude": 1.25,
+        "damageReductionPercent": 10
+      },
+      "placeholderAbility": {
+        "description": "Placeholder Ability"
       },
       "poisonousHex": {
         "name": "Poisonous Hex",
+        "description": "Throw Hex Fangs in front of you, dealing {{damage}} damage {{gray}}{{red}} enemies. Additionally, hit targets receive {{blue}} stack{{gray}} of {{dark_red:PHEX}}.\n\nEach stack of {{dark_red:PHEX}} deals {{damage}} damage every {{ticks}} for {{ticks}}. Stacks up to {{blue}} times.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 0,
         "energyCost": 60,
         "maxFullDistance": 40,
@@ -1159,12 +1280,14 @@
       },
       "portal": {
         "name": "Portal",
+        "description": "Activate to place a portal on the ground with unlimited duration. After {{ticks}}, you can recast to teleport back to the portal location, removing the portal. You may not recast while holding the flag.",
         "cooldown": 24,
         "energyCost": 40,
         "recastDelayTicks": 100
       },
       "prismGuard": {
         "name": "Prism Guard",
+        "description": "Gain {{damageReduction;%}} damage reduction and create a bubble shield around you. All projectiles that pass through the barrier have their damage reduced by {{damageReduction;%}}.\n\nAfter {{ticks}} the bubble will burst, healing you and all allies for {{heal}} + {{heal;%}} missing health and grant {{damageReduction;%}} damage reduction for {{ticks}} based on how many hits you took while {{aqua:Prism Guard}} was active; up to a maximum of {{heal}} health and {{damageReduction;%}} damage reduction.",
         "cooldown": 25,
         "energyCost": 40,
         "damageReductionActive": 5,
@@ -1185,6 +1308,7 @@
       },
       "protectorsStrike": {
         "name": "Protector's Strike",
+        "description": "Strike the targeted enemy player, causing {{damage}} damage and healing {{heal}} nearby allies for {{heal;%}} of the damage done. Also heals yourself by {{heal;%}} of the damage done.",
         "cooldown": 0,
         "energyCost": 90,
         "allyHealing": 100,
@@ -1203,6 +1327,7 @@
       },
       "rayOfLight": {
         "name": "Ray of Light",
+        "description": "Unleash a concentrated beam of holy light, healing {{heal}} health to all allies hit and cleansing all {{dark_red:de-buffs}} from allies with max stacks of {{dark_green:MHEX}}. If the target is affected by {{dark_green:MHEX}} the healing given is increased by {{heal;%}}/{{heal;%}}/{{heal;%}} relative to the number of stacks and all stacks are removed.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 10,
         "energyCost": 40,
         "projectileSpeed": 30,
@@ -1215,10 +1340,16 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "mhexHealingIncreasePercents": [
+          25,
+          50,
+          100
+        ]
       },
       "recklessCharge": {
         "name": "Reckless Charge",
+        "description": "Charge forward, dealing {{damage}} damage to all enemies you pass through. Enemies hit are {{dark_purple:IMMOBILIZED}}, preventing movement for {{ticks}}.",
         "cooldown": 10.5,
         "energyCost": 60,
         "stunTimeInTicks": 10,
@@ -1236,6 +1367,7 @@
       },
       "remedicChains": {
         "name": "Remedic Chains",
+        "description": "Bind yourself to up to {{blue}} allies near you, increasing the damage they deal by {{damage}} and healing all bound for {{heal}} health per second while the link is active. Lasts {{ticks}}.\n\nThe link instantly activates natural regeneration and will break if you are more than {{blocks}} apart.\n\nHas an initial cast range of {{blocks}}.",
         "cooldown": 18,
         "energyCost": 60,
         "healingMultiplier": 12.5,
@@ -1261,16 +1393,19 @@
       },
       "repentance": {
         "name": "Repentance",
+        "description": "Taking damage empowers your damaging abilities and melee hits, restoring health and energy based on {{damage;%}} + {{damage;%}} of the damage you've recently took. Lasts {{ticks}}.",
         "cooldown": 31.5,
         "energyCost": 20,
         "pool": 0,
         "tickDuration": 240,
         "poolDecay": 60,
         "damageConvertPercent": 6,
-        "energyConvertPercent": 3.5
+        "energyConvertPercent": 3.5,
+        "flatHealOnProc": 10
       },
       "righteousStrike": {
         "name": "Righteous Strike",
+        "description": "Strike the targeted enemy for {{damage}} damage. Each strike reduces the duration of your struck target's active ability timers by {{ticks}}.\n\nIf your struck target is silenced, reduce the cooldown of your {{aqua:Prism Guard}} by {{ticks}} and reduce their active ability timers by {{ticks}} instead.",
         "cooldown": 0,
         "energyCost": 70,
         "abilityReductionInTicks": 10,
@@ -1289,6 +1424,10 @@
       },
       "sanctifiedBeacon": {
         "name": "Sanctified Beacon",
+        "description": "Place a stationary beacon on the ground that lasts {{ticks}}. All enemies within a {{blocks}} radius have their Crit Multiplier reduced by {{damage;%}}. The beacon will emit a wave of energy that grants {{blue}} allies in range {{blue}} stack{{gray}} of {{dark_green:MHEX}} every {{ticks}}.\n\nUp to {{blue}} beacons can be present on the field at once.",
+        "descriptionVariants": {
+          "pve": "Place a stationary beacon on the ground that lasts {{ticks}}. All enemies within a {{blocks}} radius have their damage reduced by {{damage;%}}. The beacon will emit a wave of energy that grants {{blue}} allies in range {{blue}} stack{{gray}} of {{dark_green:MHEX}} every {{ticks}}.\n\nUp to {{blue}} beacons can be present on the field at once."
+        },
         "cooldown": 20,
         "energyCost": 40,
         "maxAllies": 2,
@@ -1297,10 +1436,12 @@
         "stacksGranted": 1,
         "damageReductionPve": 25,
         "radius": 8,
-        "tickDuration": 300
+        "tickDuration": 300,
+        "maxBeaconsAtATime": 2
       },
       "sanctuary": {
         "name": "Sanctuary",
+        "description": "Summon your full protective power, increasing {{yellow:FHEX}} duration by {{ticks}} and causing {{aqua:Guardian Beam}} to not consume {{yellow:FHEX}} stacks.\n\nAll allies with max stacks of {{yellow:FHEX}} gain an additional {{damageReduction;%}} damage reduction per stack and are resurrected to {{heal;%}} of their maximum health when taking lethal damage for the first time. Lasts {{ticks}}.",
         "cooldown": 50,
         "energyCost": 40,
         "hexTickDurationIncrease": 40,
@@ -1310,6 +1451,7 @@
       },
       "sacrificialStand": {
         "name": "Sacrificial Stand",
+        "description": "Heal for {{heal}} health and enter a defensive stance, reducing all damage you and your allies within {{blocks}} take by {{damageReduction;%}} for {{ticks}}. Your allies are healed for {{heal;%}} of the amount of damage prevented on yourself.",
         "cooldown": 57,
         "energyCost": 40,
         "radius": 7,
@@ -1321,6 +1463,9 @@
             "value": 2000
           }
         }
+      },
+      "seismicWave": {
+        "description": "Send a wave of incredible force forward that deals {{damage}} damage to all enemies hit and knocks them back slightly."
       },
       "seismicWaveBerserker": {
         "name": "Seismic Wave",
@@ -1356,6 +1501,7 @@
       },
       "shadowStep": {
         "name": "Shadow Step",
+        "description": "Leap forward, dealing {{damage}} damage to all enemies close on cast or when landing on the ground. You take reduced fall damage while leaping.\n\nIf you are below {{heal}} health, you will heal for {{heal}} health on cast. Guarantees at least {{damage}} critical hit.\n\n{{aqua:Shadow Step}} has reduced range when holding a flag.",
         "cooldown": 12,
         "energyCost": 10,
         "fallDamageNegation": 10,
@@ -1381,18 +1527,21 @@
       },
       "solitary": {
         "name": "Solitary",
+        "description": "Enter a defensive stance, reducing all damage you take by {{damageReduction;%}} and true heal for {{heal;%}} of your max health.\n\nResets the cooldown of {{aqua:Intervene}}.",
         "cooldown": 57,
         "energyCost": 40,
         "tickDuration": 240,
-        "damageReduction": 45,
-        "healthPercentageHealing": 50
+        "healthPercentageHealing": 50,
+        "damageReductionPercent": 45
       },
       "soothingElixir": {
         "name": "Soothing Elixir",
+        "description": "Throw a short range elixir bottle. The bottle will shatter upon impact, healing nearby allies for {{heal}} health and damaging nearby enemies for {{damage}} damage and inflicting them with {{dark_green:LEECH}}. The projectile will form a small puddle that heals allies for {{heal}} health every {{ticks}}. Lasts {{ticks}}.",
         "cooldown": 9,
         "energyCost": 70,
         "puddleRadius": 5,
         "puddleTickDuration": 80,
+        "puddleHealIntervalTicks": 20,
         "leechStacksApplied": 1,
         "damageValues": {
           "elixirDamage": {
@@ -1417,14 +1566,14 @@
           }
         }
       },
-      "soulbindingWeapon": {
+      "soulbinding": {
         "name": "Soulbinding Weapon",
+        "description": "Your melee attacks give enemies {{light_purple:BOUND}} for {{ticks}}. Against {{light_purple:BOUND}} targets, your next {{aqua:Spirit Link}} will heal you for {{heal}} health and {{blue}} nearby allies for {{heal}}. Your next {{aqua:Fallen Souls}} will reduce the cooldown of all abilities by {{ticks}}. ({{ticks}} for {{blue}} nearby allies). Both buffs may be activated for every melee hit. Lasts {{ticks}}.\n\nSuccessful soulbind procs with {{aqua:Spirit Link}} will grant you {{damageReduction;%}} knockback resistance for {{ticks}} (Max {{ticks}}).",
         "cooldown": 22,
         "energyCost": 30,
         "tickDuration": 240,
         "selfCooldownReduction": 1.5,
         "allyCooldownReduction": 0.4,
-        "bindDuration": 60,
         "radius": 8,
         "maxAlliesHit": 2,
         "maxStacks": 1,
@@ -1436,10 +1585,14 @@
           "selfHealing": {
             "value": 300
           }
-        }
+        },
+        "kbResDurationSeconds": 1.2,
+        "kbResMaxDurationSeconds": 3.6,
+        "bindDurationTicks": 60
       },
       "soulfireBeam": {
         "name": "Soulfire Beam",
+        "description": "Unleash a concentrated beam of demonic power, dealing {{damage}} damage to all enemies hit. If the target is affected by {{dark_red:PHEX}} the damage dealt is increased by {{red}} relative to the number of stacks and all stacks are removed.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 10,
         "energyCost": 40,
         "projectileSpeed": 30,
@@ -1462,6 +1615,7 @@
       },
       "soulShackle": {
         "name": "Soul Shackle",
+        "description": "Shackle up to {{blue}} enemy and deal {{damage}} damage. Shackled enemies are silenced for {{ticks}}, making them unable to use their main attack for the duration. Gain a short burst of {{speed;%}} movement speed for {{ticks}} after shackling an enemy.\n\nHas a maximum range of {{blocks}}.",
         "cooldown": 9,
         "energyCost": 40,
         "shackleRange": 15,
@@ -1471,7 +1625,6 @@
         "minSilenceDurationInTicks": 40,
         "maxSilenceDurationInTicks": 70,
         "speedBuff": 40,
-        "speedDuration": 1.5,
         "damageValues": {
           "shackleDamage": {
             "min": 446,
@@ -1479,10 +1632,12 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "speedDurationSeconds": 1.5
       },
       "soulSwitch": {
         "name": "Soul Switch",
+        "description": "Switch locations with an enemy, blinding them for {{ticks}}. Upon swapping, gain {{damage;%}} damage reduction for {{ticks}}.\n\nHas a maximum range of {{blocks}}. {{aqua:Soul Switch}} has low vertical range.",
         "cooldown": 18,
         "energyCost": 30,
         "radius": 14,
@@ -1505,17 +1660,35 @@
       },
       "mirrorBlossom": {
         "name": "Mirror Blossom",
+        "description": "Summon a {{aqua:Mirror Blossom}} for {{ticks}} on the ground dealing {{damage}} damage every {{ticks}} to enemies within {{blue}} blocks. Enemies hit are slowed by {{speed;%}}. Additionally, increase your crit multiplier by {{damage;%}} while {{aqua:Mirror Blossom}} is active.\n\nYou may re-cast {{aqua:Mirror Blossom}} once to jump into the air, dealing {{damage}} damage to nearby enemies and cleanse yourself from all de-buffs.",
         "cooldown": 24,
-        "energyCost": 30
+        "energyCost": 30,
+        "radius": 6,
+        "tickDuration": 100,
+        "pulseIntervalTicks": 10,
+        "slowness": 25,
+        "critMultiplierIncrease": 50,
+        "damageValues": {
+          "blossomDamage": {
+            "min": 127,
+            "max": 163,
+            "critChance": 20,
+            "critMultiplier": 175
+          },
+          "recastDamage": {
+            "min": 809,
+            "max": 1205,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
       },
       "spiritLink": {
         "name": "Spirit Link",
+        "description": "Links your spirit with up to {{blue}} enemy players, dealing {{damage}} damage to the first target hit. Each additional hit deals {{damage;%}} reduced damage. You gain {{speed;%}} speed for {{ticks}}, and take {{damageReduction;%}} reduced damage for {{ticks}}.\n\nHas an initial cast range of {{blocks}}.",
         "cooldown": 8.5,
         "energyCost": 40,
         "speedBuff": 40,
-        "speedDuration": 1.5,
-        "damageReduction": 15,
-        "damageReductionDuration": 4,
         "damageDecreasePerBounce": 20,
         "radius": 20,
         "bounceRange": 10,
@@ -1528,10 +1701,14 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "speedDurationSeconds": 1.5,
+        "damageReductionPercent": 15,
+        "damageReductionDurationSeconds": 4
       },
       "superBrew": {
         "name": "Super Brew",
+        "description": "Pass a powerful brew to an ally that lasts {{ticks}}, granting {{energy}} energy per second, {{energy}} max energy, {{damage;%}} melee damage, {{damage;%}} melee damage resistance, {{gold;%}} ultimate cooldown reduction, and heal for {{heal}} health per second, {{heal}} if holding the flag or is an Apothecary.\n\nIf no ally is targeted, receive the brew yourself.\n\nA player can only have one {{aqua:Super Brew}} active and ONLY ONE {{aqua:Super Brew}} can be active at a time from you.",
         "cooldown": 5,
         "energyCost": 40,
         "tickDuration": 1200,
@@ -1550,11 +1727,15 @@
       },
       "timeSurge": {
         "name": "Time Surge",
+        "description": "Restore {{heal;%}} of your health and gain {{speed;%}} speed for {{ticks}}.",
         "cooldown": 28,
         "energyCost": 30,
         "healPercentage": 30,
         "speedPercentage": 30,
         "speedTickDuration": 50
+      },
+      "timeWarp": {
+        "description": "Activate to place a time rune on the ground. After {{ticks}}, you will warp back to that location and restore {{heal;%}} of your health."
       },
       "timeWarpAquamancer": {
         "name": "Time Warp",
@@ -1579,6 +1760,7 @@
       },
       "triage": {
         "name": "Triage",
+        "description": "Teleport to your most recent flag carrier, consuming energy equal to the blocks travelled. If they are dead or within {{blocks}}, instead gain {{speed;%}} speed for {{ticks}} and consume {{energy}} energy. Increase your healing on them by {{heal;%}} for {{ticks}}.",
         "cooldown": 21,
         "energyCost": 0,
         "speedBuffRange": 10,
@@ -1590,6 +1772,7 @@
       },
       "undyingArmy": {
         "name": "Undying Army",
+        "description": "You may chain up to {{blue}} allies within {{blocks}} to heal them for {{heal}} health every second. Lasts {{ticks}}.\n\nChained allies that take fatal damage will be revived with {{heal;%}} of their max health and {{energy;%}} of their max energy. Revived allies take {{damage;%}} of their max health as damage every second.",
         "cooldown": 70,
         "energyCost": 60,
         "radius": 12,
@@ -1598,26 +1781,30 @@
         "maxHealthDamage": 10,
         "flatHealing": 100,
         "missingHealing": 0,
-        "healPeriod": 20,
         "damageValues": {
           "relentlessArmy": {
             "min": 458,
             "max": 612
           }
-        }
+        },
+        "reviveHealthPercent": 100,
+        "reviveEnergyPercent": 50,
+        "healPeriodTicks": 20
       },
       "vindicate": {
         "name": "Vindicate",
+        "description": "All allies within {{blocks}} gain the status {{dark_green:VIND}} for {{ticks}}, granting an immunity to de-buffs and {{damageReduction;%}} knockback resistance. You gain {{damageReduction;%}} damage reduction for {{ticks}}.",
         "cooldown": 55,
         "energyCost": 25,
         "radius": 8,
         "vindTickDuration": 240,
         "damageReductionTickDuration": 160,
-        "vindicateDamageReduction": 30,
-        "knockbackResistance": 35
+        "knockbackResistance": 35,
+        "vindicateDamageReductionPercent": 30
       },
       "vampiricChains": {
         "name": "Vampiric Chains",
+        "description": "Bind yourself to up to {{blue}} enemies near you, dealing {{damage;%}} of their max health as damage per second for {{ticks}} while the link is active.\n\nRecast once to heal yourself and all allies within {{blocks}} for all stored drain damage, up to {{heal}} per ally. If you do not recast, unclaimed damage heals nearby allies when the link ends.\n\nThe link instantly activates natural regeneration and will break if you are more than {{blocks}} apart.\n\nHas an initial cast range of {{blocks}}.",
         "cooldown": 18,
         "energyCost": 60,
         "tickDuration": 140,
@@ -1630,6 +1817,7 @@
       },
       "vitalityConcoction": {
         "name": "Vitality Concoction",
+        "description": "Consume a powerful concoction, granting yourself an additional {{speed;%}} movement speed, {{damageReduction;%}} damage reduction, and an immunity to de-buffs for {{ticks}}. Enemies within {{blocks}} will be inflicted with {{dark_green:LEECH}} while {{aqua:Vitality Concoction}} is active.\n\n{{aqua:Vitality Concoction}} has reduced effectiveness when holding a flag.",
         "cooldown": 10,
         "energyCost": 20,
         "tickDuration": 20,
@@ -1639,6 +1827,7 @@
       },
       "vitalityLiquor": {
         "name": "Vitality Liquor",
+        "description": "Discharge a shockwave of special potions around you, healing allies in the range for {{heal}} health.\n\nEach enemy afflicted with your {{dark_green:LEECH}} effect within the range will cause the enemy to discharge an additional shockwave of vitality that heals {{blue:2}} nearby allies for {{heal}} health and increase their energy regeneration by {{energy}} for {{ticks}}.",
         "cooldown": 14,
         "energyCost": 30,
         "duration": 3,
@@ -1661,6 +1850,7 @@
       },
       "volatileBrew": {
         "name": "Volatile Brew",
+        "description": "Pass a powerful brew to an ally that detonates after {{ticks}} or when the target dies. The brew has two states, \n\n{{dark_red:Corrosive Concoction}}: Deals {{damage}} damage to nearby enemies. Deals {{blue;%}} less damage if detonated early.\n{{dark_green:Restorative Elixir}}: Restores {{heal}} health and {{energy}} energy to nearby allies.\n\nRecast to toggle between the two states. Sneak to recall the brew to yourself; the brew detonates if you already have it. If an ally sneaks with the brew, it detonates early.\n\nIf no ally is targeted, receive the brew yourself.",
         "cooldown": 54,
         "energyCost": 40,
         "ticksUntilExplosion": 240,
@@ -1681,6 +1871,7 @@
       },
       "waterBolt": {
         "name": "Water Bolt",
+        "description": "Shoot a bolt of water that will burst for {{damage}} damage and restore {{heal}} health to allies. A direct hit will cause {{heal;%}} increased damage or healing for the target hit.\n\nHas an optimal range of {{blocks}}.\n\n{{aqua:Water Bolt}} can overheal allies for up to {{heal;%}} of their max health as bonus health for {{ticks}}.",
         "cooldown": 0,
         "energyCost": 80,
         "maxFullDistance": 40,
@@ -1704,10 +1895,13 @@
             "critChance": 20,
             "critMultiplier": 175
           }
-        }
+        },
+        "overhealMaxHealthPercent": 10,
+        "overhealDurationSeconds": 15
       },
       "waterBreath": {
         "name": "Water Breath",
+        "description": "Breathe water in a cone in front of you, knocking back enemies, cleansing all {{dark_red:de-buffs}} and restoring {{heal}} health to yourself and all allies hit.\n\n{{aqua:Water Breath}} can overheal allies for up to {{heal;%}} of their max health as bonus health for {{ticks}}.",
         "cooldown": 8,
         "energyCost": 50,
         "maxAnimationTime": 12,
@@ -1721,10 +1915,13 @@
             "critChance": 25,
             "critMultiplier": 175
           }
-        }
+        },
+        "overhealMaxHealthPercent": 10,
+        "overhealDurationSeconds": 15
       },
       "windfuryWeapon": {
         "name": "Windfury Weapon",
+        "description": "Imbue your weapon with the power of the wind, causing each of your melee attacks to have a {{blue;%}} chance to hit {{blue}} additional times for {{damage;%}} weapon damage. Lasts {{ticks}}.\n\nThe first {{blue}} hits is guaranteed to activate Windfury.",
         "cooldown": 15.5,
         "energyCost": 30,
         "tickDuration": 160,
@@ -1740,6 +1937,7 @@
       },
       "woundingStrikeBerserker": {
         "name": "Wounding Strike",
+        "description": "Strike the targeted enemy player, causing {{damage}} damage and {{red:wounding}} them for {{ticks}}, making them receive {{damage;%}} less healing.",
         "cooldown": 0,
         "energyCost": 100,
         "wounding": 40,
@@ -1756,6 +1954,7 @@
       },
       "woundingStrikeDefender": {
         "name": "Wounding Strike",
+        "description": "Strike the targeted enemy player, causing {{damage}} damage and {{red:wounding}} them for {{ticks}}, making them receive {{damage;%}} less healing.",
         "cooldown": 0,
         "energyCost": 100,
         "wounding": 25,
@@ -1816,6 +2015,14 @@
         "name": "Kindle Wave",
         "cooldown": 8,
         "energyCost": 100
+      },
+      "snowmanSnowball": {
+        "name": "Snowball",
+        "cooldown": 4,
+        "energyCost": 0,
+        "projectileSpeed": 1.8,
+        "maxDistance": 60,
+        "hitTeammates": false
       },
       "celestialBowWielderFireball": {
         "name": "Fireball",
@@ -2114,7 +2321,7 @@
         "name": "Freezing Breath",
         "cooldown": 9.5,
         "energyCost": 60,
-        "slowDuration": 4,
+        "slowDurationSeconds": 4,
         "slowness": 40,
         "hitbox": 10,
         "maxAnimationTime": 12,
@@ -2946,7 +3153,7 @@
         "name": "Crippling Strike",
         "cooldown": 5,
         "energyCost": 0,
-        "crippleDuration": 3,
+        "crippleDurationSeconds": 3,
         "cripple": 10,
         "cripplePerStrike": 5,
         "hitBox": 4.8,
@@ -3208,16 +3415,22 @@
     "weapon": {
       "gale": {
         "name": "Gale",
+        "description": "Increase movement speed by {{speed;%}}, decrease energy consumption of all abilities by {{energy}} and gain {{damageReduction;%}} knockback resistance for {{ticks}}.",
         "cooldown": 30,
+        "energyCost": 0
+      },
+      "overgrowth": {
+        "name": "Overgrowth",
+        "description": "Link to one ally within {{blocks}}. The linked ally gains damage based on their Overgrowth shield health and gains an absorption shield whenever they deal damage. Recasting links a new ally.",
+        "cooldown": 40,
         "energyCost": 0
       },
       "vigorous": {
         "name": "Vigorous",
+        "description": "+{{energy}} energy per second for {{ticks}}.",
         "cooldown": 30,
         "energyCost": 0
       }
     }
   }
 }
-
-

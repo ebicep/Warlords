@@ -5,39 +5,38 @@ import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
-import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.bukkit.ComponentBuilder;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.springframework.data.annotation.Transient;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 
 public class LegendaryBrilliance extends AbstractLegendaryWeapon implements PassiveCounter, EventTitle {
 
+    @Transient
+    private int durationTicks;
+
     private static final class BrillianceSession {
-        Instant lastActivated = Instant.now().minus(COOLDOWN, ChronoUnit.SECONDS);
+        Instant lastActivated = Instant.EPOCH;
     }
 
-    public static final int HEALTH_THRESHOLD = 55;
-    public static final float HEALTH_THRESHOLD_PER_UPGRADE = 5;
-    public static final int HEALING_BOOST = 40;
-    public static final float HEALING_BOOST_PER_UPGRADE = 5f;
-    public static final int COOLDOWN = 30;
-//    public static final float COOLDOWN_INCREASE_PER_UPGRADE = -1.5f;
+    @Transient
+    private int healthThresholdPercent;
+    @Transient
+    private float healthThresholdPercentPerLevel;
+    @Transient
+    private int healingBoostPercent;
+    @Transient
+    private float healingBoostPercentPerLevel;
+    @Transient
+    private int cooldownSeconds;
 
     @Transient
     private BrillianceSession session;
@@ -54,45 +53,29 @@ public class LegendaryBrilliance extends AbstractLegendaryWeapon implements Pass
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        float threshold = HEALTH_THRESHOLD + HEALTH_THRESHOLD_PER_UPGRADE * getTitleLevel();
-        float outgoingHealingBoost = HEALING_BOOST + HEALING_BOOST_PER_UPGRADE * getTitleLevel();
-        return ComponentBuilder.create("When your health falls below ", NamedTextColor.GRAY)
-                               .append(formatTitleUpgrade(threshold, "%"))
-                               .text(", incoming and outgoing healing increases by ")
-                               .append(formatTitleUpgrade(outgoingHealingBoost, "%"))
-                               .text(" for 15s. Can be triggered once every " + COOLDOWN + " seconds.")
-                               .build();
+    protected void loadConfig() {
+        super.loadConfig();
+        healthThresholdPercent = getValue("healthThresholdPercent", int.class);
+        healthThresholdPercentPerLevel = getValue("healthThresholdPercentPerLevel", float.class);
+        healingBoostPercent = getValue("healingBoostPercent", int.class);
+        healingBoostPercentPerLevel = getValue("healingBoostPercentPerLevel", float.class);
+        cooldownSeconds = getValue("cooldownSeconds", int.class);
+        durationTicks = getValue("durationTicks", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                healthThresholdPercent + healthThresholdPercentPerLevel * titleLevel,
+                healingBoostPercent + healingBoostPercentPerLevel * titleLevel,
+                durationTicks,
+                (float) cooldownSeconds
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.BRILLIANCE;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 180;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 1000;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 8;
-    }
-
-    @Override
-    protected float getEnergyPerSecondBonusValue() {
-        return 3;
-    }
-
-    @Override
-    protected float getSkillCritMultiplierBonusValue() {
-        return 5;
     }
 
     @Override
@@ -102,8 +85,8 @@ public class LegendaryBrilliance extends AbstractLegendaryWeapon implements Pass
         this.session = new BrillianceSession();
         final BrillianceSession session = this.session;
 
-        float healBoost = 1 + (HEALING_BOOST + HEALING_BOOST_PER_UPGRADE * getTitleLevel()) / 100f;
-        float healthThreshold = (HEALTH_THRESHOLD + HEALTH_THRESHOLD_PER_UPGRADE * getTitleLevel()) / 100f;
+        float healBoost = 1 + (healingBoostPercent + healingBoostPercentPerLevel * getTitleLevel()) / 100f;
+        float healthThreshold = (healthThresholdPercent + healthThresholdPercentPerLevel * getTitleLevel()) / 100f;
         // using runnable not on dmg event bc player can have <30% hp without taking dmg after cooldown is refreshed
         new GameRunnable(player.getGame()) {
 
@@ -118,7 +101,7 @@ public class LegendaryBrilliance extends AbstractLegendaryWeapon implements Pass
             }
 
             private void giveHealingBoostCooldown() {
-                session.lastActivated = Instant.now().plus(COOLDOWN, ChronoUnit.SECONDS);
+                session.lastActivated = Instant.now().plus(cooldownSeconds, ChronoUnit.SECONDS);
                 player.getCooldownManager().addCooldown(new RegularCooldown<>(
                         getTitleName(),
                         "BRILL",
@@ -128,7 +111,7 @@ public class LegendaryBrilliance extends AbstractLegendaryWeapon implements Pass
                         CooldownTypes.WEAPON,
                         cooldownManager -> {
                         },
-                        300
+                        durationTicks
                 ).addModifier(Modifier.MODIFY_INCOMING_HEALING, (event, currentHealValue) -> {
                     currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), healBoost);
                         }
@@ -138,43 +121,7 @@ public class LegendaryBrilliance extends AbstractLegendaryWeapon implements Pass
                 ));
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 2);
             }
-
         }.runTaskTimer(200, 20);
-    }
-
-    @Override
-    public LinkedHashMap<Currencies, Long> getCost() {
-        LinkedHashMap<Currencies, Long> baseCost = super.getCost();
-        baseCost.put(Currencies.TITLE_TOKEN_SPIDERS_BURROW, 1L);
-        return baseCost;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 200;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 170;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(new Pair<>(
-                        formatTitleUpgrade(HEALING_BOOST + HEALING_BOOST_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(HEALING_BOOST + HEALING_BOOST_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(HEALTH_THRESHOLD + HEALTH_THRESHOLD_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(HEALTH_THRESHOLD + HEALTH_THRESHOLD_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                )
-        );
     }
 
     @Override
@@ -193,5 +140,4 @@ public class LegendaryBrilliance extends AbstractLegendaryWeapon implements Pass
         }
         return 0;
     }
-
 }
