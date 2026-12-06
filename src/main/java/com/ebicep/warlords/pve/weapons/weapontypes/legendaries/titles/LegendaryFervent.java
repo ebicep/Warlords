@@ -41,7 +41,7 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
     private int stackDurationSeconds;
 
     @Transient
-    private int abilityStrikeDamageMultiplier;
+    private float abilityStrikeDamageMultiplier;
     @Transient
     private float abilityStrikeDamageMultiplierPerLevel;
     @Transient
@@ -72,7 +72,7 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
         damageBoostPercentPerStack = getValue("damageBoostPercentPerStack", int.class);
         damageTakenPerStack = getValue("damageTakenPerStack", int.class);
         stackDurationSeconds = getValue("stackDurationSeconds", int.class);
-        abilityStrikeDamageMultiplier = getValue("abilityStrikeDamageMultiplier", int.class);
+        abilityStrikeDamageMultiplier = getValue("abilityStrikeDamageMultiplier", float.class);
         abilityStrikeDamageMultiplierPerLevel = getValue("abilityStrikeDamageMultiplierPerLevel", float.class);
         abilityDurationSeconds = getValue("abilityDurationSeconds", int.class);
         abilityDurationSecondsPerLevel = getValue("abilityDurationSecondsPerLevel", int.class);
@@ -145,7 +145,7 @@ public class LegendaryFervent extends AbstractLegendaryWeapon implements Passive
                         regularCooldown.addModifier(
                                 Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE,
                                 (e, currentDamageValue) -> {
-                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), 1 + session.damageBoost * damageBoostPercentPerStack / 100f);
+                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), session.damageBoost * damageBoostPercentPerStack / 100f);
                                 }
                         );
                         session.stackCooldown = regularCooldown;

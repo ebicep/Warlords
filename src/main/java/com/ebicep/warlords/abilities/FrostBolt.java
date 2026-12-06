@@ -232,6 +232,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
                     Utils.playGlobalSound(freezeTarget.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 2, 0.7f);
                     Utils.playGlobalSound(freezeTarget.getLocation(), Sound.BLOCK_GLASS_BREAK, 2, 0.1f);
                     freezeTarget.addInstance(InstanceBuilder.damage().ability(FrostBolt.this).source(giver).value(damageValues.shatterBoltDamage));
+                    freezeTarget.addSpeedModifier(giver, "Shatter Bolt", -50, 3 * 20);
                 }
             }
         }.runTaskLater(30);
@@ -306,7 +307,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
 
         private Value.RangedValueCritable boltDamage = new Value.RangedValueCritable(242, 311, 20, 175);
 
-        private Value.RangedValue shatterBoltDamage = new Value.RangedValue(409, 554);
+        private Value.RangedValue shatterBoltDamage = new Value.RangedValue(609, 874);
 
         private List<Value> values = List.of(boltDamage, shatterBoltDamage);
 

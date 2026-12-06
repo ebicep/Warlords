@@ -204,7 +204,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
                     if (pveMasterUpgrade) {
                         currentDamageValue.addModifier(
                                 FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
-                                .85f,
+                                .9f,
                                 contribution -> stats.damageReduced += Math.abs(contribution)
                         );
                     }

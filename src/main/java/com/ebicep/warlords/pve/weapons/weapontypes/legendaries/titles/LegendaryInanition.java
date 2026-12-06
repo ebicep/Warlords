@@ -16,11 +16,11 @@ import org.springframework.data.annotation.Transient;
 public class LegendaryInanition extends AbstractLegendaryWeapon implements EventTitle {
 
     @Transient
-    private int damageBoostPerDebuffMultiplier;
+    private float damageBoostPerDebuffMultiplier;
     @Transient
     private float damageBoostPerDebuffMultiplierPerLevel;
     @Transient
-    private int maxDamageBoostMultiplier;
+    private float maxDamageBoostMultiplier;
     @Transient
     private float maxDamageBoostMultiplierPerLevel;
 
@@ -38,9 +38,9 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
     @Override
     protected void loadConfig() {
         super.loadConfig();
-        damageBoostPerDebuffMultiplier = getValue("damageBoostPerDebuffMultiplier", int.class);
+        damageBoostPerDebuffMultiplier = getValue("damageBoostPerDebuffMultiplier", float.class);
         damageBoostPerDebuffMultiplierPerLevel = getValue("damageBoostPerDebuffMultiplierPerLevel", float.class);
-        maxDamageBoostMultiplier = getValue("maxDamageBoostMultiplier", int.class);
+        maxDamageBoostMultiplier = getValue("maxDamageBoostMultiplier", float.class);
         maxDamageBoostMultiplierPerLevel = getValue("maxDamageBoostMultiplierPerLevel", float.class);
     }
 
@@ -75,7 +75,7 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
                 false
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     int debuffs = event.getWarlordsEntity().getCooldownManager().getDebuffCooldowns(true).size();
-                    float damageBoost = Math.min(debuffs * debuffDamageBoost, maxDebuffDamageBoost);
+                    float damageBoost = 1 + Math.min(debuffs * (debuffDamageBoost - 1), maxDebuffDamageBoost - 1);
                     currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), damageBoost);
         }));
     }

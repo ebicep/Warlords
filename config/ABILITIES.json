@@ -660,8 +660,8 @@
             "critMultiplier": 175
           },
           "shatterBoltDamage": {
-            "min": 409,
-            "max": 554
+            "min": 609,
+            "max": 874
           }
         },
         "slowDurationSeconds": 2

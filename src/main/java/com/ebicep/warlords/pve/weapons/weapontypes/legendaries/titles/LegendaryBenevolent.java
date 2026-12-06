@@ -39,7 +39,7 @@ public class LegendaryBenevolent extends AbstractLegendaryWeapon {
             @EventHandler
             public void onEvent(WarlordsDamageHealingEvent event) {
                 if (event.isHealingInstance() && event.getSource().equals(player)) {
-                    float healingIncrease = healingIncreaseMultiplier + healingIncreaseMultiplierPerLevel * getTitleLevel() / 100f;
+                    float healingIncrease = healingIncreaseMultiplier + healingIncreaseMultiplierPerLevel * getTitleLevel();
                     event.applyToMinMax(floatModifiable ->
                             floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), healingIncrease)
                     );
