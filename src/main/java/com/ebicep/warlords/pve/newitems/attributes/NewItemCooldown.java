@@ -34,9 +34,9 @@ public class NewItemCooldown extends PermanentCooldown<NewItemCooldown> {
                 );
     }
 
-    private float damageMultiplier = 1;
-    private float damageBossMultiplier = 1;
-    private float healMultiplier = 1;
+    private float damageMultiplier = 0;
+    private float damageBossMultiplier = 0;
+    private float healMultiplier = 0;
     private float kbMultiplier = 0;
     private float thorns = 0;
     private float thornsDamageMultiplier = 1;
