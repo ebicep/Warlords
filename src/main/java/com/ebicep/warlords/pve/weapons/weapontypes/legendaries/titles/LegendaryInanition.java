@@ -22,7 +22,7 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
     @Transient
     private int maxDamageBoostMultiplier;
     @Transient
-    private int maxDamageBoostMultiplierPerLevel;
+    private float maxDamageBoostMultiplierPerLevel;
 
     public LegendaryInanition() {
     }
@@ -41,7 +41,7 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
         damageBoostPerDebuffMultiplier = getValue("damageBoostPerDebuffMultiplier", int.class);
         damageBoostPerDebuffMultiplierPerLevel = getValue("damageBoostPerDebuffMultiplierPerLevel", float.class);
         maxDamageBoostMultiplier = getValue("maxDamageBoostMultiplier", int.class);
-        maxDamageBoostMultiplierPerLevel = getValue("maxDamageBoostMultiplierPerLevel", int.class);
+        maxDamageBoostMultiplierPerLevel = getValue("maxDamageBoostMultiplierPerLevel", float.class);
     }
 
     @Override

@@ -265,7 +265,7 @@
           "speedBonus": 10,
           "skillCritChanceBonus": 5,
           "skillCritMultiplierBonus": 10,
-          "damageBoostPercentPerStack": 5,
+          "damageBoostPercentPerStack": 7,
           "damageTakenPerStack": 5000,
           "stackDurationSeconds": 45,
           "abilityStrikeDamageMultiplier": 2,
@@ -517,10 +517,10 @@
           "healthBonus": 500,
           "speedBonus": 10,
           "energyPerSecondBonus": 2,
-          "damageBoostPerDebuffPercent": 1.1,
-          "damageBoostPerDebuffPercentPerLevel": 0.025,
-          "maxDamageBoostPercent": 1.5,
-          "maxDamageBoostPercentPerLevel": 0.1,
+          "damageBoostPerDebuffMultiplier": 1.1,
+          "damageBoostPerDebuffMultiplierPerLevel": 0.025,
+          "maxDamageBoostMultiplier": 1.5,
+          "maxDamageBoostMultiplierPerLevel": 0.1,
           "extraTitleCost": {
             "TITLE_TOKEN_BANE_OF_IMPURITIES": 1
           }
@@ -647,7 +647,7 @@
           "healthBonus": 300,
           "speedBonus": 5,
           "energyPerSecondBonus": 3,
-          "skillCritMultiplierBonus": 20,
+          "skillCritMultiplierBonus": 15,
           "critChancePerStack": 3,
           "critMultiplierPerStack": 5,
           "critMultiplierPerStackPerLevel": 1,

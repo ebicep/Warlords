@@ -16,7 +16,7 @@ import java.util.UUID;
 public class LegendaryBenevolent extends AbstractLegendaryWeapon {
 
     @Transient
-    private int healingIncreaseMultiplier;
+    private float healingIncreaseMultiplier;
     @Transient
     private float healingIncreaseMultiplierPerLevel;
 
@@ -51,7 +51,7 @@ public class LegendaryBenevolent extends AbstractLegendaryWeapon {
     @Override
     protected void loadConfig() {
         super.loadConfig();
-        healingIncreaseMultiplier = getValue("healingIncreaseMultiplier", int.class);
+        healingIncreaseMultiplier = getValue("healingIncreaseMultiplier", float.class);
         healingIncreaseMultiplierPerLevel = getValue("healingIncreaseMultiplierPerLevel", float.class);
     }
 
