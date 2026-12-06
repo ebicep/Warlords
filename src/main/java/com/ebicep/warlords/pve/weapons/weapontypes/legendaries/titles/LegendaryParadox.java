@@ -14,15 +14,10 @@ import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
-import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.annotation.Transient;
@@ -31,10 +26,25 @@ import java.util.*;
 
 public class LegendaryParadox extends AbstractLegendaryWeapon implements GardenOfHesperidesTitle, PassiveCounter {
 
-    public static final int HP_INTERVAL = 100;
-    public static final int HP_INTERVAL_PER_UPGRADE = -10;
-    public static final int DAMAGE_BOOST_MAX = 40;
-    public static final float DAMAGE_BOOST_MAX_PER_UPGRADE = 1f;
+    @Transient
+    private int effectDurationTicks;
+    @Transient
+    private float energyGain;
+    @Transient
+    private int energyIntervalTicks;
+    @Transient
+    private float damageBoostPerIntervalPercent;
+    @Transient
+    private int cooldownSeconds;
+
+    @Transient
+    private int healthPerInterval;
+    @Transient
+    private int healthPerIntervalPerLevel;
+    @Transient
+    private int maxDamageBoostPercent;
+    @Transient
+    private float maxDamageBoostPercentPerLevel;
 
     @Transient
     private int secondCounter = 0;
@@ -51,45 +61,35 @@ public class LegendaryParadox extends AbstractLegendaryWeapon implements GardenO
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("For 10s after using a orange rune, creating a shield, using Prism Guard, or healing an ally, gain the PARADOX effect.", NamedTextColor.GRAY)
-                        .append(Component.newline())
-                        .append(Component.newline())
-                        .append(Component.text("PARADOX: Gain 30 energy every 2s and increase damage by 0.4% for every "))
-                        .append(formatTitleUpgrade(HP_INTERVAL + HP_INTERVAL_PER_UPGRADE * getTitleLevel()))
-                        .append(Component.text(" health you possess at the time the effect began. Max of "))
-                        .append(formatTitleUpgrade(DAMAGE_BOOST_MAX + DAMAGE_BOOST_MAX_PER_UPGRADE * getTitleLevel(), "%"))
-                        .append(Component.text(" damage bonus. Effect can occur once every 15s."));
+    protected void loadConfig() {
+        super.loadConfig();
+        healthPerInterval = getValue("healthPerInterval", int.class);
+        healthPerIntervalPerLevel = getValue("healthPerIntervalPerLevel", int.class);
+        maxDamageBoostPercent = getValue("maxDamageBoostPercent", int.class);
+        maxDamageBoostPercentPerLevel = getValue("maxDamageBoostPercentPerLevel", float.class);
+        effectDurationTicks = getValue("effectDurationTicks", int.class);
+        energyGain = getValue("energyGain", float.class);
+        energyIntervalTicks = getValue("energyIntervalTicks", int.class);
+        damageBoostPerIntervalPercent = getValue("damageBoostPerIntervalPercent", float.class);
+        cooldownSeconds = getValue("cooldownSeconds", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                effectDurationTicks,
+                energyGain,
+                energyIntervalTicks,
+                damageBoostPerIntervalPercent,
+                healthPerInterval + healthPerIntervalPerLevel * titleLevel,
+                maxDamageBoostPercent + maxDamageBoostPercentPerLevel * titleLevel,
+                (float) cooldownSeconds
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.PARADOX;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 170;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 700;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 7;
-    }
-
-    @Override
-    protected float getEnergyPerHitBonusValue() {
-        return 3;
-    }
-
-    @Override
-    protected float getSkillCritMultiplierBonusValue() {
-        return 15;
     }
 
     @Override
@@ -139,7 +139,6 @@ public class LegendaryParadox extends AbstractLegendaryWeapon implements GardenO
                     }
                 };
             }
-
         }.addModifier(Modifier.ON_OUTGOING_HEALING, (event, currentHealValue, isCrit) -> {
                     if (!event.getWarlordsEntity().equals(player)) {
                         giveParadoxCooldown(player);
@@ -148,49 +147,14 @@ public class LegendaryParadox extends AbstractLegendaryWeapon implements GardenO
         ));
     }
 
-    @Override
-    public LinkedHashMap<Currencies, Long> getCost() {
-        LinkedHashMap<Currencies, Long> baseCost = super.getCost();
-        baseCost.put(Currencies.TITLE_TOKEN_GARDEN_OF_HESPERIDES, 1L);
-        return baseCost;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 190;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 25;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 180;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(new Pair<>(
-                        formatTitleUpgrade(HP_INTERVAL + HP_INTERVAL_PER_UPGRADE * getTitleLevel()),
-                        formatTitleUpgrade(HP_INTERVAL + HP_INTERVAL_PER_UPGRADE * getTitleLevelUpgraded())
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(DAMAGE_BOOST_MAX + DAMAGE_BOOST_MAX_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(DAMAGE_BOOST_MAX + DAMAGE_BOOST_MAX_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                )
-        );
-    }
-
     private void giveParadoxCooldown(WarlordsEntity player) {
         if (secondCounter != 0) {
             return;
         }
-        secondCounter = 15;
+        secondCounter = cooldownSeconds;
         float damageBoost = 1 + Math.min(
-                (DAMAGE_BOOST_MAX + DAMAGE_BOOST_MAX_PER_UPGRADE * getTitleLevel()) / 100f,
-                player.getCurrentHealth() / (HP_INTERVAL + HP_INTERVAL_PER_UPGRADE * getTitleLevel()) * .004f
+                (maxDamageBoostPercent + maxDamageBoostPercentPerLevel * getTitleLevel()) / 100f,
+                player.getCurrentHealth() / (healthPerInterval + healthPerIntervalPerLevel * getTitleLevel()) * damageBoostPerIntervalPercent / 100f
         );
         player.getCooldownManager().addCooldown(new RegularCooldown<>(
                 getTitleName(),
@@ -201,10 +165,10 @@ public class LegendaryParadox extends AbstractLegendaryWeapon implements GardenO
                 CooldownTypes.WEAPON,
                 cooldownManager -> {
                 },
-                200,
+                effectDurationTicks,
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
-                    if (ticksElapsed % 40 == 0) {
-                        player.addEnergy(player, getTitleName(), 30);
+                    if (ticksElapsed % energyIntervalTicks == 0) {
+                        player.addEnergy(player, getTitleName(), energyGain);
                     }
                 })
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
@@ -217,5 +181,4 @@ public class LegendaryParadox extends AbstractLegendaryWeapon implements GardenO
     public int getCounter() {
         return secondCounter;
     }
-
 }

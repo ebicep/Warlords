@@ -43,6 +43,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     private double gravity = -0.008;
     private FloatModifiable puddleRadius = new FloatModifiable(5);
     private int puddleTickDuration = 80;
+    private int puddleHealIntervalTicks = 20;
     private int leechStacksApplied;
 
     public SoothingElixir() {
@@ -54,6 +55,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
         super.init(builder);
         this.puddleRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleRadius"), float.class));
         this.puddleTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleTickDuration"), int.class);
+        this.puddleHealIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleHealIntervalTicks"), int.class);
         this.leechStacksApplied = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechStacksApplied"), int.class);
     }
 
@@ -134,7 +136,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
 
                         @Override
                         public void run() {
-                            if (timeLeft % (pveMasterUpgrade ? 5 : 20) == 0) {
+                            if (timeLeft % (pveMasterUpgrade ? 5 : puddleHealIntervalTicks) == 0) {
                                 PlayerFilter.entitiesAround(newLoc, radius, radius, radius)
                                         .aliveTeammatesOf(wp)
                                         .forEach(ally -> ally.addInstance(InstanceBuilder
@@ -179,7 +181,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                 healingValues.elixirHealing,
                 damageValues.elixirDamage,
                 healingValues.elixirDOTHealing,
-                (float) leechStacksApplied,
+                puddleHealIntervalTicks,
                 puddleTickDuration
         );
     }

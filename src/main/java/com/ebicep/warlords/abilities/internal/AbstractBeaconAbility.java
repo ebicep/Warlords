@@ -31,7 +31,7 @@ public abstract class AbstractBeaconAbility<T extends AbstractBeaconAbility<T, R
 
     protected FloatModifiable radius;
     protected int tickDuration;
-    private int maxBeaconsAtATime = 2;
+    private int maxBeaconsAtATime;
 
     public AbstractBeaconAbility(AbstractAbilityBuilder builder) {
         super(builder);
@@ -42,6 +42,7 @@ public abstract class AbstractBeaconAbility<T extends AbstractBeaconAbility<T, R
         super.init(builder);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.maxBeaconsAtATime = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxBeaconsAtATime"), int.class);
     }
 
     protected int getMaxBeaconsAtATime() {

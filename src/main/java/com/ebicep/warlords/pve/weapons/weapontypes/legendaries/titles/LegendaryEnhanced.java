@@ -13,21 +13,20 @@ import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.motionsystem.MotionModifier;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
-import com.ebicep.warlords.util.java.Pair;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import java.util.*;
+import org.springframework.data.annotation.Transient;
 
 public class LegendaryEnhanced extends AbstractLegendaryWeapon {
 
-    private static final int TICKS_TO_ADD = 40;
-    private static final int TICKS_TO_ADD_PER_UPGRADE = 10;
-    private static final List<String> EFFECTED_ABILITIES = Arrays.asList("BRN", "WND", "BLEED", "CRIP", "SILENCE", "LCH", "AVE MARK");
+    @Transient
+    private int durationIncreaseTicks;
+    @Transient
+    private int durationIncreaseTicksPerLevel;
+    @Transient
+    private List<String> affectedDebuffs;
 
     public LegendaryEnhanced() {
     }
@@ -38,11 +37,6 @@ public class LegendaryEnhanced extends AbstractLegendaryWeapon {
 
     public LegendaryEnhanced(AbstractLegendaryWeapon legendaryWeapon) {
         super(legendaryWeapon);
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 180;
     }
 
     @Override
@@ -70,9 +64,9 @@ public class LegendaryEnhanced extends AbstractLegendaryWeapon {
                 if (regularCooldown.isEnhanced()) {
                     return;
                 }
-                if (EFFECTED_ABILITIES.contains(cooldown.getActionBarName())) {
+                if (affectedDebuffs.contains(cooldown.getActionBarName())) {
                     regularCooldown.setEnhanced(true);
-                    regularCooldown.setTicksLeft(regularCooldown.getTicksLeft() + TICKS_TO_ADD + TICKS_TO_ADD_PER_UPGRADE * getTitleLevel());
+                    regularCooldown.setTicksLeft(regularCooldown.getTicksLeft() + durationIncreaseTicks + durationIncreaseTicksPerLevel * getTitleLevel());
                 }
             }
 
@@ -93,7 +87,7 @@ public class LegendaryEnhanced extends AbstractLegendaryWeapon {
                     return;
                 }
                 event.setEnhanced(true);
-                modifier.setTicksLeft(modifier.getTicksLeft() + TICKS_TO_ADD + TICKS_TO_ADD_PER_UPGRADE * getTitleLevel());
+                modifier.setTicksLeft(modifier.getTicksLeft() + durationIncreaseTicks + durationIncreaseTicksPerLevel * getTitleLevel());
             }
 
             @EventHandler
@@ -117,64 +111,31 @@ public class LegendaryEnhanced extends AbstractLegendaryWeapon {
                                                              return;
                                                          }
                                                          regularCooldown.setEnhanced(true);
-                                                         regularCooldown.setTicksLeft(regularCooldown.getTicksLeft() + TICKS_TO_ADD + TICKS_TO_ADD_PER_UPGRADE * getTitleLevel());
+                                                         regularCooldown.setTicksLeft(regularCooldown.getTicksLeft() + durationIncreaseTicks + durationIncreaseTicksPerLevel * getTitleLevel());
                                                      });
                                 });
             }
-
         });
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        Component effectDuration = formatTitleUpgrade((TICKS_TO_ADD + TICKS_TO_ADD_PER_UPGRADE * getTitleLevel()) / 20f, "s");
-        return Component.text("Increase the duration of negative effects to enemies by ", NamedTextColor.GRAY)
-                        .append(effectDuration)
-                        .append(Component.text(" and active abilities of allies by "))
-                        .append(effectDuration)
-                        .append(Component.text(" whenever you target an ally with a blue rune (Slot 4)."));
+    protected void loadConfig() {
+        super.loadConfig();
+        durationIncreaseTicks = getValue("durationIncreaseTicks", int.class);
+        durationIncreaseTicksPerLevel = getValue("durationIncreaseTicksPerLevel", int.class);
+        affectedDebuffs = getListValue("affectedDebuffs", String.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                (durationIncreaseTicks + durationIncreaseTicksPerLevel * titleLevel) / 20f,
+                (durationIncreaseTicks + durationIncreaseTicksPerLevel * titleLevel) / 20f
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.ENHANCED;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 155;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 400;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 8;
-    }
-
-    @Override
-    protected float getEnergyPerSecondBonusValue() {
-        return 3;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 180;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Collections.singletonList(new Pair<>(
-                formatTitleUpgrade((TICKS_TO_ADD + TICKS_TO_ADD_PER_UPGRADE * getTitleLevel()) / 20f, "s"),
-                formatTitleUpgrade((TICKS_TO_ADD + TICKS_TO_ADD_PER_UPGRADE * getTitleLevelUpgraded()) / 20f, "s")
-        ));
     }
 }

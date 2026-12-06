@@ -23,16 +23,6 @@ import static com.ebicep.warlords.util.java.NumberFormat.formatOptionalTenths;
 
 public class EpicWeapon extends AbstractTierTwoWeapon implements Salvageable, WeaponScore, Upgradeable {
 
-    public static final int MELEE_DAMAGE_MIN = 120;
-    public static final int MELEE_DAMAGE_MAX = 180;
-    public static final int CRIT_CHANCE_MIN = 12;
-    public static final int CRIT_CHANCE_MAX = 20;
-    public static final int CRIT_MULTIPLIER_MIN = 150;
-    public static final int CRIT_MULTIPLIER_MAX = 200;
-    public static final int HEALTH_BONUS_MIN = 200;
-    public static final int HEALTH_BONUS_MAX = 500;
-    public static final int SPEED_BONUS_MIN = 2;
-    public static final int SPEED_BONUS_MAX = 8;
     @Field("speed_bonus")
     protected float speedBonus;
     @Field("upgrade_level")
@@ -55,11 +45,11 @@ public class EpicWeapon extends AbstractTierTwoWeapon implements Salvageable, We
 
     @Override
     public void generateStats() {
-        this.meleeDamage = MathUtils.generateRandomValueBetweenInclusive(MELEE_DAMAGE_MIN, MELEE_DAMAGE_MAX - getMeleeDamageRange());
-        this.critChance = MathUtils.generateRandomValueBetweenInclusive(CRIT_CHANCE_MIN, CRIT_CHANCE_MAX);
-        this.critMultiplier = MathUtils.generateRandomValueBetweenInclusive(CRIT_MULTIPLIER_MIN, CRIT_MULTIPLIER_MAX);
-        this.healthBonus = MathUtils.generateRandomValueBetweenInclusive(HEALTH_BONUS_MIN, HEALTH_BONUS_MAX);
-        this.speedBonus = MathUtils.generateRandomValueBetweenInclusive(SPEED_BONUS_MIN, SPEED_BONUS_MAX);
+        this.meleeDamage = MathUtils.generateRandomValueBetweenInclusive(getValue("meleeDamageMin", int.class), getValue("meleeDamageMax", int.class) - getMeleeDamageRange());
+        this.critChance = MathUtils.generateRandomValueBetweenInclusive(getValue("critChanceMin", int.class), getValue("critChanceMax", int.class));
+        this.critMultiplier = MathUtils.generateRandomValueBetweenInclusive(getValue("critMultiplierMin", int.class), getValue("critMultiplierMax", int.class));
+        this.healthBonus = MathUtils.generateRandomValueBetweenInclusive(getValue("healthBonusMin", int.class), getValue("healthBonusMax", int.class));
+        this.speedBonus = MathUtils.generateRandomValueBetweenInclusive(getValue("speedBonusMin", int.class), getValue("speedBonusMax", int.class));
     }
 
     @Override
@@ -69,13 +59,18 @@ public class EpicWeapon extends AbstractTierTwoWeapon implements Salvageable, We
     }
 
     @Override
+    public String getConfigFieldName() {
+        return "epic";
+    }
+
+    @Override
     public WeaponsPvE getRarity() {
         return WeaponsPvE.EPIC;
     }
 
     @Override
     public int getMeleeDamageRange() {
-        return 25;
+        return getValue("meleeDamageRange", int.class);
     }
 
     @Override
@@ -159,34 +154,28 @@ public class EpicWeapon extends AbstractTierTwoWeapon implements Salvageable, We
     @Override
     public LinkedHashMap<Currencies, Long> getUpgradeCost(int tier) {
         LinkedHashMap<Currencies, Long> cost = new LinkedHashMap<>();
-        if (tier == 1) {
-            cost.put(Currencies.COIN, 10000L);
-            cost.put(Currencies.SYNTHETIC_SHARD, 1000L);
-        } else if (tier == 2) {
-            cost.put(Currencies.COIN, 25000L);
-            cost.put(Currencies.SYNTHETIC_SHARD, 2000L);
-        }
+        getMapValue("upgradeCost." + tier, long.class).forEach((currency, amount) -> cost.put(Currencies.valueOf(currency), amount));
         return cost;
     }
 
     @Override
     public List<Double> getWeaponScoreAverageValues() {
         return Arrays.asList(
-                getAverageValue(MELEE_DAMAGE_MIN, MELEE_DAMAGE_MAX - getMeleeDamageRange(), meleeDamage / Math.pow(getUpgradeMultiplier(), upgradeLevel)),
-                getAverageValue(CRIT_CHANCE_MIN, CRIT_CHANCE_MAX, critChance),
-                getAverageValue(CRIT_MULTIPLIER_MIN, CRIT_MULTIPLIER_MAX, critMultiplier),
-                getAverageValue(HEALTH_BONUS_MIN, HEALTH_BONUS_MAX, healthBonus / Math.pow(getUpgradeMultiplier(), upgradeLevel)),
-                getAverageValue(SPEED_BONUS_MIN, SPEED_BONUS_MAX, speedBonus / Math.pow(getUpgradeMultiplier(), upgradeLevel))
+                getAverageValue(getValue("meleeDamageMin", int.class), getValue("meleeDamageMax", int.class) - getMeleeDamageRange(), meleeDamage / Math.pow(getUpgradeMultiplier(), upgradeLevel)),
+                getAverageValue(getValue("critChanceMin", int.class), getValue("critChanceMax", int.class), critChance),
+                getAverageValue(getValue("critMultiplierMin", int.class), getValue("critMultiplierMax", int.class), critMultiplier),
+                getAverageValue(getValue("healthBonusMin", int.class), getValue("healthBonusMax", int.class), healthBonus / Math.pow(getUpgradeMultiplier(), upgradeLevel)),
+                getAverageValue(getValue("speedBonusMin", int.class), getValue("speedBonusMax", int.class), speedBonus / Math.pow(getUpgradeMultiplier(), upgradeLevel))
         );
     }
 
     @Override
     public int getMinSalvageAmount() {
-        return 53;
+        return getValue("minSalvageAmount", int.class);
     }
 
     @Override
     public int getMaxSalvageAmount() {
-        return 59;
+        return getValue("maxSalvageAmount", int.class);
     }
 }

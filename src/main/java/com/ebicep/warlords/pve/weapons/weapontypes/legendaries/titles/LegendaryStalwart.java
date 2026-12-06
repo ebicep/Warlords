@@ -9,33 +9,48 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
+import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.springframework.data.annotation.Transient;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 public class LegendaryStalwart extends AbstractLegendaryWeapon implements PassiveCounter {
 
+    @Transient
+    private float damageReductionPerStepPercent;
+    @Transient
+    private float maxDamageReductionPercent;
+    @Transient
+    private float lastStandHealthThresholdPercent;
+    @Transient
+    private float lastStandHealthSetPercent;
+    @Transient
+    private float lastStandDamageReductionPercent;
+
     private static final class StalwartSession {
-        Instant lastActivated = Instant.now().minus(COOLDOWN, ChronoUnit.SECONDS);
+        Instant lastActivated = Instant.EPOCH;
     }
 
-    public static final int UNDER_HP_CHECK = 80;
-    public static final int UNDER_HP_CHECK_INCREASE_PER_UPGRADE = 4;
-    public static final int EVERY_HP_PERCENT = 15;
-    public static final float EVERY_HP_PERCENT_DECREASE_PER_UPGRADE = .5f;
+    @Transient
+    private int underHealthPercent;
+    @Transient
+    private int underHealthPercentPerLevel;
+    @Transient
+    private int everyHealthPercent;
+    @Transient
+    private float everyHealthPercentDecreasePerLevel;
 
-    public static final int REDUCTION_DURATION = 5;
-    public static final int COOLDOWN = 20;
+    @Transient
+    private int lastStandDurationSeconds;
+    @Transient
+    private int cooldownSeconds;
 
     @Transient
     private StalwartSession session;
@@ -52,37 +67,39 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("For every ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(getEveryHpPercent(), "%"))
-                        .append(Component.text(" of HP under "))
-                        .append(formatTitleUpgrade(getUnderHpCheck(), "%"))
-                        .append(Component.text(", gain an additional 7.5% damage reduction. Maximum 80% damage reduction."))
-                        .append(Component.newline())
-                        .append(Component.newline())
-                        .append(Component.text("If your health is currently higher than 80% and you will die from the next source of damage, your " +
-                                "health will be set to 5% of your max health and gain 99% damage reduction for 5 seconds. " +
-                                "Can be triggered every 20 seconds."));
+    protected void loadConfig() {
+        super.loadConfig();
+        underHealthPercent = getValue("underHealthPercent", int.class);
+        underHealthPercentPerLevel = getValue("underHealthPercentPerLevel", int.class);
+        everyHealthPercent = getValue("everyHealthPercent", int.class);
+        everyHealthPercentDecreasePerLevel = getValue("everyHealthPercentDecreasePerLevel", float.class);
+        lastStandDurationSeconds = getValue("lastStandDurationSeconds", int.class);
+        cooldownSeconds = getValue("cooldownSeconds", int.class);
+        damageReductionPerStepPercent = getValue("damageReductionPerStepPercent", float.class);
+        maxDamageReductionPercent = getValue("maxDamageReductionPercent", float.class);
+        lastStandHealthThresholdPercent = getValue("lastStandHealthThresholdPercent", float.class);
+        lastStandHealthSetPercent = getValue("lastStandHealthSetPercent", float.class);
+        lastStandDamageReductionPercent = getValue("lastStandDamageReductionPercent", float.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                everyHealthPercent - everyHealthPercentDecreasePerLevel * titleLevel,
+                underHealthPercent + underHealthPercentPerLevel * titleLevel,
+                damageReductionPerStepPercent,
+                maxDamageReductionPercent,
+                lastStandHealthThresholdPercent,
+                lastStandHealthSetPercent,
+                lastStandDamageReductionPercent,
+                (float) lastStandDurationSeconds,
+                (float) cooldownSeconds
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.STALWART;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 140;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 1000;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 7;
     }
 
     @Override
@@ -105,11 +122,10 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
                         player,
                         CooldownTypes.WEAPON,
                         cooldownManager -> {
-
                         },
                         false
                 ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_ALL_MODIFIERS, (event, currentDamageValue, isCrit) -> {
-                            if (player.getCurrentHealth() <= player.getMaxHealth() * .8) {
+                            if (player.getCurrentHealth() <= player.getMaxHealth() * lastStandHealthThresholdPercent / 100f) {
                                 return;
                             }
                             if (player.getCurrentHealth() - currentDamageValue.getCalculatedValue() > 0) {
@@ -118,8 +134,8 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
                             if (Instant.now().isBefore(session.lastActivated)) {
                                 return;
                             }
-                            session.lastActivated = Instant.now().plus(COOLDOWN, ChronoUnit.SECONDS);
-                            player.setCurrentHealth(player.getMaxBaseHealth() * .05f);
+                            session.lastActivated = Instant.now().plus(cooldownSeconds, ChronoUnit.SECONDS);
+                            player.setCurrentHealth(player.getMaxBaseHealth() * lastStandHealthSetPercent / 100f);
                             player.getCooldownManager().addCooldown(new RegularCooldown<>(
                                     "Stalwart",
                                     "STALWART",
@@ -129,64 +145,34 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
                                     CooldownTypes.WEAPON,
                                     cooldownManager -> {
                                     },
-                                    REDUCTION_DURATION * 20
+                                    lastStandDurationSeconds * 20
                             ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (e, currentDamageValue2) -> {
-                                currentDamageValue2.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Stalwart", .01f);
+                                currentDamageValue2.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Stalwart", 1 - lastStandDamageReductionPercent / 100f);
                                     }
                             ));
                             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 2);
-                            player.sendMessage(Component.text("Triggered Stalwart! +99% damage reduction for 5s.", NamedTextColor.GREEN));
+                            player.sendMessage(Component.text("Triggered Stalwart! +" + NumberFormat.formatOptionalTenths(lastStandDamageReductionPercent) + "% damage reduction for " + lastStandDurationSeconds + "s.", NamedTextColor.GREEN));
                     currentDamageValue.addModifier(FloatModifiable.ModifierType.OVERRIDING, "Stalwart", 0);
                         }
                 ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                             if (player.getCurrentHealth() >= player.getMaxHealth() * upperBoundHP) {
                                 return;
                             }
-                            float currentHpPercent = player.getCurrentHealth() / player.getMaxHealth();
+                            float currentHpPercent = player.getCurrentHealth() / player.getMaxHealth() * 100;
                             int timesToReduce = (int) ((getUnderHpCheck() - currentHpPercent) / getEveryHpPercent());
-                            float reduction = Math.min(timesToReduce * .075f, .8f);
+                            float reduction = Math.min(timesToReduce * damageReductionPerStepPercent / 100f, maxDamageReductionPercent / 100f);
                     currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), (1 - reduction));
                         }
-                )
-        );
-
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 160;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 160;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(EVERY_HP_PERCENT - EVERY_HP_PERCENT_DECREASE_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(EVERY_HP_PERCENT - EVERY_HP_PERCENT_DECREASE_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(UNDER_HP_CHECK + UNDER_HP_CHECK_INCREASE_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(UNDER_HP_CHECK + UNDER_HP_CHECK_INCREASE_PER_UPGRADE * getTitleLevelUpgraded(), "%")
                 )
         );
     }
 
     private float getEveryHpPercent() {
-        return EVERY_HP_PERCENT - EVERY_HP_PERCENT_DECREASE_PER_UPGRADE * getTitleLevel();
+        return everyHealthPercent - everyHealthPercentDecreasePerLevel * getTitleLevel();
     }
 
     private int getUnderHpCheck() {
-        return UNDER_HP_CHECK + UNDER_HP_CHECK_INCREASE_PER_UPGRADE * getTitleLevel();
+        return underHealthPercent + underHealthPercentPerLevel * getTitleLevel();
     }
 
     @Override
@@ -205,5 +191,4 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
         }
         return 0;
     }
-
 }

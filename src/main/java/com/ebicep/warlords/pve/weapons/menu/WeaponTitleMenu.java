@@ -63,7 +63,7 @@ public class WeaponTitleMenu {
             int titleIndex = ((page - 1) * 9) + i;
             if (titleIndex < titles.length) {
                 LegendaryTitles title = titles[titleIndex];
-                if (!title.isEnabled) {
+                if (!title.isEnabled()) {
                     continue;
                 }
                 AbstractLegendaryWeapon titledWeapon = title.titleWeapon.apply(weapon);
@@ -166,7 +166,7 @@ public class WeaponTitleMenu {
                                    titleName = titleName.toLowerCase();
                                    String finalTitleName = titleName;
                                    LegendaryTitles[] legendaryTitles = Arrays.stream(LegendaryTitles.VALUES)
-                                                                             .filter(title -> title.name.toLowerCase().contains(finalTitleName))
+                                                                             .filter(title -> title.getName().toLowerCase().contains(finalTitleName))
                                                                              .toArray(LegendaryTitles[]::new);
                                     if (legendaryTitles.length == 0) {
                                         player.sendMessage(Component.text("No titles with that name found!", NamedTextColor.RED));
@@ -202,7 +202,7 @@ public class WeaponTitleMenu {
                                                               .stream()
                                                               .map(WeaponTitleMenu::getTitleById)
                                                               .filter(Objects::nonNull)
-                                                              .filter(title -> title != LegendaryTitles.NONE && title.isEnabled)
+                                                              .filter(title -> title != LegendaryTitles.NONE && title.isEnabled())
                                                               .limit(MAX_FAVORITE_TITLES)
                                                               .toList();
 
@@ -289,7 +289,7 @@ public class WeaponTitleMenu {
         String titleId = title.name();
         if (favoriteTitles.remove(titleId)) {
             player.sendMessage(Component.text("Removed ", NamedTextColor.GRAY)
-                                        .append(Component.text(title.name, NamedTextColor.GOLD))
+                                        .append(Component.text(title.getName(), NamedTextColor.GOLD))
                                         .append(Component.text(" from your favorite titles.", NamedTextColor.GRAY))
             );
         } else {
@@ -299,7 +299,7 @@ public class WeaponTitleMenu {
             }
             favoriteTitles.add(titleId);
             player.sendMessage(Component.text("Added ", NamedTextColor.GRAY)
-                                        .append(Component.text(title.name, NamedTextColor.GOLD))
+                                        .append(Component.text(title.getName(), NamedTextColor.GOLD))
                                         .append(Component.text(" to your favorite titles.", NamedTextColor.GRAY))
             );
         }

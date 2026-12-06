@@ -12,13 +12,13 @@ public class AlchemistsFury implements SpecBoostManager.SpecBoost<AlchemistsFury
 
     private float soothingElixirCooldownReductionSeconds;
     private float soothingElixirDamageIncreasePercent;
-    private float soothingElixirProjectileSpeedMultiplier;
+    private float soothingElixirProjectileSpeedIncreasePercent;
 
     @Override
     public void init() {
         this.soothingElixirCooldownReductionSeconds = getValue("soothingElixirCooldownReductionSeconds", float.class);
         this.soothingElixirDamageIncreasePercent = getValue("soothingElixirDamageIncreasePercent", float.class);
-        this.soothingElixirProjectileSpeedMultiplier = getValue("soothingElixirProjectileSpeedMultiplier", float.class);
+        this.soothingElixirProjectileSpeedIncreasePercent = getValue("soothingElixirProjectileSpeedIncreasePercent", float.class);
     }
 
     @Override
@@ -31,7 +31,7 @@ public class AlchemistsFury implements SpecBoostManager.SpecBoost<AlchemistsFury
         return List.of(
                 soothingElixirCooldownReductionSeconds,
                 soothingElixirDamageIncreasePercent,
-                soothingElixirProjectileSpeedMultiplier
+                soothingElixirProjectileSpeedIncreasePercent
         );
     }
 
@@ -51,8 +51,9 @@ public class AlchemistsFury implements SpecBoostManager.SpecBoost<AlchemistsFury
         public void apply(WarlordsPlayer warlordsPlayer) {
             warlordsPlayer.getAbilitiesMatching(SoothingElixir.class).forEach(soothingElixir -> {
                 soothingElixir.getCooldown().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -soothingElixirCooldownReductionSeconds);
-                soothingElixir.setSpeed(soothingElixir.getSpeed() * soothingElixirProjectileSpeedMultiplier);
-                soothingElixir.setGravity(soothingElixir.getGravity() * soothingElixirProjectileSpeedMultiplier);
+                float projectileSpeedMultiplier = 1 + soothingElixirProjectileSpeedIncreasePercent / 100;
+                soothingElixir.setSpeed(soothingElixir.getSpeed() * projectileSpeedMultiplier);
+                soothingElixir.setGravity(soothingElixir.getGravity() * projectileSpeedMultiplier);
                 soothingElixir.getDamageValues().getElixirDamage().forEachValue(floatModifiable ->
                         floatModifiable.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Spec Boost", soothingElixirDamageIncreasePercent / 100)
                 );

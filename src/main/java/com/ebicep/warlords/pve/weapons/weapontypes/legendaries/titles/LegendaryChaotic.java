@@ -8,15 +8,9 @@ import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceFlags;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
-import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
-import com.ebicep.warlords.util.bukkit.ComponentBuilder;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.annotation.Transient;
@@ -25,12 +19,19 @@ import java.util.*;
 
 public class LegendaryChaotic extends AbstractLegendaryWeapon implements Listener, LibraryArchivesTitle {
 
-    private static final int CRIT_CHANCE = 3;
-    //    private static final float CRIT_CHANCE_PER_UPGRADE = 1;
-    private static final int CRIT_MULTIPLIER = 5;
-    private static final float CRIT_MULTIPLIER_PER_UPGRADE = 1f;
-    private static final int MAX_STACKS = 5;
-    private static final float MAX_STACKS_PER_UPGRADE = 1;
+    @Transient
+    private int stackDurationTicks;
+
+    @Transient
+    private int critChancePerStack;
+    @Transient
+    private int critMultiplierPerStack;
+    @Transient
+    private float critMultiplierPerStackPerLevel;
+    @Transient
+    private int maxStacks;
+    @Transient
+    private float maxStacksPerLevel;
 
     @Transient
     public List<String> abilityNames;
@@ -58,13 +59,23 @@ public class LegendaryChaotic extends AbstractLegendaryWeapon implements Listene
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return ComponentBuilder.create("Upon damaging an enemy, all abilities gain a " + CRIT_CHANCE + "% crit chance and ", NamedTextColor.GRAY)
-                .append(formatTitleUpgrade(CRIT_MULTIPLIER + CRIT_MULTIPLIER_PER_UPGRADE * getTitleLevel(), "%"))
-                .text(" crit multiplier. Maximum ")
-                .append(formatTitleUpgrade(MAX_STACKS + MAX_STACKS_PER_UPGRADE * getTitleLevel()))
-                .text(" stacks. Once an ability crit occurs, one stack is removed.")
-                .build();
+    protected void loadConfig() {
+        super.loadConfig();
+        critChancePerStack = getValue("critChancePerStack", int.class);
+        critMultiplierPerStack = getValue("critMultiplierPerStack", int.class);
+        critMultiplierPerStackPerLevel = getValue("critMultiplierPerStackPerLevel", float.class);
+        maxStacks = getValue("maxStacks", int.class);
+        maxStacksPerLevel = getValue("maxStacksPerLevel", float.class);
+        stackDurationTicks = getValue("stackDurationTicks", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                critChancePerStack,
+                critMultiplierPerStack + critMultiplierPerStackPerLevel * titleLevel,
+                maxStacks + maxStacksPerLevel * titleLevel
+        );
     }
 
     @Override
@@ -73,72 +84,11 @@ public class LegendaryChaotic extends AbstractLegendaryWeapon implements Listene
     }
 
     @Override
-    protected float getMeleeDamageMinValue() {
-        return 180;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 300;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 5;
-    }
-
-    @Override
-    protected float getEnergyPerSecondBonusValue() {
-        return 3;
-    }
-
-    @Override
-    protected float getSkillCritMultiplierBonusValue() {
-        return 20;
-    }
-
-    @Override
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
         abilityNames = player.getAbilities().stream().map(AbstractAbility::getName).toList();
         cooldown = null;
         stacks = 0;
-    }
-
-    @Override
-    public LinkedHashMap<Currencies, Long> getCost() {
-        LinkedHashMap<Currencies, Long> baseCost = super.getCost();
-        baseCost.put(Currencies.TITLE_TOKEN_LIBRARY_ARCHIVES, 1L);
-        return baseCost;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 200;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 200;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(CRIT_MULTIPLIER + CRIT_MULTIPLIER_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(CRIT_MULTIPLIER + CRIT_MULTIPLIER_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(MAX_STACKS + MAX_STACKS_PER_UPGRADE * getTitleLevel()),
-                        formatTitleUpgrade(MAX_STACKS + MAX_STACKS_PER_UPGRADE * getTitleLevelUpgraded())
-                )
-        );
     }
 
     @EventHandler
@@ -156,7 +106,7 @@ public class LegendaryChaotic extends AbstractLegendaryWeapon implements Listene
             stacks--;
             return;
         }
-        if (stacks < MAX_STACKS + MAX_STACKS_PER_UPGRADE * getTitleLevel()) {
+        if (stacks < maxStacks + maxStacksPerLevel * getTitleLevel()) {
             stacks++;
         }
         if (cooldown == null) {
@@ -173,13 +123,13 @@ public class LegendaryChaotic extends AbstractLegendaryWeapon implements Listene
                         cooldown = null;
                         stacks = 0;
                     },
-                    8 * 20
+                    stackDurationTicks
             );
             cooldown.addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (e, currentCritChance) -> {
                         if (!abilityNames.contains(e.getCause())) {
                             return;
                         }
-                currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, getTitleName(), CRIT_CHANCE * stacks);
+                currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, getTitleName(), critChancePerStack * stacks);
                     }
             );
             cooldown.addModifier(Modifier.MODIFY_OUTGOING_CRIT_MULTIPLIER, (e, currentCritMultiplier) -> {
@@ -188,16 +138,15 @@ public class LegendaryChaotic extends AbstractLegendaryWeapon implements Listene
                         }
                 currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE,
                         getTitleName(),
-                        (CRIT_MULTIPLIER + CRIT_MULTIPLIER_PER_UPGRADE * getTitleLevel()) * stacks
+                        (critMultiplierPerStack + critMultiplierPerStackPerLevel * getTitleLevel()) * stacks
                 );
                     }
             );
             warlordsPlayer.getCooldownManager().addCooldown(cooldown);
         } else {
-            cooldown.setTicksLeft(8 * 20);
+            cooldown.setTicksLeft(stackDurationTicks);
             cooldown.setName(getTitleName() + " " + stacks);
             cooldown.setNameAbbreviation("CHAOTIC " + stacks);
         }
     }
-
 }

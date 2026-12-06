@@ -16,10 +16,6 @@ import java.util.UUID;
 
 public class StarterWeapon extends AbstractTierOneWeapon {
 
-    public static final int MELEE_DAMAGE_MIN = 76;
-    public static final int MELEE_DAMAGE_MAX = 103;
-    public static final int HEALTH_BONUS = 160;
-
     public StarterWeapon() {
     }
 
@@ -28,6 +24,11 @@ public class StarterWeapon extends AbstractTierOneWeapon {
         this.selectedWeaponSkin = Weapons.STEEL_SWORD;
         this.unlockedWeaponSkins.add(this.selectedWeaponSkin);
         this.isBound = true;
+    }
+
+    @Override
+    public String getConfigFieldName() {
+        return "starter";
     }
 
     @Override
@@ -55,13 +56,13 @@ public class StarterWeapon extends AbstractTierOneWeapon {
 
     @Override
     public void generateStats() {
-        this.meleeDamage = MELEE_DAMAGE_MIN;
-        this.healthBonus = HEALTH_BONUS;
+        this.meleeDamage = getValue("meleeDamageMin", float.class);
+        this.healthBonus = getValue("healthBonus", float.class);
     }
 
     @Override
     public int getMeleeDamageRange() {
-        return 27; //MAX - MIN = 27
+        return getValue("meleeDamageMax", int.class) - getValue("meleeDamageMin", int.class);
     }
 
     @Override

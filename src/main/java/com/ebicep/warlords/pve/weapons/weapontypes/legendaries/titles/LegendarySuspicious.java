@@ -12,9 +12,6 @@ import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Instrument;
 import org.bukkit.Note;
 import org.bukkit.entity.Player;
@@ -24,14 +21,19 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.annotation.Transient;
 
 public class LegendarySuspicious extends AbstractLegendaryWeapon {
 
-    public static final int ENERGY_GAIN = 20;
-    public static final int ENERGY_GAIN_PER_UPGRADE = 5;
+    @Transient
+    private float meleeCritChance;
+
+    @Transient
+    private int energyGain;
+    @Transient
+    private int energyGainPerLevel;
 
     public static final List<Pair<Note, Integer>> NOTE_DELAY = new ArrayList<>() {{
         add(new Pair<>(new Note(0, Note.Tone.G, false), 7));
@@ -59,45 +61,23 @@ public class LegendarySuspicious extends AbstractLegendaryWeapon {
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Play an among us sound and gain ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(ENERGY_GAIN + ENERGY_GAIN_PER_UPGRADE * getTitleLevel()))
-                        .append(Component.text(" energy when you land a melee crit."));
+    protected void loadConfig() {
+        super.loadConfig();
+        energyGain = getValue("energyGain", int.class);
+        energyGainPerLevel = getValue("energyGainPerLevel", int.class);
+        meleeCritChance = getValue("meleeCritChance", float.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                energyGain + energyGainPerLevel * titleLevel
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.SUSPICIOUS;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 180;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 500;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 8;
-    }
-
-    @Override
-    protected float getEnergyPerHitBonusValue() {
-        return 3;
-    }
-
-    @Override
-    protected float getSkillCritChanceBonusValue() {
-        return 5;
-    }
-
-    @Override
-    protected float getSkillCritMultiplierBonusValue() {
-        return 15;
     }
 
     @Override
@@ -111,12 +91,11 @@ public class LegendarySuspicious extends AbstractLegendaryWeapon {
                 player,
                 CooldownTypes.WEAPON,
                 cooldownManager -> {
-
                 },
                 false
         ).addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (event, currentCritChance) -> {
                     if (event.getCause().isEmpty()) {
-                        currentCritChance.addModifier(FloatModifiable.ModifierType.OVERRIDING, "Suspicious Weapon", 50);
+                        currentCritChance.addModifier(FloatModifiable.ModifierType.OVERRIDING, "Suspicious Weapon", meleeCritChance);
                     }
                 }
         ));
@@ -129,7 +108,7 @@ public class LegendarySuspicious extends AbstractLegendaryWeapon {
                     return;
                 }
                 if (event.isDamageInstance() && event.isCrit() && event.getCause().isEmpty()) {
-                    player.addEnergy(player, "Suspicious Weapon", ENERGY_GAIN + ENERGY_GAIN_PER_UPGRADE * getTitleLevel());
+                    player.addEnergy(player, "Suspicious Weapon", energyGain + energyGainPerLevel * getTitleLevel());
                     if (player.getEntity() instanceof Player p) {
                         if (sound != null) {
                             sound.cancel();
@@ -154,35 +133,9 @@ public class LegendarySuspicious extends AbstractLegendaryWeapon {
                                 tick++;
                             }
                         }.runTaskTimer(Warlords.getInstance(), 0, 0);
-
                     }
                 }
             }
         });
-
     }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 200;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 50;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return -50;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Collections.singletonList(new Pair<>(
-                formatTitleUpgrade(ENERGY_GAIN + ENERGY_GAIN_PER_UPGRADE * getTitleLevel()),
-                formatTitleUpgrade(ENERGY_GAIN + ENERGY_GAIN_PER_UPGRADE * getTitleLevelUpgraded())
-        ));
-    }
-
 }

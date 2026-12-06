@@ -1,6 +1,9 @@
 package com.ebicep.warlords.pve.weapons;
 
 import com.ebicep.warlords.database.DatabaseManager;
+import com.ebicep.warlords.database.repositories.config.ConfigBased;
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
+import com.ebicep.warlords.database.repositories.config.WeaponsConfig;
 import com.ebicep.warlords.game.option.pve.PveOption;
 import com.ebicep.warlords.player.general.Specializations;
 import com.ebicep.warlords.player.general.Weapons;
@@ -16,40 +19,20 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.springframework.data.mongodb.core.mapping.Field;
 
-import java.math.RoundingMode;
-import java.text.DecimalFormat;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 /**
- * Abstract class for weapons.
+ * Abstract class for weapons. Stats are read from the WEAPONS config under {@link #getConfigFieldName()}.
  */
-public abstract class AbstractWeapon {
+public abstract class AbstractWeapon implements ConfigBased {
 
     public static final TextComponent GREEN_ARROW = Component.text(" > ", NamedTextColor.DARK_GREEN);
-    protected static final DecimalFormat DECIMAL_FORMAT_TITLE = new DecimalFormat("#,###.##");
-
-    static {
-        DECIMAL_FORMAT_TITLE.setDecimalSeparatorAlwaysShown(false);
-        DECIMAL_FORMAT_TITLE.setRoundingMode(RoundingMode.HALF_UP);
-    }
 
     protected static String format(double value) {
         return NumberFormat.DECIMAL_FORMAT_OPTIONAL_TENTHS_PREFIX.format(value);
-    }
-
-    protected static Component formatTitleUpgrade(double value, String append) {
-        return Component.text(DECIMAL_FORMAT_TITLE.format(value) + append, NamedTextColor.GREEN);
-    }
-
-    protected static Component formatTitleUpgrade(String prepend, double value) {
-        return Component.text(prepend + DECIMAL_FORMAT_TITLE.format(value), NamedTextColor.GREEN);
-    }
-
-    protected static Component formatTitleUpgrade(double value) {
-        return Component.text(DECIMAL_FORMAT_TITLE.format(value), NamedTextColor.GREEN);
     }
 
     protected UUID uuid = UUID.randomUUID();
@@ -192,6 +175,16 @@ public abstract class AbstractWeapon {
 
     public void setBound(boolean bound) {
         isBound = bound;
+    }
+
+    @Override
+    public ConfigManager.Config getConfig() {
+        return ConfigManager.WEAPONS_CONFIG;
+    }
+
+    @Override
+    public List<String> getConfigNamespaces() {
+        return WeaponsConfig.NAMESPACES;
     }
 
 }
