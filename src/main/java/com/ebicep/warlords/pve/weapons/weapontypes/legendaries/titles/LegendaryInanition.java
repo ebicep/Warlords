@@ -16,13 +16,13 @@ import org.springframework.data.annotation.Transient;
 public class LegendaryInanition extends AbstractLegendaryWeapon implements EventTitle {
 
     @Transient
-    private int damageBoostPerDebuffPercent;
+    private int damageBoostPerDebuffMultiplier;
     @Transient
-    private float damageBoostPerDebuffPercentPerLevel;
+    private float damageBoostPerDebuffMultiplierPerLevel;
     @Transient
-    private int maxDamageBoostPercent;
+    private int maxDamageBoostMultiplier;
     @Transient
-    private int maxDamageBoostPercentPerLevel;
+    private int maxDamageBoostMultiplierPerLevel;
 
     public LegendaryInanition() {
     }
@@ -38,17 +38,17 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
     @Override
     protected void loadConfig() {
         super.loadConfig();
-        damageBoostPerDebuffPercent = getValue("damageBoostPerDebuffPercent", int.class);
-        damageBoostPerDebuffPercentPerLevel = getValue("damageBoostPerDebuffPercentPerLevel", float.class);
-        maxDamageBoostPercent = getValue("maxDamageBoostPercent", int.class);
-        maxDamageBoostPercentPerLevel = getValue("maxDamageBoostPercentPerLevel", int.class);
+        damageBoostPerDebuffMultiplier = getValue("damageBoostPerDebuffMultiplier", int.class);
+        damageBoostPerDebuffMultiplierPerLevel = getValue("damageBoostPerDebuffMultiplierPerLevel", float.class);
+        maxDamageBoostMultiplier = getValue("maxDamageBoostMultiplier", int.class);
+        maxDamageBoostMultiplierPerLevel = getValue("maxDamageBoostMultiplierPerLevel", int.class);
     }
 
     @Override
     public List<Object> getPassiveEffectVariables(int titleLevel) {
         return List.of(
-                damageBoostPerDebuffPercent + damageBoostPerDebuffPercentPerLevel * titleLevel,
-                maxDamageBoostPercent + maxDamageBoostPercentPerLevel * titleLevel
+                damageBoostPerDebuffMultiplier + damageBoostPerDebuffMultiplierPerLevel * titleLevel,
+                maxDamageBoostMultiplier + maxDamageBoostMultiplierPerLevel * titleLevel
         );
     }
 
@@ -61,8 +61,8 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
 
-        float debuffDamageBoost = (damageBoostPerDebuffPercent + damageBoostPerDebuffPercentPerLevel * getTitleLevel()) / 100f;
-        float maxDebuffDamageBoost = (maxDamageBoostPercent + maxDamageBoostPercentPerLevel * getTitleLevel()) / 100f;
+        float debuffDamageBoost = (damageBoostPerDebuffMultiplier + damageBoostPerDebuffMultiplierPerLevel * getTitleLevel());
+        float maxDebuffDamageBoost = (maxDamageBoostMultiplier + maxDamageBoostMultiplierPerLevel * getTitleLevel());
         player.getCooldownManager().addCooldown(new PermanentCooldown<>(
                 "Inanition",
                 null,
@@ -75,9 +75,8 @@ public class LegendaryInanition extends AbstractLegendaryWeapon implements Event
                 false
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     int debuffs = event.getWarlordsEntity().getCooldownManager().getDebuffCooldowns(true).size();
-                    float damageBoost = 1 + Math.min(debuffs * debuffDamageBoost, maxDebuffDamageBoost);
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), damageBoost);
-                }
-        ));
+                    float damageBoost = Math.min(debuffs * debuffDamageBoost, maxDebuffDamageBoost);
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), damageBoost);
+        }));
     }
 }

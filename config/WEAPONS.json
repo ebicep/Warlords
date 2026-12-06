@@ -415,10 +415,10 @@
           "energyPerSecondBonus": 3,
           "energyPerHitBonus": 3,
           "skillCritMultiplierBonus": 20,
-          "damageIncreasePercent": 15,
-          "damageIncreasePercentPerLevel": 2.5,
+          "damageIncreasePercent": 20,
+          "damageIncreasePercentPerLevel": 3,
           "durationSeconds": 5,
-          "durationSecondsPerLevel": 0.25,
+          "durationSecondsPerLevel": 0.2,
           "affectedAbilities": [
             "Chain Heal",
             "Heart To Heart",
@@ -509,7 +509,7 @@
         },
         "inanition": {
           "name": "Inanition",
-          "description": "Each de-buff on mobs increases your damage to them by {{upgrade;%}}. Max {{upgrade;%}}.",
+          "description": "Each de-buff on mobs increases your damage to them by {{upgrade;x}}. Max {{upgrade;x}}.",
           "meleeDamageMin": 150,
           "meleeDamageMax": 180,
           "critChance": 20,
@@ -517,10 +517,10 @@
           "healthBonus": 500,
           "speedBonus": 10,
           "energyPerSecondBonus": 2,
-          "damageBoostPerDebuffPercent": 10,
-          "damageBoostPerDebuffPercentPerLevel": 2.5,
-          "maxDamageBoostPercent": 40,
-          "maxDamageBoostPercentPerLevel": 10,
+          "damageBoostPerDebuffPercent": 1.1,
+          "damageBoostPerDebuffPercentPerLevel": 0.025,
+          "maxDamageBoostPercent": 1.5,
+          "maxDamageBoostPercentPerLevel": 0.1,
           "extraTitleCost": {
             "TITLE_TOKEN_BANE_OF_IMPURITIES": 1
           }
