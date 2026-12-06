@@ -87,14 +87,14 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
                     .append(Component.text(format(tickDuration / 20f), NamedTextColor.GOLD))
                     .append(Component.text(" seconds!", NamedTextColor.GRAY)));
             warlordsEntity.setRegenTickTimer(1);
-            float healthIncrease = warlordsEntity.getMaxHealth() * .25f;
+            float healthIncrease = warlordsEntity.getMaxHealth() * masterValue("maxHealthPercent") / 100;
             if (pveMasterUpgrade) {
                 healthBoosts.put(warlordsEntity, warlordsEntity.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Remedic Chains", healthIncrease));
                 warlordsEntity.setCurrentHealth(warlordsEntity.getCurrentHealth() + healthIncrease);
             }
         });
         if (pveMasterUpgrade) {
-            float healthIncrease = wp.getMaxHealth() * .25f;
+            float healthIncrease = wp.getMaxHealth() * masterValue("maxHealthPercent") / 100;
             healthBoosts.put(wp, wp.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Remedic Chains", healthIncrease));
             wp.setCurrentHealth(wp.getCurrentHealth() + healthIncrease);
         }
@@ -172,7 +172,7 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
         );
         remedicChainsCooldown.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, damageValues.getBonusDamage().getValue());
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, pveMasterUpgrade2 ? 1.15f : 1);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, pveMasterUpgrade2 ? 1 + master2Value("damagePercent") / 100 : 1);
                 }
         );
         wp.getCooldownManager().removeCooldown(RemedicChains.class, false);

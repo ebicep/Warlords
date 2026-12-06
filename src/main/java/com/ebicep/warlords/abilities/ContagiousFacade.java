@@ -79,7 +79,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                     Utils.playGlobalSound(wp.getLocation(), "mage.arcaneshield.activation", 2, 0.4f);
                     Utils.playGlobalSound(wp.getLocation(), Sound.ENTITY_EVOKER_PREPARE_ATTACK, 2, 2);
                     float shieldHealth = (float) totalAbsorbed.get();
-                    shieldHealth *= pveMasterUpgrade2 ? 2.5f : 1;
+                    shieldHealth *= pveMasterUpgrade2 ? master2Value("shieldMultiplier") : 1;
                     stats.totalShieldGained += shieldHealth;
                     Shield shield = new Shield(name, shieldHealth);
                     wp.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -131,7 +131,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                 }
         );
         if (pveMasterUpgrade2) {
-            wp.addKnockbackModifier(wp, name, -100, protectiveLayerCooldown);
+            wp.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), protectiveLayerCooldown);
         }
         wp.getCooldownManager().addCooldown(protectiveLayerCooldown);
         if (reactivateAbility) {
@@ -211,8 +211,8 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                     CooldownTypes.ABILITY,
                     cooldownManager -> {
                     },
-                    20 * 8
-            ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, 0.5f)));
+                    masterInt("durationTicks")
+            ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("energyPerSecond") / 20)));
         }
         stats.timesReactivated++;
     }

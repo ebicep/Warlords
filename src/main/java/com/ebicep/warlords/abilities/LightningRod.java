@@ -72,13 +72,13 @@ public class LightningRod extends AbstractAbility implements BlueAbilityIcon, He
                         this.cancel();
                     }
 
-                    if (bonusActivations++ < 3) {
+                    if (bonusActivations++ < masterInt("additionalActivations")) {
                         kbHealEnergy(wp, false);
                     } else {
                         this.cancel();
                     }
                 }
-            }.runTaskTimer(40, 40);
+            }.runTaskTimer(masterInt("activationIntervalTicks"), masterInt("activationIntervalTicks"));
         } else if (pveMasterUpgrade2) {
             giveCallOfThunderEffect(wp, hit);
         }
@@ -95,7 +95,7 @@ public class LightningRod extends AbstractAbility implements BlueAbilityIcon, He
             wp.playSound(wp.getLocation(), "shaman.chainlightning.impact", 2, 1);
             data.proc();
             if (data.getTotem().isPveMasterUpgrade()) {
-                data.setRadius(data.getRadius() + 0.5);
+                data.setRadius(data.getRadius() + data.getTotem().masterValue("radiusPerProc"));
             }
         });
         return true;
@@ -126,7 +126,7 @@ public class LightningRod extends AbstractAbility implements BlueAbilityIcon, He
         List<WarlordsEntity> hit = PlayerFilter.entitiesAround(wp, knockbackRadius, knockbackRadius, knockbackRadius).aliveEnemiesOf(wp).toList();
         for (WarlordsEntity enemy : hit) {
             if (pveMasterUpgrade2) {
-                enemy.setStunTicks(60);
+                enemy.setStunTicks(master2Int("stunTicks"));
             } else {
                 final Location loc = enemy.getLocation();
                 final Vector v = wp.getLocation().toVector().subtract(loc.toVector()).normalize().multiply(-magnitude).setY(y);
@@ -137,25 +137,25 @@ public class LightningRod extends AbstractAbility implements BlueAbilityIcon, He
     }
 
     private void damageIncreaseOnUse(WarlordsEntity we) {
-        we.addSpeedModifier(we, "Rod Speed", 20, 12 * 20);
+        we.addSpeedModifier(we, "Rod Speed", masterValue("speedPercent"), masterInt("durationTicks"));
         we.getCooldownManager().removeCooldown(LightningRod.class, false);
         we.getCooldownManager().addCooldown(new RegularCooldown<>(name, "ROD DMG", LightningRod.class, new LightningRod(), we, CooldownTypes.ABILITY, cooldownManager -> {
-        }, 12 * 20
+        }, masterInt("durationTicks")
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1.2f);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + masterValue("damagePercent") / 100);
                 }
         ));
     }
 
     private void giveCallOfThunderEffect(WarlordsEntity from, List<WarlordsEntity> hit) {
         for (WarlordsEntity warlordsEntity : hit) {
-            ChainLightning.giveShockedEffect(from, warlordsEntity, ChainLightning.class, new ChainLightning());
+            ChainLightning.giveShockedEffect(from, warlordsEntity, new ChainLightning());
         }
         from.getCooldownManager().removeCooldownByName("Call of Thunder Buff");
         List<FloatModifiable.FloatModifier> modifiers;
         if (pveMasterUpgrade2) {
             modifiers = from.getAbilitiesMatching(ChainLightning.class).stream().map(ability -> ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                    "Call of Thunder Buff", -25
+                    "Call of Thunder Buff", -master2Value("energyCostReduction")
             )).toList();
         } else {
             modifiers = Collections.emptyList();
@@ -173,8 +173,8 @@ public class LightningRod extends AbstractAbility implements BlueAbilityIcon, He
                 cooldownManager -> {
                     modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                 },
-                10 * 20
-        ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Call of Thunder", 15 / 20f)));
+                master2Int("durationTicks")
+        ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Call of Thunder", master2Value("energyPerSecond") / 20)));
     }
 
     @Override

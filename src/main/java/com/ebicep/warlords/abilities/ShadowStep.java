@@ -111,13 +111,13 @@ public class ShadowStep extends AbstractAbility implements
                 },
                 2
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, .25f);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("damageReductionPercent") / 100);
                 }
         ));
         Set<WarlordsEntity> hit = new HashSet<>();
         AtomicInteger guaranteedCrit = new AtomicInteger(this.guaranteedCrit);
         LocationBuilder locationBuilder = new LocationBuilder(wp.getEyeLocation());
-        for (Block ignored : Utils.getTargetBlockInBetween(wp.getEyeLocation(), 12)) {
+        for (Block ignored : Utils.getTargetBlockInBetween(wp.getEyeLocation(), master2Int("dashDistance"))) {
             if (!Utils.getTargetBlock(locationBuilder, 1).getType().isAir() ||
                     !locationBuilder.getBlock().getType().isAir() ||
                     !locationBuilder.clone()
@@ -149,7 +149,7 @@ public class ShadowStep extends AbstractAbility implements
         Utils.playGlobalSound(wp.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 2, 1.5f);
         wp.teleportLocationOnly(locationBuilder);
         if (!hit.isEmpty()) {
-            wp.getCooldownManager().limitCooldowns(RegularCooldown.class, ShadowDash.class, 4);
+            wp.getCooldownManager().limitCooldowns(RegularCooldown.class, ShadowDash.class, master2Int("maxDashes"));
 
             ShadowDash data = new ShadowDash(hit.size());
             RegularCooldown<ShadowDash> cooldown = new RegularCooldown<>(
@@ -160,7 +160,7 @@ public class ShadowStep extends AbstractAbility implements
                     wp,
                     CooldownTypes.BUFF,
                     cooldownManager -> {},
-                    5 * 20
+                    master2Int("critDurationTicks")
             );
             int stacks = new CooldownFilter<>(wp, RegularCooldown.class)
                     .filterCooldownClass(ShadowDash.class)
@@ -168,10 +168,10 @@ public class ShadowStep extends AbstractAbility implements
                     .mapToInt(cd -> ((ShadowDash) cd.getCooldownObject()).getEnemiesHit())
                     .sum();
             cooldown.addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (event, currentCritChance) -> {
-                currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Dash", 2f * stacks);
+                currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Dash", master2Value("critPerEnemyPercent") * stacks);
             });
             cooldown.addModifier(Modifier.MODIFY_OUTGOING_CRIT_MULTIPLIER, (event, currentCritMultiplier) -> {
-                currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Dash", 2f * stacks);
+                currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Dash", master2Value("critPerEnemyPercent") * stacks);
             });
             wp.getCooldownManager().addCooldown(cooldown);
         }
@@ -237,12 +237,12 @@ public class ShadowStep extends AbstractAbility implements
     }
 
     private void pveMasterOnLand(WarlordsEntity we) {
-        we.addSpeedModifier(we, name, 80, 5 * 20);
-        we.addKnockbackModifier(we, name, -80, 5 * 20);
+        we.addSpeedModifier(we, name, masterValue("speedPercent"), masterInt("durationTicks"));
+        we.addKnockbackModifier(we, name, -masterValue("knockbackReductionPercent"), masterInt("durationTicks"));
         new GameRunnable(we.getGame()) {
             @Override
             public void run() {
-                PlayerFilter.entitiesAround(we, 5, 5, 5)
+                PlayerFilter.entitiesAround(we, masterValue("extraHitRadius"))
                         .aliveEnemiesOf(we)
                         .forEach(enemy -> {
                             enemy.addInstance(InstanceBuilder
@@ -253,7 +253,7 @@ public class ShadowStep extends AbstractAbility implements
                             );
                         });
             }
-        }.runTaskLater(10);
+        }.runTaskLater(masterInt("extraHitDelayTicks"));
     }
 
     @Override

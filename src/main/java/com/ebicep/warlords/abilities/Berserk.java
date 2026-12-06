@@ -82,8 +82,8 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                         if (event.getCause().isEmpty() || event.getCause().equals("Time Warp")) {
                             return;
                         }
-                        float critBoost = (1f * multiplier.get());
-                        currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(60, critBoost));
+                        float critBoost = masterValue("critPerHitPercent") * multiplier.get();
+                        currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(masterValue("maxCritPercent"), critBoost));
                     }
                 }
         );
@@ -94,8 +94,8 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                         if (event.getCause().isEmpty() || event.getCause().equals("Time Warp")) {
                             return;
                         }
-                        float critBoost = (1f * multiplier.get());
-                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(60, critBoost));
+                        float critBoost = masterValue("critPerHitPercent") * multiplier.get();
+                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(masterValue("maxCritPercent"), critBoost));
 
                     }
                 }
@@ -126,27 +126,27 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                     return;
                 }
 
-                float finalValue = Math.min(50000, absorbedDamage.get());
-                wp.addEnergy(wp, "Berserk Master Upgrade", finalValue * 0.002f);
+                float finalValue = Math.min(master2Value("maxDamage"), absorbedDamage.get());
+                wp.addEnergy(wp, "Berserk Master Upgrade", finalValue * master2Value("energyPercent") / 100);
 
-                FallingBlockWaveEffect.create(wp.getLocation().clone().add(0, 1, 0), 10, 10, Material.AMETHYST_CLUSTER);
+                FallingBlockWaveEffect.create(wp.getLocation().clone().add(0, 1, 0), master2Value("shockwaveRadius"), 10, Material.AMETHYST_CLUSTER);
                 Utils.playGlobalSound(wp.getLocation(), "warrior.mortalstrike.impact", 2, 0.5f);
                 EffectUtils.strikeLightning(wp.getLocation(), false);
 
                 for (WarlordsEntity enemy : PlayerFilter
-                        .entitiesAround(wp,10, 10, 10)
+                        .entitiesAround(wp, master2Value("shockwaveRadius"))
                         .aliveEnemiesOf(wp)
                 ) {
                     enemy.addInstance(InstanceBuilder
                             .damage()
                             .cause("Berserk Unleashed")
                             .source(wp)
-                            .value(finalValue * 0.15f)
+                            .value(finalValue * master2Value("shockwaveDamagePercent") / 100)
                             .flags(InstanceFlags.IGNORE_SOURCE_DAMAGE_BOOST, InstanceFlags.NO_LUST_HEALING)
                     );
                 }
 
-                masterCooldown.set(2);
+                masterCooldown.set(master2Int("recastCooldownSeconds"));
                 absorbedDamage.set(0);
             },
                     true,

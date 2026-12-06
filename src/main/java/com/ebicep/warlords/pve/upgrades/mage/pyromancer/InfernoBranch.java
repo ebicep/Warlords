@@ -7,10 +7,6 @@ public class InfernoBranch extends AbstractUpgradeBranch<Inferno> {
 
     public InfernoBranch(AbilityTree abilityTree, Inferno ability) {
         super(abilityTree, ability);
-
-        masterUpgrade = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() + 100);
-        });
     }
 
     @Override

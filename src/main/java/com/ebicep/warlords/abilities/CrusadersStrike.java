@@ -67,7 +67,7 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
         }
         if (pveMasterUpgrade) {
             additionalHit(
-                    3,
+                    masterInt("additionalTargets"),
                     wp,
                     nearPlayer,
                     warlordsEntity -> {
@@ -80,15 +80,15 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
                     }
             );
             PlayerFilter.entitiesAround(wp, energyRadius, energyRadius, energyRadius)
-                    .aliveTeammatesOfExcludingSelf(wp).limit(2)
+                    .aliveTeammatesOfExcludingSelf(wp).limit(masterInt("speedAllies"))
                     .forEach(teammate -> {
-                        teammate.addSpeedModifier(wp, "Crusading Strike", 10, 40);
+                        teammate.addSpeedModifier(wp, "Crusading Strike", masterValue("speedPercent"), masterInt("speedDurationTicks"));
                     });
         } else if (pveMasterUpgrade2) {
             PlayerFilter.entitiesAround(wp, energyRadius, energyRadius, energyRadius)
-                    .aliveTeammatesOfExcludingSelf(wp).limit(2)
+                    .aliveTeammatesOfExcludingSelf(wp).limit(master2Int("speedAllies"))
                     .forEach(teammate -> {
-                        teammate.addSpeedModifier(wp, "Crusading Strike", 10, 40);
+                        teammate.addSpeedModifier(wp, "Crusading Strike", master2Value("speedPercent"), master2Int("speedDurationTicks"));
                     });
         }
         if (finalEvent.isPresent()) {
@@ -127,7 +127,7 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
                     // 20 ticks
                     energyTarget.addSpeedModifier(wp, "CRUSADER MARK", allySpeedBoost, allySpeedBoostDurationInTicks);
                 }
-                stats.totalEnergyGiven += energyTarget.addEnergy(wp, name, energyGiven + (pveMasterUpgrade2 && crit ? 5 : 0));
+                stats.totalEnergyGiven += energyTarget.addEnergy(wp, name, energyGiven + (pveMasterUpgrade2 && crit ? master2Int("critEnergy") : 0));
             }
             new CooldownFilter<>(wp, RegularCooldown.class)
                     .filterCooldownFrom(wp)

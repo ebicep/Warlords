@@ -80,7 +80,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
             for (WarlordsEntity target : PlayerFilter
                     .entitiesAround(wp, radius, radius, radius)
                     .aliveTeammatesOfExcludingSelf(wp)
-                    .limit(5)
+                    .limit(master2Int("maxAllies"))
             ) {
                 giveBarrier(wp, target);
             }
@@ -166,7 +166,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
                     }
                     if (isSelf && pveMasterUpgrade && ticksElapsed % 5 == 0) {
                         for (WarlordsEntity npc : PlayerFilter
-                                .entitiesAround(wp, 15, 15, 15)
+                                .entitiesAround(wp, masterValue("aggroRadius"))
                         ) {
                             if (npc instanceof WarlordsNPC) {
                                 ((WarlordsNPC) npc).getMob().setTarget(wp);

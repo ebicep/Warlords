@@ -38,7 +38,7 @@ public class GroundSlamRevenant extends AbstractGroundSlam implements Damages<Gr
     @Override
     protected void onSecondSlamHit(WarlordsEntity wp, Set<WarlordsEntity> playersHit) {
         if (pveMasterUpgrade2) {
-            float healingBoost = 1 + Math.min(5, playersHit.size()) * .05f;
+            float healingBoost = 1 + Math.min(master2Value("maxPercent"), playersHit.size() * master2Value("percentPerEnemy")) / 100;
             wp.getCooldownManager().addCooldown(new RegularCooldown<>(
                     "Reverberation",
                     "REVERB",
@@ -48,7 +48,7 @@ public class GroundSlamRevenant extends AbstractGroundSlam implements Damages<Gr
                     CooldownTypes.BUFF,
                     cooldownManager -> {
                     },
-                    5 * 20
+                    master2Int("durationTicks")
             ).addModifier(Modifier.MODIFY_OUTGOING_HEALING, (event, currentHealValue) -> {
                 currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, healingBoost);
                     }

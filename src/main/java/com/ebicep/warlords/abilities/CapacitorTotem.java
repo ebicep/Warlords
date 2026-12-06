@@ -73,7 +73,7 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
                     if (!pveMasterUpgrade2) {
                         return;
                     }
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, Math.max(.85f, 1 - (data.playersHit * .01f)));
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - Math.min(master2Value("maxDamageReductionPercent"), data.playersHit * master2Value("damageReductionPerHitPercent")) / 100);
                 }
         );
         data.pulseDamage = () -> {
@@ -89,14 +89,14 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
                 });
                 if (pveMasterUpgrade) {
                     float damageResistance = warlordsPlayer.getSpec().getDamageResistance();
-                    warlordsPlayer.setDamageResistance(damageResistance - 5);
+                    warlordsPlayer.setDamageResistance(damageResistance - masterValue("resistanceReductionPercent"));
                 }
             });
             if (pveMasterUpgrade) {
-                data.radius += .5;
-            } else if (pveMasterUpgrade2 && data.timesTotemIncreased < 20) {
+                data.radius += masterValue("radiusPerProc");
+            } else if (pveMasterUpgrade2 && data.timesTotemIncreased * master2Value("durationTicksPerProc") < master2Value("maxBonusDurationTicks")) {
                 data.timesTotemIncreased++;
-                totemCooldown.setTicksLeft(totemCooldown.getTicksLeft() + 10);
+                totemCooldown.setTicksLeft(totemCooldown.getTicksLeft() + master2Int("durationTicksPerProc"));
             }
             FallingBlockWaveEffect.create(totemStand.getLocation().add(0, .75, 0), totemRadius, 5, Material.OAK_SAPLING);
         };

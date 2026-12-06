@@ -259,7 +259,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
             return;
         }
 
-        if (soulBoundPlayer.getCustodyJumps() >= 3) {
+        if (soulBoundPlayer.getCustodyJumps() >= master2Int("maxJumps")) {
             return;
         }
 
@@ -276,7 +276,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     }
 
     private WarlordsEntity findChainOfCustodyTarget(WarlordsEntity owner, SoulbindingData data, WarlordsEntity fallenEnemy, Location origin) {
-        return PlayerFilter.entitiesAround(origin, 6, 6, 6)
+        return PlayerFilter.entitiesAround(origin, master2Value("jumpRadius"))
                 .aliveEnemiesOf(owner)
                 .excluding(fallenEnemy)
                 .filter(target -> !data.hasBoundPlayer(target))
@@ -308,19 +308,19 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
                 .04
         );
 
-        PlayerFilter.entitiesAround(origin, 6, 6, 6)
+        PlayerFilter.entitiesAround(origin, master2Value("waveRadius"))
                 .aliveTeammatesOf(owner)
                 .forEach(this::reduceCustodyAllyCooldowns);
 
-        PlayerFilter.entitiesAround(origin, 6, 6, 6)
+        PlayerFilter.entitiesAround(origin, master2Value("waveRadius"))
                 .aliveEnemiesOf(owner)
-                .forEach(enemy -> enemy.addSpeedModifier(owner, "Chain of Custody", 25, 3 * 20));
+                .forEach(enemy -> enemy.addSpeedModifier(owner, "Chain of Custody", master2Value("slowPercent"), master2Int("slowTicks")));
     }
 
     private void reduceCustodyAllyCooldowns(WarlordsEntity ally) {
         ally.getAbilities().forEach(ability -> {
             if (ability.getCurrentCooldown() > 0) {
-                ability.subtractCurrentCooldownForce(0.1f);
+                ability.subtractCurrentCooldownForce(master2Value("cooldownReductionSeconds"));
                 playCooldownReductionEffect(ally);
             }
         });

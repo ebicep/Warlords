@@ -7,10 +7,6 @@ public class TimeWarpBranchCryomancer extends AbstractUpgradeBranch<TimeWarpCryo
 
     public TimeWarpBranchCryomancer(AbilityTree abilityTree, TimeWarpCryomancer ability) {
         super(abilityTree, ability);
-
-        masterUpgrade = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() * 2);
-        });
     }
 
     @Override

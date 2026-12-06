@@ -55,7 +55,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
         if (pveMasterUpgrade) {
             wp.getCooldownManager().removeCooldown(Inferno.class, false);
             modifiers = wp.getAbilitiesMatching(Fireball.class).stream().map(ability -> ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                    name + " Master", -5
+                    name + " Master", -masterValue("fireballEnergyReduction")
             )).toList();
         } else {
             modifiers = Collections.emptyList();
@@ -81,7 +81,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                     @EventHandler
                     public void onWarlordsApplyBurnEffect(WarlordsApplyBurnEffectEvent event) {
                         if (pveMasterUpgrade) {
-                            event.setTickPeriod(10);
+                            event.setTickPeriod(Math.max(1, masterInt("burnIntervalTicks")));
                         }
                     }
                 };
@@ -97,9 +97,9 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                 WarlordsEntity hit = event.getWarlordsEntity();
                 int oldHitCount = hitCount.computeIfAbsent(hit, k -> 0);
                 hitCount.put(hit, oldHitCount + 1);
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToMultiplicationDecimal(Math.min(50, 5 * oldHitCount)));
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToMultiplicationDecimal(Math.min(masterValue("maxDamagePercent"), masterValue("damagePerHitPercent") * oldHitCount)));
             } else if (pveMasterUpgrade2) {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1.2f);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("damagePercent") / 100);
             }
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (event, currentCritChance) -> {
@@ -118,13 +118,13 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_VARIABLE_SET, event -> {
                     if (pveMasterUpgrade2 && event.getCause().equals("Ignite")) {
-                        event.getMin().setBaseValue(event.getMin().getBaseValue() * 2);
-                        event.getMax().setBaseValue(event.getMax().getBaseValue() * 2);
+                        event.getMin().setBaseValue(event.getMin().getBaseValue() * master2Value("igniteDamageMultiplier"));
+                        event.getMax().setBaseValue(event.getMax().getBaseValue() * master2Value("igniteDamageMultiplier"));
                     }
                 }
         ).addModifier(Modifier.ON_ENEMY_DEATH, (event, currentDamageValue, isCrit, isKiller) -> {
                     if (pveMasterUpgrade2 && isKiller) {
-                        wp.addEnergy(wp, "Inferno", event.getWarlordsEntity() instanceof WarlordsNPC warlordsNPC && warlordsNPC.getMob() instanceof EventBoltaroShadow ? 10 : 30);
+                        wp.addEnergy(wp, "Inferno", event.getWarlordsEntity() instanceof WarlordsNPC warlordsNPC && warlordsNPC.getMob() instanceof EventBoltaroShadow ? master2Value("shadowKillEnergy") : master2Value("killEnergy"));
                     }
                 }
         ));

@@ -107,6 +107,15 @@ public final class DescriptionBuilder {
                 case Float seconds -> formatWithUnit(sign, NumberFormat.formatOptionalHundredths(seconds), suffix, NamedTextColor.GOLD, seconds == 1 ? " second" : " seconds");
                 default -> Component.text(sign + value + suffix, NamedTextColor.GOLD);
             };
+            // like ticks, but the value is always seconds
+            case "seconds" -> value instanceof Number seconds ?
+                              formatWithUnit(sign,
+                                      NumberFormat.formatOptionalHundredths(seconds.floatValue()),
+                                      suffix,
+                                      NamedTextColor.GOLD,
+                                      seconds.floatValue() == 1 ? " second" : " seconds"
+                              ) :
+                              Component.text(sign + value + suffix, NamedTextColor.GOLD);
             case "blocks" -> value instanceof Number blocks ?
                              formatWithUnit(sign,
                                      NumberFormat.formatOptionalTenths(blocks.floatValue()),

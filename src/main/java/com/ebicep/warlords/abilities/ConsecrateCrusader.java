@@ -74,7 +74,7 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
                     if (ticksElapsed % 5 == 0) {
                         circleEffect.playEffects();
                     }
-                    if (ticksElapsed % 30 == 0) {
+                    if (ticksElapsed % Math.max(1, master2Int("pulseIntervalTicks")) == 0) {
                         AtomicInteger energyGiven = new AtomicInteger();
                         PlayerFilter.entitiesAround(updatedLocation, radius, 6, radius).aliveEnemiesOf(wp).forEach(enemy -> {
                             getAbilityStats().addPlayersHit();
@@ -85,9 +85,9 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
                                     .value(damageValues.consecrateDamage)
                                     .flags(InstanceFlags.DOT)
                             );
-                            if (energyGiven.get() < 100) {
-                                energyGiven.addAndGet(10);
-                                wp.addEnergy(wp, "Sanctifying Ring", 10);
+                            if (energyGiven.get() < master2Value("maxEnergyPerPulse")) {
+                                energyGiven.addAndGet(master2Int("energyPerEnemy"));
+                                wp.addEnergy(wp, "Sanctifying Ring", master2Value("energyPerEnemy"));
                             }
                         });
                     }

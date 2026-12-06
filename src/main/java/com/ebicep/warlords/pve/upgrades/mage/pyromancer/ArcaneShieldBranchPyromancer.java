@@ -7,10 +7,6 @@ public class ArcaneShieldBranchPyromancer extends AbstractUpgradeBranch<ArcaneSh
 
     public ArcaneShieldBranchPyromancer(AbilityTree abilityTree, ArcaneShieldPyromancer ability) {
         super(abilityTree, ability);
-
-        masterUpgrade2 = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() + 40);
-        });
     }
 
     @Override

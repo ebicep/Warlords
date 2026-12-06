@@ -119,7 +119,7 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
             stats.addNumberOfDismounts();
         }
         if (pveMasterUpgrade) {
-            int damageIncrease = (int) Math.pow(currentLocation.distanceSquared(startingLocation), 0.685);
+            int damageIncrease = (int) Math.pow(currentLocation.distanceSquared(startingLocation), masterValue("distanceExponent"));
             nearEntity.addInstance(InstanceBuilder
                     .damage()
                     .ability(this)
@@ -134,7 +134,7 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
             float damageBoost = 1;
             float blocksTravelled = (float) projectile.getBlocksTravelled();
             if (pveMasterUpgrade2) {
-                damageBoost += Math.min(.75f, (projectile.getHit().size() - 1) * .05f);
+                damageBoost += Math.min(master2Value("maxDamagePercent"), (projectile.getHit().size() - 1) * master2Value("damagePerTargetPercent")) / 100;
             }
             nearEntity.addInstance(InstanceBuilder
                     .damage()
@@ -255,6 +255,10 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
     @Override
     public FlameBurstStats getAbilityStats() {
         return stats;
+    }
+
+    public double getProjectileWidth() {
+        return projectileWidth;
     }
 
     public void setProjectileWidth(double projectileWidth) {

@@ -89,7 +89,7 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
         );
         if (pveMasterUpgrade2) {
             earthlivingCooldown.addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                            name, 10f
+                            name, master2Value("energyPerHit")
                     )
             );
         }
@@ -179,15 +179,15 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
         target.getCooldownManager().addRegularCooldown("Earthliving PvE", "", EarthlivingWeapon.class, null, giver, CooldownTypes.LOW_LEVEL_DEBUFF, cooldownManager -> {
                     Utils.playGlobalSound(target.getLocation(), "shaman.earthlivingweapon.impact", 2, 1.2f);
             FallingBlockWaveEffect.create(target.getLocation(), 6, 6, Material.BIRCH_SAPLING);
-                    for (WarlordsEntity ally : PlayerFilter.entitiesAround(target, 10, 10, 10).aliveTeammatesOf(giver).closestFirst(target)) {
-                        float missingHealth = (ally.getMaxHealth() - ally.getCurrentHealth()) * 0.1f;
+                    for (WarlordsEntity ally : PlayerFilter.entitiesAround(target, masterValue("shockwaveRadius")).aliveTeammatesOf(giver).closestFirst(target)) {
+                        float missingHealth = (ally.getMaxHealth() - ally.getCurrentHealth()) * masterValue("missingHealthPercent") / 100;
                         if (missingHealth <= 0) {
                             continue;
                         }
                         ally.addInstance(InstanceBuilder.healing().cause("Loamliving Weapon").source(giver).value(missingHealth));
-                        ally.addEnergy(giver, "Loamliving Weapon", missingHealth / 20);
+                        ally.addEnergy(giver, "Loamliving Weapon", missingHealth * masterValue("healEnergyPercent") / 100);
                     }
-                }, 2 * 20, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+                }, masterInt("stunDurationTicks"), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
             target.setStunTicks(2);
                     if (ticksElapsed % 5 == 0) {
                         EffectUtils.playCylinderAnimation(target.getLocation(), 1.05, Particle.HAPPY_VILLAGER, 1);

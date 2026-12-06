@@ -6,8 +6,6 @@ import com.ebicep.warlords.pve.upgrades.*;
 
 public class LightningRodBranch extends AbstractUpgradeBranch<LightningRod> {
 
-    int energyRestore = ability.getEnergyRestore();
-
     public LightningRodBranch(AbilityTree abilityTree, LightningRod ability) {
         super(abilityTree, ability);
     }

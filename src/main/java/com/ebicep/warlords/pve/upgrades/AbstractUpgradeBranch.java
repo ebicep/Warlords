@@ -96,10 +96,19 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
 
-    // TODO changed abilities that have a min/max damage to interface and/or use floatmodifiable
-    // for boosting ability variables in the constructor
+    /**
+     * Applies the config entry's "runOnce" stats, the changes every PvE player gets without buying anything.
+     * Also called on branches that never had {@link #loadConfig()} called.
+     */
     public void runOnce() {
-
+        Document entry = getConfigEntry();
+        if (entry == null) {
+            return;
+        }
+        if (slots.isEmpty()) {
+            registerAllSlots();
+        }
+        applyStats(UpgradeSlot.RUN_ONCE, entry.getList("runOnce", Document.class, List.of()));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -107,15 +116,20 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     // ---------------------------------------------------------------------------------------------
 
     private final Map<String, Supplier<UpgradeSlot>> slots = new LinkedHashMap<>();
+    private final Map<String, Supplier<Object>> variables = new HashMap<>();
     @Nullable
     private Document configEntry;
     private int configVersion = -1;
+    /**
+     * "add": 5 adds, "multiply": 2 doubles, "increase"/"reduce": 20 multiplies by 1.2/0.8, "set": 5 replaces the value
+     */
+    private static final List<String> STAT_OPERATIONS = List.of("add", "multiply", "increase", "reduce", "set");
 
     /**
-     * @return this branch's key in the UPGRADE_TREES config, the ability's config field name by default
+     * @return this branch's key in the UPGRADE_TREES config
      */
     public String getConfigKey() {
-        return ability.getBuilder().getFieldName();
+        return ability.getUpgradeTreeKey();
     }
 
     /**
@@ -141,9 +155,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
             return;
         }
         Document defaults = ConfigManager.UPGRADE_TREES_CONFIG.getDefaults();
-        slots.clear();
-        registerDefaultSlots();
-        registerSlots();
+        registerAllSlots();
 
         Integer maxUpgrades = getInt(entry, defaults, "maxUpgrades");
         if (maxUpgrades != null) {
@@ -180,9 +192,17 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         }
     }
 
+    private void registerAllSlots() {
+        slots.clear();
+        variables.clear();
+        registerDefaultSlots();
+        registerSlots();
+    }
+
     /**
      * Register slots that config can reference beyond the defaults (cooldown, energy, splash, hitbox, duration).
      * Use {@link #damageSlot}, {@link #healingSlot} and {@link #slot} with {@link UpgradeSlot#stat} for plain fields.
+     * Values only "stats" and "runOnce" change use {@link #statSlot}, {@link #intStatSlot} and {@link #addSlot}, which have no tier name or line.
      */
     protected void registerSlots() {
 
@@ -191,19 +211,69 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     /**
      * @return the values for a config master upgrade's description placeholders, in order
      */
-    protected List<Object> getMasterVariables(String key, Document master) {
-        return List.of();
+    private List<Object> getMasterVariables(String key, Document master) {
+        List<Object> values = new ArrayList<>();
+        for (String name : master.getList("variables", String.class, List.of())) {
+            Object value = getMasterVariable(master, name);
+            if (value == null) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": unknown variable '" + name + "'");
+                value = "?";
+            }
+            values.add(value);
+        }
+        return values;
     }
 
     /**
-     * Runs when a config master upgrade is bought, after its "stats" are applied.
+     * A name in a master's "variables" is, in order: a number or {min, max} range on the master itself,
+     * the amount of its "stats" entry for that slot, or a {@link #variable} the branch registered.
      */
-    protected void onMasterUpgrade(String key, Document master) {
-
+    @Nullable
+    private Object getMasterVariable(Document master, String name) {
+        Object value = UpgradeTreesConfig.getPath(master, name);
+        if (value instanceof Document range && range.get("min") instanceof Number min && range.get("max") instanceof Number max) {
+            return new Value.RangedValue(min.floatValue(), max.floatValue());
+        }
+        if (value instanceof Number) {
+            return value;
+        }
+        for (Document stat : master.getList("stats", Document.class, List.of())) {
+            if (name.equals(stat.getString("slot"))) {
+                for (String operation : STAT_OPERATIONS) {
+                    if (stat.get(operation) instanceof Number number) {
+                        return number;
+                    }
+                }
+            }
+        }
+        Supplier<Object> variable = variables.get(name);
+        return variable == null ? null : variable.get();
     }
 
     protected final void slot(String key, Supplier<UpgradeSlot> slot) {
         slots.put(key, slot);
+    }
+
+    /**
+     * A description value that isn't in the upgrade tree config, such as one of the ability's own damage ranges.
+     */
+    protected final void variable(String name, Supplier<Object> value) {
+        variables.put(name, value);
+    }
+
+    protected final void statSlot(String key, Supplier<Float> getter, Consumer<Float> setter) {
+        slot(key, () -> UpgradeSlot.stat(null, null, getter, setter));
+    }
+
+    protected final void intStatSlot(String key, Supplier<Integer> getter, Consumer<Integer> setter) {
+        slot(key, () -> UpgradeSlot.intStat(null, null, getter, setter));
+    }
+
+    /**
+     * "add" adds a flat amount to the value(s).
+     */
+    protected final void addSlot(String key, FloatModifiable... values) {
+        slot(key, () -> UpgradeSlot.modifier(null, null, List.of(values), FloatModifiable.ModifierType.ADDITIVE, 1));
     }
 
     protected final void damageSlot(String key, Value value) {
@@ -240,7 +310,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     /**
      * A master upgrade's effect when its name, description and cost come from config.
-     * Runs after the config master's "stats" and {@link #onMasterUpgrade}.
+     * Runs after the config master's "stats".
      */
     protected static Upgrade masterEffect(Runnable effect) {
         return new Upgrade("Name Placeholder", "Subname Placeholder", "Description Placeholder", 999999999, effect);
@@ -324,12 +394,11 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                 continue;
             }
             String line = tier.containsKey("line") ? tier.getString("line") : slot.line();
-            UpgradeTypes.UpgradeType type = UpgradeSlot.asUpgradeType(slot, line);
             SortedMap<Integer, Float> totals = UpgradeTierValues.getTierTotals(tier);
             if (totals.isEmpty()) {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + treeKey + "[" + i + "]: needs \"value\" or \"values\"");
             }
-            totals.forEach((level, total) -> builder.addTierUpgrade(type, total, UpgradeTierValues.getFlat(tier, total), level));
+            totals.forEach((level, total) -> builder.addTierUpgrade(slot, line, total, UpgradeTierValues.getFlat(tier, total), level));
         }
         builder.addTo(tree, tierCost);
     }
@@ -365,24 +434,34 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                 DescriptionBuilder.fromTemplate(template, variables),
                 cost != null ? cost.intValue() : defaultCost,
                 () -> {
-                    for (int i = 0; i < stats.size(); i++) {
-                        Document stat = stats.get(i);
-                        String slotKey = stat.getString("slot");
-                        UpgradeSlot slot = resolveSlot(key + ".stats[" + i + "]." + slotKey, slotKey);
-                        if (slot == null) {
-                            continue;
-                        }
-                        if (stat.get("add") instanceof Number add) {
-                            slot.add(add.floatValue());
-                        }
-                        if (stat.get("multiply") instanceof Number multiply) {
-                            slot.multiply(multiply.floatValue());
-                        }
-                    }
-                    onMasterUpgrade(key, master);
+                    applyStats(key + ".stats", stats);
                     javaEffect.run();
                 }
         );
+    }
+
+    private void applyStats(String location, List<Document> stats) {
+        for (int i = 0; i < stats.size(); i++) {
+            Document stat = stats.get(i);
+            String slotKey = stat.getString("slot");
+            UpgradeSlot slot = resolveSlot(location + "[" + i + "]." + slotKey, slotKey);
+            if (slot == null) {
+                continue;
+            }
+            for (String operation : STAT_OPERATIONS) {
+                if (!(stat.get(operation) instanceof Number number)) {
+                    continue;
+                }
+                float amount = number.floatValue();
+                switch (operation) {
+                    case "add" -> slot.add(amount);
+                    case "multiply" -> slot.multiply(amount);
+                    case "increase" -> slot.multiply(1 + amount / 100);
+                    case "reduce" -> slot.multiply(1 - amount / 100);
+                    case "set" -> slot.set(amount);
+                }
+            }
+        }
     }
 
     @Nullable
@@ -397,44 +476,18 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     /**
-     * @return the "add" or "multiply" amount of the first master "stats" entry for a slot, so descriptions can show it
-     */
-    protected final float getMasterStat(Document master, String slot, String operation) {
-        for (Document stat : master.getList("stats", Document.class, List.of())) {
-            if (slot.equals(stat.getString("slot")) && stat.get(operation) instanceof Number number) {
-                return number.floatValue();
-            }
-        }
-        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + ": no master stat " + slot + " " + operation);
-        return 0;
-    }
-
-    /**
      * Reads a number from this branch's config entry by dot path, e.g. "master.burnDurationTicks".
      */
     protected final float getConfigFloat(String path) {
-        Object value = getConfigValue(path);
-        if (value instanceof Number number) {
-            return number.floatValue();
-        }
-        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + path + ": expected a number, got " + value);
-        return 0;
+        return ability.getUpgradeValue(path);
     }
 
-    protected final int getConfigInt(String path) {
-        return (int) getConfigFloat(path);
-    }
-
-    @Nullable
-    private Object getConfigValue(String path) {
-        Object current = getConfigEntry();
-        for (String part : path.split("\\.")) {
-            if (!(current instanceof Document document)) {
-                return null;
-            }
-            current = document.get(part);
+    protected final List<Float> getConfigFloats(String path) {
+        if (getConfigEntry() != null && UpgradeTreesConfig.getPath(getConfigEntry(), path) instanceof List<?> list) {
+            return new ArrayList<>(list.stream().map(value -> ((Number) value).floatValue()).toList());
         }
-        return current;
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + path + ": expected a list of numbers");
+        return new ArrayList<>();
     }
 
     public void openUpgradeBranchMenu() {

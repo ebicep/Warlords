@@ -188,8 +188,8 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
                 cooldownManager -> {
 
                 },
-                5 * 20
-        ).addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, 6)));
+                masterInt("allyEnergyTicks")
+        ).addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("allyEnergyPerHit"))));
     }
 
     @Override

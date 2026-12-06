@@ -151,14 +151,14 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
                     if (pveMasterUpgrade2) {
                         EffectUtils.displayParticle(Particle.EXPLOSION, swapTarget.getLocation(), 2);
                         Utils.playGlobalSound(swapTarget.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 2, 0.8f);
-                        PlayerFilter.entitiesAround(swapLocation, 4, 4, 4)
+                        PlayerFilter.entitiesAround(swapLocation, master2Value("explosionRadius"))
                                     .aliveEnemiesOf(wp)
                                     .forEach(enemy -> enemy.addInstance(InstanceBuilder
                                             .damage()
                                             .cause("Soul Burst")
                                             .source(wp)
-                                            .min(844)
-                                            .max(1105)
+                                            .min(master2Value("damage.min"))
+                                            .max(master2Value("damage.max"))
                                             .flags(InstanceFlags.TRUE_DAMAGE)
                                     ));
                         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -169,12 +169,12 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
                                 wp,
                                 CooldownTypes.ABILITY,
                                 cooldownManager -> {},
-                                10 * 20,
+                                master2Int("critChanceTicks"),
                                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
 
                                 })
                         ).addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (event, currentCritChance) -> {
-                            currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Tricky Switch", 15);
+                            currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Tricky Switch", master2Value("critChance"));
                                 }
                         ));
                     }
@@ -191,24 +191,24 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
                         CooldownTypes.BUFF,
                         cooldownManager -> {},
                         cooldownManager -> wp.removePotionEffect(PotionEffectType.INVISIBILITY),
-                        5 * 20,
+                        masterInt("invisibilityTicks"),
                         Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                             if (ticksElapsed % 3 == 0) {
                                 wp.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, ticksLeft, 0, true, false));
                             }
                         })
                 ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.5f);
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
                         }
                 ));
 
-                PlayerFilter.entitiesAround(swapLocation, 3, 3, 3)
+                PlayerFilter.entitiesAround(swapLocation, masterValue("speedRadius"))
                             .aliveTeammatesOf(wp)
-                            .forEach(warlordsEntity -> warlordsEntity.addSpeedModifier(wp, "Shadow Burst", 25, 3 * 20));
+                            .forEach(warlordsEntity -> warlordsEntity.addSpeedModifier(wp, "Shadow Burst", masterValue("speedPercent"), masterInt("speedTicks")));
 
-                PlayerFilter.entitiesAround(ownLocation, 3, 3, 3)
+                PlayerFilter.entitiesAround(ownLocation, masterValue("speedRadius"))
                             .aliveTeammatesOf(wp)
-                            .forEach(warlordsEntity -> warlordsEntity.addSpeedModifier(wp, "Shadow Burst", 25, 3 * 20));
+                            .forEach(warlordsEntity -> warlordsEntity.addSpeedModifier(wp, "Shadow Burst", masterValue("speedPercent"), masterInt("speedTicks")));
             }
 
             return true;

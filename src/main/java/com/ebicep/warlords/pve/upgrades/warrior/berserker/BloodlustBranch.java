@@ -7,10 +7,6 @@ public class BloodlustBranch extends AbstractUpgradeBranch<BloodLust> {
 
     public BloodlustBranch(AbilityTree abilityTree, BloodLust ability) {
         super(abilityTree, ability);
-
-        masterUpgrade = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() + 40);
-        });
     }
 
     @Override

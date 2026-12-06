@@ -2,7 +2,6 @@ package com.ebicep.warlords.pve.upgrades.warrior.berserker;
 
 import com.ebicep.warlords.abilities.BloodLust;
 import com.ebicep.warlords.abilities.WoundingStrikeBerserker;
-import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.pve.upgrades.*;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
@@ -11,25 +10,11 @@ public class WoundingStrikeBranchBerserker extends AbstractUpgradeBranch<Woundin
     public WoundingStrikeBranchBerserker(AbilityTree abilityTree, WoundingStrikeBerserker ability) {
         super(abilityTree, ability);
 
-        masterUpgrade = masterEffect(() -> {
-            ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", -5);
-            Value.RangedValueCritable damage = ability.getDamageValues().getStrikeDamage();
-            damage.min().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Master Upgrade Branch", .5f);
-            damage.max().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Master Upgrade Branch", .5f);
-        });
         masterUpgrade2 = masterEffect(() -> {
-            ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", -10);
             abilityTree.getWarlordsPlayer().doOnStaticAbility(BloodLust.class, bloodLust -> {
-                bloodLust.setDamageConvertPercent(bloodLust.getDamageConvertPercent() - 25);
+                bloodLust.setDamageConvertPercent(bloodLust.getDamageConvertPercent() - (int) getConfigFloat("master2.bloodLustHealingReduction"));
             });
         });
-    }
-
-    @Override
-    public void runOnce() {
-        Value.RangedValueCritable damage = ability.getDamageValues().getStrikeDamage();
-        damage.min().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "PvE", .5f);
-        damage.max().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "PvE", .5f);
     }
 
     @Override

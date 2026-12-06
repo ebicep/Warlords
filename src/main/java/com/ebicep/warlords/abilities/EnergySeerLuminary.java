@@ -72,7 +72,7 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
     protected void onEnd(WarlordsEntity wp, EnergySeerData data) {
         super.onEnd(wp, data);
         if (pveMasterUpgrade2) {
-            PlayerFilter.entitiesAround(wp, 10, 10, 10).aliveTeammatesOfExcludingSelf(wp).forEach(warlordsEntity -> {
+            PlayerFilter.entitiesAround(wp, master2Value("hexRadius")).aliveTeammatesOfExcludingSelf(wp).forEach(warlordsEntity -> {
                 MercifulHex.giveMercifulHex(wp, warlordsEntity);
                 EffectUtils.playParticleLinkAnimation(warlordsEntity.getLocation(), wp.getLocation(), Particle.HAPPY_VILLAGER, 1, 1.25, -1);
             });

@@ -7,10 +7,6 @@ public class TimeWarpBranchAquamancer extends AbstractUpgradeBranch<TimeWarpAqua
 
     public TimeWarpBranchAquamancer(AbilityTree abilityTree, TimeWarpAquamancer ability) {
         super(abilityTree, ability);
-
-        masterUpgrade = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() * 3);
-        });
     }
 
     @Override

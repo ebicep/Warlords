@@ -135,10 +135,10 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 giver,
                 CooldownTypes.ABILITY,
                 cooldownManager -> {},
-                5 * 20,
+                masterInt("healTicks"),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % 20 == 0) {
-                        float healing = hit.getMaxHealth() * 0.02f;
+                        float healing = hit.getMaxHealth() * masterValue("maxHealthHealPercent") / 100;
                         hit.addInstance(InstanceBuilder
                                 .healing()
                                 .ability(this)
@@ -150,11 +150,11 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 })
         );
         if (!hasPreviousCooldown) {
-            hit.getSpec().decreaseAllCooldownTimersBy(1.5f);
+            hit.getSpec().decreaseAllCooldownTimersBy(masterValue("cooldownReductionSeconds"));
         }
     }
 
-    private static void giveBreathHitBuff(@Nonnull WarlordsEntity wp, WarlordsEntity breathTarget) {
+    private void giveBreathHitBuff(@Nonnull WarlordsEntity wp, WarlordsEntity breathTarget) {
         CooldownManager breathTargetCooldownManager = breathTarget.getCooldownManager();
         breathTargetCooldownManager.removeCooldownByName("Bubble Blessing");
         AbstractCooldown<WaterBreath> cooldown = new RegularCooldown<>(
@@ -166,7 +166,7 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 CooldownTypes.ABILITY,
                 cooldownManager -> {
                 },
-                4 * 20,
+                master2Int("blessingTicks"),
                 Collections.singletonList((cooldown1, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % 5 == 0) {
                         EffectUtils.displayParticle(Particle.BUBBLE, breathTarget.getLocation().add(0, 1.25, 0), 5, 0.4f, 0.4f, 0.4f, 0);
@@ -181,20 +181,20 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                     if (event.getFlags().contains(InstanceFlags.DOT)) {
                         return;
                     }
-                    if (ThreadLocalRandom.current().nextDouble() < .5) {
+                    if (ThreadLocalRandom.current().nextDouble() < master2Value("procChance") / 100) {
                         WarlordsEntity enemy = event.getWarlordsEntity();
                         enemy.addInstance(InstanceBuilder
                                 .damage()
                                 .cause("Bubble Blessing")
-                                .min(372)
-                                .max(441)
+                                .min(master2Value("damage.min"))
+                                .max(master2Value("damage.max"))
                                 .source(breathTarget)
                         );
                         Utils.playGlobalSound(enemy.getLocation(), Sound.BLOCK_BUBBLE_COLUMN_BUBBLE_POP, 1, 1);
                     }
                 }
         );
-        breathTarget.addKnockbackModifier(wp, "Water Breath Master", -100, cooldown);
+        breathTarget.addKnockbackModifier(wp, "Water Breath Master", -master2Value("knockbackReductionPercent"), cooldown);
         breathTargetCooldownManager.addCooldown(cooldown);
     }
 
@@ -240,6 +240,10 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
 
     public void setHitbox(float hitbox) {
         this.hitbox = hitbox;
+    }
+
+    public int getMaxAnimationEffects() {
+        return maxAnimationEffects;
     }
 
     public void setMaxAnimationEffects(int maxAnimationEffects) {

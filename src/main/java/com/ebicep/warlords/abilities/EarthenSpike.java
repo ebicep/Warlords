@@ -133,18 +133,18 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
                             @Override
                             public void run() {
                                 FallingBlockWaveEffect.create(targetLocation.add(0, 1, 0), 4, 7, Material.DIRT);
-                                for (WarlordsEntity wave : PlayerFilter.entitiesAround(targetLocation, 6, 6, 6).aliveEnemiesOf(wp)) {
+                                for (WarlordsEntity wave : PlayerFilter.entitiesAround(targetLocation, masterValue("ruptureRadius")).aliveEnemiesOf(wp)) {
                                     wave.addInstance(InstanceBuilder
                                             .damage()
                                             .cause("Earthen Rupture")
                                             .source(wp)
                                             .value(damageValues.spikeDamage));
-                                    wave.addSpeedModifier(wp, "Spike Slow", -35, 20);
+                                    wave.addSpeedModifier(wp, "Spike Slow", -masterValue("slowPercent"), masterInt("slowDurationTicks"));
                                 }
                                 Utils.playGlobalSound(targetLocation, Sound.BLOCK_GRAVEL_BREAK, 2, 0.5f);
                                 EffectUtils.displayParticle(Particle.EXPLOSION, targetLocation, 2, 1, 1, 1, 0.01F);
                             }
-                        }.runTaskLater(15);
+                        }.runTaskLater(masterInt("ruptureDelayTicks"));
                     }
                     playSpikeImpactEffects(wp, targetLocation);
                 })
@@ -173,7 +173,7 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
                 return;
             }
             if (finalEvent.isDead()) {
-                float healing = finalEvent.getValue() * .10f;
+                float healing = finalEvent.getValue() * master2Value("damageHealPercent") / 100;
                 caster.addInstance(InstanceBuilder
                         .healing()
                         .cause("Earthen Verdancy")
@@ -185,7 +185,7 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
         });
         if (pveMasterUpgrade2) {
             target.getCooldownManager().removeCooldownByName("Earthen Verdancy");
-            CripplingStrike.cripple(caster, target, "Earthen Verdancy", 5 * 20);
+            CripplingStrike.cripple(caster, target, "Earthen Verdancy", master2Int("crippleDurationTicks"));
         }
     }
 
@@ -231,7 +231,7 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
     // recursive spike chaining
     private void chainNextSpike(WarlordsEntity caster, WarlordsEntity lastTarget, List<WarlordsEntity> spiked, float radius) {
         int spikeHits = spiked.size(); // number of spike hits
-        if (spikeHits >= 4) {
+        if (spikeHits >= master2Int("maxTargets")) {
             return;
         }
         Optional<WarlordsEntity> nextTarget = PlayerFilter // find next closest target that hasn't been spiked yet
@@ -246,7 +246,6 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
         WarlordsEntity newTarget = nextTarget.get();
         spikeTarget(caster, newTarget, lastTarget, spiked);
     }
-
 
     @Override
     public DamageValues getDamageValues() {

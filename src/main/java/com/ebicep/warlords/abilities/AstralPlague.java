@@ -126,7 +126,7 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
                         if (pveMasterUpgrade2 && event.getCause().equals("Soulfire Beam") && event.getInstanceFlags().contains(InstanceFlags.FIRST_HIT)) {
 
                             for (SoulfireBeam soulfireBeam : wp.getAbilitiesMatching(SoulfireBeam.class)) {
-                                soulfireBeam.subtractCurrentCooldown(soulfireBeam.getCurrentCooldown() * 0.6f);
+                                soulfireBeam.subtractCurrentCooldown(soulfireBeam.getCurrentCooldown() * master2Value("cooldownReductionPercent") / 100);
                             }
                         }
                         WarlordsEntity target = event.getWarlordsEntity();
@@ -150,7 +150,7 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
             }
         }.addModifier(Modifier.MODIFY_OUTGOING_CRIT_MULTIPLIER, (event, currentCritMultiplier) -> {
                     if (pveMasterUpgrade) {
-                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, 45);
+                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("critMultiplier"));
                     }
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {

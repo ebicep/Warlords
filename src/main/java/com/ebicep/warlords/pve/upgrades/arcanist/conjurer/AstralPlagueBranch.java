@@ -8,9 +8,5 @@ public class AstralPlagueBranch extends AbstractUpgradeBranch<AstralPlague> {
 
     public AstralPlagueBranch(AbilityTree abilityTree, AstralPlague ability) {
         super(abilityTree, ability);
-
-        masterUpgrade = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() + 100);
-        });
     }
 }

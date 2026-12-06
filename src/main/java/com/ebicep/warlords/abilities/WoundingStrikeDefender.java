@@ -62,7 +62,7 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
                                               .flag(InstanceFlags.PIERCE, nearPlayer instanceof WarlordsNPC warlordsNPC && !(warlordsNPC.getMob() instanceof BossLike)))
                   .ifPresent(event -> onFinalEvent(wp, nearPlayer, event));
         if (pveMasterUpgrade2) {
-            additionalHit(2, wp, nearPlayer, warlordsEntity -> {
+            additionalHit(master2Int("additionalTargets"), wp, nearPlayer, warlordsEntity -> {
                         warlordsEntity.addInstance(InstanceBuilder
                                 .damage()
                                 .ability(this)
@@ -87,13 +87,13 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
                     cooldownManager -> {
 
                     },
-                    4 * 20
+                    master2Int("enemyDamageReductionTicks")
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.85f);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("enemyDamageReductionPercent") / 100);
             }));
             new CooldownFilter<>(wp, RegularCooldown.class)
                     .filter(cd -> cd.getCooldownClass().equals(LastStand.LastStandData.class))
-                    .forEach(cd -> cd.setTicksLeft(cd.getTicksLeft() + 10));
+                    .forEach(cd -> cd.setTicksLeft(cd.getTicksLeft() + master2Int("lastStandTicks")));
         }
         return true;
     }
@@ -115,7 +115,7 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
     }
 
     private void damageReductionOnCrit(WarlordsEntity we, WarlordsEntity nearPlayer) {
-        Set<WarlordsEntity> teammates = PlayerFilter.entitiesAround(nearPlayer, 10, 10, 10).aliveTeammatesOfExcludingSelf(we).stream().collect(Collectors.toSet());
+        Set<WarlordsEntity> teammates = PlayerFilter.entitiesAround(nearPlayer, masterValue("allyRadius")).aliveTeammatesOfExcludingSelf(we).stream().collect(Collectors.toSet());
         LinkedCooldown<?> linkedCooldown = new LinkedCooldown<>(name + " Resistance",
                 "STRIKE RES",
                 WoundingStrikeDefender.class,
@@ -126,12 +126,12 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
                 },
                 cooldownManager -> {
                 },
-                5 * 20,
+                masterInt("damageReductionTicks"),
                 Collections.emptyList(),
                 teammates
         );
         linkedCooldown.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, .7f);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
                 }
         );
         we.getCooldownManager().removeCooldownByName(name + " Resistance");

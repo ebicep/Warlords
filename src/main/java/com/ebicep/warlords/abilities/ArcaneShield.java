@@ -74,15 +74,15 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
                         Utils.playGlobalSound(wp.getLocation(), "mage.arcaneshield.activation", 2, 0.5f);
                         EffectUtils.strikeLightning(wp.getLocation(), false);
                         for (WarlordsEntity we : PlayerFilter
-                                .entitiesAround(wp, 6, 6, 6)
+                                .entitiesAround(wp, masterValue("radius"))
                                 .aliveEnemiesOf(wp)
                                 .closestFirst(wp)
                         ) {
-                            we.setStunTicks(6 * 20);
+                            we.setStunTicks(masterInt("stunTicks"));
                         }
                         AbstractAbility rightClick = abilities.getFirst();
                         FloatModifiable.FloatModifier modifier = rightClick.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                                "Arcane Energy", -.25f
+                                "Arcane Energy", -master2Value("energyReductionPercent") / 100
                         );
                         wp.updateItem(rightClick);
                         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -96,7 +96,7 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
                                     modifier.forceEnd();
                                     wp.updateItem(rightClick);
                                 },
-                                6 * 20,
+                                master2Int("arcDurationTicks"),
                                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                                     if (ticksElapsed % 3 == 0) {
                                         EffectUtils.displayParticle(Particle.ELECTRIC_SPARK, wp.getLocation().add(0, 1, 0), 10, .4, .4, .4, 0);
@@ -211,7 +211,6 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
         public static HandlerList getHandlerList() {
             return handlers;
         }
-
 
         public WarlordsArcaneShieldBrokenEvent(@Nonnull WarlordsEntity player) {
             super(player);

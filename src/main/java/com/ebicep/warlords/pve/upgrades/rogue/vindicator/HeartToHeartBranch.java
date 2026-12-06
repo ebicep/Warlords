@@ -3,8 +3,6 @@ package com.ebicep.warlords.pve.upgrades.rogue.vindicator;
 import com.ebicep.warlords.abilities.HeartToHeart;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
-import com.ebicep.warlords.pve.upgrades.Upgrade;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 public class HeartToHeartBranch extends AbstractUpgradeBranch<HeartToHeart> {
 
@@ -14,8 +12,10 @@ public class HeartToHeartBranch extends AbstractUpgradeBranch<HeartToHeart> {
         masterUpgrade = masterEffect(() -> {
             ability.setTargetEnemies(true);
         });
-        masterUpgrade2 = masterEffect(() -> {
-            ability.getHitBoxRadius().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Master Upgrade Branch", 10);
-        });
+    }
+
+    @Override
+    protected void registerSlots() {
+        variable("passThroughDamage", () -> ability.getDamageValues().getHeartOfHeartsDamage());
     }
 }

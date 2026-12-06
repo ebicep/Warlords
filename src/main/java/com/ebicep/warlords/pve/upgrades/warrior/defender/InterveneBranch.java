@@ -6,28 +6,16 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 
 public class InterveneBranch extends AbstractUpgradeBranch<Intervene> {
 
-    float maxDamagePrevented = ability.getMaxDamagePrevented();
-
-    @Override
-    public void runOnce() {
-        ability.setMaxTargets(2);
-    }
-
     public InterveneBranch(AbilityTree abilityTree, Intervene ability) {
         super(abilityTree, ability);
+    }
 
-        masterUpgrade = masterEffect(() -> {
-            ability.setDamageReduction(ability.getDamageReduction() - 35);
-            ability.setMaxDamagePrevented(10000000);
-            ability.setRadius(300);
-            ability.setBreakRadius(300);
-            ability.setMaxTargets(ability.getMaxTargets() + 2);
-        });
-        masterUpgrade2 = masterEffect(() -> {
-            ability.setMaxDamagePrevented(10000000);
-            ability.setRadius(300);
-            ability.setBreakRadius(300);
-            ability.setMaxTargets(ability.getMaxTargets() + 1);
-        });
+    @Override
+    protected void registerSlots() {
+        intStatSlot("maxTargets", ability::getMaxTargets, ability::setMaxTargets);
+        intStatSlot("damageReduction", ability::getDamageReduction, ability::setDamageReduction);
+        statSlot("maxDamagePrevented", ability::getMaxDamagePrevented, ability::setMaxDamagePrevented);
+        statSlot("radius", ability::getRadius, ability::setRadius);
+        statSlot("breakRadius", ability::getBreakRadius, ability::setBreakRadius);
     }
 }

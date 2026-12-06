@@ -2,17 +2,11 @@ package com.ebicep.warlords.pve.upgrades.shaman.thunderlord;
 
 import com.ebicep.warlords.abilities.ChainLightning;
 import com.ebicep.warlords.pve.upgrades.*;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 public class ChainLightningBranch extends AbstractUpgradeBranch<ChainLightning> {
 
     public ChainLightningBranch(AbilityTree abilityTree, ChainLightning ability) {
         super(abilityTree, ability);
-
-        masterUpgrade = masterEffect(() -> {
-            ability.getDamageDecreasePerBounce().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Master Upgrade Branch", -1);
-            ability.setAdditionalBounces(ability.getAdditionalBounces() * 3);
-        });
     }
 
     @Override
@@ -25,5 +19,7 @@ public class ChainLightningBranch extends AbstractUpgradeBranch<ChainLightning> 
                 UpgradeSlot.intStat(UpgradeCategory.HITBOX, "", ability::getBounceRange, ability::setBounceRange)
         ));
         slot("additionalBounces", () -> UpgradeSlot.intStat(UpgradeCategory.LUCK, "+{v} Chain Bounce", ability::getAdditionalBounces, ability::setAdditionalBounces));
+        addSlot("damageDecreasePerBounce", ability.getDamageDecreasePerBounce());
+        variable("damagePerBounce", () -> ability.getDamageDecreasePerBounce().getCalculatedValue());
     }
 }

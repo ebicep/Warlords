@@ -44,7 +44,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
 
     @Override
     protected boolean onHit(@Nonnull WarlordsEntity wp, @Nonnull WarlordsEntity nearPlayer) {
-        int multiplier = pveMasterUpgrade && nearPlayer.getCooldownManager().hasCooldownFromName("Leech Debuff") ? 2 : 1;
+        float multiplier = pveMasterUpgrade && nearPlayer.getCooldownManager().hasCooldownFromName("Leech Debuff") ? masterValue("leechDamageMultiplier") : 1;
         Leech.giveLeechCooldown(Leech.LeechInstance.create(wp, nearPlayer).withImpalingStrike(this));
         nearPlayer.addInstance(InstanceBuilder
                 .damage()
@@ -56,7 +56,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
         );
         if (pveMasterUpgrade || pveMasterUpgrade2) {
             additionalHit(
-                    pveMasterUpgrade ? 2 : 5,
+                    activeMasterInt("additionalTargets"),
                     wp,
                     nearPlayer,
                     warlordsEntity -> {

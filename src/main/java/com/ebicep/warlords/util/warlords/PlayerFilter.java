@@ -261,6 +261,21 @@ public class PlayerFilter implements Iterable<WarlordsEntity> {
     }
 
     @Nonnull
+    public static PlayerFilter entitiesAround(@Nonnull WarlordsEntity entity, double radius) {
+        return entitiesAround(entity, radius, radius, radius);
+    }
+
+    @Nonnull
+    public static PlayerFilter entitiesAround(@Nonnull Entity entity, double radius) {
+        return entitiesAround(entity, radius, radius, radius);
+    }
+
+    @Nonnull
+    public static PlayerFilter entitiesAround(@Nonnull Location location, double radius) {
+        return entitiesAround(location, radius, radius, radius);
+    }
+
+    @Nonnull
     public static PlayerFilter entitiesAround(@Nonnull WarlordsEntity entity, double x, double y, double z) {
         return entitiesAround(entity.getLocation(LOCATION_CACHE_ENTITIES_AROUND), x, y, z);
     }
@@ -284,6 +299,11 @@ public class PlayerFilter implements Iterable<WarlordsEntity> {
         return new PlayerFilter(game.warlordsEntities()
                     .filter(radiusAround(WarlordsEntity::getLocation, location, x, y, z))
         );
+    }
+
+    @Nonnull
+    public static PlayerFilter entitiesAroundInGame(@Nonnull WarlordsEntity center, double radius) {
+        return entitiesAroundInGame(center, radius, radius, radius);
     }
 
     @Nonnull

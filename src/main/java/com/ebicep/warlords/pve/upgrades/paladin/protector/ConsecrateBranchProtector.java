@@ -8,9 +8,5 @@ public class ConsecrateBranchProtector extends AbstractConsecrateBranch<Consecra
 
     public ConsecrateBranchProtector(AbilityTree abilityTree, ConsecrateProtector ability) {
         super(abilityTree, ability);
-
-        masterUpgrade2 = masterEffect(() -> {
-            ability.getHitBoxRadius().setBaseValue(5);
-        });
     }
 }

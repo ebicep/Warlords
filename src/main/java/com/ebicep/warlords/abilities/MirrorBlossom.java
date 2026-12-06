@@ -90,15 +90,15 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                         .damage()
                                         .cause("Mirror Blossom")
                                         .source(wp)
-                                        .min(2205)
-                                        .max(2989)
+                                        .min(master2Value("explosionDamage.min"))
+                                        .max(master2Value("explosionDamage.max"))
                                         .flags(InstanceFlags.PIERCE)
                                 );
                             });
                 },
                 tickDuration,
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
-                    if (ticksElapsed % (pveMasterUpgrade ? pulseIntervalTicks / 2 : pulseIntervalTicks) == 0) {
+                    if (ticksElapsed % (pveMasterUpgrade ? Math.max(1, (int) (pulseIntervalTicks / masterValue("tickSpeedMultiplier"))) : pulseIntervalTicks) == 0) {
                         Utils.playGlobalSound(groundLocation, "notreadyalert", 2, 0.5f);
                         EffectUtils.playBlossomAnimation(groundLocation, hitbox, Particle.CHERRY_LEAVES, ticksElapsed);
                         PlayerFilter.entitiesAround(groundLocation, hitbox, hitbox, hitbox)
@@ -131,7 +131,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                             return;
                                         }
                                         if (event.getCause().contains("Judgement")) {
-                                            float multiplier = Math.clamp(1 + (stacks.get() * .05f), 1, 1.6f);
+                                            float multiplier = 1 + Math.min(masterValue("maxDamagePercent"), stacks.get() * masterValue("damagePerHitPercent")) / 100;
                                             currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, multiplier);
                                         }
                                     }));

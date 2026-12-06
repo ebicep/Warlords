@@ -99,10 +99,10 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
                                 .damage()
                                 .cause(name)
                                 .source(hit)
-                                .value(currentDamageValue.getCalculatedValue() * .75f)
+                                .value(currentDamageValue.getCalculatedValue() * masterValue("reflectPercent") / 100)
                                 .flags(InstanceFlags.IGNORE_SELF_RES, InstanceFlags.RECURSIVE, InstanceFlags.REFLECTIVE_DAMAGE)
                         );
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, .1f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
                     } else {
                         currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, getCalculatedVindicateDamageReduction());
                     }
@@ -110,7 +110,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
         ));
         if (pveMasterUpgrade2) {
             for (WarlordsEntity vindicateTarget : PlayerFilter.entitiesAround(wp, radius, radius, radius).aliveEnemiesOf(wp)) {
-                SoulShackle.shacklePlayer(wp, vindicateTarget, 10 * 20);
+                SoulShackle.shacklePlayer(wp, vindicateTarget, master2Int("silenceTicks"));
             }
         }
         return true;
@@ -120,6 +120,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
         // remove other instances of vindicate buff to override
         target.getCooldownManager().removeCooldownByName("Vindicate");
         boolean vindPveMaster2 = cooldownClass.equals(Vindicate.class) && from.getAbilitiesMatching(Vindicate.class).stream().anyMatch(t -> t.pveMasterUpgrade2);
+        float masterDamageReduction = vindPveMaster2 ? from.getAbilitiesMatching(Vindicate.class).getFirst().master2Value("damageReductionPercent") : 0;
         RegularCooldown<T> vindiateCooldown = new RegularCooldown<>(
                 "Vindicate", "VIND",
                 cooldownClass,
@@ -142,7 +143,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
         };
         vindiateCooldown.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                     if (vindPveMaster2) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Vindicate", .85f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Vindicate", 1 - masterDamageReduction / 100);
                     }
                 }
         );

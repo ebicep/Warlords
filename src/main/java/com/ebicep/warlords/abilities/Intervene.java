@@ -99,8 +99,8 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
                                                                   .append(Component.text("!", NamedTextColor.GRAY)));
 
             if (pveMasterUpgrade2) {
-                wp.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), 25, tickDuration);
-                veneTarget.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), 25, tickDuration);
+                wp.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), master2Value("speedPercent"), tickDuration);
+                veneTarget.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), master2Value("speedPercent"), tickDuration);
             }
             LinkedCooldown<InterveneData> interveneCooldown = new LinkedCooldown<>(name, "VENE", InterveneData.class, data, wp, CooldownTypes.ABILITY, cooldownManager -> {
             }, cooldownManager -> {
@@ -150,8 +150,8 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
                 }
             };
             if (pveMasterUpgrade2) {
-                wp.addKnockbackModifier(wp, name, -100, interveneCooldown);
-                veneTarget.addKnockbackModifier(wp, name, -100, interveneCooldown);
+                wp.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), interveneCooldown);
+                veneTarget.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), interveneCooldown);
             }
             wp.getCooldownManager().addCooldown(interveneCooldown);
             veneTarget.getCooldownManager().addCooldown(interveneCooldown);

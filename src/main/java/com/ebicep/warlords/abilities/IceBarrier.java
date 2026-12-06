@@ -76,7 +76,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                                         .aliveEnemiesOf(wp)
                                         .filter(enemy -> !enemy.getCooldownManager().hasCooldownFromName("Ice Wall"))
                                         .forEach(enemy -> {
-                                            enemy.addSpeedModifier(wp, "Ice Wall", -50, ticksLeft);
+                                            enemy.addSpeedModifier(wp, "Ice Wall", -master2Value("slowPercent"), ticksLeft);
                                             enemy.getCooldownManager().addCooldown(new RegularCooldown<>(
                                                     "Ice Wall",
                                                     "WALL",
@@ -89,7 +89,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                                                     ticksLeft
                                             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                                                 currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                                        "Ice Wall", 1.35f
+                                                        "Ice Wall", 1 + master2Value("damageTakenPercent") / 100
                                                 );
                                                     }
                                             ));
@@ -103,12 +103,12 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                             Utils.playGlobalSound(particleLoc, Sound.BLOCK_GLASS_BREAK, 1, 1.35f);
                             EffectUtils.playHelixAnimation(particleLoc.add(0, -1.25, 0), 6, Particle.FIREWORK, 1, 8);
                             for (WarlordsEntity we : PlayerFilter
-                                    .entitiesAround(wp, 6, 6, 6)
+                                    .entitiesAround(wp, masterValue("radius"))
                                     .aliveEnemiesOf(wp)
                                     .closestFirst(wp)
                             ) {
-                                we.setDamageResistance(we.getSpec().getDamageResistance() - 1);
-                                we.addSpeedModifier(wp, "Ice Barrier Slowness", -75, 20);
+                                we.setDamageResistance(we.getSpec().getDamageResistance() - masterValue("resistanceReductionPercent"));
+                                we.addSpeedModifier(wp, "Ice Barrier Slowness", -masterValue("slowPercent"), 20);
                             }
                         }
                     }
@@ -142,7 +142,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
         );
         wp.getCooldownManager().addCooldown(iceBarrierCooldown);
         if (pveMasterUpgrade) {
-            wp.addKnockbackModifier(wp, name, -30, iceBarrierCooldown);
+            wp.addKnockbackModifier(wp, name, -masterValue("knockbackReductionPercent"), iceBarrierCooldown);
         }
         return true;
     }

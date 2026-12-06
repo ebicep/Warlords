@@ -70,7 +70,7 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
                                 .healing()
                                 .cause("Lust Healing")
                                 .source(wp)
-                                .value(missingHealth * 0.2f)
+                                .value(missingHealth * masterValue("missingHealthPercent") / 100)
                         );
                     }
                 },
@@ -114,7 +114,7 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
                                     .damage()
                                     .cause("Blood Thirsty")
                                     .source(wp)
-                                    .value(value * 0.4f)
+                                    .value(value * master2Value("extraStrikeDamagePercent") / 100)
                                     .showAsCrit(event.isCrit())
                                     .flags(InstanceFlags.RECURSIVE, InstanceFlags.NO_LUST_HEALING, InstanceFlags.IGNORE_SOURCE_DAMAGE_BOOST, InstanceFlags.IGNORE_TARGET_DAMAGE_BOOST)
                                     .customFlags(new CustomInstanceFlags.FinalEventInstanceFlag(event))
@@ -155,11 +155,11 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
                             if (ability instanceof Berserk) {
                                 continue;
                             }
-                            ability.subtractCurrentCooldown(0.15f);
+                            ability.subtractCurrentCooldown(masterValue("cooldownReductionSeconds"));
                         }
                     } else if (pveMasterUpgrade2) {
                         if (cooldownManager.hasCooldownFromName("Bleed")) {
-                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Blood Thirsty", 1.3f);
+                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Blood Thirsty", 1 + master2Value("bleedDamagePercent") / 100);
                         }
                     }
                 }

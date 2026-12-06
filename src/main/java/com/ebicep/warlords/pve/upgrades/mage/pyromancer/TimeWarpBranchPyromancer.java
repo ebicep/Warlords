@@ -7,10 +7,6 @@ public class TimeWarpBranchPyromancer extends AbstractUpgradeBranch<TimeWarpPyro
 
     public TimeWarpBranchPyromancer(AbilityTree abilityTree, TimeWarpPyromancer ability) {
         super(abilityTree, ability);
-
-        masterUpgrade2 = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() - 40);
-        });
     }
 
     @Override

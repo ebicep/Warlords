@@ -55,10 +55,10 @@ public class EnergySeerConjurer extends AbstractEnergySeer<EnergySeerConjurer.En
         if (warlordsEntity.isEnemy(wp) || warlordsEntity.equals(wp)) {
             return;
         }
-        if (wp.getLocation().distanceSquared(warlordsEntity.getLocation()) > 225) {
+        if (wp.getLocation().distanceSquared(warlordsEntity.getLocation()) > Math.pow(master2Value("allyRadius"), 2)) {
             return;
         }
-        float amount = event.getEnergyUsed() * .075f;
+        float amount = event.getEnergyUsed() * master2Value("energyGainPercent") / 100;
         wp.addEnergy(wp, name, amount);
     }
 

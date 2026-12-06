@@ -63,7 +63,7 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
             if (ticksElapsed % 5 == 0) {
                 circleEffect.playEffects();
             }
-            if (ticksElapsed % 30 == 0) {
+            if (ticksElapsed % Math.max(1, master2Int("pulseIntervalTicks")) == 0) {
                 timesReduced.set(0);
                 PlayerFilter.entitiesAround(updatedLocation, radius, 6, radius)
                         .aliveEnemiesOf(wp)
@@ -76,9 +76,9 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
                                     .value(damageValues.consecrateDamage)
                                     .flags(InstanceFlags.DOT))
                                     .ifPresent(finalEvent -> {
-                                        if (timesReduced.get() < 5) {
+                                        if (timesReduced.get() < master2Value("maxReductionsPerPulse")) {
                                             timesReduced.getAndIncrement();
-                                            wp.getAbilitiesMatching(HammerOfLight.class).forEach(holy -> holy.subtractCurrentCooldown(.25f));
+                                            wp.getAbilitiesMatching(HammerOfLight.class).forEach(holy -> holy.subtractCurrentCooldown(master2Value("cooldownReductionSeconds")));
                                         }
                                     });
                 });

@@ -38,9 +38,9 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
                 })
         );
         if (pveMasterUpgrade) {
-            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, 6, 6, 6).aliveTeammatesOfExcludingSelf(wp)) {
+            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, masterValue("allyRadius")).aliveTeammatesOfExcludingSelf(wp)) {
                 infusionTarget.addSpeedModifier(wp, name, speedBuff, tickDuration);
-                infusionTarget.addEnergy(wp, name, energyGiven / 2f);
+                infusionTarget.addEnergy(wp, name, energyGiven * masterValue("allyEnergyPercent") / 100);
                 infusionTarget.getCooldownManager().addRegularCooldown(name, "INF", LightInfusionCrusader.class, null, wp, CooldownTypes.ABILITY, cooldownManager -> {
                         }, cooldownManager -> {
                     infusionTarget.getSpeed().removeModifier(name);
@@ -52,10 +52,10 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
                 );
             }
         } else if (pveMasterUpgrade2) {
-            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, 6, 6, 6).aliveTeammatesOfExcludingSelf(wp)) {
+            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, master2Value("allyRadius")).aliveTeammatesOfExcludingSelf(wp)) {
                 playCastEffect(infusionTarget);
-                infusionTarget.getSpec().decreaseAllCooldownTimersBy(2);
-                infusionTarget.addEnergy(wp, name, energyGiven / 4f);
+                infusionTarget.getSpec().decreaseAllCooldownTimersBy(master2Value("cooldownReductionSeconds"));
+                infusionTarget.addEnergy(wp, name, energyGiven * master2Value("allyEnergyPercent") / 100);
             }
         }
         playCastEffect(wp);

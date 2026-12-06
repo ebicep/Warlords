@@ -87,7 +87,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
         presenceCooldown.addModifier(Modifier.ON_INCOMING_DAMAGE, (event, currentDamageValue, isCrit) -> {
                     if (pveMasterUpgrade2) {
                         boolean isReflectionDamage = event.getFlags().add(InstanceFlags.REFLECTIVE_DAMAGE);
-                        int energyAmount = isReflectionDamage ? 15 : 8;
+                        int energyAmount = isReflectionDamage ? master2Int("energyPerHit") : master2Int("energyPerReflectedHit");
                         wp.addEnergy(wp, "Resilient Presence", energyAmount);
                         teammatesNear.forEach(teammate -> teammate.addEnergy(teammate, "Resilient Presence", energyAmount));
                     }
@@ -119,7 +119,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
             List<FloatModifiable.FloatModifier> modifiers;
             if (pveMasterUpgrade) {
                 modifiers = presenceTarget.getAbilities().stream().map(ability -> ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                        name + " Master", 0.8f
+                        name + " Master", 1 - masterValue("allyCooldownReductionPercent") / 100
                 )).toList();
             } else {
                 modifiers = Collections.emptyList();
@@ -162,7 +162,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
 
     private void resetCooldowns(WarlordsEntity we) {
         for (AbstractAbility ability : we.getAbilities()) {
-            ability.subtractCurrentCooldown(15);
+            ability.subtractCurrentCooldown(masterValue("cooldownReductionSeconds"));
         }
     }
 

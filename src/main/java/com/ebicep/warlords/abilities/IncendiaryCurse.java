@@ -140,9 +140,9 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
                         CooldownTypes.LOW_LEVEL_DEBUFF,
                         cooldownManager -> {
                         },
-                        5 * 20
+                        masterInt("durationTicks")
                 ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1.3f);
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + masterValue("damageTakenPercent") / 100);
                         }
                 ));
             } else if (pveMasterUpgrade2) {
@@ -150,7 +150,7 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
             }
         }
         if (pveMasterUpgrade2) {
-            wp.addEnergy(wp, "Unforseen Curse", Math.min(200, enemies.size() * 10));
+            wp.addEnergy(wp, "Unforseen Curse", Math.min(master2Value("maxEnergy"), enemies.size() * master2Value("energyPerEnemy")));
         }
     }
 

@@ -8,9 +8,11 @@ public class ConsecrateBranchAvenger extends AbstractConsecrateBranch<Consecrate
 
     public ConsecrateBranchAvenger(AbilityTree abilityTree, ConsecrateAvenger ability) {
         super(abilityTree, ability);
+    }
 
-        masterUpgrade2 = masterEffect(() -> {
-            ability.setStrikeDamageBoost(30);
-        });
+    @Override
+    protected void registerSlots() {
+        super.registerSlots();
+        intStatSlot("strikeDamageBoost", ability::getStrikeDamageBoost, ability::setStrikeDamageBoost);
     }
 }

@@ -124,7 +124,7 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
             if (pveMasterUpgrade) {
                 for (WarlordsEntity ally : healedPlayers) {
                     boolean isLeastAlive = ally.getCurrentHealth() < ally.getMaxHealth();
-                    float healing = currentDamageValue * (allyHealingMultiplier + (isLeastAlive ? .5f : 0));
+                    float healing = currentDamageValue * (allyHealingMultiplier + (isLeastAlive ? masterValue("lowHealthHealingPercent") / 100 : 0));
                     ally.addInstance(InstanceBuilder
                             .healing()
                             .ability(this)

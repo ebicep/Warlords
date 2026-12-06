@@ -82,7 +82,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
 
                 additionalBounce(wp, hitCounter, nearPlayer, new ArrayList<>(Arrays.asList(wp, nearPlayer)), pveMasterUpgrade2 && !soulbindings.isEmpty() ? -1 : 0);
 
-                if (pveMasterUpgrade && hitCounter.size() >= 4) {
+                if (pveMasterUpgrade && hitCounter.size() >= masterInt("guardTargets")) {
                     applyTribunalGuard(wp);
                 }
 
@@ -228,7 +228,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                                                                       .filter(binding -> binding.hasBoundPlayerSoul(hitPlayer))
                                                                       .forEach(binding -> {
                                                                           if (binding.getSoulbinding().isPveMasterUpgrade()) {
-                                                                              warlordsPlayer.addEnergy(warlordsPlayer, "Soulbinding Weapon", 1);
+                                                                              warlordsPlayer.addEnergy(warlordsPlayer, "Soulbinding Weapon", binding.getSoulbinding().masterValue("energyPerBoundHit"));
                                                                           }
                                                                       });
     }
@@ -308,7 +308,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
 
         if (existingJudgement.isPresent()) {
             RegularCooldown cooldown = existingJudgement.get();
-            cooldown.setTicksLeft(3 * 20);
+            cooldown.setTicksLeft(masterInt("judgeTicks"));
 
             Object cooldownObject = cooldown.getCooldownObject();
             if (cooldownObject instanceof CourtOfSpiritsData courtOfSpiritsData) {
@@ -329,7 +329,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                 CooldownTypes.LOW_LEVEL_DEBUFF,
                 cooldownManager -> data.resolve(),
                 cooldownManager -> data.removeHologramLine(),
-                3 * 20
+                masterInt("judgeTicks")
         );
 
         cooldown.addModifier(Modifier.ON_OUTGOING_DAMAGE, (event, currentDamageValue, isCrit) -> {
@@ -367,7 +367,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                 .findFirst();
 
         if (existingGuard.isPresent()) {
-            existingGuard.get().setTicksLeft(5 * 20);
+            existingGuard.get().setTicksLeft(masterInt("guardTicks"));
             return;
         }
 
@@ -380,19 +380,19 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                 CooldownTypes.BUFF,
                 cooldownManager -> {
                 },
-                5 * 20
+                masterInt("guardTicks")
         );
 
         tribunalGuard.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(
                     FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
                     "Tribunal Guard",
-                    0.8f
+                    1 - masterValue("guardDamageReductionPercent") / 100
             );
         });
 
         wp.getCooldownManager().addCooldown(tribunalGuard);
-        wp.addKnockbackModifier(wp, "Tribunal Guard", -40, tribunalGuard);
+        wp.addKnockbackModifier(wp, "Tribunal Guard", -masterValue("guardKnockbackReductionPercent"), tribunalGuard);
 
         EffectUtils.displayParticle(
                 Particle.SOUL_FIRE_FLAME,
@@ -506,7 +506,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                         .damage()
                         .cause("Court of Spirits")
                         .source(judge)
-                        .value(1000)
+                        .value(masterValue("judgeDamage"))
                 );
                 EffectUtils.displayParticle(
                         Particle.SOUL_FIRE_FLAME,
@@ -520,7 +520,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
             }
 
             if (!damagedJudge && !damagedAlly) {
-                target.addSpeedModifier(judge, "Court of Spirits", 50, 40);
+                target.addSpeedModifier(judge, "Court of Spirits", masterValue("slowPercent"), masterInt("slowTicks"));
                 EffectUtils.displayParticle(
                         Particle.SMOKE,
                         target.getLocation().clone().add(0, 1.2, 0),

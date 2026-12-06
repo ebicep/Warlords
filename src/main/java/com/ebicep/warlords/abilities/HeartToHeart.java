@@ -71,7 +71,7 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
                         .lookingAtFirst(wp)
                 ) {
                     activateAbility(wp, heartTarget);
-                    heartTarget.addInstance(InstanceBuilder.damage().cause("Heart to Heart").source(wp).value(1800));
+                    heartTarget.addInstance(InstanceBuilder.damage().cause("Heart to Heart").source(wp).value(masterValue("targetDamage")));
                     return true;
                 }
             }
@@ -150,7 +150,6 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
 
         new GameRunnable(wp.getGame()) {
 
-
             int timer = 0;
 
             @Override
@@ -159,7 +158,7 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
                 if (timer >= 8 || (heartTarget.isDead() || wp.isDead())) {
                     if (pveMasterUpgrade2) {
                         double distanceTravelled = playerLoc.distance(wp.getLocation());
-                        float damageMultiplier = (float) (1 - distanceTravelled * .03);
+                        float damageMultiplier = (float) (1 - distanceTravelled * master2Value("damageReductionPerBlockPercent") / 100);
                         wp.getCooldownManager()
                           .addCooldown(new RegularCooldown<>(
                                   "Heart in Hearts",
@@ -170,7 +169,7 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
                                   CooldownTypes.BUFF,
                                   cooldownManager -> {
                                   },
-                                  6 * 20
+                                  master2Int("durationTicks")
                           ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                               currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, damageMultiplier);
                                   }
@@ -205,9 +204,9 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
                     );
                 }
                 if (pveMasterUpgrade) {
-                    for (WarlordsEntity we : PlayerFilter.entitiesAround(wp, 3, 3, 3).aliveEnemiesOf(wp).excluding(playersHit)) {
+                    for (WarlordsEntity we : PlayerFilter.entitiesAround(wp, masterValue("passThroughRadius")).aliveEnemiesOf(wp).excluding(playersHit)) {
                         playersHit.add(we);
-                        we.setStunTicks(GameRunnable.SECOND);
+                        we.setStunTicks(masterInt("stunTicks"));
                         we.addInstance(InstanceBuilder.damage().cause("Heart of Hearts").source(wp).value(damageValues.heartOfHeartsDamage));
                     }
                 }
@@ -263,6 +262,10 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
         private Value.RangedValue heartOfHeartsDamage = new Value.RangedValue(1635, 2096);
 
         private List<Value> values = List.of(heartOfHeartsDamage);
+
+        public Value.RangedValue getHeartOfHeartsDamage() {
+            return heartOfHeartsDamage;
+        }
 
         @Override
         public List<Value> getValues() {

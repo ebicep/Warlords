@@ -8,15 +8,12 @@ public class EnergySeerBranchConjurer extends AbstractUpgradeBranch<EnergySeerCo
 
     public EnergySeerBranchConjurer(AbilityTree abilityTree, EnergySeerConjurer ability) {
         super(abilityTree, ability);
+    }
 
-        masterUpgrade = masterEffect(() -> {
-            ability.setEpsDecrease(0);
-            ability.setDamageIncrease(ability.getDamageIncrease() + 20);
-            ability.setEnergyRestore(ability.getEnergyRestore() + 40);
-        });
-        masterUpgrade2 = masterEffect(() -> {
-            ability.setEpsDecrease(0);
-            ability.setTickDuration(ability.getTickDuration() + 100);
-        });
+    @Override
+    protected void registerSlots() {
+        intStatSlot("epsDecrease", ability::getEpsDecrease, ability::setEpsDecrease);
+        intStatSlot("energyRestore", ability::getEnergyRestore, ability::setEnergyRestore);
+        intStatSlot("damageIncrease", ability::getDamageIncrease, ability::setDamageIncrease);
     }
 }

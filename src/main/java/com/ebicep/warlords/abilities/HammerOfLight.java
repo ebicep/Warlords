@@ -295,10 +295,9 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                         protectorsStrike.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Hammer of Light", -crownEnergyReduction);
                     }
                     if (pveMasterUpgrade) {
-                        pulseHeal(wp, 20, 1.5, data);
-                        pulseHeal(wp, 40, 2.5, data);
-                        pulseHeal(wp, 60, 3.5, data);
-                        pulseHeal(wp, 80, 4.5, data);
+                        for (int i = 1; i <= masterInt("rayCount"); i++) {
+                            pulseHeal(wp, 20 * i, .5 + i, data);
+                        }
                     }
                     Bukkit.getPluginManager().callEvent(new WarlordsHammerToCrownEvent(wp, hammerOfLightCooldown));
                 }, false, secondaryAbility -> !wp.getCooldownManager().hasCooldown(hammerOfLightCooldown) || wp.isDead()
@@ -348,7 +347,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
         );
     }
 
-    private static void giveHammerOfDisillusionEffect(WarlordsEntity hammerTarget, @Nonnull WarlordsEntity wp) {
+    private void giveHammerOfDisillusionEffect(WarlordsEntity hammerTarget, @Nonnull WarlordsEntity wp) {
         hammerTarget.getCooldownManager().removeCooldownByName("Hammer of Disillusion");
         hammerTarget.getCooldownManager().addCooldown(new RegularCooldown<>(
                 "Hammer of Disillusion",
@@ -361,7 +360,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                 },
                 20
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Hammer of Disillusion", 1.15f);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Hammer of Disillusion", 1 + master2Value("damageTakenPercent") / 100);
                 }
         ));
     }
@@ -387,8 +386,8 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                     allyTarget.addInstance(InstanceBuilder.healing()
                                                           .cause("Hammer of Illusion")
                                                           .source(wp)
-                                                          .min(healingValues.hammerHealing.getMinValue() * 5)
-                                                          .max(healingValues.hammerHealing.getMaxValue() * 5)
+                                                          .min(healingValues.hammerHealing.getMinValue() * masterValue("damageMultiplier"))
+                                                          .max(healingValues.hammerHealing.getMaxValue() * masterValue("damageMultiplier"))
                                                           .critChance(20)
                                                           .critMultiplier(150)).ifPresent(warlordsDamageHealingFinalEvent -> {
                         hammerOfLightData.addAmountHealed(warlordsDamageHealingFinalEvent.getValue());
@@ -402,8 +401,8 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                             .damage()
                             .cause("Hammer of Illusion")
                             .source(wp)
-                            .min(damageValues.hammerDamage.getMinValue() * 5)
-                            .max(damageValues.hammerDamage.getMaxValue() * 5)
+                            .min(damageValues.hammerDamage.getMinValue() * masterValue("damageMultiplier"))
+                            .max(damageValues.hammerDamage.getMaxValue() * masterValue("damageMultiplier"))
                             .critChance(20)
                             .critMultiplier(150)
                     );

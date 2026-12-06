@@ -8,9 +8,5 @@ public class ConsecrateBranchCrusader extends AbstractConsecrateBranch<Consecrat
 
     public ConsecrateBranchCrusader(AbilityTree abilityTree, ConsecrateCrusader ability) {
         super(abilityTree, ability);
-
-        masterUpgrade2 = masterEffect(() -> {
-            ability.getHitBoxRadius().setBaseValue(5);
-        });
     }
 }

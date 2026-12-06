@@ -179,7 +179,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                                                 cooldownManager -> {},
                                                 6
                                         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1.1f);
+                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("silencedDamageTakenPercent") / 100);
                                                 }
                                         ));
                                     }
@@ -224,7 +224,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                     }
                     if (ticksElapsed % 10 == 0) {
                         if (pveMasterUpgrade) {
-                            for (WarlordsEntity we : PlayerFilter.entitiesAroundInGame(wp, 15, 15, 15).aliveEnemiesOf(wp).closestFirst(wp)) {
+                            for (WarlordsEntity we : PlayerFilter.entitiesAroundInGame(wp, masterValue("aggroRadius")).aliveEnemiesOf(wp).closestFirst(wp)) {
                                 if (we instanceof WarlordsNPC) {
                                     ((WarlordsNPC) we).getMob().setTarget(wp);
                                 }
@@ -252,7 +252,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                         }
                         if (event.getCause().isEmpty()) {
                             event.applyToMinMax(floatModifiable ->
-                                    floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, .75f)
+                                    floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("meleeDamageReductionPercent") / 100)
                             );
                         }
                     }
@@ -269,7 +269,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                         }
                     }
                     if (pveMasterUpgrade) {
-                        totalReduction += 10;
+                        totalReduction += masterValue("damageReductionPercent");
                     }
             currentDamageValue.addModifier(
                     FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
@@ -279,7 +279,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                 }
         );
         if (pveMasterUpgrade2) {
-            wp.addKnockbackModifier(wp, name, -100, prismGuardCooldown);
+            wp.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), prismGuardCooldown);
         }
         wp.getCooldownManager().addCooldown(prismGuardCooldown);
         return true;

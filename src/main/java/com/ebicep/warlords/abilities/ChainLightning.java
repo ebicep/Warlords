@@ -33,16 +33,16 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
 
     public static final ItemStack CHAIN_ITEM = new ItemStack(Material.GRAY_STAINED_GLASS);
 
-    public static <T> void giveShockedEffect(WarlordsEntity giver, WarlordsEntity receiver, Class<T> clazz, T object) {
+    public static void giveShockedEffect(WarlordsEntity giver, WarlordsEntity receiver, ChainLightning chainLightning) {
         receiver.getCooldownManager().addCooldown(new RegularCooldown<>(
                 "Aftershock",
                 "SHOCKED",
-                clazz,
-                object,
+                ChainLightning.class,
+                chainLightning,
                 giver,
                 CooldownTypes.LOW_LEVEL_DEBUFF,
                 cooldownManager -> {},
-                5 * 20,
+                chainLightning.master2Int("shockDurationTicks"),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 20 == 0) {
                         EffectUtils.displayParticle(Particle.ELECTRIC_SPARK, receiver.getLocation().add(0, 1.2, 0), 5, .25, .25, .25, 0);
@@ -50,14 +50,14 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                 })
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                     if (event.getSource().equals(giver)) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Aftershock", 1.2f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Aftershock", 1 + chainLightning.master2Value("damageTakenPercent") / 100);
                     }
                 }
         ).addModifier(Modifier.ON_ENEMY_DEATH, (event, currentDamageValue, isCrit, isKiller) -> {
                     if (event.getSource().equals(giver) && isKiller) {
                         for (AbstractAbility ability : giver.getAbilities()) {
                             if (ability instanceof OrangeAbilityIcon) {
-                                ability.subtractCurrentCooldown(.5f);
+                                ability.subtractCurrentCooldown(chainLightning.master2Value("cooldownReductionSeconds"));
                             }
                         }
                     }
@@ -237,7 +237,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                                            .max(damageValues.chainDamage.getMaxValue() * damageMultiplier)
                                            .crit(damageValues.chainDamage));
             if (pveMasterUpgrade2) {
-                giveShockedEffect(wp, hit, ChainLightning.class, new ChainLightning());
+                giveShockedEffect(wp, hit, new ChainLightning());
             }
             return partOfChainLightning(wp, playersHit, hit.getEntity(), hasHitTotem);
         } else {
@@ -249,7 +249,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
         ArmorStand armorStand = data.getArmorStand();
         data.proc();
         if (data.getTotem().isPveMasterUpgrade()) {
-            data.setRadius(data.getRadius() + 0.5);
+            data.setRadius(data.getRadius() + data.getTotem().masterValue("radiusPerProc"));
         }
         Utils.playGlobalSound(armorStand.getLocation(), "shaman.capacitortotem.pulse", 2, 1);
         data.getOwner().playSound(armorStand.getLocation(), "shaman.chainlightning.impact", 2, 1);

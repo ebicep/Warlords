@@ -8,10 +8,11 @@ public class DivineBlessingBranch extends AbstractUpgradeBranch<DivineBlessing> 
 
     public DivineBlessingBranch(AbilityTree abilityTree, DivineBlessing ability) {
         super(abilityTree, ability);
+    }
 
-        masterUpgrade = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() + 100);
-            ability.setHexHealingBonus(ability.getHexHealingBonus() + 10);
-        });
+    @Override
+    protected void registerSlots() {
+        intStatSlot("hexHealingBonus", ability::getHexHealingBonus, ability::setHexHealingBonus);
+        variable("postHeal", () -> ability.getHealValues().getPostHeal());
     }
 }

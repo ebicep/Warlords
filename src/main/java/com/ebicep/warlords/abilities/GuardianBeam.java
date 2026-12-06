@@ -84,7 +84,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
                 }
                 hit.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.beamDamage));
                 if (pveMasterUpgrade2) {
-                    hit.addSpeedModifier(wp, "Conservator Beam", -25, 5 * 20);
+                    hit.addSpeedModifier(wp, "Conservator Beam", -master2Value("slowPercent"), master2Int("slowDurationTicks"));
                 }
             } else {
                 giveShield(wp, hit);

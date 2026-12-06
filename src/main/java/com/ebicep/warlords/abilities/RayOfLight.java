@@ -43,9 +43,6 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
 
     public static final ItemStack BEAM_ITEM = new ItemStack(Material.WITHER_ROSE);
     private static final ItemStack ORB_ITEM = new ItemStack(Material.GLOWSTONE);
-    private static final int ORB_TICK_DURATION = 240;
-    private static final int ORB_BEAM_INTERVAL_TICKS = 60;
-    private static final int ORB_BEAM_COUNT = 2;
     private static final float ORB_HEIGHT = 3.5f;
     private final RayOfLightStats stats = new RayOfLightStats();
     private final HealingValues healingValues = new HealingValues();
@@ -120,7 +117,7 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
                         display.remove();
                     }
                 },
-                ORB_TICK_DURATION,
+                master2Int("orbDurationTicks"),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     ItemDisplay display = data.getOrb();
                     if (display.isDead()) {
@@ -131,7 +128,7 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
                     if (ticksElapsed % 20 == 0) {
                         EffectUtils.displayParticle(Particle.END_ROD, orbLocation, 1, 0.15, 0.15, 0.15, 0.01);
                     }
-                    if (ticksElapsed % ORB_BEAM_INTERVAL_TICKS == 0) {
+                    if (ticksElapsed % Math.max(1, master2Int("beamIntervalTicks")) == 0) {
                         fireOrbBeams(shooter, orbLocation);
                     }
                 })
@@ -144,7 +141,7 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
                 .aliveTeammatesOfExcludingSelf(shooter)
 //                .filter(WarlordsPlayer.class::isInstance)
                 .closestFirst(orbLocation)
-                .limit(ORB_BEAM_COUNT)
+                .limit(master2Int("beamCount"))
                 .toList();
         for (WarlordsEntity target : targets) {
             Location start = new LocationBuilder(orbLocation).faceTowards(target.getEyeLocation());
@@ -184,9 +181,9 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
         if (pveMasterUpgrade) {
             hit.getCooldownManager().addCooldown(new RegularCooldown<>(name, "RAY", RayOfLight.class, new RayOfLight(), wp, CooldownTypes.ABILITY, cooldownManager -> {
             }, cooldownManager -> {
-            }, 100
+            }, masterInt("durationTicks")
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, maxStacks ? 1.2f : 1.05f);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + (maxStacks ? masterValue("maxStacksDamagePercent") : masterValue("damagePercent")) / 100);
                     }
             ));
         }

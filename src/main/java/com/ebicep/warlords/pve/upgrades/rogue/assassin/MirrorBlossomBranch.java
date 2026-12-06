@@ -9,12 +9,8 @@ public class MirrorBlossomBranch extends AbstractUpgradeBranch<MirrorBlossom> {
     public MirrorBlossomBranch(AbilityTree abilityTree, MirrorBlossom ability) {
         super(abilityTree, ability);
 
-        masterUpgrade = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() * 2);
-        });
-
         masterUpgrade2 = masterEffect(() -> {
-            abilityTree.getWarlordsPlayer().getSpeed().addBaseModifier(20);
+            abilityTree.getWarlordsPlayer().getSpeed().addBaseModifier(getConfigFloat("master2.speedPercent"));
         });
     }
 }

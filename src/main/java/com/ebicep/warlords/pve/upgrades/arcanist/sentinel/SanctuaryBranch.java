@@ -7,10 +7,6 @@ public class SanctuaryBranch extends AbstractUpgradeBranch<Sanctuary> {
 
     public SanctuaryBranch(AbilityTree abilityTree, Sanctuary ability) {
         super(abilityTree, ability);
-
-        masterUpgrade = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() + 100);
-        });
     }
 
     @Override

@@ -9,61 +9,41 @@ import com.ebicep.warlords.pve.upgrades.*;
 import com.ebicep.warlords.pve.upgrades.shaman.WeaponImbueSlots;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.MultiFloatModifiable;
-import org.bson.Document;
-
-import java.util.List;
 
 /**
- * Trees and the first master upgrade come from the UPGRADE_TREES config ("windfuryWeapon").
- * The second master upgrade is still built here.
+ * Trees and master upgrades come from the UPGRADE_TREES config ("windfuryWeapon").
  */
 public class WindfuryBranch extends AbstractUpgradeBranch<WindfuryWeapon> {
 
     public WindfuryBranch(AbilityTree abilityTree, WindfuryWeapon ability) {
         super(abilityTree, ability);
 
-        masterUpgrade2 = masterEffect(() -> {
-            ability.setProcChance(ability.getProcChance() + 15);
+        masterUpgrade = masterEffect(() -> {
+            float maxHealthDamage = getConfigFloat("master.maxHealthDamagePercent") / 100;
+            abilityTree.getWarlordsPlayer().getCooldownManager().addCooldown(new PermanentCooldown<>(
+                    "MAX HP DAMAGE (Shredding Fury)",
+                    null,
+                    WindfuryBranch.class,
+                    null,
+                    abilityTree.getWarlordsPlayer(),
+                    CooldownTypes.MASTERY,
+                    cm -> {},
+                    false
+            ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
+                        if (event.getCause().equals("Windfury Weapon")) {
+                            currentDamageValue.addModifier(50, MultiFloatModifiable.ApplyFloatModifiableType.ADDITIVE, FloatModifiable.ModifierType.ADDITIVE,
+                                    "Shredding Fury", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * maxHealthDamage)
+                            );
+                        }
+                    }
+            ));
         });
+
     }
 
     @Override
     protected void registerSlots() {
         WeaponImbueSlots.register(this::slot, ability::getWeaponDamage, ability::setWeaponDamage, "Windfury Damage");
         WeaponImbueSlots.registerProcs(this::slot, ability::getProcChance, ability::setProcChance, ability::getMaxHits, ability::setMaxHits, "Windfury Hit");
-    }
-
-    @Override
-    protected List<Object> getMasterVariables(String key, Document master) {
-        if (key.equals("master")) {
-            return List.of(getConfigFloat("master.maxHealthDamagePercent"), getConfigFloat("master.damageResistanceShred"));
-        }
-        return List.of();
-    }
-
-    @Override
-    protected void onMasterUpgrade(String key, Document master) {
-        if (!key.equals("master")) {
-            return;
-        }
-        float maxHealthDamage = getConfigFloat("master.maxHealthDamagePercent") / 100;
-        ability.setDamageResistanceShred(getConfigFloat("master.damageResistanceShred"));
-        abilityTree.getWarlordsPlayer().getCooldownManager().addCooldown(new PermanentCooldown<>(
-                "MAX HP DAMAGE (Shredding Fury)",
-                null,
-                WindfuryBranch.class,
-                null,
-                abilityTree.getWarlordsPlayer(),
-                CooldownTypes.MASTERY,
-                cm -> {},
-                false
-        ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                    if (event.getCause().equals("Windfury Weapon")) {
-                        currentDamageValue.addModifier(50, MultiFloatModifiable.ApplyFloatModifiableType.ADDITIVE, FloatModifiable.ModifierType.ADDITIVE,
-                                "Shredding Fury", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * maxHealthDamage)
-                        );
-                    }
-                }
-        ));
     }
 }

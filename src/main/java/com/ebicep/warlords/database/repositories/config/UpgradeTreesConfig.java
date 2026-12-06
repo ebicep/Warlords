@@ -86,6 +86,21 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
         return merged;
     }
 
+    /**
+     * @return the value at a dot path such as "master2.damage.min", or null if any part is missing
+     */
+    @Nullable
+    public static Object getPath(@Nullable Document document, String path) {
+        Object current = document;
+        for (String part : path.split("\\.")) {
+            if (!(current instanceof Document parent)) {
+                return null;
+            }
+            current = parent.get(part);
+        }
+        return current;
+    }
+
     public Document getDefaults() {
         Document namespace = getNamespace();
         Document defaults = namespace == null ? null : namespace.get(DEFAULTS_KEY, Document.class);

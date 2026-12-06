@@ -127,10 +127,10 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                             cooldownManager -> {
                                 FallingBlockWaveEffect.create(miasmaTarget.getLocation(), 3, 6, Material.BIRCH_SAPLING);
                                 for (WarlordsEntity target : PlayerFilter
-                                        .entitiesAround(miasmaTarget, 6, 6, 6)
+                                        .entitiesAround(miasmaTarget, masterValue("explosionRadius"))
                                         .aliveEnemiesOf(wp)
                                 ) {
-                                    float healthDamage = miasmaTarget.getMaxHealth() * 0.01f;
+                                    float healthDamage = miasmaTarget.getMaxHealth() * masterValue("explosionMaxHealthPercent") / 100;
                                     healthDamage = DamageCheck.clamp(healthDamage);
                                     target.addInstance(InstanceBuilder
                                             .damage()
@@ -143,7 +143,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                             },
                             true
                     ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.75f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("enemyDamageReductionPercent") / 100);
                             }
                     ));
                 }
@@ -171,7 +171,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                                     return;
                                 }
 
-                                float healing = miasmaTarget.getMaxHealth() * .02f;
+                                float healing = miasmaTarget.getMaxHealth() * master2Value("maxHealthHealPercent") / 100;
                                 miasmaTarget.addInstance(InstanceBuilder
                                         .healing()
                                         .ability(this)

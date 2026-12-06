@@ -36,8 +36,6 @@ import java.util.Objects;
 
 public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon, Duration, Heals<DivineBlessing.HealingValues>, AbilityStats<DivineBlessing, DivineBlessing.DivineBlessingStats> {
 
-    private static final float RESISTANCE_SHRED = 0.25f;
-
     private final DivineBlessingStats stats = new DivineBlessingStats();
     private final HealingValues healingValues = new HealingValues();
     private int hexTickDurationIncrease = 40;
@@ -177,7 +175,7 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
             });
         });
         if (pveMasterUpgrade2) {
-            PlayerFilter.entitiesAround(wp, 10, 10, 10).aliveTeammatesOf(wp).forEach(warlordsEntity -> {
+            PlayerFilter.entitiesAround(wp, master2Value("radius")).aliveTeammatesOf(wp).forEach(warlordsEntity -> {
                 new CooldownFilter<>(warlordsEntity, RegularCooldown.class).filterCooldownClass(MercifulHex.class).forEach(regularCooldown -> {
                     regularCooldown.setTicksLeft(regularCooldown.getStartingTicks() + hexTickDurationIncrease);
                     stats.hexesProlonged++;
@@ -208,7 +206,7 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
             return;
         }
         WarlordsEntity victim = event.getWarlordsEntity();
-        victim.setDamageResistance(victim.getSpec().getDamageResistance() - RESISTANCE_SHRED);
+        victim.setDamageResistance(victim.getSpec().getDamageResistance() - master2Value("resistanceShredPercent"));
     }
 
     private void healAllies(@Nonnull WarlordsEntity wp) {
@@ -256,6 +254,10 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
         private Value.SetValue divineBlessingPostHeal = new Value.SetValue(800);
 
         private List<Value> values = List.of(divineBlessingPostHeal);
+
+        public Value.SetValue getPostHeal() {
+            return divineBlessingPostHeal;
+        }
 
         @Override
         public List<Value> getValues() {

@@ -72,9 +72,9 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
                       CooldownTypes.ABILITY,
                       cooldownManager -> {
                       },
-                      2 * 20
+                      activeMasterInt("castDamageReductionTicks")
               ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                  currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.2f);
+                  currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - activeMasterValue("castDamageReductionPercent") / 100);
                       }
               ));
         }
@@ -148,7 +148,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
                     playersHit.add(otherPlayer);
                     if (otherPlayer.isEnemyAlive(wp)) {
                         stats.targetsCharged++;
-                        float damageMultiplier = pveMasterUpgrade2 && otherPlayer.getCooldownManager().hasCooldown(CripplingStrike.class) ? 1.75f : 1;
+                        float damageMultiplier = pveMasterUpgrade2 && otherPlayer.getCooldownManager().hasCooldown(CripplingStrike.class) ? 1 + master2Value("crippledDamagePercent") / 100 : 1;
                         otherPlayer.addInstance(InstanceBuilder.damage()
                                                                .ability(RecklessCharge.this)
                                                                .source(wp)
@@ -176,7 +176,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
                                     getStunTimeInTicks()
                             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                                         if (event.getCause().contains("Strike")) {
-                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Reckless Rampage", 1.25f);
+                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Reckless Rampage", 1 + masterValue("strikeDamageTakenPercent") / 100);
                                         }
                                     }
                             ));
@@ -192,13 +192,13 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
 
                                 cooldownManager -> {
                                 },
-                                8 * 20
+                                master2Int("healingReceivedTicks")
                         ).addModifier(Modifier.MODIFY_INCOMING_HEALING, (event, currentHealValue) -> {
-                            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1.5f);
+                            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("healingReceivedPercent") / 100);
                                 }
                         ));
                         new CooldownFilter<>(otherPlayer, RegularCooldown.class).filter(cd -> cd.getCooldownType() != CooldownTypes.LOW_LEVEL_DEBUFF)
-                                                                                .forEach(cd -> cd.setTicksLeft(cd.getTicksLeft() + 40));
+                                                                                .forEach(cd -> cd.setTicksLeft(cd.getTicksLeft() + master2Int("timerIncreaseTicks")));
                         EffectUtils.displayParticle(Particle.HEART, otherPlayer.getLocation().add(0, 2, 0), 10, .5, .25, .5, 0);
                     }
                 });

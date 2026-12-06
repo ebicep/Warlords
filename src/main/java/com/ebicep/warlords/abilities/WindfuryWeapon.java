@@ -36,8 +36,6 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
     private int tickDuration = 160;
     private float procChance = 35;
     private int maxHits = 2;
-    // master upgrade, set from the UPGRADE_TREES config by WindfuryBranch
-    private float damageResistanceShred = 2;
     private float weaponDamage = 135;
     private int guaranteedHits = 1;
 
@@ -120,9 +118,9 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
                                                               .critChance(25)
                                                               .critMultiplier(200));
                             if (pveMasterUpgrade) {
-                                victim.setDamageResistance(victim.getSpec().getDamageResistance() - damageResistanceShred);
+                                victim.setDamageResistance(victim.getSpec().getDamageResistance() - masterValue("damageResistanceShred"));
                                 if (victim instanceof WarlordsNPC npc) {
-                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - damageResistanceShred);
+                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - masterValue("damageResistanceShred"));
                                 }
                             }
                             counter++;
@@ -131,13 +129,13 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
                             }
                         }
                     }.runTaskTimer(3, 3);
-                    if (pveMasterUpgrade2 && procs.get() <= 10) {
-                        shreddingFurySpeed.setModifier(shreddingFurySpeed.getModifier() + 2.5f);
+                    if (pveMasterUpgrade2 && shreddingFurySpeed.getModifier() < master2Value("maxSpeedPercent")) {
+                        shreddingFurySpeed.setModifier(shreddingFurySpeed.getModifier() + master2Value("speedPerProcPercent"));
                     }
                 }
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                     if (pveMasterUpgrade2) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, (100 - Math.min(15, procs.get() * 2.5f)) / 100f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, (100 - Math.min(master2Value("maxDamageReductionPercent"), procs.get() * master2Value("damageReductionPerProcPercent"))) / 100f);
                     }
                 }
         ));
@@ -191,10 +189,6 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
 
     public void setMaxHits(int maxHits) {
         this.maxHits = maxHits;
-    }
-
-    public void setDamageResistanceShred(float damageResistanceShred) {
-        this.damageResistanceShred = damageResistanceShred;
     }
 
     public float getWeaponDamage() {

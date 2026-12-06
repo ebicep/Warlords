@@ -105,15 +105,15 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
                                 .aliveEnemiesOf(wp)
                         ) {
                             if (enemy instanceof WarlordsNPC npc) {
-                                npc.setDamageResistance(npc.getSpec().getDamageResistance() - 15);
+                                npc.setDamageResistance(npc.getSpec().getDamageResistance() - master2Value("resistanceReductionPercent"));
                             }
                             Utils.playGlobalSound(totemStand.getLocation(), Sound.ENTITY_WITHER_DEATH, 0.5f, 1.2f);
                             enemy.addInstance(InstanceBuilder
                                     .damage()
                                     .cause("Void Totem")
                                     .source(wp)
-                                    .min(1500)
-                                    .max(2000)
+                                    .min(master2Value("explosionDamage.min"))
+                                    .max(master2Value("explosionDamage.max"))
                             );
                         }
                     }
@@ -157,9 +157,9 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
 
                         if (pveMasterUpgrade) {
                             PlayerFilter.entitiesAround(totemStand, rad, rad, rad).aliveEnemiesOf(wp).forEach(enemy -> {
-                                enemy.addSpeedModifier(wp, "Totem Slowness", -50, 20);
+                                enemy.addSpeedModifier(wp, "Totem Slowness", -masterValue("slowPercent"), 20);
                                 if (enemy instanceof WarlordsNPC npc) {
-                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - 2);
+                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - masterValue("resistanceReductionPercent"));
                                 }
                                 EffectUtils.playParticleLinkAnimation(enemy.getLocation(), totemStand.getLocation(), 255, 255, 255, 1);
                                 enemy.getCooldownManager()
@@ -172,7 +172,7 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
                                              cooldownManager -> {
                                              }, 20
                                      ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                                         currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.5f);
+                                         currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
                                      }));
                             });
                         }
@@ -196,14 +196,14 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
                             }
 
                             for (WarlordsEntity enemy : PlayerFilter
-                                    .entitiesAround(totemStand, 4.5, 4.5, 4.5)
+                                    .entitiesAround(totemStand, master2Value("damageRadius"))
                                     .aliveEnemiesOf(wp)
                             ) {
                                 enemy.addInstance(InstanceBuilder
                                         .damage()
                                         .cause("Void Totem")
-                                        .min(750)
-                                        .max(900)
+                                        .min(master2Value("damage.min"))
+                                        .max(master2Value("damage.max"))
                                         .source(wp)
                                 );
                             }

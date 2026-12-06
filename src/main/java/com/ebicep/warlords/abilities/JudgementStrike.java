@@ -81,8 +81,8 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
                         .damage()
                         .ability(this)
                         .source(wp)
-                        .min((damageValues.strikeDamage.getMinValue() * damageMultiplier) * 0.5f)
-                        .max((damageValues.strikeDamage.getMaxValue() * damageMultiplier) * 0.5f)
+                        .min((damageValues.strikeDamage.getMinValue() * damageMultiplier) * master2Value("secondStrikeDamagePercent") / 100)
+                        .max((damageValues.strikeDamage.getMaxValue() * damageMultiplier) * master2Value("secondStrikeDamagePercent") / 100)
                         .critChance(damageValues.strikeDamage.getCritChanceValue())
                         .critMultiplier(damageValues.strikeDamage.getCritMultiplierValue())
                 );

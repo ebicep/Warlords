@@ -6,17 +6,8 @@ import com.ebicep.warlords.pve.upgrades.shaman.WeaponImbueSlots;
 
 public class EarthlivingWeaponBranch extends AbstractUpgradeBranch<EarthlivingWeapon> {
 
-    @Override
-    public void runOnce() {
-        ability.setRadius(8);
-    }
-
     public EarthlivingWeaponBranch(AbilityTree abilityTree, EarthlivingWeapon ability) {
         super(abilityTree, ability);
-
-        masterUpgrade2 = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() + 100);
-        });
     }
 
     @Override
@@ -28,5 +19,6 @@ public class EarthlivingWeaponBranch extends AbstractUpgradeBranch<EarthlivingWe
                 "Weapon Damage"
         );
         WeaponImbueSlots.registerProcs(this::slot, ability::getProcChance, ability::setProcChance, ability::getMaxHits, ability::setMaxHits, "Earthliving Weapon Hit");
+        statSlot("radius", ability::getRadius, ability::setRadius);
     }
 }

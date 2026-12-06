@@ -61,12 +61,12 @@ public class VitalityLiquor extends AbstractAbility implements PurpleAbilityIcon
         for (WarlordsEntity teammate : PlayerFilter.entitiesAround(wp, vitalityRange, vitalityRange, vitalityRange).aliveTeammatesOfExcludingSelf(wp)) {
             teammate.addInstance(InstanceBuilder.healing().ability(this).source(wp).value(healingValues.liquorHealing));
             if (pveMasterUpgrade2) {
-                teammate.addSpeedModifier(wp, "Medicinal Brew", 30, duration * 20);
+                teammate.addSpeedModifier(wp, "Medicinal Brew", master2Value("speedPercent"), duration * 20);
             }
         }
         for (WarlordsEntity enemy : PlayerFilter.entitiesAround(wp, vitalityRange, vitalityRange, vitalityRange).aliveEnemiesOf(wp)) {
             if (pveMasterUpgrade) {
-                enemy.addSpeedModifier(wp, "Vitality Slowness", -30, 20 * 3);
+                enemy.addSpeedModifier(wp, "Vitality Slowness", -masterValue("slowPercent"), masterInt("slowTicks"));
             }
             new CooldownFilter<>(enemy, RegularCooldown.class)
                     .filterCooldownClass(Leech.LeechData.class)

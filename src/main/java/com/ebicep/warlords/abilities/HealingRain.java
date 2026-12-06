@@ -124,7 +124,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                         for (WarlordsEntity enemyInRain : PlayerFilter
                                 .entitiesAround(data.target.getLocation(), radius, radius, radius)
                                 .aliveEnemiesOf(wp)
-                                .limit(10)
+                                .limit(masterInt("maxEnemiesOnEnd"))
                         ) {
                             Utils.playGlobalSound(enemyInRain.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 2, 1.8f);
                             EffectUtils.playFirework(enemyInRain.getLocation(), FireworkEffect.builder()
@@ -168,7 +168,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
 
                         if (pveMasterUpgrade2) {
                             // cloud only give to those in cloud or has been in cloud and is within 40 blocks of player
-                            personalCloudList.removeIf(teammate -> teammate.getA().getLocation().distanceSquared(wp.getLocation()) > 40 * 40);
+                            personalCloudList.removeIf(teammate -> teammate.getA().getLocation().distanceSquared(wp.getLocation()) > Math.pow(master2Value("maxDistance"), 2));
                             for (WarlordsEntity teammateInRain : teammatesInRain) {
                                 if (personalCloudList.stream().noneMatch(pair -> pair.getA() == teammateInRain)) {
                                     personalCloudList.add(new Pair<>(teammateInRain,
@@ -198,7 +198,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                                         },
                                         10
                                 ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                                                "Nimbus", 0.25f
+                                                "Nimbus", master2Value("energyPerSecond") / 20
                                         )
                                 ));
                             }
@@ -208,12 +208,12 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                             }
                         }
                     }
-                    if (ticksElapsed % 40 == 0) {
+                    if (pveMasterUpgrade && ticksElapsed % Math.max(1, masterInt("strikeIntervalTicks")) == 0) {
                         if (pveMasterUpgrade) {
                             for (WarlordsEntity enemyInRain : PlayerFilter
                                     .entitiesAround(data.target.getLocation(), radius, radius, radius)
                                     .aliveEnemiesOf(wp)
-                                    .limit(8)
+                                    .limit(masterInt("maxEnemies"))
                             ) {
                                 Utils.playGlobalSound(enemyInRain.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 2, 1.8f);
                                 EffectUtils.playFirework(enemyInRain.getLocation(), FireworkEffect.builder()
@@ -292,7 +292,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
 
     private void strikeInRain(WarlordsEntity giver, WarlordsEntity hit) {
         EffectUtils.strikeLightning(hit.getLocation(), true);
-        float healthDamage = hit.getMaxHealth() * 0.01f;
+        float healthDamage = hit.getMaxHealth() * masterValue("maxHealthPercent") / 100;
         healthDamage = DamageCheck.clamp(healthDamage);
         hit.addInstance(InstanceBuilder
                 .damage()
@@ -363,6 +363,10 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
         private Value.RangedValue rainStrikeDamage = new Value.RangedValue(336, 565);
 
         private List<Value> values = List.of(rainStrikeDamage);
+
+        public Value.RangedValue getRainStrikeDamage() {
+            return rainStrikeDamage;
+        }
 
         @Override
         public List<Value> getValues() {

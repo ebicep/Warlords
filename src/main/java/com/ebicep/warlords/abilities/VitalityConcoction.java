@@ -56,7 +56,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
         List<FloatModifiable.FloatModifier> modifiers = new ArrayList<>();
         if (pveMasterUpgrade2) {
             wp.doOnStaticAbility(ImpalingStrike.class, impalingStrike -> {
-                modifiers.add(impalingStrike.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Concoction Party", -.75f));
+                modifiers.add(impalingStrike.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Concoction Party", -master2Value("energyCostReductionPercent") / 100));
                     }
             );
         }
@@ -106,12 +106,12 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
 
         if (pveMasterUpgrade) {
             for (WarlordsEntity we : PlayerFilterGeneric
-                    .entitiesAround(wp, 6, 6, 6)
+                    .entitiesAround(wp, masterValue("allyRadius"), masterValue("allyRadius"), masterValue("allyRadius"))
                     .aliveTeammatesOfExcludingSelf(wp)
             ) {
                 EffectUtils.playParticleLinkAnimation(wp.getLocation(), we.getLocation(), Particle.SCULK_SOUL);
                 we.getCooldownManager().removeDebuffCooldowns();
-                we.addSpeedModifier(wp, name + " Allies", (float) speedBoost / 2, tickDuration * 2);
+                we.addSpeedModifier(wp, name + " Allies", speedBoost * masterValue("allyEffectPercent") / 100, Math.round(tickDuration * masterValue("allyDurationMultiplier")));
                 we.getCooldownManager().addCooldown(new RegularCooldown<>(
                         name,
                         "STIM ALLIES",
@@ -124,7 +124,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
                         cooldownManager -> {
                             modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                         },
-                        tickDuration * 2,
+                        Math.round(tickDuration * masterValue("allyDurationMultiplier")),
                         Collections.singletonList((cooldown2, ticksLeft, ticksElapsed) -> {
                             if (ticksElapsed % 3 == 0) {
                                 PlayerFilter.entitiesAround(we, leechRadius, leechRadius, leechRadius)
@@ -147,15 +147,15 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
                     }
 
                 }.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToDivisionDecimal(damageResistance / 2f));
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToDivisionDecimal(damageResistance * masterValue("allyEffectPercent") / 100));
                         }
                 ));
                 we.addInstance(InstanceBuilder
                         .healing()
                         .ability(this)
                         .source(wp)
-                        .min(1045)
-                        .max(1425)
+                        .min(masterValue("healing.min"))
+                        .max(masterValue("healing.max"))
                 );
             }
         }

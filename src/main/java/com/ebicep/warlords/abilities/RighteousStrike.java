@@ -83,22 +83,22 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
         }
         if (pveMasterUpgrade || pveMasterUpgrade2) {
             if (pveMasterUpgrade) {
-                SoulShackle.shacklePlayer(wp, nearPlayer, 120);
+                SoulShackle.shacklePlayer(wp, nearPlayer, masterInt("silenceTicks"));
             }
             for (WarlordsEntity we : PlayerFilter
-                    .entitiesAround(nearPlayer, 4, 4, 4)
+                    .entitiesAround(nearPlayer, activeMasterValue("additionalTargetRadius"))
                     .aliveEnemiesOf(wp)
                     .closestFirst(nearPlayer)
                     .excluding(nearPlayer)
-                    .limit(4)
+                    .limit(activeMasterInt("additionalTargets"))
             ) {
                 targetsStruck++;
                 if (pveMasterUpgrade) {
-                    SoulShackle.shacklePlayer(wp, we, 80);
+                    SoulShackle.shacklePlayer(wp, we, masterInt("additionalSilenceTicks"));
                 }
                 we.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.strikeDamage));
-                if (pveMasterUpgrade2 && targetsStruck % 5 == 0) {
-                    wp.getAbilitiesMatching(SoulShackle.class).forEach(soulShackle -> soulShackle.subtractCurrentCooldown(1));
+                if (pveMasterUpgrade2 && targetsStruck % Math.max(1, master2Int("hitsPerReduction")) == 0) {
+                    wp.getAbilitiesMatching(SoulShackle.class).forEach(soulShackle -> soulShackle.subtractCurrentCooldown(master2Value("cooldownReductionSeconds")));
                     playCooldownReductionEffect(we);
                 }
             }

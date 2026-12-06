@@ -121,7 +121,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                                               CooldownTypes.BUFF,
                                               cooldownManager -> {
                                               },
-                                              5 * 20
+                                              master2Int("immunityTicks")
                                       ) {
                                           @Override
                                           protected Listener getListener() {
@@ -136,7 +136,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
 
                         @Override
                         public void run() {
-                            if (timeLeft % (pveMasterUpgrade ? 5 : puddleHealIntervalTicks) == 0) {
+                            if (timeLeft % (pveMasterUpgrade ? Math.max(1, masterInt("puddleHealIntervalTicks")) : puddleHealIntervalTicks) == 0) {
                                 PlayerFilter.entitiesAround(newLoc, radius, radius, radius)
                                         .aliveTeammatesOf(wp)
                                         .forEach(ally -> ally.addInstance(InstanceBuilder
@@ -160,13 +160,13 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                         Leech.giveLeechCooldown(Leech.LeechInstance
                                 .create(wp, nearEntity)
                                 .withImpalingStrike()
-                                .withInitialStacks(pveMasterUpgrade ? 3 : leechStacksApplied)
+                                .withInitialStacks(pveMasterUpgrade ? masterInt("leechStacks") : leechStacksApplied)
                         );
                         nearEntity.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.elixirDamage));
                     }
                     if (pveMasterUpgrade2) {
-                        float healthBoost = (float) (wp.getMaxHealth() * Math.min(.25, (teammatesHit.size() + enemiesHit.size()) * .015f));
-                        wp.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Soothing Elixir", healthBoost, 5 * 20);
+                        float healthBoost = wp.getMaxHealth() * Math.min(master2Value("maxHealthPercent"), (teammatesHit.size() + enemiesHit.size()) * master2Value("maxHealthPerTargetPercent")) / 100;
+                        wp.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Soothing Elixir", healthBoost, master2Int("maxHealthTicks"));
                         wp.setCurrentHealth(wp.getCurrentHealth() + healthBoost);
                     }
                 }

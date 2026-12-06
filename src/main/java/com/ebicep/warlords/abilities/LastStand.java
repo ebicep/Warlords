@@ -39,10 +39,6 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
     private int allyTickDuration = 120;
     private int selfDamageReductionPercent = 35;
     private int teammateDamageReductionPercent = 35;
-    // master upgrades, set from the UPGRADE_TREES config by LastStandBranch
-    private float knockbackReductionPercent = 50;
-    private float enduringCooldownMultiplier = 0.5f;
-    private float enduringSeismicWaveEnergyCost = 30;
 
     public LastStand() {
         super(AbstractAbilityBuilder.create("lastStand").pvp());
@@ -115,11 +111,11 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
         List<FloatModifiable.FloatModifier> modifiers = new ArrayList<>();
         if (pveMasterUpgrade2) {
             for (SeismicWaveDefender ability : wp.getAbilitiesMatching(SeismicWaveDefender.class)) {
-                modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Enduring Defense", enduringCooldownMultiplier));
-                modifiers.add(ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.OVERRIDING, "Enduring Defense", enduringSeismicWaveEnergyCost));
+                modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Enduring Defense", 1 - master2Value("abilityCooldownReductionPercent") / 100));
+                modifiers.add(ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.OVERRIDING, "Enduring Defense", master2Value("seismicWaveEnergyCost")));
             }
             for (GroundSlamDefender ability : wp.getAbilitiesMatching(GroundSlamDefender.class)) {
-                modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Enduring Defense", enduringCooldownMultiplier));
+                modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Enduring Defense", 1 - master2Value("abilityCooldownReductionPercent") / 100));
             }
         }
         RegularCooldown<LastStandData> lastStandCooldown = new RegularCooldown<>(
@@ -162,7 +158,7 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
                 }
         );
         if (pveMasterUpgrade) {
-            wp.addKnockbackModifier(wp, name, -knockbackReductionPercent, lastStandCooldown);
+            wp.addKnockbackModifier(wp, name, -masterValue("knockbackReductionPercent"), lastStandCooldown);
         }
         wp.getCooldownManager().addCooldown(lastStandCooldown);
         for (WarlordsEntity standTarget : PlayerFilter.entitiesAround(wp, radius, radius, radius).aliveTeammatesOf(wp).excluding(wp)) {
@@ -270,18 +266,6 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
 
     public void setTeammateDamageReductionPercent(int teammateDamageReductionPercent) {
         this.teammateDamageReductionPercent = teammateDamageReductionPercent;
-    }
-
-    public void setKnockbackReductionPercent(float knockbackReductionPercent) {
-        this.knockbackReductionPercent = knockbackReductionPercent;
-    }
-
-    public void setEnduringCooldownMultiplier(float enduringCooldownMultiplier) {
-        this.enduringCooldownMultiplier = enduringCooldownMultiplier;
-    }
-
-    public void setEnduringSeismicWaveEnergyCost(float enduringSeismicWaveEnergyCost) {
-        this.enduringSeismicWaveEnergyCost = enduringSeismicWaveEnergyCost;
     }
 
     public int getRadius() {

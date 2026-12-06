@@ -67,7 +67,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
             modifiers = wp.getAbilitiesMatching(GuardianBeam.class)
                           .stream()
                           .map(ability -> ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                  name + " Master", 0.7f
+                                  name + " Master", 1 - master2Value("cooldownReductionPercent") / 100
                           ))
                           .toList();
         } else {
@@ -125,7 +125,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
                                         stats.hexesProlonged++;
                                     }
                                     if (pveMasterUpgrade2 && event.getWarlordsEntity().equals(teammate) && cdObject instanceof GuardianBeam.GuardianBeamShield guardianBeamShield) {
-                                        float newShieldHealth = guardianBeamShield.getShieldValue() + 600;
+                                        float newShieldHealth = guardianBeamShield.getShieldValue() + master2Value("shieldIncrease");
                                         guardianBeamShield.setMaxShieldHealth(newShieldHealth);
                                         guardianBeamShield.setShieldHealth(newShieldHealth);
                                     }
@@ -151,12 +151,12 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
                                     Utils.playGlobalSound(warlordsEntity.getLocation(), Sound.ITEM_TOTEM_USE, 2, 0.75f);
                                     if (pveMasterUpgrade) {
                                         for (WarlordsEntity resTarget : PlayerFilter
-                                                .entitiesAround(warlordsEntity, 15, 15, 15)
+                                                .entitiesAround(warlordsEntity, masterValue("reviveDamageRadius"))
                                                 .aliveEnemiesOf(warlordsEntity)
                                         ) {
                                             EffectUtils.strikeLightning(resTarget.getLocation(), true);
                                             EffectUtils.playCrownAnimation(resTarget.getLocation(), Particle.CHERRY_LEAVES);
-                                            float damage = warlordsEntity.getEntity() instanceof Player ? warlordsEntity.getMaxHealth() * 2 : warlordsEntity.getMaxHealth() * 0.1f;
+                                            float damage = warlordsEntity.getEntity() instanceof Player ? warlordsEntity.getMaxHealth() * masterValue("maxHealthDamageMultiplier") : warlordsEntity.getMaxHealth() * 0.1f;
                                             resTarget.addInstance(InstanceBuilder.damage()
                                                                                  .ability(Sanctuary.this)
                                                                                  .source(warlordsEntity)
@@ -202,7 +202,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
                     if (pveMasterUpgrade) {
                         currentDamageValue.addModifier(
                                 FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
-                                .85f,
+                                1 - masterValue("damageReductionPercent") / 100,
                                 contribution -> stats.damageReduced += Math.abs(contribution)
                         );
                     }

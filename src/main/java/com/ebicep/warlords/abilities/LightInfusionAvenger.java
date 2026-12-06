@@ -42,7 +42,7 @@ public class LightInfusionAvenger extends AbstractLightInfusion {
 
                 cooldownManager -> {
                     if (pveMasterUpgrade) {
-                        wp.addEnergy(wp, name, 20 * strikesUsed.get());
+                        wp.addEnergy(wp, name, masterValue("energyPerStrike") * strikesUsed.get());
                         wp.playSound(wp.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 0.9f);
                     }
                 },
@@ -65,8 +65,8 @@ public class LightInfusionAvenger extends AbstractLightInfusion {
                 }
         );
         if (pveMasterUpgrade2) {
-            infusionCooldown.addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, 0.5f));
-            infusionCooldown.addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, 20));
+            infusionCooldown.addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, master2Value("energyPerSecond") / 20));
+            infusionCooldown.addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, master2Value("energyPerHit")));
         }
         wp.getCooldownManager().addCooldown(infusionCooldown);
         playCastEffect(wp);

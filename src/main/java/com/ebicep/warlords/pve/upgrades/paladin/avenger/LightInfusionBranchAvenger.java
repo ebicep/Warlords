@@ -5,15 +5,8 @@ import com.ebicep.warlords.pve.upgrades.*;
 
 public class LightInfusionBranchAvenger extends AbstractUpgradeBranch<LightInfusionAvenger> {
 
-    float speedBuff = ability.getSpeedBuff();
-    int energyGiven = ability.getEnergyGiven();
-
     public LightInfusionBranchAvenger(AbilityTree abilityTree, LightInfusionAvenger ability) {
         super(abilityTree, ability);
-
-        masterUpgrade2 = masterEffect(() -> {
-            ability.setTickDuration(ability.getTickDuration() + 40);
-        });
     }
 
     @Override

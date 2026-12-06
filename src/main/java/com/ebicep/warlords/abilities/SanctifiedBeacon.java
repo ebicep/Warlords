@@ -152,10 +152,10 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
                                 6
                         );
                         shadowGardenCooldown.addModifier(Modifier.MODIFY_OUTGOING_CRIT_MULTIPLIER, (event, currentCritMultiplier) -> {
-                            currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Garden", 30);
+                            currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Garden", master2Value("critMultiplier"));
                                 }
                         );
-                        nearBy.addKnockbackModifier(wp, "Shadow Garden", -50, shadowGardenCooldown);
+                        nearBy.addKnockbackModifier(wp, "Shadow Garden", -master2Value("knockbackReductionPercent"), shadowGardenCooldown);
                         nearBy.getCooldownManager().addCooldown(shadowGardenCooldown);
                     }
                 } else {
@@ -206,7 +206,7 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
                                 return;
                             }
                             nearBy.getSpeed().removeModifier(name);
-                            nearBy.addSpeedModifier(wp, name, -30, 9999);
+                            nearBy.addSpeedModifier(wp, name, -master2Value("slowPercent"), 9999);
                         }
                     }
                 }
@@ -214,8 +214,8 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
         }
         ItemDisplay crystal = beacon.getAllyCrystal();
         Location orbitLocation = crystal.getLocation().clone().add(0, -4, 0);
-        chasingItemDamage = new ChasingOrbsAbility(wp, Math.min(3, wp.getGame().playersCount()), 40, 0.6, 3, 2000, 0, Material.AMETHYST_SHARD, 0.7f, false, orbitLocation);
-        chasingItemHealing = new ChasingOrbsAbility(wp, 3, 40, 0.6, 3, 1000, 0, Material.LIME_STAINED_GLASS, 0.7f, true, orbitLocation);
+        chasingItemDamage = new ChasingOrbsAbility(wp, Math.min(masterInt("projectileCount"), wp.getGame().playersCount()), 40, 0.6, 3, masterInt("projectileDamage"), 0, Material.AMETHYST_SHARD, 0.7f, false, orbitLocation);
+        chasingItemHealing = new ChasingOrbsAbility(wp, masterInt("projectileCount"), 40, 0.6, 3, masterInt("projectileHealing"), 0, Material.LIME_STAINED_GLASS, 0.7f, true, orbitLocation);
         if (ticksElapsed % 2 == 0) {
             Location crystalLocation = crystal.getLocation();
             crystalLocation.setYaw(crystalLocation.getYaw() + 10);
@@ -244,9 +244,9 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
             EffectUtils.playCircularEffectAround(wp.getGame(), crystal.getLocation(), Particle.HAPPY_VILLAGER, 1, 1, 0.1, 8, 1, 3);
         }
         if (pveMasterUpgrade) {
-            if (ticksElapsed % 120 == 0) {
+            if (ticksElapsed % Math.max(1, masterInt("damageIntervalTicks")) == 0) {
                 chasingItemDamage.start(wp.getGame());
-            } else if (ticksElapsed % 150 == 0) {
+            } else if (ticksElapsed % Math.max(1, masterInt("healIntervalTicks")) == 0) {
                 chasingItemHealing.start(wp.getGame());
             }
         }

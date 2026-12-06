@@ -42,10 +42,10 @@ public class GroundSlamBerserker extends AbstractGroundSlam implements Damages<G
     @Override
     protected void onSecondSlamHit(WarlordsEntity wp, Set<WarlordsEntity> playersHit) {
         if (pveMasterUpgrade2) {
-            float damageBoost = 1 + Math.min(5, playersHit.size()) * .05f;
+            float damageBoost = 1 + Math.min(master2Value("maxPercent"), playersHit.size() * master2Value("percentPerEnemy")) / 100;
             wp.getCooldownManager()
               .addCooldown(new RegularCooldown<>("Reverberation", "REVERB", GroundSlamBerserker.class, new GroundSlamBerserker(), wp, CooldownTypes.BUFF, cooldownManager -> {
-              }, 5 * 20
+              }, master2Int("durationTicks")
               ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                   currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, damageBoost);
                       }

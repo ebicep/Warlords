@@ -1,6 +1,5 @@
 package com.ebicep.warlords.pve.upgrades;
 
-import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 import javax.annotation.Nullable;
@@ -19,6 +18,11 @@ public interface UpgradeSlot {
 
     String TIER_LOG = "Upgrade Branch";
     String MASTER_LOG = "Master Upgrade";
+    String RUN_ONCE = "runOnce";
+    /**
+     * "(Base)" makes {@link com.ebicep.warlords.util.warlords.modifiablevalues.filters.HealthFilter} count it as base health
+     */
+    String RUN_ONCE_LOG = "PvE (Base)";
 
     /**
      * @param category    tier name
@@ -96,6 +100,13 @@ public interface UpgradeSlot {
             }
 
             @Override
+            public void set(float value) {
+                for (UpgradeSlot slot : slots) {
+                    slot.set(value);
+                }
+            }
+
+            @Override
             public void bindTo(String id) {
                 for (int i = 0; i < slots.length; i++) {
                     slots[i].bindTo(id + "[" + i + "]");
@@ -134,6 +145,11 @@ public interface UpgradeSlot {
             public void multiply(float factor) {
                 throw new UnsupportedOperationException("Custom upgrade slots don't support master stats");
             }
+
+            @Override
+            public void set(float value) {
+                throw new UnsupportedOperationException("Custom upgrade slots don't support master stats");
+            }
         };
     }
 
@@ -161,48 +177,15 @@ public interface UpgradeSlot {
     void multiply(float factor);
 
     /**
-     * Called once with the slot's config location (e.g. "treeA.cooldown") before it is applied,
+     * Master upgrade: replaces the value. For modifier slots this is the base value, so other modifiers still apply on top.
+     */
+    void set(float value);
+
+    /**
+     * Called once with the slot's config location (e.g. "treeA[0].cooldown") before it is applied,
      * so slots on the same value from different entries don't overwrite each other's modifiers.
      */
     default void bindTo(String id) {
-    }
-
-    /**
-     * Adapts a slot to the existing {@link UpgradeTreeBuilder}, which already handles tier names, costs and the effectiveness event.
-     */
-    static UpgradeTypes.UpgradeType asUpgradeType(UpgradeSlot slot, @Nullable String line) {
-        if (slot.category() == null) {
-            // unnamed, so the tier takes its name from the next slot, like legacy unnamed upgrade types
-            return new UpgradeTypes.UpgradeType() {
-                @Nullable
-                @Override
-                public String getDescription0(String value) {
-                    return line == null ? null : line.replace("{v}", value);
-                }
-
-                @Override
-                public void run(float value) {
-                    slot.applyTotal(value);
-                }
-            };
-        }
-        return new UpgradeTypes.NamedUpgradeType() {
-            @Override
-            public String getName() {
-                return slot.category().name;
-            }
-
-            @Nullable
-            @Override
-            public String getDescription0(String value) {
-                return line == null ? null : line.replace("{v}", value);
-            }
-
-            @Override
-            public void run(float value) {
-                slot.applyTotal(value);
-            }
-        };
     }
 
     final class ModifierSlot implements UpgradeSlot {
@@ -214,6 +197,7 @@ public interface UpgradeSlot {
         private final float scale;
         private final List<FloatModifiable.FloatModifier> tierModifiers = new ArrayList<>();
         private String id = "";
+        private String log = MASTER_LOG;
 
         private ModifierSlot(UpgradeCategory category, String line, List<FloatModifiable> targets, FloatModifiable.ModifierType type, float scale) {
             this.category = category;
@@ -236,6 +220,7 @@ public interface UpgradeSlot {
         @Override
         public void bindTo(String id) {
             this.id = " (" + id + ")";
+            this.log = id.startsWith(RUN_ONCE) ? RUN_ONCE_LOG : MASTER_LOG;
         }
 
         @Override
@@ -251,12 +236,17 @@ public interface UpgradeSlot {
 
         @Override
         public void add(float amount) {
-            targets.forEach(target -> target.addModifier(type, MASTER_LOG + id, amount * scale));
+            targets.forEach(target -> target.addModifier(type, log + id, amount * scale));
         }
 
         @Override
         public void multiply(float factor) {
-            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, MASTER_LOG + id, factor));
+            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, log + id, factor));
+        }
+
+        @Override
+        public void set(float value) {
+            targets.forEach(target -> target.setBaseValue(value));
         }
     }
 
@@ -302,6 +292,11 @@ public interface UpgradeSlot {
         @Override
         public void multiply(float factor) {
             setter.accept(getter.get() * factor);
+        }
+
+        @Override
+        public void set(float value) {
+            setter.accept(value);
         }
     }
 

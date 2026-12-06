@@ -136,7 +136,7 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
                                 for (WarlordsEntity nearPlayer : PlayerFilter
                                         .entitiesAround(teammateToHeal, healRadius, healRadius, healRadius)
                                         .aliveEnemiesOf(teammateToHeal)
-                                        .limit(20)
+                                        .limit(master2Int("maxEnemies"))
                                 ) {
                                     Utils.playGlobalSound(nearPlayer.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
                                     EffectUtils.displayParticle(Particle.EXPLOSION, nearPlayer.getLocation(), 1);
@@ -144,8 +144,8 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
                                             .damage()
                                             .cause("Orbs of Eruption")
                                             .source(wp)
-                                            .min(295)
-                                            .max(403)
+                                            .min(master2Value("damage.min"))
+                                            .max(master2Value("damage.max"))
                                             .flags(InstanceFlags.NO_HEALING_ORBS)
                                     );
                                 }

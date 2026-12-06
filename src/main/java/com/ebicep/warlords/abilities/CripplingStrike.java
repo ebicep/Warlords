@@ -119,7 +119,7 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
         ).ifPresent(finalEvent -> onFinalEvent(wp, nearPlayer, finalEvent)
         );
         if (pveMasterUpgrade || pveMasterUpgrade2) {
-            additionalHit(pveMasterUpgrade ? 4 : 3, wp, nearPlayer, warlordsEntity -> {
+            additionalHit(activeMasterInt("additionalTargets"), wp, nearPlayer, warlordsEntity -> {
                         warlordsEntity.addInstance(InstanceBuilder
                                 .damage()
                                 .ability(this)
@@ -135,7 +135,7 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
     private void onFinalEvent(@Nonnull WarlordsEntity wp, @Nonnull WarlordsEntity nearPlayer, WarlordsDamageHealingFinalEvent finalEvent) {
         if (finalEvent.isDead()) {
             if (pveMasterUpgrade2) {
-                wp.getAbilitiesMatching(OrbsOfLife.class).forEach(ability -> ability.subtractCurrentCooldown(.25f));
+                wp.getAbilitiesMatching(OrbsOfLife.class).forEach(ability -> ability.subtractCurrentCooldown(master2Value("cooldownReductionSeconds")));
                 playCooldownReductionEffect(finalEvent.getWarlordsEntity());
             }
             return;

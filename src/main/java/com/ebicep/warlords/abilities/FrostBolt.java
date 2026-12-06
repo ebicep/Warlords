@@ -196,9 +196,9 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
             toReduceBy = .2f;
         }
         if (projectile.getHit().isEmpty()) {
-            toReduceBy += .15f;
+            toReduceBy += master2Value("firstHitDamagePercent") / 100;
         }
-        hit.getCooldownManager().limitCooldowns(RegularCooldown.class, SplinteredIce.class, 3);
+        hit.getCooldownManager().limitCooldowns(RegularCooldown.class, SplinteredIce.class, master2Int("maxStacks"));
         SplinteredIce data = new SplinteredIce();
         hit.getCooldownManager().addCooldown(new RegularCooldown<>(
                 "Splintered Ice",
@@ -209,16 +209,16 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
                 CooldownTypes.LOW_LEVEL_DEBUFF,
                 cooldownManager -> {
                 },
-                3 * 20
+                master2Int("damageTakenDurationTicks")
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
             int stacks = (int) new CooldownFilter<>(hit, RegularCooldown.class)
                     .filterCooldownClass(SplinteredIce.class)
                     .stream()
                     .count();
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Splintered Ice", 1 + 0.06f * stacks);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Splintered Ice", 1 + master2Value("damageTakenPercent") / 100 * stacks);
         }));
         hit(projectile, shooter, toReduceBy, stats.getTargetsHit(), hit);
-        hit.addSpeedModifier(shooter, "Splintered Ice", -35, 40);
+        hit.addSpeedModifier(shooter, "Splintered Ice", -master2Value("slowPercent"), master2Int("slowDurationTicks"));
         EffectUtils.displayParticle(Particle.ITEM_SNOWBALL, hit.getLocation().add(0, 1, 0), 10, .2, .2, .2, 0);
     }
 
@@ -228,13 +228,13 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
             @Override
             public void run() {
                 FallingBlockWaveEffect.create(hit.getLocation(), 3, 7, Material.PACKED_ICE);
-                for (WarlordsEntity freezeTarget : PlayerFilter.entitiesAround(hit, 3, 3, 3).aliveEnemiesOf(giver)) {
+                for (WarlordsEntity freezeTarget : PlayerFilter.entitiesAround(hit, masterValue("shatterRadius")).aliveEnemiesOf(giver)) {
                     Utils.playGlobalSound(freezeTarget.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 2, 0.7f);
                     Utils.playGlobalSound(freezeTarget.getLocation(), Sound.BLOCK_GLASS_BREAK, 2, 0.1f);
                     freezeTarget.addInstance(InstanceBuilder.damage().ability(FrostBolt.this).source(giver).value(damageValues.shatterBoltDamage));
                 }
             }
-        }.runTaskLater(30);
+        }.runTaskLater(masterInt("shatterDelayTicks"));
     }
 
     private int hit(@Nonnull InternalProjectile projectile, WarlordsEntity shooter, float damageModifier, int playersHit, WarlordsEntity nearEntity) {
@@ -309,6 +309,10 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
         private Value.RangedValue shatterBoltDamage = new Value.RangedValue(409, 554);
 
         private List<Value> values = List.of(boltDamage, shatterBoltDamage);
+
+        public Value.RangedValue getShatterBoltDamage() {
+            return shatterBoltDamage;
+        }
 
         @Override
         public List<Value> getValues() {

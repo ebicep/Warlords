@@ -1,6 +1,7 @@
 package com.ebicep.warlords.pve.upgrades;
 
 import com.ebicep.warlords.database.repositories.config.UpgradeTreesConfig;
+import com.ebicep.warlords.util.chat.DescriptionBuilder;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
@@ -146,13 +147,56 @@ class UpgradeTreesConfigTest {
     }
 
     @Test
-    void upgradeTypeDescribesTotalsAndCanBeHidden() {
+    void tierLineDescribesTotalsAndCanBeHidden() {
         UpgradeSlot slot = UpgradeSlot.stat(UpgradeCategory.LUCK, "+{v}% Proc Chance", () -> 0f, v -> {});
-        UpgradeTypes.NamedUpgradeType type = (UpgradeTypes.NamedUpgradeType) UpgradeSlot.asUpgradeType(slot, slot.line());
-        assertEquals("Fortune", type.getName());
-        assertEquals("+16% Proc Chance", type.getDescription(16));
-        assertEquals("+7.5% Proc Chance", type.getDescription(7.5));
-        assertNull(UpgradeSlot.asUpgradeType(slot, null).getDescription(16));
+        assertEquals("+16% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, slot.line(), 16).getDescription());
+        assertEquals("+7.5% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, slot.line(), 7.5f).getDescription());
+        assertNull(new UpgradeTreeBuilder.TierEntry(slot, null, 16).getDescription());
+    }
+
+    @Test
+    void runOnceAndMasterStatsStack() {
+        FloatModifiable damage = new FloatModifiable(100);
+        UpgradeSlot runOnce = UpgradeSlot.modifier(UpgradeCategory.DAMAGE, "+{v}%", damage, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
+        UpgradeSlot master = UpgradeSlot.modifier(UpgradeCategory.DAMAGE, "+{v}%", damage, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
+        runOnce.bindTo(UpgradeSlot.RUN_ONCE + "[0].damage");
+        master.bindTo("master2.stats[0].damage");
+
+        runOnce.add(30);
+        master.add(25);
+        assertEquals(155f, damage.getCalculatedValue(), 1e-3);
+    }
+
+    @Test
+    void setReplacesTheBaseAndKeepsModifiers() {
+        FloatModifiable radius = new FloatModifiable(10);
+        UpgradeSlot slot = UpgradeSlot.modifier(UpgradeCategory.HITBOX, "+{v}", radius, FloatModifiable.ModifierType.ADDITIVE, 1);
+        slot.bindTo("treeA[0].radius");
+        slot.applyTotal(2);
+        slot.set(15);
+        assertEquals(17f, radius.getCalculatedValue(), 1e-4);
+    }
+
+    @Test
+    void repoConfigMasterDescriptionsMatchTheirVariables() throws IOException {
+        UpgradeTreesConfig config = loadRepoConfig();
+        Document namespace = config.getConfigDocument().get(UpgradeTreesConfig.NAMESPACE, Document.class);
+        for (String key : namespace.keySet()) {
+            if (key.equals(UpgradeTreesConfig.DEFAULTS_KEY)) {
+                continue;
+            }
+            for (String masterKey : List.of("master", "master2")) {
+                Document master = config.getEntry(key).get(masterKey, Document.class);
+                if (master == null || master.getString("description") == null) {
+                    continue;
+                }
+                assertEquals(
+                        DescriptionBuilder.countVariablePlaceholders(master.getString("description")),
+                        master.getList("variables", String.class, List.of()).size(),
+                        key + "." + masterKey
+                );
+            }
+        }
     }
 
     @Test
