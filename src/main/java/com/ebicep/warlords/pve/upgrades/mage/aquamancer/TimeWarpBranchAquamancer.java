@@ -11,6 +11,7 @@ public class TimeWarpBranchAquamancer extends AbstractUpgradeBranch<TimeWarpAqua
 
     @Override
     protected void registerSlots() {
+        tickDurationSlot("duration", null, null, ability::getTickDuration, ability::setTickDuration);
         slot("warpHealing", () -> UpgradeSlot.intStat(UpgradeCategory.HEALING, "+{v}% Healing", ability::getWarpHealPercentage, ability::setWarpHealPercentage));
     }
 }
