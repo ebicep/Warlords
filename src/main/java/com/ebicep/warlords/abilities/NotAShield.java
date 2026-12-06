@@ -26,7 +26,7 @@ public class NotAShield extends AbstractPiercingProjectile<NotAShield, NotAShiel
 
     private final NotAShieldStats stats = new NotAShieldStats();
     private double hitBox = 3;
-    private float runeTickIncrease = 1.5f;
+    private float runeTimerIncreaseSeconds = 1.5f;
     private int allyHitDamageReduction = 10;
     private int allyHexStacks = 1;
     private int allyHexTickDuration = 60;
@@ -40,7 +40,7 @@ public class NotAShield extends AbstractPiercingProjectile<NotAShield, NotAShiel
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.hitBox = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitBox"), float.class);
-        this.runeTickIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("runeTickIncrease"), float.class);
+        this.runeTimerIncreaseSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("runeTimerIncreaseSeconds"), float.class);
         this.allyHitDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyHitDamageReduction"), int.class);
         this.allyHexStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyHexStacks"), int.class);
         this.allyHexTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyHexTickDuration"), int.class);
@@ -144,7 +144,7 @@ public class NotAShield extends AbstractPiercingProjectile<NotAShield, NotAShiel
             //                    critChance,
             //                    critMultiplier
             //            );
-            hit.getSpec().increaseAllCooldownTimersBy(runeTickIncrease);
+            hit.getSpec().increaseAllCooldownTimersBy(runeTimerIncreaseSeconds);
             wp.playSound(impactLocation, Sound.ITEM_SHIELD_BLOCK, 1, 1);
         }
     }
@@ -157,7 +157,7 @@ public class NotAShield extends AbstractPiercingProjectile<NotAShield, NotAShiel
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(
-                runeTickIncrease,
+                runeTimerIncreaseSeconds,
                 allyHitDamageReduction,
                 allyHexStacks,
                 allyHexTickDuration,

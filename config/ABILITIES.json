@@ -78,6 +78,7 @@
         "energyCost": 40,
         "radius": 4,
         "tickDuration": 20,
+        "maxBeaconsAtATime": 2,
         "healingValues": {
           "beaconHealing": {
             "min": 170,
@@ -1191,7 +1192,7 @@
         "cooldown": 12,
         "energyCost": 45,
         "hitBox": 3,
-        "runeTickIncrease": 1.5,
+        "runeTimerIncreaseSeconds": 1.5,
         "allyHitDamageReduction": 10,
         "allyHexStacks": 1,
         "allyHexTickDuration": 60,
@@ -1435,7 +1436,8 @@
         "stacksGranted": 1,
         "damageReductionPve": 25,
         "radius": 8,
-        "tickDuration": 300
+        "tickDuration": 300,
+        "maxBeaconsAtATime": 2
       },
       "sanctuary": {
         "name": "Sanctuary",
@@ -1658,9 +1660,28 @@
       },
       "mirrorBlossom": {
         "name": "Mirror Blossom",
-        "description": "Summon a {{aqua:Mirror Blossom}} for {{ticks}} on the ground dealing {{red:127 - 163}} damage every 0.5 seconds to enemies within {{blue}} blocks. Enemies hit are slowed by {{speed;%}}. Additionally, increase your crit multiplier by {{damage;%}} while {{aqua:Mirror Blossom}} is active.\n\nYou may re-cast {{aqua:Mirror Blossom}} once to jump into the air, dealing {{red:809 - 1205}} damage to nearby enemies and cleanse yourself from all de-buffs.",
+        "description": "Summon a {{aqua:Mirror Blossom}} for {{ticks}} on the ground dealing {{damage}} damage every {{ticks}} to enemies within {{blue}} blocks. Enemies hit are slowed by {{speed;%}}. Additionally, increase your crit multiplier by {{damage;%}} while {{aqua:Mirror Blossom}} is active.\n\nYou may re-cast {{aqua:Mirror Blossom}} once to jump into the air, dealing {{damage}} damage to nearby enemies and cleanse yourself from all de-buffs.",
         "cooldown": 24,
-        "energyCost": 30
+        "energyCost": 30,
+        "radius": 6,
+        "tickDuration": 100,
+        "pulseIntervalTicks": 10,
+        "slowness": 25,
+        "critMultiplierIncrease": 50,
+        "damageValues": {
+          "blossomDamage": {
+            "min": 127,
+            "max": 163,
+            "critChance": 20,
+            "critMultiplier": 175
+          },
+          "recastDamage": {
+            "min": 809,
+            "max": 1205,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
       },
       "spiritLink": {
         "name": "Spirit Link",
