@@ -234,8 +234,7 @@
           "maxStacks": 3,
           "shiftTicks": 20,
           "abilityDurationTicks": 200,
-          "abilityCooldownSeconds": 40,
-          "abilityEnergyGainPerTick": 2.5
+          "abilityCooldownSeconds": 40
         },
         "gale": {
           "name": "Gale",
@@ -310,11 +309,11 @@
           "underHealthPercent": 80,
           "underHealthPercentPerLevel": 4,
           "everyHealthPercent": 15,
-          "everyHealthPercentDecreasePerLevel": 0.5,
+          "everyHealthPercentDecreasePerLevel": 1,
           "lastStandDurationSeconds": 5,
           "cooldownSeconds": 20,
           "damageReductionPerStepPercent": 7.5,
-          "maxDamageReductionPercent": 80,
+          "maxDamageReductionPercent": 70,
           "lastStandHealthThresholdPercent": 80,
           "lastStandHealthSetPercent": 5,
           "lastStandDamageReductionPercent": 99

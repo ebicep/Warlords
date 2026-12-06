@@ -158,7 +158,7 @@ public class LegendaryStalwart extends AbstractLegendaryWeapon implements Passiv
                             if (player.getCurrentHealth() >= player.getMaxHealth() * upperBoundHP) {
                                 return;
                             }
-                            float currentHpPercent = player.getCurrentHealth() / player.getMaxHealth();
+                            float currentHpPercent = player.getCurrentHealth() / player.getMaxHealth() * 100;
                             int timesToReduce = (int) ((getUnderHpCheck() - currentHpPercent) / getEveryHpPercent());
                             float reduction = Math.min(timesToReduce * damageReductionPerStepPercent / 100f, maxDamageReductionPercent / 100f);
                     currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), (1 - reduction));

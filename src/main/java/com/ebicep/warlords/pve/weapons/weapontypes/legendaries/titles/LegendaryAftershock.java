@@ -140,7 +140,7 @@ public class LegendaryAftershock extends AbstractLegendaryWeapon implements Pass
                                             InstanceFlags.DOT
                                     )
                             );
-                            enemy.addSpeedModifier(owner, "Aftershock", -slowPercent, durationSeconds);
+                            enemy.addSpeedModifier(owner, "Aftershock", -slowPercent, durationSeconds * 20);
                         });
                 EffectUtils.drawRing(center, radius, 2, Particle.FLAME);
 

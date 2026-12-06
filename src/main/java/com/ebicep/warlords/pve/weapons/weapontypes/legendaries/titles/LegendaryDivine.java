@@ -29,8 +29,6 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
     private int abilityDurationTicks;
     @Transient
     private int abilityCooldownSeconds;
-    @Transient
-    private float abilityEnergyGainPerTick;
 
     private static final class DivineSession {
         int targetsHit;
@@ -88,7 +86,6 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
         shiftTicks = getValue("shiftTicks", int.class);
         abilityDurationTicks = getValue("abilityDurationTicks", int.class);
         abilityCooldownSeconds = getValue("abilityCooldownSeconds", int.class);
-        abilityEnergyGainPerTick = getValue("abilityEnergyGainPerTick", float.class);
     }
 
     @Override
@@ -219,7 +216,7 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
                                 }
                         );
                         divineCooldown.addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                                        "Divine Ability", abilityEnergyGainPerTick
+                                        "Divine Ability", (abilityEnergyPerSecond + abilityEnergyPerSecondPerLevel * getTitleLevel()) / 20f
                                 )
                         );
                         player.getCooldownManager().addCooldown(divineCooldown);
