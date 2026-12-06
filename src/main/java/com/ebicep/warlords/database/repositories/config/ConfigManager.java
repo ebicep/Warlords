@@ -28,7 +28,8 @@ public class ConfigManager {
     public static final MobsConfig MOBS_CONFIG = new MobsConfig();
     public static final NewItemsConfig NEW_ITEMS_CONFIG = new NewItemsConfig();
     public static final FeatureFlagsConfig FEATURE_FLAGS_CONFIG = new FeatureFlagsConfig();
-    public static final Config[] CONFIGS = {ABILITIES_CONFIG, SPEC_BOOST_CONFIG, SPECIALIZATIONS_CONFIG, GAME_CONFIG, MOBS_CONFIG, NEW_ITEMS_CONFIG, FEATURE_FLAGS_CONFIG};
+    public static final WeaponsConfig WEAPONS_CONFIG = new WeaponsConfig();
+    public static final Config[] CONFIGS = {ABILITIES_CONFIG, SPEC_BOOST_CONFIG, SPECIALIZATIONS_CONFIG, GAME_CONFIG, MOBS_CONFIG, NEW_ITEMS_CONFIG, FEATURE_FLAGS_CONFIG, WEAPONS_CONFIG};
     public static final String COLLECTION_NAME = "Config";
 
     public static void loadConfigs(MongoDatabase warlordsDatabase) {

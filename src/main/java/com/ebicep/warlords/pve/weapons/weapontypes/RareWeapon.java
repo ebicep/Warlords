@@ -20,14 +20,6 @@ import static com.ebicep.warlords.pve.weapons.weaponaddons.WeaponScore.getAverag
 
 public class RareWeapon extends AbstractTierTwoWeapon implements Salvageable, WeaponScore {
 
-    public static final int MELEE_DAMAGE_MIN = 100;
-    public static final int MELEE_DAMAGE_MAX = 150;
-    public static final int CRIT_CHANCE_MIN = 10;
-    public static final int CRIT_CHANCE_MAX = 15;
-    public static final int CRIT_MULTIPLIER_MIN = 140;
-    public static final int CRIT_MULTIPLIER_MAX = 170;
-    public static final int HEALTH_BONUS_MIN = 120;
-    public static final int HEALTH_BONUS_MAX = 180;
 
     public RareWeapon() {
     }
@@ -42,6 +34,11 @@ public class RareWeapon extends AbstractTierTwoWeapon implements Salvageable, We
         super(warlordsPlayer);
         this.selectedWeaponSkin = Weapons.getRandomWeaponFromRarity(WeaponsRarity.RARE);
         this.unlockedWeaponSkins.add(this.selectedWeaponSkin);
+    }
+
+    @Override
+    public String getConfigFieldName() {
+        return "rare";
     }
 
     @Override
@@ -64,35 +61,35 @@ public class RareWeapon extends AbstractTierTwoWeapon implements Salvageable, We
 
     @Override
     public void generateStats() {
-        this.meleeDamage = MathUtils.generateRandomValueBetweenInclusive(MELEE_DAMAGE_MIN, MELEE_DAMAGE_MAX - getMeleeDamageRange());
-        this.critChance = MathUtils.generateRandomValueBetweenInclusive(CRIT_CHANCE_MIN, CRIT_CHANCE_MAX);
-        this.critMultiplier = MathUtils.generateRandomValueBetweenInclusive(CRIT_MULTIPLIER_MIN, CRIT_MULTIPLIER_MAX);
-        this.healthBonus = MathUtils.generateRandomValueBetweenInclusive(HEALTH_BONUS_MIN, HEALTH_BONUS_MAX);
+        this.meleeDamage = MathUtils.generateRandomValueBetweenInclusive(getValue("meleeDamageMin", int.class), getValue("meleeDamageMax", int.class) - getMeleeDamageRange());
+        this.critChance = MathUtils.generateRandomValueBetweenInclusive(getValue("critChanceMin", int.class), getValue("critChanceMax", int.class));
+        this.critMultiplier = MathUtils.generateRandomValueBetweenInclusive(getValue("critMultiplierMin", int.class), getValue("critMultiplierMax", int.class));
+        this.healthBonus = MathUtils.generateRandomValueBetweenInclusive(getValue("healthBonusMin", int.class), getValue("healthBonusMax", int.class));
     }
 
     @Override
     public int getMeleeDamageRange() {
-        return 20;
+        return getValue("meleeDamageRange", int.class);
     }
 
     @Override
     public List<Double> getWeaponScoreAverageValues() {
         return Arrays.asList(
-                getAverageValue(MELEE_DAMAGE_MIN, MELEE_DAMAGE_MAX, meleeDamage + getMeleeDamageRange()),
-                getAverageValue(CRIT_CHANCE_MIN, CRIT_CHANCE_MAX, critChance),
-                getAverageValue(CRIT_MULTIPLIER_MIN, CRIT_MULTIPLIER_MAX, critMultiplier),
-                getAverageValue(HEALTH_BONUS_MIN, HEALTH_BONUS_MAX, healthBonus)
+                getAverageValue(getValue("meleeDamageMin", int.class), getValue("meleeDamageMax", int.class), meleeDamage + getMeleeDamageRange()),
+                getAverageValue(getValue("critChanceMin", int.class), getValue("critChanceMax", int.class), critChance),
+                getAverageValue(getValue("critMultiplierMin", int.class), getValue("critMultiplierMax", int.class), critMultiplier),
+                getAverageValue(getValue("healthBonusMin", int.class), getValue("healthBonusMax", int.class), healthBonus)
         );
     }
 
     @Override
     public int getMinSalvageAmount() {
-        return 13;
+        return getValue("minSalvageAmount", int.class);
     }
 
     @Override
     public int getMaxSalvageAmount() {
-        return 15;
+        return getValue("maxSalvageAmount", int.class);
     }
 
 }

@@ -11,30 +11,33 @@ import com.ebicep.warlords.player.ingame.instances.InstanceFlags;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.annotation.Transient;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 public class LegendaryVorpal extends AbstractLegendaryWeapon implements PassiveCounter {
 
-    private static final int MELEE_DAMAGE_BOOST = 15;
-    private static final float MELEE_DAMAGE_BOOST_PER_UPGRADE = 5;
-    private static final int PROC_CHANCE_INCREASE = 5;
-    private static final float PROC_CHANCE_INCREASE_PER_UPGRADE = 2.5f;
+    @Transient
+    private int meleeHitsPerProc;
+    @Transient
+    private float procDamageMultiplier;
+
+    @Transient
+    private int meleeDamageBoostPercent;
+    @Transient
+    private float meleeDamageBoostPercentPerLevel;
+    @Transient
+    private int procChanceIncreasePercent;
+    @Transient
+    private float procChanceIncreasePercentPerLevel;
 
     @Transient
     private int meleeCounter = 0;
-
 
     public LegendaryVorpal() {
     }
@@ -48,15 +51,24 @@ public class LegendaryVorpal extends AbstractLegendaryWeapon implements PassiveC
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text(
-                                "Every 4th melee hit deals 5x damage, bypassing damage reduction. When any of Windfury, Earthliving, and Soulbinding Weapon are active, increase the player’s melee damage by ",
-                                NamedTextColor.GRAY
-                        )
-                        .append(formatTitleUpgrade(MELEE_DAMAGE_BOOST + MELEE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "%"))
-                        .append(Component.text(" and proc chance by "))
-                        .append(formatTitleUpgrade(PROC_CHANCE_INCREASE + PROC_CHANCE_INCREASE_PER_UPGRADE * getTitleLevel(), "%"))
-                        .append(Component.text("."));
+    protected void loadConfig() {
+        super.loadConfig();
+        meleeDamageBoostPercent = getValue("meleeDamageBoostPercent", int.class);
+        meleeDamageBoostPercentPerLevel = getValue("meleeDamageBoostPercentPerLevel", float.class);
+        procChanceIncreasePercent = getValue("procChanceIncreasePercent", int.class);
+        procChanceIncreasePercentPerLevel = getValue("procChanceIncreasePercentPerLevel", float.class);
+        meleeHitsPerProc = getValue("meleeHitsPerProc", int.class);
+        procDamageMultiplier = getValue("procDamageMultiplier", float.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                meleeHitsPerProc,
+                procDamageMultiplier,
+                meleeDamageBoostPercent + meleeDamageBoostPercentPerLevel * titleLevel,
+                procChanceIncreasePercent + procChanceIncreasePercentPerLevel * titleLevel
+        );
     }
 
     @Override
@@ -65,37 +77,12 @@ public class LegendaryVorpal extends AbstractLegendaryWeapon implements PassiveC
     }
 
     @Override
-    protected float getMeleeDamageMinValue() {
-        return 200;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 600;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 14;
-    }
-
-    @Override
-    protected float getEnergyPerSecondBonusValue() {
-        return -3;
-    }
-
-    @Override
-    protected float getEnergyPerHitBonusValue() {
-        return 4;
-    }
-
-    @Override
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
         this.meleeCounter = 0;
 
-        float meleeDamageBoost = 1 + (MELEE_DAMAGE_BOOST + MELEE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel()) / 100;
-        float procChanceIncrease = PROC_CHANCE_INCREASE + PROC_CHANCE_INCREASE_PER_UPGRADE * getTitleLevel();
+        float meleeDamageBoost = 1 + (meleeDamageBoostPercent + meleeDamageBoostPercentPerLevel * getTitleLevel()) / 100;
+        float procChanceIncrease = procChanceIncreasePercent + procChanceIncreasePercentPerLevel * getTitleLevel();
 
         for (AbstractAbility ability : player.getSpec().getAbilities()) {
             if (ability instanceof WindfuryWeapon windfuryWeapon) {
@@ -140,10 +127,10 @@ public class LegendaryVorpal extends AbstractLegendaryWeapon implements PassiveC
                             floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), meleeDamageBoost)
                     );
                 }
-                if (meleeCounter % 4 == 0) {
+                if (meleeCounter % meleeHitsPerProc == 0) {
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 2);
                     event.applyToMinMax(floatModifiable ->
-                            floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), 5)
+                            floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), procDamageMultiplier)
                     );
                     event.getFlags().add(InstanceFlags.PIERCE);
                 }
@@ -152,41 +139,12 @@ public class LegendaryVorpal extends AbstractLegendaryWeapon implements PassiveC
     }
 
     @Override
-    protected float getMeleeDamageMaxValue() {
-        return 220;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 35;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 200;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(new Pair<>(
-                        formatTitleUpgrade(MELEE_DAMAGE_BOOST + MELEE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(MELEE_DAMAGE_BOOST + MELEE_DAMAGE_BOOST_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(PROC_CHANCE_INCREASE + PROC_CHANCE_INCREASE_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(PROC_CHANCE_INCREASE + PROC_CHANCE_INCREASE_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                )
-        );
-    }
-
-    @Override
     public int getCounter() {
-        return (meleeCounter % 4);
+        return (meleeCounter % meleeHitsPerProc);
     }
 
     @Override
     public boolean constantlyUpdate() {
         return false;
     }
-
 }

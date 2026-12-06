@@ -1,5 +1,7 @@
 package com.ebicep.warlords.pve.weapons.weapontypes.legendaries;
 
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
+import com.ebicep.warlords.database.repositories.config.WeaponsConfig;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.titles.*;
 import org.bukkit.Material;
 
@@ -72,6 +74,27 @@ public enum LegendaryTitles {
         this.titleWeapon = titleWeapon;
         this.glassPane = glassPane;
         this.isEnabled = isEnabled;
+    }
+
+    /**
+     * @return the key of this title in the WEAPONS config, e.g. "titles.vorpal". Untitled weapons use "legendary"
+     */
+    public String getConfigPath() {
+        return this == NONE ? "legendary" : "titles." + name().toLowerCase();
+    }
+
+    /**
+     * @return the display name from config, falling back to the hardcoded name
+     */
+    public String getName() {
+        if (this == NONE) {
+            return name;
+        }
+        return ConfigManager.WEAPONS_CONFIG.getValue(WeaponsConfig.NAMESPACES, getConfigPath() + ".name", String.class, name, true);
+    }
+
+    public boolean isEnabled() {
+        return isEnabled && !ConfigManager.WEAPONS_CONFIG.getValue(WeaponsConfig.NAMESPACES, getConfigPath() + ".disabled", Boolean.class, false, true);
     }
 
 }

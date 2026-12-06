@@ -5,28 +5,33 @@ import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
-import com.ebicep.warlords.util.bukkit.ComponentBuilder;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
 import org.springframework.data.annotation.Transient;
 
 import javax.annotation.Nonnull;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 public class LegendaryGale extends AbstractLegendaryWeapon {
 
-    private static final int ABILITY_ENERGY_DECREASE = 10;
-    private static final float ABILITY_ENERGY_DECREASE_PER_UPGRADE = 2.5f;
-    private static final int DURATION = 10;
-    private static final int DURATION_PER_UPGRADE = 1;
+    @Transient
+    private float speedPercent;
+    @Transient
+    private int speedDurationTicks;
+    @Transient
+    private float knockbackResistancePercent;
+
+    @Transient
+    private int energyCostDecrease;
+    @Transient
+    private float energyCostDecreasePerLevel;
+    @Transient
+    private int durationSeconds;
+    @Transient
+    private int durationSecondsPerLevel;
 
     @Transient
     private LegendaryGaleAbility ability;
@@ -49,13 +54,26 @@ public class LegendaryGale extends AbstractLegendaryWeapon {
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return ComponentBuilder.create("Increase movement speed by 50%, decrease energy consumption of all abilities by ", NamedTextColor.GRAY)
-                               .append(formatTitleUpgrade(ABILITY_ENERGY_DECREASE + ABILITY_ENERGY_DECREASE_PER_UPGRADE * getTitleLevel()))
-                               .text(", and gain 35% knockback resistance for ")
-                               .append(formatTitleUpgrade(DURATION + DURATION_PER_UPGRADE * getTitleLevel(), "s"))
-                               .text(". Can be triggered every 30 seconds.")
-                               .build();
+    protected void loadConfig() {
+        super.loadConfig();
+        energyCostDecrease = getValue("energyCostDecrease", int.class);
+        energyCostDecreasePerLevel = getValue("energyCostDecreasePerLevel", float.class);
+        durationSeconds = getValue("durationSeconds", int.class);
+        durationSecondsPerLevel = getValue("durationSecondsPerLevel", int.class);
+        speedPercent = getValue("speedPercent", float.class);
+        speedDurationTicks = getValue("speedDurationTicks", int.class);
+        knockbackResistancePercent = getValue("knockbackResistancePercent", float.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                speedPercent,
+                energyCostDecrease + energyCostDecreasePerLevel * titleLevel,
+                knockbackResistancePercent,
+                durationSeconds + durationSecondsPerLevel * titleLevel,
+                ConfigManager.ABILITIES_CONFIG.getValue(List.of("weapon"), "gale.cooldown", float.class)
+        );
     }
 
     @Override
@@ -71,59 +89,11 @@ public class LegendaryGale extends AbstractLegendaryWeapon {
     @Override
     public void resetAbility() {
         ability = new LegendaryGaleAbility(
-                ABILITY_ENERGY_DECREASE + ABILITY_ENERGY_DECREASE_PER_UPGRADE * getTitleLevel(),
-                35,
-                DURATION + DURATION_PER_UPGRADE * getTitleLevel()
-        );
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 150;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 250;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getEnergyPerHitBonusValue() {
-        return 2;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 170;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 10;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 185;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(ABILITY_ENERGY_DECREASE + ABILITY_ENERGY_DECREASE_PER_UPGRADE * getTitleLevel()),
-                        formatTitleUpgrade(ABILITY_ENERGY_DECREASE + ABILITY_ENERGY_DECREASE_PER_UPGRADE * getTitleLevelUpgraded())
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(DURATION + DURATION_PER_UPGRADE * getTitleLevel(), "s"),
-                        formatTitleUpgrade(DURATION + DURATION_PER_UPGRADE * getTitleLevelUpgraded(), "s"
-                        )
-                )
+                energyCostDecrease + energyCostDecreasePerLevel * getTitleLevel(),
+                knockbackResistancePercent,
+                durationSeconds + durationSecondsPerLevel * getTitleLevel(),
+                speedPercent,
+                speedDurationTicks
         );
     }
 
@@ -132,17 +102,21 @@ public class LegendaryGale extends AbstractLegendaryWeapon {
         private final float abilityEnergyDecrease;
         private final float knockbackResistance;
         private final int duration;
+        private final float speed;
+        private final int speedTickDuration;
 
-        public LegendaryGaleAbility(float abilityEnergyDecrease, float knockbackResistance, int duration) {
+        public LegendaryGaleAbility(float abilityEnergyDecrease, float knockbackResistance, int duration, float speed, int speedTickDuration) {
             super(AbstractAbilityBuilder.create("gale").weapon());
             this.abilityEnergyDecrease = abilityEnergyDecrease;
             this.knockbackResistance = knockbackResistance;
             this.duration = duration;
+            this.speed = speed;
+            this.speedTickDuration = speedTickDuration;
         }
 
         @Override
         protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
-            wp.addSpeedModifier(wp, name, 50, 10 * 20);
+            wp.addSpeedModifier(wp, name, speed, speedTickDuration);
             List<FloatModifiable.FloatModifier> modifiers = wp
                     .getAbilities()
                     .stream()
@@ -169,18 +143,8 @@ public class LegendaryGale extends AbstractLegendaryWeapon {
         }
 
         @Override
-        public void updateDescription(Player player) {
-            description = Component.text("Increase movement speed by ")
-                                   .append(Component.text("50%", NamedTextColor.YELLOW))
-                                   .append(Component.text(", decrease energy consumption of all abilities by "))
-                                   .append(Component.text(DECIMAL_FORMAT_TITLE.format(abilityEnergyDecrease), NamedTextColor.YELLOW))
-                                   .append(Component.text(" and gain "))
-                                   .append(Component.text(DECIMAL_FORMAT_TITLE.format(knockbackResistance) + "%", NamedTextColor.YELLOW))
-                                   .append(Component.text(" knockback resistance for "))
-                                   .append(Component.text(duration, NamedTextColor.GOLD))
-                                   .append(Component.text(" seconds."));
+        public List<Object> getDescriptionVariables() {
+            return List.of(speed, abilityEnergyDecrease, knockbackResistance, (float) duration);
         }
-
     }
-
 }

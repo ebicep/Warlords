@@ -11,6 +11,9 @@ import com.ebicep.warlords.abilities.internal.Ability;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.player.general.specboosts.SpecBoostManager;
+import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
+import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
+import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryWeapon;
 import com.ebicep.warlords.util.chat.ChatChannels;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.chat.DescriptionBuilder;
@@ -57,9 +60,24 @@ public class AbilityDescriptionsCommand extends BaseCommand {
                 problems.add("Spec boost " + specBoost.getConfigFieldName() + ": " + placeholders + " placeholders, " + variables + " variables");
             }
         });
+        for (LegendaryTitles title : LegendaryTitles.VALUES) {
+            AbstractLegendaryWeapon weapon = title.titleWeapon.apply(new LegendaryWeapon());
+            String template = weapon.getPassiveEffectTemplate();
+            if (template == null) {
+                continue;
+            }
+            int placeholders = DescriptionBuilder.countVariablePlaceholders(template);
+            int variables = weapon.getPassiveEffectVariables(0).size();
+            if (placeholders != variables) {
+                problems.add("Weapon title " + title.name() + ": " + placeholders + " placeholders, " + variables + " variables");
+            }
+        }
         try {
             Path path = Warlords.getInstance().getDataFolder().toPath().resolve("ability_descriptions_validate.txt");
             Files.write(path, problems);
+            for (String problem : problems) {
+                ChatChannels.sendDebugMessage(issuer, Component.text(problem, NamedTextColor.YELLOW));
+            }
             ChatChannels.sendDebugMessage(issuer,
                     Component.text(problems.size() + " problems - written to " + path, problems.isEmpty() ? NamedTextColor.GREEN : NamedTextColor.RED)
             );

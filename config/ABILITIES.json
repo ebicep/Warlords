@@ -3415,11 +3415,19 @@
     "weapon": {
       "gale": {
         "name": "Gale",
+        "description": "Increase movement speed by {{speed;%}}, decrease energy consumption of all abilities by {{energy}} and gain {{damageReduction;%}} knockback resistance for {{ticks}}.",
         "cooldown": 30,
+        "energyCost": 0
+      },
+      "overgrowth": {
+        "name": "Overgrowth",
+        "description": "Link to one ally within {{blocks}}. The linked ally gains damage based on their Overgrowth shield health and gains an absorption shield whenever they deal damage. Recasting links a new ally.",
+        "cooldown": 40,
         "energyCost": 0
       },
       "vigorous": {
         "name": "Vigorous",
+        "description": "+{{energy}} energy per second for {{ticks}}.",
         "cooldown": 30,
         "energyCost": 0
       }

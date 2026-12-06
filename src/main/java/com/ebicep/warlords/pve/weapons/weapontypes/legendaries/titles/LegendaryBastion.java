@@ -10,13 +10,9 @@ import com.ebicep.warlords.player.ingame.instances.InstanceFlags;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.springframework.data.annotation.Transient;
 
@@ -25,15 +21,21 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class LegendaryBastion extends AbstractLegendaryWeapon {
 
-    public static final int AURA_RADIUS_BLOCKS = 8;
+    @Transient
+    private int auraRadius;
 
-    public static final float ALLY_DR_PERCENT_BASE = 20f;
-    public static final float ALLY_DR_INC_PER_LEVEL = 2f;
+    @Transient
+    private float allyDamageReductionPercent;
+    @Transient
+    private float allyDamageReductionPercentPerLevel;
 
-    public static final int REDIRECT_RATIO_PERCENT = 50;
+    @Transient
+    private int redirectRatioPercent;
 
-    public static final float REDIRECT_CAP_PERCENT_BASE = 8f;
-    public static final float REDIRECT_CAP_INC_PER_LEVEL = 1f;
+    @Transient
+    private float redirectCapPercent;
+    @Transient
+    private float redirectCapPercentPerLevel;
 
     @Transient
     private final Set<UUID> auraAttached = ConcurrentHashMap.newKeySet();
@@ -45,7 +47,6 @@ public class LegendaryBastion extends AbstractLegendaryWeapon {
     private double redirectCapCached = 0.0;
 
     public LegendaryBastion() {
-
     }
 
     public LegendaryBastion(java.util.UUID uuid) {
@@ -56,51 +57,38 @@ public class LegendaryBastion extends AbstractLegendaryWeapon {
         super(copy);
     }
 
-    @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Create a Bastion aura of " + AURA_RADIUS_BLOCKS + " blocks around you, allies inside take ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(getAllyDrPercent(), "%"))
-                        .append(Component.text(" less damage. " + REDIRECT_RATIO_PERCENT + "% of damage prevented by the aura is redirected to you, up to ", NamedTextColor.GRAY))
-                        .append(formatTitleUpgrade(getRedirectCapPercent(), "%"))
-                        .append(Component.text(" of your max health per second.", NamedTextColor.GRAY));
-    }
-
     private float getAllyDrPercent() {
-        return ALLY_DR_PERCENT_BASE + ALLY_DR_INC_PER_LEVEL * getTitleLevel();
+        return allyDamageReductionPercent + allyDamageReductionPercentPerLevel * getTitleLevel();
     }
 
     private float getRedirectCapPercent() {
-        return REDIRECT_CAP_PERCENT_BASE + REDIRECT_CAP_INC_PER_LEVEL * getTitleLevel();
+        return redirectCapPercent + redirectCapPercentPerLevel * getTitleLevel();
+    }
+
+    @Override
+    protected void loadConfig() {
+        super.loadConfig();
+        auraRadius = getValue("auraRadius", int.class);
+        allyDamageReductionPercent = getValue("allyDamageReductionPercent", float.class);
+        allyDamageReductionPercentPerLevel = getValue("allyDamageReductionPercentPerLevel", float.class);
+        redirectRatioPercent = getValue("redirectRatioPercent", int.class);
+        redirectCapPercent = getValue("redirectCapPercent", float.class);
+        redirectCapPercentPerLevel = getValue("redirectCapPercentPerLevel", float.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                auraRadius,
+                allyDamageReductionPercent + allyDamageReductionPercentPerLevel * titleLevel,
+                redirectRatioPercent,
+                redirectCapPercent + redirectCapPercentPerLevel * titleLevel
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.BASTION;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 150;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 1000;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 6;
-    }
-
-    @Override
-    protected float getEnergyPerHitBonusValue() {
-        return 4;
-    }
-
-    @Override
-    protected float getSkillCritChanceBonusValue() {
-        return 4;
     }
 
     @Override
@@ -143,7 +131,7 @@ public class LegendaryBastion extends AbstractLegendaryWeapon {
                 Set<UUID> current = new HashSet<>();
                 Location pl = player.getLocation();
                 for (WarlordsEntity ally : teammates) {
-                    if (ally.getLocation().distanceSquared(pl) <= (AURA_RADIUS_BLOCKS * AURA_RADIUS_BLOCKS)) {
+                    if (ally.getLocation().distanceSquared(pl) <= (auraRadius * auraRadius)) {
                         current.add(ally.getUuid());
                         if (auraAttached.add(ally.getUuid())) {
                             attachAuraToAlly(player, ally);
@@ -175,7 +163,7 @@ public class LegendaryBastion extends AbstractLegendaryWeapon {
             Location ol = owner.getLocation();
             Location al = ally.getLocation();
 
-            if (al.distanceSquared(ol) > (AURA_RADIUS_BLOCKS * AURA_RADIUS_BLOCKS)) {
+            if (al.distanceSquared(ol) > (auraRadius * auraRadius)) {
                 return;
             }
 
@@ -185,7 +173,7 @@ public class LegendaryBastion extends AbstractLegendaryWeapon {
 
             if (prevented > 0) {
                 double redirectCapRemain = Math.max(0.0, owner.getMaxHealth() * (getRedirectCapPercent() / 100.0) - redirectUsedThisSecond);
-                double toRedirect = Math.min(redirectCapRemain, prevented * (REDIRECT_RATIO_PERCENT / 100.0));
+                double toRedirect = Math.min(redirectCapRemain, prevented * (redirectRatioPercent / 100.0));
                 if (toRedirect > 0) {
                     if (event.getFlags().contains(InstanceFlags.RECURSIVE)) {
                         return;
@@ -205,34 +193,4 @@ public class LegendaryBastion extends AbstractLegendaryWeapon {
                 }
         ));
     }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 180;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 25;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 175;
-    }
-
-    @Override
-    public java.util.List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(ALLY_DR_PERCENT_BASE + ALLY_DR_INC_PER_LEVEL * getTitleLevel(), "%"),
-                        formatTitleUpgrade(ALLY_DR_PERCENT_BASE + ALLY_DR_INC_PER_LEVEL * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(REDIRECT_CAP_PERCENT_BASE + REDIRECT_CAP_INC_PER_LEVEL * getTitleLevel(), "%"),
-                        formatTitleUpgrade(REDIRECT_CAP_PERCENT_BASE + REDIRECT_CAP_INC_PER_LEVEL * getTitleLevelUpgraded(), "%")
-                )
-        );
-    }
-
 }

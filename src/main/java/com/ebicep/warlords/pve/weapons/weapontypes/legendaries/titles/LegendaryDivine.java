@@ -10,23 +10,27 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.annotation.Transient;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveCounter {
+
+    @Transient
+    private int shiftTicks;
+    @Transient
+    private int abilityDurationTicks;
+    @Transient
+    private int abilityCooldownSeconds;
+    @Transient
+    private float abilityEnergyGainPerTick;
 
     private static final class DivineSession {
         int targetsHit;
@@ -34,17 +38,26 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
         RegularCooldown<LegendaryDivine> stackCooldown;
     }
 
-    public static final int DAMAGE_BOOST = 5;
-    public static final int TARGETS_TO_HIT = 60;
-    public static final int DURATION = 45;
+    @Transient
+    private int damageBoostPercentPerStack;
+    @Transient
+    private int hitsPerStack;
+    @Transient
+    private int stackDurationSeconds;
 
-    public static final int ABILITY_DAMAGE_BOOST = 20;
-    public static final int ABILITY_ENERGY_COST_REDUCTION = 25;
-    public static final int ABILITY_ENERGY_COST_REDUCTION_PER_UPGRADE = 5;
-    public static final int ABILITY_EPS = 15;
-    public static final int ABILITY_EPS_PER_UPGRADE = 5;
+    @Transient
+    private int abilityDamageBoostPercent;
+    @Transient
+    private int abilityEnergyCostReductionPercent;
+    @Transient
+    private int abilityEnergyCostReductionPercentPerLevel;
+    @Transient
+    private int abilityEnergyPerSecond;
+    @Transient
+    private int abilityEnergyPerSecondPerLevel;
 
-    public static final int MAX_STACKS = 3;
+    @Transient
+    private int maxStacks;
 
     @Transient
     private int passiveCooldown = 0;
@@ -61,52 +74,43 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Gain a " + DAMAGE_BOOST + "% damage boost for " + DURATION + " seconds when you deal damage " + TARGETS_TO_HIT + " times. Maximum 3 stacks.",
-                                NamedTextColor.GRAY
-                        )
-                        .append(Component.newline())
-                        .append(Component.newline())
-                        .append(Component.text("When at max stacks, shift for 1 second to consume all 3 stacks and gain "))
-                        .append(formatTitleUpgrade(ABILITY_ENERGY_COST_REDUCTION + ABILITY_ENERGY_COST_REDUCTION_PER_UPGRADE * getTitleLevel(), "%"))
-                        .append(Component.text(" energy cost reduction for all abilities, " + ABILITY_DAMAGE_BOOST + "% increased damage, and "))
-                        .append(formatTitleUpgrade(ABILITY_EPS + ABILITY_EPS_PER_UPGRADE * getTitleLevel()))
-                        .append(Component.text(" EPS for 10 seconds. Can be triggered every 40 seconds."));
+    protected void loadConfig() {
+        super.loadConfig();
+        damageBoostPercentPerStack = getValue("damageBoostPercentPerStack", int.class);
+        hitsPerStack = getValue("hitsPerStack", int.class);
+        stackDurationSeconds = getValue("stackDurationSeconds", int.class);
+        abilityDamageBoostPercent = getValue("abilityDamageBoostPercent", int.class);
+        abilityEnergyCostReductionPercent = getValue("abilityEnergyCostReductionPercent", int.class);
+        abilityEnergyCostReductionPercentPerLevel = getValue("abilityEnergyCostReductionPercentPerLevel", int.class);
+        abilityEnergyPerSecond = getValue("abilityEnergyPerSecond", int.class);
+        abilityEnergyPerSecondPerLevel = getValue("abilityEnergyPerSecondPerLevel", int.class);
+        maxStacks = getValue("maxStacks", int.class);
+        shiftTicks = getValue("shiftTicks", int.class);
+        abilityDurationTicks = getValue("abilityDurationTicks", int.class);
+        abilityCooldownSeconds = getValue("abilityCooldownSeconds", int.class);
+        abilityEnergyGainPerTick = getValue("abilityEnergyGainPerTick", float.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                damageBoostPercentPerStack,
+                (float) stackDurationSeconds,
+                hitsPerStack,
+                maxStacks,
+                shiftTicks,
+                maxStacks,
+                abilityEnergyCostReductionPercent + abilityEnergyCostReductionPercentPerLevel * titleLevel,
+                abilityDamageBoostPercent,
+                abilityEnergyPerSecond + abilityEnergyPerSecondPerLevel * titleLevel,
+                abilityDurationTicks,
+                (float) abilityCooldownSeconds
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.DIVINE;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 100;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 500;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 7;
-    }
-
-    @Override
-    protected float getEnergyPerSecondBonusValue() {
-        return 3;
-    }
-
-    @Override
-    protected float getEnergyPerHitBonusValue() {
-        return -5;
-    }
-
-    @Override
-    protected float getSkillCritChanceBonusValue() {
-        return 5;
     }
 
     @Override
@@ -116,7 +120,7 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
 
         final DivineSession session = new DivineSession();
 
-        float energyCostReduction = -(ABILITY_ENERGY_COST_REDUCTION + ABILITY_ENERGY_COST_REDUCTION_PER_UPGRADE * getTitleLevel()) / 100f;
+        float energyCostReduction = -(abilityEnergyCostReductionPercent + abilityEnergyCostReductionPercentPerLevel * getTitleLevel()) / 100f;
 
         player.getGame().registerEvents(new Listener() {
 
@@ -131,9 +135,9 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
                 if (player.getCooldownManager().hasCooldownFromName("Divine Ability")) {
                     return;
                 }
-                if (++session.targetsHit >= TARGETS_TO_HIT) {
+                if (++session.targetsHit >= hitsPerStack) {
                     session.targetsHit = 0;
-                    session.damageBoost = Math.min(MAX_STACKS, session.damageBoost + 1);
+                    session.damageBoost = Math.min(maxStacks, session.damageBoost + 1);
                     if (session.stackCooldown == null || !player.getCooldownManager().hasCooldown(session.stackCooldown)) {
                         RegularCooldown<LegendaryDivine> regularCooldown = new RegularCooldown<>(
                                 "Divine",
@@ -148,22 +152,21 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
                                     session.stackCooldown = null;
                                     session.damageBoost = 0;
                                 },
-                                DURATION * 20
+                                stackDurationSeconds * 20
                         );
                         regularCooldown.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (e, currentDamageValue) -> {
-                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), 1 + session.damageBoost * DAMAGE_BOOST / 100f);
+                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), 1 + session.damageBoost * damageBoostPercentPerStack / 100f);
                                 }
                         );
                         session.stackCooldown = regularCooldown;
                         player.getCooldownManager().addCooldown(regularCooldown);
                     } else {
-                        session.stackCooldown.setTicksLeft(DURATION * 20);
+                        session.stackCooldown.setTicksLeft(stackDurationSeconds * 20);
                         session.stackCooldown.setName("Divine " + session.damageBoost);
                         session.stackCooldown.setNameAbbreviation("DIV " + session.damageBoost);
                     }
                 }
             }
-
         });
 
         new GameRunnable(player.getGame()) {
@@ -179,13 +182,13 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
                     }
                     return;
                 }
-                if (session.stackCooldown == null || !player.getCooldownManager().hasCooldown(session.stackCooldown) || !session.stackCooldown.getName().equals("Divine 3")) {
+                if (session.stackCooldown == null || !player.getCooldownManager().hasCooldown(session.stackCooldown) || !session.stackCooldown.getName().equals("Divine " + maxStacks)) {
                     return;
                 }
                 if (player.isSneaking()) {
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, .5f + .05f * shiftTickTime);
                     shiftTickTime++;
-                    if (shiftTickTime == 20) {
+                    if (shiftTickTime == shiftTicks) {
                         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 2);
                         player.getCooldownManager().removeCooldown(session.stackCooldown);
                         List<FloatModifiable.FloatModifier> modifiers = new ArrayList<>();
@@ -209,18 +212,18 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
                                     modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                                     player.updateItems();
                                 },
-                                10 * 20
+                                abilityDurationTicks
                         );
                         divineCooldown.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), 1 + ABILITY_DAMAGE_BOOST / 100f);
+                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), 1 + abilityDamageBoostPercent / 100f);
                                 }
                         );
                         divineCooldown.addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                                        "Divine Ability", 2.5f
+                                        "Divine Ability", abilityEnergyGainPerTick
                                 )
                         );
                         player.getCooldownManager().addCooldown(divineCooldown);
-                        passiveCooldown = 40 * GameRunnable.SECOND;
+                        passiveCooldown = abilityCooldownSeconds * GameRunnable.SECOND;
                     }
                 } else {
                     shiftTickTime = 0;
@@ -230,37 +233,7 @@ public class LegendaryDivine extends AbstractLegendaryWeapon implements PassiveC
     }
 
     @Override
-    protected float getMeleeDamageMaxValue() {
-        return 120;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 25;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 175;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(ABILITY_ENERGY_COST_REDUCTION + ABILITY_ENERGY_COST_REDUCTION_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(ABILITY_ENERGY_COST_REDUCTION + ABILITY_ENERGY_COST_REDUCTION_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(ABILITY_EPS + ABILITY_EPS_PER_UPGRADE * getTitleLevel()),
-                        formatTitleUpgrade(ABILITY_EPS + ABILITY_EPS_PER_UPGRADE * getTitleLevelUpgraded())
-                )
-        );
-    }
-
-    @Override
     public int getCounter() {
         return passiveCooldown / 20;
     }
-
 }

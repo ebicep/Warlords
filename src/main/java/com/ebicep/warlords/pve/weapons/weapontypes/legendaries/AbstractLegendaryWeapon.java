@@ -3,6 +3,8 @@ package com.ebicep.warlords.pve.weapons.weapontypes.legendaries;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.database.DatabaseManager;
+import com.ebicep.warlords.database.configuration.SpendableParser;
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.game.option.pve.PveOption;
 import com.ebicep.warlords.player.general.*;
@@ -11,7 +13,6 @@ import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.PvEUtils;
 import com.ebicep.warlords.pve.Spendable;
 import com.ebicep.warlords.pve.StarPieces;
-import com.ebicep.warlords.pve.mobs.MobDrop;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.weapons.AbstractWeapon;
 import com.ebicep.warlords.pve.weapons.WeaponStats;
@@ -20,9 +21,10 @@ import com.ebicep.warlords.pve.weapons.weaponaddons.StarPieceBonus;
 import com.ebicep.warlords.pve.weapons.weaponaddons.Upgradeable;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import com.ebicep.warlords.util.bukkit.WordWrap;
+import com.ebicep.warlords.util.chat.ChatUtils;
+import com.ebicep.warlords.util.chat.DescriptionBuilder;
 import com.ebicep.warlords.util.java.MathUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
@@ -36,6 +38,8 @@ import org.bukkit.inventory.ItemStack;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Field;
 
+import javax.annotation.Nullable;
+
 import java.util.*;
 
 import static com.ebicep.warlords.util.java.NumberFormat.formatOptionalTenths;
@@ -43,6 +47,7 @@ import static com.ebicep.warlords.util.java.NumberFormat.formatOptionalTenths;
 public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements StarPieceBonus, Upgradeable {
 
     private static final ItemStack ABILITY_ITEM = new ItemStack(Material.NETHER_STAR);
+    private static final String LEGENDARY_PATH = LegendaryTitles.NONE.getConfigPath();
 
     @Field("skill_boost")
     protected SkillBoosts selectedSkillBoost;
@@ -58,6 +63,28 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
     protected WarlordsPlayer warlordsPlayer;
     @Transient
     protected PveOption pveOption;
+    @Transient
+    private int loadedConfigVersion = -1;
+    @Transient
+    private float meleeDamageMinValue;
+    @Transient
+    private float meleeDamageMaxValue;
+    @Transient
+    private float critChanceValue;
+    @Transient
+    private float critMultiplierValue;
+    @Transient
+    private float healthBonusValue;
+    @Transient
+    private float speedBonusValue;
+    @Transient
+    private float energyPerSecondBonusValue;
+    @Transient
+    private float energyPerHitBonusValue;
+    @Transient
+    private float skillCritChanceBonusValue;
+    @Transient
+    private float skillCritMultiplierBonusValue;
 
     public AbstractLegendaryWeapon() {
     }
@@ -218,33 +245,11 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
     @Override
     public LinkedHashMap<Currencies, Long> getUpgradeCost(int tier) {
         LinkedHashMap<Currencies, Long> cost = new LinkedHashMap<>();
-        switch (tier) {
-            case 1 -> {
-                cost.put(Currencies.COIN, 180_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 1_800L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 1_800L);
+        getSpendableMap(LEGENDARY_PATH + ".upgradeCost." + tier).forEach((spendable, amount) -> {
+            if (spendable instanceof Currencies currency) {
+                cost.put(currency, amount);
             }
-            case 2 -> {
-                cost.put(Currencies.COIN, 360_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 3_600L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 3_600L);
-            }
-            case 3 -> {
-                cost.put(Currencies.COIN, 540_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 5_400L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 5_400L);
-            }
-            case 4 -> {
-                cost.put(Currencies.COIN, 720_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 7_200L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 7_200L);
-            }
-            case 5 -> {
-                cost.put(Currencies.COIN, 900_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 9_000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 9_000L);
-            }
-        }
+        });
         return cost;
     }
 
@@ -255,6 +260,7 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
 
     @Override
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
+        ensureConfigLoaded();
         super.applyToWarlordsPlayer(player, pveOption);
         this.warlordsPlayer = player;
         this.pveOption = pveOption;
@@ -465,7 +471,31 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
         return loreAddons;
     }
 
-    public abstract TextComponent getPassiveEffect();
+    /**
+     * @return the passive effect built from this title's config description, or null if it has none
+     */
+    @Nullable
+    public TextComponent getPassiveEffect() {
+        String template = getPassiveEffectTemplate();
+        if (template == null) {
+            return null;
+        }
+        return DescriptionBuilder.fromTemplate(template, getPassiveEffectVariables(getTitleLevel()));
+    }
+
+    @Nullable
+    public String getPassiveEffectTemplate() {
+        ensureConfigLoaded();
+        return getConfig().getValue(getConfigNamespaces(), getPrefix() + getConfigFieldName() + ".description", String.class, null, true);
+    }
+
+    /**
+     * @param titleLevel the title level to get values for, so the upgrade preview can show the next level
+     * @return the values for the description template's placeholders, in order
+     */
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of();
+    }
 
     public int getTitleLevel() {
         return this.titles.computeIfAbsent(getTitle(), t -> new LegendaryWeaponTitleInfo()).getUpgradeLevel();
@@ -481,7 +511,7 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
     }
 
     public String getTitleName() {
-        return this.getTitle().name;
+        return this.getTitle().getName();
     }
 
     public LegendaryTitles getTitle() {
@@ -521,32 +551,43 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
         return randomStatBonus;
     }
 
-    protected abstract float getMeleeDamageMinValue();
+    protected float getMeleeDamageMinValue() {
+        ensureConfigLoaded();
+        return meleeDamageMinValue;
+    }
 
     public WeaponStats getStarPieceStat() {
         return this.titles.computeIfAbsent(getTitle(), t -> new LegendaryWeaponTitleInfo()).getStarPieceStat();
     }
 
-    protected abstract float getHealthBonusValue();
+    protected float getHealthBonusValue() {
+        ensureConfigLoaded();
+        return healthBonusValue;
+    }
 
     protected float getSpeedBonusValue() {
-        return 0;
+        ensureConfigLoaded();
+        return speedBonusValue;
     }
 
     protected float getEnergyPerSecondBonusValue() {
-        return 0;
+        ensureConfigLoaded();
+        return energyPerSecondBonusValue;
     }
 
     protected float getEnergyPerHitBonusValue() {
-        return 0;
+        ensureConfigLoaded();
+        return energyPerHitBonusValue;
     }
 
     protected float getSkillCritChanceBonusValue() {
-        return 0;
+        ensureConfigLoaded();
+        return skillCritChanceBonusValue;
     }
 
     protected float getSkillCritMultiplierBonusValue() {
-        return 0;
+        ensureConfigLoaded();
+        return skillCritMultiplierBonusValue;
     }
 
     @Override
@@ -628,11 +669,21 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
         return PvEUtils.getCostLore(getCost(), "Title Cost", true);
     }
 
+    /**
+     * @return the cost to apply this title, the shared legendary title cost plus this title's extraTitleCost
+     */
     public LinkedHashMap<Currencies, Long> getCost() {
-        return new LinkedHashMap<>() {{
-            put(Currencies.COIN, 50000L);
-            put(Currencies.SYNTHETIC_SHARD, 1000L);
-        }};
+        LinkedHashMap<Currencies, Long> cost = new LinkedHashMap<>();
+        Map<Spendable, Long> titleCost = new LinkedHashMap<>(getSpendableMap(LEGENDARY_PATH + ".titleCost"));
+        if (getTitle() != LegendaryTitles.NONE) {
+            getSpendableMap(getPrefix() + getConfigFieldName() + ".extraTitleCost").forEach((spendable, amount) -> titleCost.merge(spendable, amount, Long::sum));
+        }
+        titleCost.forEach((spendable, amount) -> {
+            if (spendable instanceof Currencies currency) {
+                cost.put(currency, amount);
+            }
+        });
+        return cost;
     }
 
     public void upgradeTitleLevel() {
@@ -672,39 +723,41 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
         return getStarPieceStat() == weaponStats ? getStarPieceBonusString() : Component.empty();
     }
 
-    protected abstract float getMeleeDamageMaxValue();
+    protected float getMeleeDamageMaxValue() {
+        ensureConfigLoaded();
+        return meleeDamageMaxValue;
+    }
 
-    protected abstract float getCritChanceValue();
+    protected float getCritChanceValue() {
+        ensureConfigLoaded();
+        return critChanceValue;
+    }
 
-    protected abstract float getCritMultiplierValue();
+    protected float getCritMultiplierValue() {
+        ensureConfigLoaded();
+        return critMultiplierValue;
+    }
 
     public void setStarPiece(StarPieces starPiece, WeaponStats starPieceBonus) {
         this.titles.computeIfAbsent(getTitle(), t -> new LegendaryWeaponTitleInfo()).setStarPieceInfo(starPiece, starPieceBonus);
     }
 
     public ItemStack getUpgradedTitleItem() {
-        Component passiveEffect = getPassiveEffect();
-        if (passiveEffect == null) {
+        String template = getPassiveEffectTemplate();
+        if (template == null) {
             return null;
         }
-        TextComponent.Builder passiveEffectUpgraded = Component.text().style(passiveEffect.style());
-        List<Component> children = new ArrayList<>(passiveEffect.children());
-        children.add(0, passiveEffect.children(new ArrayList<>()));
-        for (Component child : children) {
-            passiveEffectUpgraded.append(child);
-            for (Pair<Component, Component> upgradedComponents : getPassiveEffectUpgrade()) {
-                Component oldComponent = upgradedComponents.getA();
-                Component newComponent = upgradedComponents.getB();
-                if (child.equals(oldComponent)) {
-                    passiveEffectUpgraded.append(Component.text(" > ", NamedTextColor.GREEN))
-                                         .append(newComponent);
-                    break;
-                }
-            }
+        List<Object> currentVariables = getPassiveEffectVariables(getTitleLevel());
+        List<Object> upgradedVariables = getPassiveEffectVariables(getTitleLevelUpgraded());
+        List<Object> variables = new ArrayList<>();
+        for (int i = 0; i < currentVariables.size(); i++) {
+            Object current = currentVariables.get(i);
+            Object upgraded = i < upgradedVariables.size() ? upgradedVariables.get(i) : current;
+            variables.add(Objects.equals(current, upgraded) ? current : new DescriptionBuilder.Upgrade(current, upgraded));
         }
         List<Component> upgradeLore = new ArrayList<>();
         upgradeLore.add(Component.text("Passive Effect (" + getTitleName() + "):", NamedTextColor.GREEN));
-        upgradeLore.addAll(WordWrap.wrap(passiveEffectUpgraded.build(), 175));
+        upgradeLore.addAll(WordWrap.wrap(DescriptionBuilder.fromTemplate(template, variables), 175));
         upgradeLore.add(Component.empty());
         upgradeLore.add(Component.text("Title Level [" + getTitleLevel() + "/" + getMaxUpgradeLevel() + "]", NamedTextColor.LIGHT_PURPLE)
                                  .append(Component.text(" > ", NamedTextColor.GREEN))
@@ -717,8 +770,6 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
                 .get();
 
     }
-
-    public abstract List<Pair<Component, Component>> getPassiveEffectUpgrade();
 
     public int getTitleLevelUpgraded() {
         return this.titles.computeIfAbsent(getTitle(), t -> new LegendaryWeaponTitleInfo()).getUpgradeLevel() + 1;
@@ -739,43 +790,53 @@ public abstract class AbstractLegendaryWeapon extends AbstractWeapon implements 
     }
 
     public LinkedHashMap<Spendable, Long> getTitleUpgradeCost(int tier) {
-        LinkedHashMap<Spendable, Long> cost = new LinkedHashMap<>();
-        switch (tier) {
-            case 1 -> {
-                cost.put(Currencies.COIN, 450_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 1800L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 1800L);
-                cost.put(MobDrop.ZENITH_STAR, 1L);
-            }
-            case 2 -> {
-                cost.put(Currencies.COIN, 900_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 3600L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 3600L);
-                cost.put(MobDrop.ZENITH_STAR, 2L);
-            }
-            case 3 -> {
-                cost.put(Currencies.COIN, 1_800_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 5400L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 5400L);
-                cost.put(MobDrop.ZENITH_STAR, 3L);
-                cost.put(Currencies.LIMIT_BREAKER, 1L);
-            }
-            case 4 -> {
-                cost.put(Currencies.COIN, 2_700_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 7200L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 7200L);
-                cost.put(MobDrop.ZENITH_STAR, 4L);
-                cost.put(Currencies.LIMIT_BREAKER, 2L);
-            }
-            case 5 -> {
-                cost.put(Currencies.COIN, 3_600_000L);
-                cost.put(Currencies.SYNTHETIC_SHARD, 9000L);
-                cost.put(Currencies.LEGEND_FRAGMENTS, 9000L);
-                cost.put(MobDrop.ZENITH_STAR, 4L);
-                cost.put(Currencies.LIMIT_BREAKER, 3L);
+        return getSpendableMap(LEGENDARY_PATH + ".titleUpgradeCost." + tier);
+    }
+
+    @Override
+    public String getConfigFieldName() {
+        return getTitle().getConfigPath();
+    }
+
+    /**
+     * Re-reads config values if the config changed since they were last read. Called before stats or passive values are used.
+     */
+    protected final void ensureConfigLoaded() {
+        int version = ConfigManager.WEAPONS_CONFIG.getVersion();
+        if (loadedConfigVersion == version) {
+            return;
+        }
+        loadedConfigVersion = version;
+        loadConfig();
+    }
+
+    /**
+     * Reads this title's values from config. Titles override this to read their passive values, calling super first.
+     */
+    protected void loadConfig() {
+        meleeDamageMinValue = getValue("meleeDamageMin", float.class);
+        meleeDamageMaxValue = getValue("meleeDamageMax", float.class);
+        critChanceValue = getValue("critChance", float.class);
+        critMultiplierValue = getValue("critMultiplier", float.class);
+        healthBonusValue = getValue("healthBonus", float.class);
+        speedBonusValue = getValue("speedBonus", float.class, true);
+        energyPerSecondBonusValue = getValue("energyPerSecondBonus", float.class, true);
+        energyPerHitBonusValue = getValue("energyPerHitBonus", float.class, true);
+        skillCritChanceBonusValue = getValue("skillCritChanceBonus", float.class, true);
+        skillCritMultiplierBonusValue = getValue("skillCritMultiplierBonus", float.class, true);
+    }
+
+    private LinkedHashMap<Spendable, Long> getSpendableMap(String path) {
+        LinkedHashMap<Spendable, Long> spendableMap = new LinkedHashMap<>();
+        Map<String, Long> map = getConfig().getMapValue(getConfigNamespaces(), path, long.class, true);
+        for (Map.Entry<String, Long> entry : map.entrySet()) {
+            try {
+                spendableMap.put(SpendableParser.parse(entry.getKey()), entry.getValue());
+            } catch (IllegalArgumentException e) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Unknown spendable " + entry.getKey() + " at " + path);
             }
         }
-        return cost;
+        return spendableMap;
     }
 
 }

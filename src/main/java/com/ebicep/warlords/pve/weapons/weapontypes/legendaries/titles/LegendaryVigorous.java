@@ -6,28 +6,26 @@ import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
-import com.ebicep.warlords.util.bukkit.ComponentBuilder;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
 import org.springframework.data.annotation.Transient;
 
 import javax.annotation.Nonnull;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 public class LegendaryVigorous extends AbstractLegendaryWeapon {
 
-    public static final int EPS = 35;
-    public static final int EPS_PER_UPGRADE = 5;
-    public static final int DURATION = 10;
-    public static final int DURATION_PER_UPGRADE = 1;
+    @Transient
+    private int energyPerSecondGain;
+    @Transient
+    private int energyPerSecondGainPerLevel;
+    @Transient
+    private int durationSeconds;
+    @Transient
+    private int durationSecondsPerLevel;
 
     @Transient
     private LegendaryVigorousAbility ability;
@@ -50,13 +48,21 @@ public class LegendaryVigorous extends AbstractLegendaryWeapon {
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return ComponentBuilder.create("", NamedTextColor.GRAY)
-                               .append(formatTitleUpgrade("+", EPS + EPS_PER_UPGRADE * getTitleLevel()))
-                               .text(" energy per second for ")
-                               .append(formatTitleUpgrade(DURATION + DURATION_PER_UPGRADE * getTitleLevel(), "s"))
-                               .text(". Can be triggered every 30 seconds.")
-                               .build();
+    protected void loadConfig() {
+        super.loadConfig();
+        energyPerSecondGain = getValue("energyPerSecondGain", int.class);
+        energyPerSecondGainPerLevel = getValue("energyPerSecondGainPerLevel", int.class);
+        durationSeconds = getValue("durationSeconds", int.class);
+        durationSecondsPerLevel = getValue("durationSecondsPerLevel", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                energyPerSecondGain + energyPerSecondGainPerLevel * titleLevel,
+                durationSeconds + durationSecondsPerLevel * titleLevel,
+                ConfigManager.ABILITIES_CONFIG.getValue(List.of("weapon"), "vigorous.cooldown", float.class)
+        );
     }
 
     @Override
@@ -65,62 +71,13 @@ public class LegendaryVigorous extends AbstractLegendaryWeapon {
     }
 
     @Override
-    protected float getMeleeDamageMinValue() {
-        return 140;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 500;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 10;
-    }
-
-    @Override
-    protected float getEnergyPerSecondBonusValue() {
-        return 3;
-    }
-
-    @Override
     public void resetAbility() {
-        ability = new LegendaryVigorousAbility(EPS + EPS_PER_UPGRADE * getTitleLevel(), DURATION + DURATION_PER_UPGRADE * getTitleLevel());
+        ability = new LegendaryVigorousAbility(energyPerSecondGain + energyPerSecondGainPerLevel * getTitleLevel(), durationSeconds + durationSecondsPerLevel * getTitleLevel());
     }
 
     @Override
     public LegendaryVigorousAbility getAbility() {
         return ability;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 170;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 180;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade("+", EPS + EPS_PER_UPGRADE * getTitleLevel()),
-                        formatTitleUpgrade("+", EPS + EPS_PER_UPGRADE * getTitleLevelUpgraded())
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(DURATION + DURATION_PER_UPGRADE * getTitleLevel(), "s"),
-                        formatTitleUpgrade(DURATION + DURATION_PER_UPGRADE * getTitleLevelUpgraded(), "s")
-                )
-        );
     }
 
     static class LegendaryVigorousAbility extends AbstractAbility {
@@ -151,14 +108,9 @@ public class LegendaryVigorous extends AbstractLegendaryWeapon {
         }
 
         @Override
-        public void updateDescription(Player player) {
-            description = Component.text("+" + DECIMAL_FORMAT_TITLE.format(energyPerSecond), NamedTextColor.YELLOW)
-                                   .append(Component.text(" energy per second for "))
-                                   .append(Component.text("10", NamedTextColor.GOLD))
-                                   .append(Component.text(" seconds."));
+        public List<Object> getDescriptionVariables() {
+            return List.of(energyPerSecond, (float) duration);
         }
-
     }
-
 }
 

@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -14,7 +15,7 @@ import java.util.Objects;
 import java.util.Queue;
 
 /**
- * Builds descriptions (abilities, spec boosts) from config templates.
+ * Builds descriptions (abilities, spec boosts, weapon titles) from config templates.
  */
 public final class DescriptionBuilder {
 
@@ -25,6 +26,7 @@ public final class DescriptionBuilder {
      * <p>
      * Placeholder syntax: {{type;suffix}} takes the next variable, {{type:literal;suffix}} uses the literal instead.
      * A "+" or "-" directly before a placeholder is moved into the formatted value.
+     * An {@link Upgrade} variable is formatted twice, as "from > to".
      */
     public static TextComponent fromTemplate(String template, List<Object> variables) {
         try {
@@ -80,6 +82,14 @@ public final class DescriptionBuilder {
     }
 
     private static Component format(String type, String suffix, Object value, String sign) {
+        if (value instanceof Upgrade(Object from, Object to)) {
+            // bold each piece, WordWrap only keeps the style of the innermost components
+            return Component.text()
+                            .append(bold(format(type, suffix, from, sign)))
+                            .append(bold(Component.text(" > ", NamedTextColor.GREEN)))
+                            .append(bold(format(type, suffix, to, sign)))
+                            .build();
+        }
         switch (value) {
             case FloatModifiable floatModifiable -> value = floatModifiable.getCalculatedValue();
             case Double doubleValue -> value = doubleValue.floatValue();
@@ -91,7 +101,7 @@ public final class DescriptionBuilder {
         }
         return switch (type) {
             case "damage" -> formatDamageOrHealing(value, suffix, sign, NamedTextColor.RED);
-            case "heal" -> formatDamageOrHealing(value, suffix, sign, NamedTextColor.GREEN);
+            case "heal", "upgrade" -> formatDamageOrHealing(value, suffix, sign, NamedTextColor.GREEN);
             case "ticks" -> switch (value) {
                 case Integer ticks -> formatWithUnit(sign, NumberFormat.formatOptionalHundredths(ticks / 20f), suffix, NamedTextColor.GOLD, ticks == 20 ? " second" : " seconds");
                 case Float seconds -> formatWithUnit(sign, NumberFormat.formatOptionalHundredths(seconds), suffix, NamedTextColor.GOLD, seconds == 1 ? " second" : " seconds");
@@ -116,6 +126,10 @@ public final class DescriptionBuilder {
                 yield formatNumber(value, suffix, sign, color);
             }
         };
+    }
+
+    private static Component bold(Component component) {
+        return component.decorate(TextDecoration.BOLD).children(component.children().stream().map(DescriptionBuilder::bold).toList());
     }
 
     private static Component formatDamageOrHealing(Object value, String suffix, String sign, TextColor color) {
@@ -169,6 +183,12 @@ public final class DescriptionBuilder {
     }
 
     private DescriptionBuilder() {
+    }
+
+    /**
+     * A variable shown in bold as its current value followed by its upgraded value, e.g. "10% > 15%"
+     */
+    public record Upgrade(Object from, Object to) {
     }
 
 }

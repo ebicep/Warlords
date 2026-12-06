@@ -7,14 +7,9 @@ import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownUtils;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
-import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.springframework.data.annotation.Transient;
@@ -25,14 +20,21 @@ import java.util.*;
 
 public class LegendaryEgoism extends AbstractLegendaryWeapon implements PassiveCounter, EventTitle {
 
+    @Transient
+    private int cooldownSeconds;
+
     private static final class EgoismSession {
-        Instant lastActivated = Instant.now().minus(35, ChronoUnit.SECONDS);
+        Instant lastActivated = Instant.EPOCH;
     }
 
-    public static final int DEBUFF_IMMUNITY_DURATION = 5;
-    public static final int DEBUFF_IMMUNITY_DURATION_INCREASE_PER_UPGRADE = 1;
-    public static final int HEALTH_RESTORE = 20;
-    public static final int HEALTH_RESTORE_INCREASE_PER_UPGRADE = 3;
+    @Transient
+    private int debuffImmunityDurationSeconds;
+    @Transient
+    private int debuffImmunityDurationSecondsPerLevel;
+    @Transient
+    private int healthRestorePercent;
+    @Transient
+    private int healthRestorePercentPerLevel;
 
     @Transient
     private EgoismSession session;
@@ -49,17 +51,10 @@ public class LegendaryEgoism extends AbstractLegendaryWeapon implements PassiveC
     }
 
     @Override
-    public LinkedHashMap<Currencies, Long> getCost() {
-        LinkedHashMap<Currencies, Long> baseCost = super.getCost();
-        baseCost.put(Currencies.TITLE_TOKEN_BANE_OF_IMPURITIES, 1L);
-        return baseCost;
-    }
-
-    @Override
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
 
-        int debuffImmunityTickDuration = (DEBUFF_IMMUNITY_DURATION + DEBUFF_IMMUNITY_DURATION_INCREASE_PER_UPGRADE * getTitleLevel()) * 20;
+        int debuffImmunityTickDuration = (debuffImmunityDurationSeconds + debuffImmunityDurationSecondsPerLevel * getTitleLevel()) * 20;
         this.session = new EgoismSession();
         final EgoismSession session = this.session;
         pveOption.getGame().registerEvents(new Listener() {
@@ -74,7 +69,7 @@ public class LegendaryEgoism extends AbstractLegendaryWeapon implements PassiveC
                 if (Instant.now().isBefore(session.lastActivated)) {
                     return;
                 }
-                session.lastActivated = Instant.now().plus(8, ChronoUnit.SECONDS);
+                session.lastActivated = Instant.now().plus(cooldownSeconds, ChronoUnit.SECONDS);
                 event.setCancelled(true);
                 player.getCooldownManager().addCooldown(new RegularCooldown<>(
                         getTitleName(),
@@ -95,7 +90,7 @@ public class LegendaryEgoism extends AbstractLegendaryWeapon implements PassiveC
                         return CooldownUtils.getFullDebuffImmunityListener(player);
                     }
                 });
-                float healthRestore = player.getMaxHealth() * (HEALTH_RESTORE + HEALTH_RESTORE_INCREASE_PER_UPGRADE * getTitleLevel()) / 100;
+                float healthRestore = player.getMaxHealth() * (healthRestorePercent + healthRestorePercentPerLevel * getTitleLevel()) / 100;
                 player.addInstance(InstanceBuilder
                         .healing()
                         .cause(getTitleName())
@@ -106,72 +101,28 @@ public class LegendaryEgoism extends AbstractLegendaryWeapon implements PassiveC
         });
     }
 
+    @Override
+    protected void loadConfig() {
+        super.loadConfig();
+        debuffImmunityDurationSeconds = getValue("debuffImmunityDurationSeconds", int.class);
+        debuffImmunityDurationSecondsPerLevel = getValue("debuffImmunityDurationSecondsPerLevel", int.class);
+        healthRestorePercent = getValue("healthRestorePercent", int.class);
+        healthRestorePercentPerLevel = getValue("healthRestorePercentPerLevel", int.class);
+        cooldownSeconds = getValue("cooldownSeconds", int.class);
+    }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("When you are debuffed, clear the debuffs on you, and become immune to all debuffs and slow effects for ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(DEBUFF_IMMUNITY_DURATION + DEBUFF_IMMUNITY_DURATION_INCREASE_PER_UPGRADE * getTitleLevel(), "s"))
-                        .append(Component.text(" , and restore"))
-                        .append(formatTitleUpgrade(HEALTH_RESTORE + HEALTH_RESTORE_INCREASE_PER_UPGRADE * getTitleLevel(), "%"))
-                        .append(Component.text(" of your maximum health. Can be triggered every 12 seconds."));
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                debuffImmunityDurationSeconds + debuffImmunityDurationSecondsPerLevel * titleLevel,
+                healthRestorePercent + healthRestorePercentPerLevel * titleLevel,
+                (float) cooldownSeconds
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.EGOISM;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 120;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 700;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 7;
-    }
-
-    @Override
-    protected float getEnergyPerHitBonusValue() {
-        return 3;
-    }
-
-    @Override
-    protected float getSkillCritMultiplierBonusValue() {
-        return 5;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 150;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 15;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 200;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(new Pair<>(
-                        formatTitleUpgrade(DEBUFF_IMMUNITY_DURATION + DEBUFF_IMMUNITY_DURATION_INCREASE_PER_UPGRADE * getTitleLevel(), "s"),
-                        formatTitleUpgrade(DEBUFF_IMMUNITY_DURATION + DEBUFF_IMMUNITY_DURATION_INCREASE_PER_UPGRADE * getTitleLevelUpgraded(), "s")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(HEALTH_RESTORE + HEALTH_RESTORE_INCREASE_PER_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(HEALTH_RESTORE + HEALTH_RESTORE_INCREASE_PER_UPGRADE * getTitleLevelUpgraded(), "%")
-                )
-        );
     }
 
     @Override
@@ -190,6 +141,4 @@ public class LegendaryEgoism extends AbstractLegendaryWeapon implements PassiveC
         }
         return 0;
     }
-
-
 }

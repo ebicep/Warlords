@@ -6,26 +6,27 @@ import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.GameRunnable;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.springframework.data.annotation.Transient;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
 public class LegendaryGradient extends AbstractLegendaryWeapon implements PassiveCounter {
 
-    private static final int REGEN_TICK_INTERVAL = 40;
-    private static final float REGEN_TICK_INTERVAL_DECREASE_PER_UPGRADE = 8;
-    private static final float REGEN_PER_INTERVAL = 2f;
-    private static final float REGEN_PER_INTERVAL_UPGRADE = 0.75f;
-    private static final float HEALTH_THRESHOLD = 10;
-    private static final float HEALTH_THRESHOLD_UPGRADE = 5;
+    @Transient
+    private int lowHealthRegenIntervalTicks;
+
+    @Transient
+    private int regenIntervalTicks;
+    @Transient
+    private float regenPercent;
+    @Transient
+    private float regenPercentPerLevel;
+    @Transient
+    private float lowHealthThresholdPercent;
+    @Transient
+    private float lowHealthThresholdPercentPerLevel;
 
     @Transient
     private int tickCountdown = 0;
@@ -44,7 +45,7 @@ public class LegendaryGradient extends AbstractLegendaryWeapon implements Passiv
     @Override
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
-        int interval = REGEN_TICK_INTERVAL;
+        int interval = regenIntervalTicks;
         this.tickCountdown = interval;
         new GameRunnable(player.getGame()) {
 
@@ -57,11 +58,11 @@ public class LegendaryGradient extends AbstractLegendaryWeapon implements Passiv
                 tickCountdown--;
                 if (tickCountdown <= 0) {
                     tickCountdown = interval;
-                    float healValue = player.getMaxHealth() * ((REGEN_PER_INTERVAL + REGEN_PER_INTERVAL_UPGRADE * getTitleLevel()) / 100f);
-                    float lowHealthThreshold = player.getMaxHealth() * ((HEALTH_THRESHOLD + HEALTH_THRESHOLD_UPGRADE * getTitleLevel()) / 100f);
+                    float healValue = player.getMaxHealth() * ((regenPercent + regenPercentPerLevel * getTitleLevel()) / 100f);
+                    float lowHealthThreshold = player.getMaxHealth() * ((lowHealthThresholdPercent + lowHealthThresholdPercentPerLevel * getTitleLevel()) / 100f);
                     if (player.getCurrentHealth() < lowHealthThreshold) {
                         healValue *= 2;
-                        tickCountdown = 20;
+                        tickCountdown = lowHealthRegenIntervalTicks;
                     }
 
                     player.addInstance(InstanceBuilder
@@ -76,81 +77,29 @@ public class LegendaryGradient extends AbstractLegendaryWeapon implements Passiv
     }
 
     @Override
-    public TextComponent getPassiveEffect() {
-        return Component.text("Perpetually regenerate ", NamedTextColor.GRAY)
-                        .append(formatTitleUpgrade(REGEN_PER_INTERVAL + REGEN_PER_INTERVAL_UPGRADE * getTitleLevel(), "%"))
-                        .append(Component.text(" of your max health every 2 seconds. When you are below ", NamedTextColor.GRAY))
-                        .append(formatTitleUpgrade((HEALTH_THRESHOLD + HEALTH_THRESHOLD_UPGRADE * getTitleLevel()), "%"))
-                        .append(Component.text(" health, the healing will be doubled and interval will be every second.", NamedTextColor.GRAY));
+    protected void loadConfig() {
+        super.loadConfig();
+        regenIntervalTicks = getValue("regenIntervalTicks", int.class);
+        regenPercent = getValue("regenPercent", float.class);
+        regenPercentPerLevel = getValue("regenPercentPerLevel", float.class);
+        lowHealthThresholdPercent = getValue("lowHealthThresholdPercent", float.class);
+        lowHealthThresholdPercentPerLevel = getValue("lowHealthThresholdPercentPerLevel", float.class);
+        lowHealthRegenIntervalTicks = getValue("lowHealthRegenIntervalTicks", int.class);
+    }
+
+    @Override
+    public List<Object> getPassiveEffectVariables(int titleLevel) {
+        return List.of(
+                regenPercent + regenPercentPerLevel * titleLevel,
+                regenIntervalTicks,
+                lowHealthThresholdPercent + lowHealthThresholdPercentPerLevel * titleLevel,
+                lowHealthRegenIntervalTicks
+        );
     }
 
     @Override
     public LegendaryTitles getTitle() {
         return LegendaryTitles.GRADIENT;
-    }
-
-    @Override
-    protected float getMeleeDamageMinValue() {
-        return 140;
-    }
-
-    @Override
-    protected float getHealthBonusValue() {
-        return 700;
-    }
-
-    @Override
-    protected float getSpeedBonusValue() {
-        return 8;
-    }
-
-    @Override
-    protected float getEnergyPerSecondBonusValue() {
-        return 3;
-    }
-
-    @Override
-    protected float getEnergyPerHitBonusValue() {
-        return 3;
-    }
-
-    @Override
-    protected float getSkillCritChanceBonusValue() {
-        return 5;
-    }
-
-    @Override
-    protected float getSkillCritMultiplierBonusValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getMeleeDamageMaxValue() {
-        return 170;
-    }
-
-    @Override
-    protected float getCritChanceValue() {
-        return 20;
-    }
-
-    @Override
-    protected float getCritMultiplierValue() {
-        return 160;
-    }
-
-    @Override
-    public List<Pair<Component, Component>> getPassiveEffectUpgrade() {
-        return Arrays.asList(
-                new Pair<>(
-                        formatTitleUpgrade(HEALTH_THRESHOLD + HEALTH_THRESHOLD_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(HEALTH_THRESHOLD + HEALTH_THRESHOLD_UPGRADE * getTitleLevelUpgraded(), "%")
-                ),
-                new Pair<>(
-                        formatTitleUpgrade(REGEN_PER_INTERVAL + REGEN_PER_INTERVAL_UPGRADE * getTitleLevel(), "%"),
-                        formatTitleUpgrade(REGEN_PER_INTERVAL + REGEN_PER_INTERVAL_UPGRADE * getTitleLevelUpgraded(), "%")
-                )
-        );
     }
 
     @Override
