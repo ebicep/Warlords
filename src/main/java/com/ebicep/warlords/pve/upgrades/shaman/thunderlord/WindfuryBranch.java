@@ -6,7 +6,6 @@ import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.upgrades.*;
-import com.ebicep.warlords.pve.upgrades.shaman.WeaponImbueSlots;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.MultiFloatModifiable;
 
@@ -43,7 +42,8 @@ public class WindfuryBranch extends AbstractUpgradeBranch<WindfuryWeapon> {
 
     @Override
     protected void registerSlots() {
-        WeaponImbueSlots.register(this::slot, ability::getWeaponDamage, ability::setWeaponDamage, "Windfury Damage");
-        WeaponImbueSlots.registerProcs(this::slot, ability::getProcChance, ability::setProcChance, ability::getMaxHits, ability::setMaxHits, "Windfury Hit");
+        slot("weaponDamage", () -> UpgradeSlot.stat(UpgradeCategory.DAMAGE, "+{v}% Windfury Damage", ability::getWeaponDamage, ability::setWeaponDamage));
+        slot("procChance", () -> UpgradeSlot.stat(UpgradeCategory.LUCK, "+{v}% Proc Chance", ability::getProcChance, ability::setProcChance));
+        slot("maxHits", () -> UpgradeSlot.intStat(UpgradeCategory.LUCK, "+{v} Windfury Hit", ability::getMaxHits, ability::setMaxHits));
     }
 }

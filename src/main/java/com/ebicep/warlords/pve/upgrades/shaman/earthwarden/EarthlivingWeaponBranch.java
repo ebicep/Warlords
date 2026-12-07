@@ -2,7 +2,6 @@ package com.ebicep.warlords.pve.upgrades.shaman.earthwarden;
 
 import com.ebicep.warlords.abilities.EarthlivingWeapon;
 import com.ebicep.warlords.pve.upgrades.*;
-import com.ebicep.warlords.pve.upgrades.shaman.WeaponImbueSlots;
 
 public class EarthlivingWeaponBranch extends AbstractUpgradeBranch<EarthlivingWeapon> {
 
@@ -12,13 +11,9 @@ public class EarthlivingWeaponBranch extends AbstractUpgradeBranch<EarthlivingWe
 
     @Override
     protected void registerSlots() {
-        WeaponImbueSlots.register(
-                this::slot,
-                () -> (float) ability.getWeaponDamage(),
-                value -> ability.setWeaponDamage((int) (float) value),
-                "Weapon Damage"
-        );
-        WeaponImbueSlots.registerProcs(this::slot, ability::getProcChance, ability::setProcChance, ability::getMaxHits, ability::setMaxHits, "Earthliving Weapon Hit");
+        slot("weaponDamage", () -> UpgradeSlot.intStat(UpgradeCategory.DAMAGE, "+{v}% Weapon Damage", ability::getWeaponDamage, ability::setWeaponDamage));
+        slot("procChance", () -> UpgradeSlot.stat(UpgradeCategory.LUCK, "+{v}% Proc Chance", ability::getProcChance, ability::setProcChance));
+        slot("maxHits", () -> UpgradeSlot.intStat(UpgradeCategory.LUCK, "+{v} Earthliving Weapon Hit", ability::getMaxHits, ability::setMaxHits));
         statSlot("radius", ability::getRadius, ability::setRadius);
     }
 }

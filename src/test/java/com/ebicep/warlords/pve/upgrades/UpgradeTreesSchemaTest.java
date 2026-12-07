@@ -30,8 +30,6 @@ class UpgradeTreesSchemaTest {
     private static final Pattern ABILITY_KEY = Pattern.compile("AbstractAbilityBuilder\\.create\\(\"(\\w+)\"\\)");
     private static final Pattern BRANCH = Pattern.compile("return new (\\w+)\\(abilityTree, this\\)");
     private static final Pattern SLOT = Pattern.compile("\\b(?:slot|\\w+Slot)\\(\\s*\"(\\w+)\"");
-    private static final Pattern SHARED_SLOTS = Pattern.compile("\\b(\\w+Slots)\\.(\\w+)\\(");
-    private static final Pattern SHARED_SLOT = Pattern.compile("slot\\.accept\\(\"(\\w+)\"");
     private static final Pattern MASTER_NUMBER = Pattern.compile("(\\.)?\\b(master2?|activeMaster)(?:Value|Int|Range)\\(\"(\\w+)(?:\\.\\w+)?\"\\)");
 
     /**
@@ -115,10 +113,6 @@ class UpgradeTreesSchemaTest {
             if (source.contains(" projectileSpeedSlot(")) {
                 slots.add("projectileSpeed");
             }
-            SHARED_SLOTS.matcher(source).results().forEach(call -> {
-                String method = SOURCES.get(call.group(1)).split("static void " + call.group(2) + "\\(", 2)[1].split("static void ", 2)[0];
-                SHARED_SLOT.matcher(method).results().forEach(match -> slots.add(match.group(1)));
-            });
         }
         return new Names(slots, masterNumbers);
     }
