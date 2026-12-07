@@ -187,8 +187,12 @@ class UpgradeTreesSchemaTest {
 
     private static String buildSchema() {
         String entries = NAMES.entrySet().stream()
-                              .map(entry -> "            \"" + entry.getKey() + "\": " + buildEntry(entry.getValue()).toJson())
+                              .map(entry -> "            \"" + entry.getKey() + "\": " + buildEntry(entry.getKey(), entry.getValue()).toJson())
                               .collect(Collectors.joining(",\n"));
+        String slotDefinitions = NAMES.entrySet().stream()
+                                      .map(entry -> "    \"" + entry.getKey() + "Tree\": " + object(entry.getValue().slots, "tier").toJson() + ",\n"
+                                              + "    \"" + entry.getKey() + "Stats\": " + object(entry.getValue().slots, "stat").toJson())
+                                      .collect(Collectors.joining(",\n"));
         String keys = NAMES.keySet().stream().map(key -> "\"" + key + "\"").collect(Collectors.joining(", "));
         return """
                 {
@@ -279,20 +283,22 @@ class UpgradeTreesSchemaTest {
                         "reduce": { "description": "Reduces the value by this percent.", "type": "number" },
                         "set": { "description": "Replaces the value.", "type": "number" }
                       }
-                    }
+                    },
+                %s
                   }
                 }
-                """.formatted(entries, keys);
+                """.formatted(entries, keys, slotDefinitions);
     }
 
-    private static Document buildEntry(Names names) {
+    private static Document buildEntry(String key, Names names) {
         Document properties = new Document();
         properties.append("extends", ref("extends"));
         for (String field : List.of("pveDamageMultipliers", "pveShieldValues")) {
             properties.append(field, ref("numbers"));
         }
-        Document stats = object(names.slots, "stat");
-        properties.append("treeA", object(names.slots, "tier")).append("treeB", object(names.slots, "tier")).append("runOnce", stats);
+        Document tree = ref(key + "Tree");
+        Document stats = ref(key + "Stats");
+        properties.append("treeA", tree).append("treeB", tree).append("runOnce", stats);
         for (String masterKey : MASTERS) {
             Document master = object(names.masterNumbers.get(masterKey), "masterNumber");
             master.get("properties", Document.class)
