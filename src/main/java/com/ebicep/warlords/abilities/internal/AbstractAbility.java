@@ -38,6 +38,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -115,7 +116,8 @@ public abstract class AbstractAbility implements AbilityIcon {
     private boolean initialized = false;
     private boolean initializedGame = false;
     private static final Map<Class<?>, String> DEFAULT_FIELD_NAMES = new ConcurrentHashMap<>();
-    private final List<FloatModifiable> upgradeValues = new ArrayList<>();
+    private final Map<String, Float> upgradeValues = new HashMap<>();
+    private int upgradeValuesVersion = -1;
 
     public AbstractAbility(AbstractAbilityBuilder builder) {
         this.builder = builder;
@@ -130,7 +132,6 @@ public abstract class AbstractAbility implements AbilityIcon {
     }
 
     public void init(AbstractAbilityBuilder builder) {
-        upgradeValues.clear();
         List<String> namespaces = builder.getNamespaces();
         this.name = ConfigManager.getAbilityConfigValue(namespaces, builder.getAppendedFieldName("name"), String.class);
         Float cooldownValue = builder.getCooldown() != null ?
@@ -272,21 +273,76 @@ public abstract class AbstractAbility implements AbilityIcon {
     }
 
     /**
-     * Loads a number from this ability's UPGRADE_TREES config entry by dot path, e.g. "master.radius". Called in {@link #init}.
-     *
-     * @return the starting value, which can then be changed for this player only
+     * Reads a number from this ability's UPGRADE_TREES config entry by dot path, e.g. "master2.damage.min".
+     * Works whether or not the upgrade was bought.
+     * A number that has to change mid-game needs its own {@link FloatModifiable} field in the ability instead.
      */
-    protected final FloatModifiable loadUpgradeValue(String path) {
-        FloatModifiable upgradeValue = new FloatModifiable(getUpgradeConfigNumber(path).floatValue());
-        upgradeValues.add(upgradeValue);
-        return upgradeValue;
+    public float getUpgradeValue(String path) {
+        int version = ConfigManager.UPGRADE_TREES_CONFIG.getVersion();
+        if (version != upgradeValuesVersion) {
+            upgradeValues.clear();
+            upgradeValuesVersion = version;
+        }
+        Float cached = upgradeValues.get(path);
+        if (cached != null) {
+            return cached;
+        }
+        String key = getUpgradeTreeKey();
+        float result = 0;
+        if (UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(key), path) instanceof Number number) {
+            result = number.floatValue();
+        } else {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": expected a number");
+        }
+        upgradeValues.put(path, result);
+        return result;
     }
 
     /**
-     * Like {@link #loadUpgradeValue} for a {"min": 1, "max": 2} range.
+     * @return a number from the first master upgrade's config
      */
-    protected final Value.RangedValue loadUpgradeRange(String path) {
-        return new Value.RangedValue(loadUpgradeValue(path + ".min"), loadUpgradeValue(path + ".max"));
+    public float masterValue(String name) {
+        return getUpgradeValue("master." + name);
+    }
+
+    public int masterInt(String name) {
+        return Math.round(masterValue(name));
+    }
+
+    /**
+     * @return a {"min": 1, "max": 2} range from the first master upgrade's config
+     */
+    public Value.RangedValue masterRange(String name) {
+        return new Value.RangedValue(masterValue(name + ".min"), masterValue(name + ".max"));
+    }
+
+    /**
+     * @return a number from the second master upgrade's config
+     */
+    public float master2Value(String name) {
+        return getUpgradeValue("master2." + name);
+    }
+
+    public int master2Int(String name) {
+        return Math.round(master2Value(name));
+    }
+
+    /**
+     * @return a {"min": 1, "max": 2} range from the second master upgrade's config
+     */
+    public Value.RangedValue master2Range(String name) {
+        return new Value.RangedValue(master2Value(name + ".min"), master2Value(name + ".max"));
+    }
+
+    /**
+     * @return a number both master upgrades have, from the one that is active
+     */
+    public float activeMasterValue(String name) {
+        return pveMasterUpgrade ? masterValue(name) : master2Value(name);
+    }
+
+    public int activeMasterInt(String name) {
+        return Math.round(activeMasterValue(name));
     }
 
     /**
@@ -313,15 +369,6 @@ public abstract class AbstractAbility implements AbilityIcon {
             }
         }
         ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getUpgradeTreeKey() + "." + path + ": expected an operation such as {\"add\": 5}");
-        return 0;
-    }
-
-    private Number getUpgradeConfigNumber(String path) {
-        String key = getUpgradeTreeKey();
-        if (UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(key), path) instanceof Number number) {
-            return number;
-        }
-        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": expected a number");
         return 0;
     }
 
@@ -415,7 +462,6 @@ public abstract class AbstractAbility implements AbilityIcon {
         Value.applyDamageHealing(this, value -> value.forEachAllValues(FloatModifiable::tick));
         cooldown.tick();
         energyCost.tick();
-        upgradeValues.forEach(FloatModifiable::tick);
         if (this instanceof HitBox hitBox) {
             hitBox.getHitBoxRadius().tick();
         }

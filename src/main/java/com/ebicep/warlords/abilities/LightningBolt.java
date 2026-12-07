@@ -38,8 +38,6 @@ public class LightningBolt extends AbstractPiercingProjectile<LightningBolt, Lig
     private final DamageValues damageValues = new DamageValues();
     private FloatModifiable splash = new FloatModifiable(3);
     private float cooldownReduction = 2;
-    private FloatModifiable master2FirstHitDamagePercent;
-    private FloatModifiable master2DamagePerHitPercent;
 
     public LightningBolt() {
         super(AbstractAbilityBuilder.create("lightningBolt").pvp());
@@ -54,8 +52,6 @@ public class LightningBolt extends AbstractPiercingProjectile<LightningBolt, Lig
         super.init(builder);
         this.splash = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("splash"), float.class));
         this.cooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("cooldownReduction"), float.class);
-        this.master2FirstHitDamagePercent = loadUpgradeValue("master2.firstHitDamagePercent");
-        this.master2DamagePerHitPercent = loadUpgradeValue("master2.damagePerHitPercent");
     }
 
     @Override
@@ -139,10 +135,10 @@ public class LightningBolt extends AbstractPiercingProjectile<LightningBolt, Lig
         float damageMultiplier = 1;
         if (pveMasterUpgrade2) {
             if (playersHit == 1) {
-                damageMultiplier = 1 + master2FirstHitDamagePercent.getCalculatedValue() / 100;
+                damageMultiplier = 1 + master2Value("firstHitDamagePercent") / 100;
             } else {
                 // soft cap of 100 consecutive hits
-                damageMultiplier = 1 + (master2FirstHitDamagePercent.getCalculatedValue() + Math.clamp(playersHit, 0, 100) * master2DamagePerHitPercent.getCalculatedValue()) / 100;
+                damageMultiplier = 1 + (master2Value("firstHitDamagePercent") + Math.clamp(playersHit, 0, 100) * master2Value("damagePerHitPercent")) / 100;
             }
             EffectUtils.displayParticle(Particle.ENCHANTED_HIT, hit.getLocation().add(0, 1.2, 0), 5, .25, .25, .25, 0);
         }
@@ -205,7 +201,7 @@ public class LightningBolt extends AbstractPiercingProjectile<LightningBolt, Lig
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energyCost"), master2FirstHitDamagePercent, master2DamagePerHitPercent);
+        return List.of(master2Stat("energyCost"), master2Value("firstHitDamagePercent"), master2Value("damagePerHitPercent"));
     }
 
     @Override
@@ -253,14 +249,6 @@ public class LightningBolt extends AbstractPiercingProjectile<LightningBolt, Lig
             }
         }
         return playersHit;
-    }
-
-    public FloatModifiable getMaster2FirstHitDamagePercent() {
-        return master2FirstHitDamagePercent;
-    }
-
-    public FloatModifiable getMaster2DamagePerHitPercent() {
-        return master2DamagePerHitPercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

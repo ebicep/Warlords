@@ -10,7 +10,7 @@ public class FlameburstBranch extends AbstractUpgradeBranch<FlameBurst> {
         super(abilityTree, ability);
 
         masterUpgrade2 = masterEffect(() -> {
-            ability.getHitBoxRadius().setBaseValue(ability.getSplashRadius().getCalculatedValue() / ability.getMaster2SplashToHitboxDivisor().getCalculatedValue());
+            ability.getHitBoxRadius().setBaseValue(ability.getSplashRadius().getCalculatedValue() / ability.master2Value("splashToHitboxDivisor"));
             ability.getSplashRadius().setBaseValue(0);
         });
     }

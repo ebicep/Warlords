@@ -48,12 +48,6 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
     private final HealingValues healingValues = new HealingValues();
     private boolean removeDebuffs = true;
     private List<Integer> mhexHealingIncreasePercents = List.of(25, 50, 100);
-    private FloatModifiable masterDamagePercent;
-    private FloatModifiable masterMaxStacksDamagePercent;
-    private FloatModifiable masterDurationTicks;
-    private FloatModifiable master2OrbDurationTicks;
-    private FloatModifiable master2BeamIntervalTicks;
-    private FloatModifiable master2BeamCount;
 
     public RayOfLight() {
         super(AbstractAbilityBuilder.create("rayOfLight").pvp());
@@ -123,7 +117,7 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
                         display.remove();
                     }
                 },
-                master2OrbDurationTicks.getRoundedValue(),
+                master2Int("orbDurationTicks"),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     ItemDisplay display = data.getOrb();
                     if (display.isDead()) {
@@ -134,7 +128,7 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
                     if (ticksElapsed % 20 == 0) {
                         EffectUtils.displayParticle(Particle.END_ROD, orbLocation, 1, 0.15, 0.15, 0.15, 0.01);
                     }
-                    if (ticksElapsed % Math.max(1, master2BeamIntervalTicks.getRoundedValue()) == 0) {
+                    if (ticksElapsed % Math.max(1, master2Int("beamIntervalTicks")) == 0) {
                         fireOrbBeams(shooter, orbLocation);
                     }
                 })
@@ -147,7 +141,7 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
                 .aliveTeammatesOfExcludingSelf(shooter)
 //                .filter(WarlordsPlayer.class::isInstance)
                 .closestFirst(orbLocation)
-                .limit(master2BeamCount.getRoundedValue())
+                .limit(master2Int("beamCount"))
                 .toList();
         for (WarlordsEntity target : targets) {
             Location start = new LocationBuilder(orbLocation).faceTowards(target.getEyeLocation());
@@ -187,9 +181,9 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
         if (pveMasterUpgrade) {
             hit.getCooldownManager().addCooldown(new RegularCooldown<>(name, "RAY", RayOfLight.class, new RayOfLight(), wp, CooldownTypes.ABILITY, cooldownManager -> {
             }, cooldownManager -> {
-            }, masterDurationTicks.getRoundedValue()
+            }, masterInt("durationTicks")
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + (maxStacks ? masterMaxStacksDamagePercent.getCalculatedValue() : masterDamagePercent.getCalculatedValue()) / 100);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + (maxStacks ? masterValue("maxStacksDamagePercent") : masterValue("damagePercent")) / 100);
                     }
             ));
         }
@@ -219,16 +213,16 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterDamagePercent, masterMaxStacksDamagePercent, masterDurationTicks.getRoundedValue());
+        return List.of(masterValue("damagePercent"), masterValue("maxStacksDamagePercent"), masterInt("durationTicks"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
                 master2Stat("cooldownIncrease"),
-                master2OrbDurationTicks.getRoundedValue(),
-                master2BeamIntervalTicks.getRoundedValue(),
-                master2BeamCount
+                master2Int("orbDurationTicks"),
+                master2Int("beamIntervalTicks"),
+                master2Value("beamCount")
         );
     }
 
@@ -245,12 +239,6 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
                 builder.getAppendedFieldName("mhexHealingIncreasePercents"),
                 Integer.class
         );
-        this.masterDamagePercent = loadUpgradeValue("master.damagePercent");
-        this.masterMaxStacksDamagePercent = loadUpgradeValue("master.maxStacksDamagePercent");
-        this.masterDurationTicks = loadUpgradeValue("master.durationTicks");
-        this.master2OrbDurationTicks = loadUpgradeValue("master2.orbDurationTicks");
-        this.master2BeamIntervalTicks = loadUpgradeValue("master2.beamIntervalTicks");
-        this.master2BeamCount = loadUpgradeValue("master2.beamCount");
     }
 
     @Nullable
@@ -293,30 +281,6 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
 
     public void setRemoveDebuffs(boolean removeDebuffs) {
         this.removeDebuffs = removeDebuffs;
-    }
-
-    public FloatModifiable getMasterDamagePercent() {
-        return masterDamagePercent;
-    }
-
-    public FloatModifiable getMasterMaxStacksDamagePercent() {
-        return masterMaxStacksDamagePercent;
-    }
-
-    public FloatModifiable getMasterDurationTicks() {
-        return masterDurationTicks;
-    }
-
-    public FloatModifiable getMaster2OrbDurationTicks() {
-        return master2OrbDurationTicks;
-    }
-
-    public FloatModifiable getMaster2BeamIntervalTicks() {
-        return master2BeamIntervalTicks;
-    }
-
-    public FloatModifiable getMaster2BeamCount() {
-        return master2BeamCount;
     }
 
     public static class RadiantOrbData {

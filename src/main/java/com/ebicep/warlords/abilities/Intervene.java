@@ -39,8 +39,6 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
     private float breakRadius = 15;
     private int maxTargets = 1;
     private int damageRedirectPercent = 100;
-    private FloatModifiable master2SpeedPercent;
-    private FloatModifiable master2KnockbackReductionPercent;
 
     public Intervene() {
         super(AbstractAbilityBuilder.create("intervene").pvp());
@@ -56,8 +54,6 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
         this.breakRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("breakRadius"), float.class);
         this.maxTargets = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxTargets"), int.class);
         this.damageRedirectPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageRedirectPercent"), int.class);
-        this.master2SpeedPercent = loadUpgradeValue("master2.speedPercent");
-        this.master2KnockbackReductionPercent = loadUpgradeValue("master2.knockbackReductionPercent");
     }
 
     @Override
@@ -103,8 +99,8 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
                                                                   .append(Component.text("!", NamedTextColor.GRAY)));
 
             if (pveMasterUpgrade2) {
-                wp.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), master2SpeedPercent.getCalculatedValue(), tickDuration);
-                veneTarget.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), master2SpeedPercent.getCalculatedValue(), tickDuration);
+                wp.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), master2Value("speedPercent"), tickDuration);
+                veneTarget.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), master2Value("speedPercent"), tickDuration);
             }
             LinkedCooldown<InterveneData> interveneCooldown = new LinkedCooldown<>(name, "VENE", InterveneData.class, data, wp, CooldownTypes.ABILITY, cooldownManager -> {
             }, cooldownManager -> {
@@ -154,8 +150,8 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
                 }
             };
             if (pveMasterUpgrade2) {
-                wp.addKnockbackModifier(wp, name, -master2KnockbackReductionPercent.getCalculatedValue(), interveneCooldown);
-                veneTarget.addKnockbackModifier(wp, name, -master2KnockbackReductionPercent.getCalculatedValue(), interveneCooldown);
+                wp.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), interveneCooldown);
+                veneTarget.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), interveneCooldown);
             }
             wp.getCooldownManager().addCooldown(interveneCooldown);
             veneTarget.getCooldownManager().addCooldown(interveneCooldown);
@@ -186,7 +182,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("maxTargets"), master2SpeedPercent);
+        return List.of(master2Stat("maxTargets"), master2Value("speedPercent"));
     }
 
     @Override
@@ -247,14 +243,6 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
 
     public void setMaxTargets(int maxTargets) {
         this.maxTargets = maxTargets;
-    }
-
-    public FloatModifiable getMaster2SpeedPercent() {
-        return master2SpeedPercent;
-    }
-
-    public FloatModifiable getMaster2KnockbackReductionPercent() {
-        return master2KnockbackReductionPercent;
     }
 
     public static class InterveneData {

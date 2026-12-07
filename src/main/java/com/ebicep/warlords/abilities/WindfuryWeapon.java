@@ -38,12 +38,6 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
     private int maxHits = 2;
     private float weaponDamage = 135;
     private int guaranteedHits = 1;
-    private FloatModifiable masterMaxHealthDamagePercent;
-    private FloatModifiable masterDamageResistanceShred;
-    private FloatModifiable master2SpeedPerProcPercent;
-    private FloatModifiable master2DamageReductionPerProcPercent;
-    private FloatModifiable master2MaxSpeedPercent;
-    private FloatModifiable master2MaxDamageReductionPercent;
 
     public WindfuryWeapon() {
         super(AbstractAbilityBuilder.create("windfuryWeapon").pvp());
@@ -57,12 +51,6 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
         this.maxHits = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxHits"), int.class);
         this.weaponDamage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("weaponDamage"), float.class);
         this.guaranteedHits = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("guaranteedHits"), int.class);
-        this.masterMaxHealthDamagePercent = loadUpgradeValue("master.maxHealthDamagePercent");
-        this.masterDamageResistanceShred = loadUpgradeValue("master.damageResistanceShred");
-        this.master2SpeedPerProcPercent = loadUpgradeValue("master2.speedPerProcPercent");
-        this.master2DamageReductionPerProcPercent = loadUpgradeValue("master2.damageReductionPerProcPercent");
-        this.master2MaxSpeedPercent = loadUpgradeValue("master2.maxSpeedPercent");
-        this.master2MaxDamageReductionPercent = loadUpgradeValue("master2.maxDamageReductionPercent");
     }
 
     @Override
@@ -130,9 +118,9 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
                                                               .critChance(25)
                                                               .critMultiplier(200));
                             if (pveMasterUpgrade) {
-                                victim.setDamageResistance(victim.getSpec().getDamageResistance() - masterDamageResistanceShred.getCalculatedValue());
+                                victim.setDamageResistance(victim.getSpec().getDamageResistance() - masterValue("damageResistanceShred"));
                                 if (victim instanceof WarlordsNPC npc) {
-                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - masterDamageResistanceShred.getCalculatedValue());
+                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - masterValue("damageResistanceShred"));
                                 }
                             }
                             counter++;
@@ -141,13 +129,13 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
                             }
                         }
                     }.runTaskTimer(3, 3);
-                    if (pveMasterUpgrade2 && shreddingFurySpeed.getModifier() < master2MaxSpeedPercent.getCalculatedValue()) {
-                        shreddingFurySpeed.setModifier(shreddingFurySpeed.getModifier() + master2SpeedPerProcPercent.getCalculatedValue());
+                    if (pveMasterUpgrade2 && shreddingFurySpeed.getModifier() < master2Value("maxSpeedPercent")) {
+                        shreddingFurySpeed.setModifier(shreddingFurySpeed.getModifier() + master2Value("speedPerProcPercent"));
                     }
                 }
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                     if (pveMasterUpgrade2) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, (100 - Math.min(master2MaxDamageReductionPercent.getCalculatedValue(), procs.get() * master2DamageReductionPerProcPercent.getCalculatedValue())) / 100f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, (100 - Math.min(master2Value("maxDamageReductionPercent"), procs.get() * master2Value("damageReductionPerProcPercent"))) / 100f);
                     }
                 }
         ));
@@ -161,17 +149,17 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterMaxHealthDamagePercent, masterDamageResistanceShred);
+        return List.of(masterValue("maxHealthDamagePercent"), masterValue("damageResistanceShred"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
                 master2Stat("procChance"),
-                master2SpeedPerProcPercent,
-                master2DamageReductionPerProcPercent,
-                master2MaxSpeedPercent,
-                master2MaxDamageReductionPercent
+                master2Value("speedPerProcPercent"),
+                master2Value("damageReductionPerProcPercent"),
+                master2Value("maxSpeedPercent"),
+                master2Value("maxDamageReductionPercent")
         );
     }
 
@@ -225,30 +213,6 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
 
     public void setWeaponDamage(float weaponDamage) {
         this.weaponDamage = weaponDamage;
-    }
-
-    public FloatModifiable getMasterMaxHealthDamagePercent() {
-        return masterMaxHealthDamagePercent;
-    }
-
-    public FloatModifiable getMasterDamageResistanceShred() {
-        return masterDamageResistanceShred;
-    }
-
-    public FloatModifiable getMaster2SpeedPerProcPercent() {
-        return master2SpeedPerProcPercent;
-    }
-
-    public FloatModifiable getMaster2DamageReductionPerProcPercent() {
-        return master2DamageReductionPerProcPercent;
-    }
-
-    public FloatModifiable getMaster2MaxSpeedPercent() {
-        return master2MaxSpeedPercent;
-    }
-
-    public FloatModifiable getMaster2MaxDamageReductionPercent() {
-        return master2MaxDamageReductionPercent;
     }
 
     public static class WindfuryWeaponStats extends AbstractAbilityStats<WindfuryWeapon, WindfuryWeaponStats> {

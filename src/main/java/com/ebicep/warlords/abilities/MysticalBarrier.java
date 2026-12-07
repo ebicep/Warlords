@@ -47,8 +47,6 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
     private int reactivateTickDuration = 100;
     private int stacksGranted = 2;
     private float guardianBeamShieldMultiplier;
-    private FloatModifiable masterAggroRadius;
-    private FloatModifiable master2MaxAllies;
 
     public MysticalBarrier() {
         super(AbstractAbilityBuilder.create("mysticalBarrier").pvp());
@@ -70,8 +68,6 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
         this.reactivateTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("reactivateTickDuration"), int.class);
         this.stacksGranted = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("stacksGranted"), int.class);
         this.guardianBeamShieldMultiplier = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("guardianBeamShieldMultiplier"), float.class);
-        this.masterAggroRadius = loadUpgradeValue("master.aggroRadius");
-        this.master2MaxAllies = loadUpgradeValue("master2.maxAllies");
     }
 
     @Override
@@ -84,7 +80,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
             for (WarlordsEntity target : PlayerFilter
                     .entitiesAround(wp, radius, radius, radius)
                     .aliveTeammatesOfExcludingSelf(wp)
-                    .limit(master2MaxAllies.getRoundedValue())
+                    .limit(master2Int("maxAllies"))
             ) {
                 giveBarrier(wp, target);
             }
@@ -130,7 +126,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2MaxAllies, master2Stat("guardianBeamShieldMultiplier"));
+        return List.of(master2Value("maxAllies"), master2Stat("guardianBeamShieldMultiplier"));
     }
 
     @Override
@@ -185,7 +181,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
                     }
                     if (isSelf && pveMasterUpgrade && ticksElapsed % 5 == 0) {
                         for (WarlordsEntity npc : PlayerFilter
-                                .entitiesAround(wp, masterAggroRadius.getCalculatedValue())
+                                .entitiesAround(wp, masterValue("aggroRadius"))
                         ) {
                             if (npc instanceof WarlordsNPC) {
                                 ((WarlordsNPC) npc).getMob().setTarget(wp);
@@ -326,14 +322,6 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
 
     public void setGuardianBeamShieldMultiplier(float guardianBeamShieldMultiplier) {
         this.guardianBeamShieldMultiplier = guardianBeamShieldMultiplier;
-    }
-
-    public FloatModifiable getMasterAggroRadius() {
-        return masterAggroRadius;
-    }
-
-    public FloatModifiable getMaster2MaxAllies() {
-        return master2MaxAllies;
     }
 
     public static class MysticalBarrierStats extends AbstractAbilityStats<MysticalBarrier, MysticalBarrierStats> {

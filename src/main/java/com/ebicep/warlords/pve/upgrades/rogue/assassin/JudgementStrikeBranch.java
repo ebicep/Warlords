@@ -28,7 +28,7 @@ public class JudgementStrikeBranch extends AbstractUpgradeBranch<JudgementStrike
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                         if (event.getCause().equals("Judgement Strike")) {
                             currentDamageValue.addModifier(50, MultiFloatModifiable.ApplyFloatModifiableType.ADDITIVE, FloatModifiable.ModifierType.ADDITIVE,
-                                    "Death Strike", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * ability.getMasterMaxHealthDamagePercent().getCalculatedValue() / 100)
+                                    "Death Strike", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * ability.masterValue("maxHealthDamagePercent") / 100)
                             );
                         }
                     }

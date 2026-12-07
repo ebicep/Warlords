@@ -20,9 +20,6 @@ import java.util.Set;
 public class GroundSlamDefender extends AbstractGroundSlam implements Damages<GroundSlamDefender.DamageValues> {
 
     private final DamageValues damageValues = new DamageValues();
-    private FloatModifiable master2PercentPerEnemy;
-    private FloatModifiable master2MaxPercent;
-    private FloatModifiable master2DurationTicks;
 
     public GroundSlamDefender() {
         super(AbstractAbilityBuilder.create("groundSlamDefender").descriptionFallback("groundSlam").pvp());
@@ -35,14 +32,11 @@ public class GroundSlamDefender extends AbstractGroundSlam implements Damages<Gr
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.master2PercentPerEnemy = loadUpgradeValue("master2.percentPerEnemy");
-        this.master2MaxPercent = loadUpgradeValue("master2.maxPercent");
-        this.master2DurationTicks = loadUpgradeValue("master2.durationTicks");
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2PercentPerEnemy, master2DurationTicks.getRoundedValue(), master2MaxPercent);
+        return List.of(master2Value("percentPerEnemy"), master2Int("durationTicks"), master2Value("maxPercent"));
     }
 
     @Override
@@ -53,7 +47,7 @@ public class GroundSlamDefender extends AbstractGroundSlam implements Damages<Gr
     @Override
     protected void onSecondSlamHit(WarlordsEntity wp, Set<WarlordsEntity> playersHit) {
         if (pveMasterUpgrade2) {
-            float damageReduction = 1 - Math.min(master2MaxPercent.getCalculatedValue(), playersHit.size() * master2PercentPerEnemy.getCalculatedValue()) / 100;
+            float damageReduction = 1 - Math.min(master2Value("maxPercent"), playersHit.size() * master2Value("percentPerEnemy")) / 100;
             wp.getCooldownManager()
               .addCooldown(new RegularCooldown<>(
                       "Reverberation",
@@ -64,7 +58,7 @@ public class GroundSlamDefender extends AbstractGroundSlam implements Damages<Gr
                       CooldownTypes.BUFF,
                       cooldownManager -> {
                       },
-                      master2DurationTicks.getRoundedValue()
+                      master2Int("durationTicks")
               ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                   currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, damageReduction);
                       }
@@ -80,18 +74,6 @@ public class GroundSlamDefender extends AbstractGroundSlam implements Damages<Gr
     @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new GroundSlamBranchDefender(abilityTree, this);
-    }
-
-    public FloatModifiable getMaster2PercentPerEnemy() {
-        return master2PercentPerEnemy;
-    }
-
-    public FloatModifiable getMaster2MaxPercent() {
-        return master2MaxPercent;
-    }
-
-    public FloatModifiable getMaster2DurationTicks() {
-        return master2DurationTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

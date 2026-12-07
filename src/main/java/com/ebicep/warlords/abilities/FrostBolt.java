@@ -46,14 +46,6 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
     private float slowDurationSeconds = 2f;
     private int slowness = 30;
     private int directHitAdditionalSlowness = 0;
-    private FloatModifiable masterShatterDelayTicks;
-    private FloatModifiable masterShatterRadius;
-    private FloatModifiable master2SlowPercent;
-    private FloatModifiable master2SlowDurationTicks;
-    private FloatModifiable master2DamageTakenPercent;
-    private FloatModifiable master2DamageTakenDurationTicks;
-    private FloatModifiable master2MaxStacks;
-    private FloatModifiable master2FirstHitDamagePercent;
 
     public FrostBolt() {
         super(AbstractAbilityBuilder.create("frostBolt").pvp());
@@ -69,14 +61,6 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
         this.slowDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationSeconds"), float.class);
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
         this.directHitAdditionalSlowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("directHitAdditionalSlowness"), int.class);
-        this.masterShatterDelayTicks = loadUpgradeValue("master.shatterDelayTicks");
-        this.masterShatterRadius = loadUpgradeValue("master.shatterRadius");
-        this.master2SlowPercent = loadUpgradeValue("master2.slowPercent");
-        this.master2SlowDurationTicks = loadUpgradeValue("master2.slowDurationTicks");
-        this.master2DamageTakenPercent = loadUpgradeValue("master2.damageTakenPercent");
-        this.master2DamageTakenDurationTicks = loadUpgradeValue("master2.damageTakenDurationTicks");
-        this.master2MaxStacks = loadUpgradeValue("master2.maxStacks");
-        this.master2FirstHitDamagePercent = loadUpgradeValue("master2.firstHitDamagePercent");
     }
 
     @Override
@@ -212,9 +196,9 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
             toReduceBy = .2f;
         }
         if (projectile.getHit().isEmpty()) {
-            toReduceBy += master2FirstHitDamagePercent.getCalculatedValue() / 100;
+            toReduceBy += master2Value("firstHitDamagePercent") / 100;
         }
-        hit.getCooldownManager().limitCooldowns(RegularCooldown.class, SplinteredIce.class, master2MaxStacks.getRoundedValue());
+        hit.getCooldownManager().limitCooldowns(RegularCooldown.class, SplinteredIce.class, master2Int("maxStacks"));
         SplinteredIce data = new SplinteredIce();
         hit.getCooldownManager().addCooldown(new RegularCooldown<>(
                 "Splintered Ice",
@@ -225,16 +209,16 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
                 CooldownTypes.LOW_LEVEL_DEBUFF,
                 cooldownManager -> {
                 },
-                master2DamageTakenDurationTicks.getRoundedValue()
+                master2Int("damageTakenDurationTicks")
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
             int stacks = (int) new CooldownFilter<>(hit, RegularCooldown.class)
                     .filterCooldownClass(SplinteredIce.class)
                     .stream()
                     .count();
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Splintered Ice", 1 + master2DamageTakenPercent.getCalculatedValue() / 100 * stacks);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Splintered Ice", 1 + master2Value("damageTakenPercent") / 100 * stacks);
         }));
         hit(projectile, shooter, toReduceBy, stats.getTargetsHit(), hit);
-        hit.addSpeedModifier(shooter, "Splintered Ice", -master2SlowPercent.getCalculatedValue(), master2SlowDurationTicks.getRoundedValue());
+        hit.addSpeedModifier(shooter, "Splintered Ice", -master2Value("slowPercent"), master2Int("slowDurationTicks"));
         EffectUtils.displayParticle(Particle.ITEM_SNOWBALL, hit.getLocation().add(0, 1, 0), 10, .2, .2, .2, 0);
     }
 
@@ -244,13 +228,13 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
             @Override
             public void run() {
                 FallingBlockWaveEffect.create(hit.getLocation(), 3, 7, Material.PACKED_ICE);
-                for (WarlordsEntity freezeTarget : PlayerFilter.entitiesAround(hit, masterShatterRadius.getCalculatedValue()).aliveEnemiesOf(giver)) {
+                for (WarlordsEntity freezeTarget : PlayerFilter.entitiesAround(hit, masterValue("shatterRadius")).aliveEnemiesOf(giver)) {
                     Utils.playGlobalSound(freezeTarget.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 2, 0.7f);
                     Utils.playGlobalSound(freezeTarget.getLocation(), Sound.BLOCK_GLASS_BREAK, 2, 0.1f);
                     freezeTarget.addInstance(InstanceBuilder.damage().ability(FrostBolt.this).source(giver).value(damageValues.shatterBoltDamage));
                 }
             }
-        }.runTaskLater(masterShatterDelayTicks.getRoundedValue());
+        }.runTaskLater(masterInt("shatterDelayTicks"));
     }
 
     private int hit(@Nonnull InternalProjectile projectile, WarlordsEntity shooter, float damageModifier, int playersHit, WarlordsEntity nearEntity) {
@@ -281,17 +265,17 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterShatterDelayTicks.getRoundedValue(), damageValues.shatterBoltDamage);
+        return List.of(masterInt("shatterDelayTicks"), damageValues.shatterBoltDamage);
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2SlowPercent,
-                master2SlowDurationTicks.getRoundedValue(),
-                master2DamageTakenPercent,
-                master2DamageTakenDurationTicks.getRoundedValue(),
-                master2MaxStacks
+                master2Value("slowPercent"),
+                master2Int("slowDurationTicks"),
+                master2Value("damageTakenPercent"),
+                master2Int("damageTakenDurationTicks"),
+                master2Value("maxStacks")
         );
     }
 
@@ -332,38 +316,6 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
 
     public void setDirectHitMultiplier(float directHitMultiplier) {
         this.directHitMultiplier = directHitMultiplier;
-    }
-
-    public FloatModifiable getMasterShatterDelayTicks() {
-        return masterShatterDelayTicks;
-    }
-
-    public FloatModifiable getMasterShatterRadius() {
-        return masterShatterRadius;
-    }
-
-    public FloatModifiable getMaster2SlowPercent() {
-        return master2SlowPercent;
-    }
-
-    public FloatModifiable getMaster2SlowDurationTicks() {
-        return master2SlowDurationTicks;
-    }
-
-    public FloatModifiable getMaster2DamageTakenPercent() {
-        return master2DamageTakenPercent;
-    }
-
-    public FloatModifiable getMaster2DamageTakenDurationTicks() {
-        return master2DamageTakenDurationTicks;
-    }
-
-    public FloatModifiable getMaster2MaxStacks() {
-        return master2MaxStacks;
-    }
-
-    public FloatModifiable getMaster2FirstHitDamagePercent() {
-        return master2FirstHitDamagePercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

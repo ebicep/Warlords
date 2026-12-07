@@ -34,10 +34,6 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
     private FloatModifiable radius = new FloatModifiable(10);
     private int tickDuration = 240;
     private int energyPerSecond = 10;
-    private FloatModifiable masterCooldownReductionSeconds;
-    private FloatModifiable masterAllyCooldownReductionPercent;
-    private FloatModifiable master2EnergyPerHit;
-    private FloatModifiable master2EnergyPerReflectedHit;
 
     public InspiringPresence() {
         super(AbstractAbilityBuilder.create("inspiringPresence").pvp());
@@ -54,10 +50,6 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.energyPerSecond = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyPerSecond"), int.class);
-        this.masterCooldownReductionSeconds = loadUpgradeValue("master.cooldownReductionSeconds");
-        this.masterAllyCooldownReductionPercent = loadUpgradeValue("master.allyCooldownReductionPercent");
-        this.master2EnergyPerHit = loadUpgradeValue("master2.energyPerHit");
-        this.master2EnergyPerReflectedHit = loadUpgradeValue("master2.energyPerReflectedHit");
     }
 
     @Override
@@ -95,7 +87,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
         presenceCooldown.addModifier(Modifier.ON_INCOMING_DAMAGE, (event, currentDamageValue, isCrit) -> {
                     if (pveMasterUpgrade2) {
                         boolean isReflectionDamage = event.getFlags().add(InstanceFlags.REFLECTIVE_DAMAGE);
-                        int energyAmount = isReflectionDamage ? master2EnergyPerHit.getRoundedValue() : master2EnergyPerReflectedHit.getRoundedValue();
+                        int energyAmount = isReflectionDamage ? master2Int("energyPerHit") : master2Int("energyPerReflectedHit");
                         wp.addEnergy(wp, "Resilient Presence", energyAmount);
                         teammatesNear.forEach(teammate -> teammate.addEnergy(teammate, "Resilient Presence", energyAmount));
                     }
@@ -127,7 +119,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
             List<FloatModifiable.FloatModifier> modifiers;
             if (pveMasterUpgrade) {
                 modifiers = presenceTarget.getAbilities().stream().map(ability -> ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                        name + " Master", 1 - masterAllyCooldownReductionPercent.getCalculatedValue() / 100
+                        name + " Master", 1 - masterValue("allyCooldownReductionPercent") / 100
                 )).toList();
             } else {
                 modifiers = Collections.emptyList();
@@ -165,7 +157,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("cooldown"), masterCooldownReductionSeconds, masterAllyCooldownReductionPercent);
+        return List.of(masterStat("cooldown"), masterValue("cooldownReductionSeconds"), masterValue("allyCooldownReductionPercent"));
     }
 
     @Override
@@ -174,7 +166,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
                 master2Stat("cooldown"),
                 master2Stat("speedBuff"),
                 master2Stat("passiveDamageReduction"),
-                master2EnergyPerHit
+                master2Value("energyPerHit")
         );
     }
 
@@ -185,7 +177,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
 
     private void resetCooldowns(WarlordsEntity we) {
         for (AbstractAbility ability : we.getAbilities()) {
-            ability.subtractCurrentCooldown(masterCooldownReductionSeconds.getCalculatedValue());
+            ability.subtractCurrentCooldown(masterValue("cooldownReductionSeconds"));
         }
     }
 
@@ -223,22 +215,6 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
 
     public void setSpeedBuff(int speedBuff) {
         this.speedBuff = speedBuff;
-    }
-
-    public FloatModifiable getMasterCooldownReductionSeconds() {
-        return masterCooldownReductionSeconds;
-    }
-
-    public FloatModifiable getMasterAllyCooldownReductionPercent() {
-        return masterAllyCooldownReductionPercent;
-    }
-
-    public FloatModifiable getMaster2EnergyPerHit() {
-        return master2EnergyPerHit;
-    }
-
-    public FloatModifiable getMaster2EnergyPerReflectedHit() {
-        return master2EnergyPerReflectedHit;
     }
 
     public static class InspiringPresenceData {

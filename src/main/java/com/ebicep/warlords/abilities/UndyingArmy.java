@@ -57,14 +57,6 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
     private int healPeriod = 20;
     private int reviveHealthPercent = 100;
     private int reviveEnergyPercent = 50;
-    private FloatModifiable masterCooldownReductionPercent;
-    private FloatModifiable masterReviveSpeedPercent;
-    private FloatModifiable masterReviveSpeedTicks;
-    private FloatModifiable masterPulseIntervalTicks;
-    private FloatModifiable masterPulseRadius;
-    private FloatModifiable masterPulseMaxHealthPercent;
-    private FloatModifiable master2DamagePerSecond;
-    private FloatModifiable master2MaxHealthDamagePercent;
 
     public UndyingArmy() {
         super(AbstractAbilityBuilder.create("undyingArmy").pvp());
@@ -85,14 +77,6 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
         this.healPeriod = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healPeriodTicks"), int.class);
         this.reviveHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("reviveHealthPercent"), int.class);
         this.reviveEnergyPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("reviveEnergyPercent"), int.class);
-        this.masterCooldownReductionPercent = loadUpgradeValue("master.cooldownReductionPercent");
-        this.masterReviveSpeedPercent = loadUpgradeValue("master.reviveSpeedPercent");
-        this.masterReviveSpeedTicks = loadUpgradeValue("master.reviveSpeedTicks");
-        this.masterPulseIntervalTicks = loadUpgradeValue("master.pulseIntervalTicks");
-        this.masterPulseRadius = loadUpgradeValue("master.pulseRadius");
-        this.masterPulseMaxHealthPercent = loadUpgradeValue("master.pulseMaxHealthPercent");
-        this.master2DamagePerSecond = loadUpgradeValue("master2.damagePerSecond");
-        this.master2MaxHealthDamagePercent = loadUpgradeValue("master2.maxHealthDamagePercent");
     }
 
     @Override
@@ -144,11 +128,11 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
         List<FloatModifiable.FloatModifier> modifiers = new ArrayList<>();
         if (pveMasterUpgrade) {
             wp.doOnStaticAbility(RecklessCharge.class, ability -> modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                            "Relentless Army", -masterCooldownReductionPercent.getCalculatedValue() / 100
+                            "Relentless Army", -masterValue("cooldownReductionPercent") / 100
                     ))
             );
             wp.doOnStaticAbility(GroundSlamRevenant.class, ability -> modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                            "Relentless Army", -masterCooldownReductionPercent.getCalculatedValue() / 100
+                            "Relentless Army", -masterValue("cooldownReductionPercent") / 100
                     ))
             );
         }
@@ -234,7 +218,7 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
                                 warlordsEntity.setCurrentEnergy(warlordsEntity.getMaxEnergy() * (reviveEnergyPercent / 100f));
                             }
                             if (isPveMasterUpgrade()) {
-                                warlordsEntity.addSpeedModifier(warlordsEntity, "ARMY", masterReviveSpeedPercent.getCalculatedValue(), masterReviveSpeedTicks.getRoundedValue());
+                                warlordsEntity.addSpeedModifier(warlordsEntity, "ARMY", masterValue("reviveSpeedPercent"), masterInt("reviveSpeedTicks"));
                             }
                             data.getOnPop().accept(undyingArmyCooldown, warlordsEntity);
                             Bukkit.getPluginManager().callEvent(new WarlordsUndyingArmyPopEvent(warlordsEntity, data));
@@ -262,8 +246,8 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
                         CooldownTypes.LOW_LEVEL_DEBUFF,
                         cooldownManager -> {
                             if (enemy.isAlive()) {
-                                float healthDamage = DamageCheck.clamp(enemy.getMaxHealth() * master2MaxHealthDamagePercent.getCalculatedValue() / 100);
-                                float damage = master2DamagePerSecond.getCalculatedValue();
+                                float healthDamage = DamageCheck.clamp(enemy.getMaxHealth() * master2Value("maxHealthDamagePercent") / 100);
+                                float damage = master2Value("damagePerSecond");
                                 damage *= (tickDuration / 20f);
                                 enemy.addInstance(InstanceBuilder
                                         .damage()
@@ -333,9 +317,9 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
                     warlordsEntity.addInstance(InstanceBuilder.melee()
                                                               .source(warlordsEntity)
                                                               .value(warlordsEntity.getMaxHealth() * (damagePercent / 100f)));
-                    if (isPveMasterUpgrade() && ticksElapsed % Math.max(1, masterPulseIntervalTicks.getRoundedValue()) == 0) {
-                        PlayerFilter.entitiesAround(warlordsEntity, masterPulseRadius.getCalculatedValue()).aliveEnemiesOf(warlordsEntity).forEach(enemy -> {
-                            float healthDamage = enemy.getMaxHealth() * masterPulseMaxHealthPercent.getCalculatedValue() / 100;
+                    if (isPveMasterUpgrade() && ticksElapsed % Math.max(1, masterInt("pulseIntervalTicks")) == 0) {
+                        PlayerFilter.entitiesAround(warlordsEntity, masterValue("pulseRadius")).aliveEnemiesOf(warlordsEntity).forEach(enemy -> {
+                            float healthDamage = enemy.getMaxHealth() * masterValue("pulseMaxHealthPercent") / 100;
                             healthDamage = DamageCheck.clamp(healthDamage);
                             enemy.addInstance(InstanceBuilder
                                     .damage()
@@ -393,12 +377,12 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("radius"), masterStat("healPeriod"), masterCooldownReductionPercent);
+        return List.of(masterStat("radius"), masterStat("healPeriod"), masterValue("cooldownReductionPercent"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2DamagePerSecond, master2MaxHealthDamagePercent);
+        return List.of(master2Value("damagePerSecond"), master2Value("maxHealthDamagePercent"));
     }
 
     @Override
@@ -452,38 +436,6 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
 
     public void setHealPeriod(int healPeriod) {
         this.healPeriod = healPeriod;
-    }
-
-    public FloatModifiable getMasterCooldownReductionPercent() {
-        return masterCooldownReductionPercent;
-    }
-
-    public FloatModifiable getMasterReviveSpeedPercent() {
-        return masterReviveSpeedPercent;
-    }
-
-    public FloatModifiable getMasterReviveSpeedTicks() {
-        return masterReviveSpeedTicks;
-    }
-
-    public FloatModifiable getMasterPulseIntervalTicks() {
-        return masterPulseIntervalTicks;
-    }
-
-    public FloatModifiable getMasterPulseRadius() {
-        return masterPulseRadius;
-    }
-
-    public FloatModifiable getMasterPulseMaxHealthPercent() {
-        return masterPulseMaxHealthPercent;
-    }
-
-    public FloatModifiable getMaster2DamagePerSecond() {
-        return master2DamagePerSecond;
-    }
-
-    public FloatModifiable getMaster2MaxHealthDamagePercent() {
-        return master2MaxHealthDamagePercent;
     }
 
     public static class UndyingArmyData {

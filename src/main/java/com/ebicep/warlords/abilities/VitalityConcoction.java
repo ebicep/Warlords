@@ -33,11 +33,6 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
     private int damageResistance = 80;
     private int speedBoost = 150;
     private float leechRadius = 3;
-    private FloatModifiable masterAllyEffectPercent;
-    private FloatModifiable masterAllyDurationMultiplier;
-    private Value.RangedValue masterHealing;
-    private FloatModifiable masterAllyRadius;
-    private FloatModifiable master2EnergyCostReductionPercent;
 
     public VitalityConcoction() {
         super(AbstractAbilityBuilder.create("vitalityConcoction").pvp());
@@ -50,11 +45,6 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
         this.damageResistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageResistance"), int.class);
         this.speedBoost = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBoost"), int.class);
         this.leechRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechRadius"), float.class);
-        this.masterAllyEffectPercent = loadUpgradeValue("master.allyEffectPercent");
-        this.masterAllyDurationMultiplier = loadUpgradeValue("master.allyDurationMultiplier");
-        this.masterHealing = loadUpgradeRange("master.healing");
-        this.masterAllyRadius = loadUpgradeValue("master.allyRadius");
-        this.master2EnergyCostReductionPercent = loadUpgradeValue("master2.energyCostReductionPercent");
     }
 
     @Override
@@ -66,7 +56,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
         List<FloatModifiable.FloatModifier> modifiers = new ArrayList<>();
         if (pveMasterUpgrade2) {
             wp.doOnStaticAbility(ImpalingStrike.class, impalingStrike -> {
-                modifiers.add(impalingStrike.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Concoction Party", -master2EnergyCostReductionPercent.getCalculatedValue() / 100));
+                modifiers.add(impalingStrike.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Concoction Party", -master2Value("energyCostReductionPercent") / 100));
                     }
             );
         }
@@ -116,12 +106,12 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
 
         if (pveMasterUpgrade) {
             for (WarlordsEntity we : PlayerFilterGeneric
-                    .entitiesAround(wp, masterAllyRadius.getCalculatedValue(), masterAllyRadius.getCalculatedValue(), masterAllyRadius.getCalculatedValue())
+                    .entitiesAround(wp, masterValue("allyRadius"), masterValue("allyRadius"), masterValue("allyRadius"))
                     .aliveTeammatesOfExcludingSelf(wp)
             ) {
                 EffectUtils.playParticleLinkAnimation(wp.getLocation(), we.getLocation(), Particle.SCULK_SOUL);
                 we.getCooldownManager().removeDebuffCooldowns();
-                we.addSpeedModifier(wp, name + " Allies", speedBoost * masterAllyEffectPercent.getCalculatedValue() / 100, Math.round(tickDuration * masterAllyDurationMultiplier.getCalculatedValue()));
+                we.addSpeedModifier(wp, name + " Allies", speedBoost * masterValue("allyEffectPercent") / 100, Math.round(tickDuration * masterValue("allyDurationMultiplier")));
                 we.getCooldownManager().addCooldown(new RegularCooldown<>(
                         name,
                         "STIM ALLIES",
@@ -134,7 +124,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
                         cooldownManager -> {
                             modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                         },
-                        Math.round(tickDuration * masterAllyDurationMultiplier.getCalculatedValue()),
+                        Math.round(tickDuration * masterValue("allyDurationMultiplier")),
                         Collections.singletonList((cooldown2, ticksLeft, ticksElapsed) -> {
                             if (ticksElapsed % 3 == 0) {
                                 PlayerFilter.entitiesAround(we, leechRadius, leechRadius, leechRadius)
@@ -157,15 +147,15 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
                     }
 
                 }.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToDivisionDecimal(damageResistance * masterAllyEffectPercent.getCalculatedValue() / 100));
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToDivisionDecimal(damageResistance * masterValue("allyEffectPercent") / 100));
                         }
                 ));
                 we.addInstance(InstanceBuilder
                         .healing()
                         .ability(this)
                         .source(wp)
-                        .min(masterHealing.getMinValue())
-                        .max(masterHealing.getMaxValue())
+                        .min(masterValue("healing.min"))
+                        .max(masterValue("healing.max"))
                 );
             }
         }
@@ -179,12 +169,12 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterAllyEffectPercent, masterAllyDurationMultiplier, masterHealing, masterAllyRadius);
+        return List.of(masterValue("allyEffectPercent"), masterValue("allyDurationMultiplier"), masterRange("healing"), masterValue("allyRadius"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2EnergyCostReductionPercent);
+        return List.of(master2Value("energyCostReductionPercent"));
     }
 
     @Override
@@ -221,26 +211,6 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
 
     public void setSpeedBoost(int speedBoost) {
         this.speedBoost = speedBoost;
-    }
-
-    public FloatModifiable getMasterAllyEffectPercent() {
-        return masterAllyEffectPercent;
-    }
-
-    public FloatModifiable getMasterAllyDurationMultiplier() {
-        return masterAllyDurationMultiplier;
-    }
-
-    public Value.RangedValue getMasterHealing() {
-        return masterHealing;
-    }
-
-    public FloatModifiable getMasterAllyRadius() {
-        return masterAllyRadius;
-    }
-
-    public FloatModifiable getMaster2EnergyCostReductionPercent() {
-        return master2EnergyCostReductionPercent;
     }
 
     public static class VitalityConcoctionStats extends AbstractAbilityStats<VitalityConcoction, VitalityConcoctionStats> {

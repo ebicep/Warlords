@@ -29,11 +29,6 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
     private float markDurationSeconds = 8f;
     private int markRadius = 15;
     private float energyDrainPerSecond = 8;
-    private FloatModifiable masterStrikeDamagePercent;
-    private FloatModifiable masterDamageReductionPercent;
-    private FloatModifiable masterMarkRadius;
-    private FloatModifiable master2DamageTakenPercent;
-    private FloatModifiable master2MarkRadius;
 
     public HolyRadianceAvenger() {
         super(AbstractAbilityBuilder.create("holyRadianceAvenger").pvp());
@@ -45,11 +40,6 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
         this.markDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDurationSeconds"), float.class);
         this.markRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markRadius"), int.class);
         this.energyDrainPerSecond = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyDrainPerSecond"), float.class);
-        this.masterStrikeDamagePercent = loadUpgradeValue("master.strikeDamagePercent");
-        this.masterDamageReductionPercent = loadUpgradeValue("master.damageReductionPercent");
-        this.masterMarkRadius = loadUpgradeValue("master.markRadius");
-        this.master2DamageTakenPercent = loadUpgradeValue("master2.damageTakenPercent");
-        this.master2MarkRadius = loadUpgradeValue("master2.markRadius");
     }
 
     @Override
@@ -60,7 +50,7 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
     @Override
     public List<WarlordsEntity> chain(WarlordsEntity wp) {
         if (pveMasterUpgrade || pveMasterUpgrade2) {
-            List<WarlordsEntity> targets = PlayerFilter.entitiesAround(wp, (pveMasterUpgrade ? masterMarkRadius : master2MarkRadius).getCalculatedValue()).aliveEnemiesOf(wp).toList();
+            List<WarlordsEntity> targets = PlayerFilter.entitiesAround(wp, activeMasterValue("markRadius")).aliveEnemiesOf(wp).toList();
             for (WarlordsEntity markTarget : targets) {
                 Utils.playGlobalSound(wp.getLocation(), "paladin.consecrate.activation", 2, 0.65f);
                 EffectUtils.playParticleLinkAnimation(wp.getLocation(), markTarget.getLocation(), 255, 50, 0, 1);
@@ -90,12 +80,12 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStrikeDamagePercent, masterDamageReductionPercent);
+        return List.of(masterValue("strikeDamagePercent"), masterValue("damageReductionPercent"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2DamageTakenPercent);
+        return List.of(master2Value("damageTakenPercent"));
     }
 
     private void mark(WarlordsEntity wp, WarlordsEntity markTarget) {
@@ -149,15 +139,15 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
                 })
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     if (pveMasterUpgrade) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterDamageReductionPercent.getCalculatedValue() / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
                     }
                 }
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     if (pveMasterUpgrade && event.getCause().equals("Avenger's Strike")) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1 + masterStrikeDamagePercent.getCalculatedValue() / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1 + masterValue("strikeDamagePercent") / 100);
                     }
                     if (pveMasterUpgrade2) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1 + master2DamageTakenPercent.getCalculatedValue() / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1 + master2Value("damageTakenPercent") / 100);
                     }
                 }
         ));
@@ -183,26 +173,6 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
 
     public void setMarkDuration(float markDurationSeconds) {
         this.markDurationSeconds = markDurationSeconds;
-    }
-
-    public FloatModifiable getMasterStrikeDamagePercent() {
-        return masterStrikeDamagePercent;
-    }
-
-    public FloatModifiable getMasterDamageReductionPercent() {
-        return masterDamageReductionPercent;
-    }
-
-    public FloatModifiable getMasterMarkRadius() {
-        return masterMarkRadius;
-    }
-
-    public FloatModifiable getMaster2DamageTakenPercent() {
-        return master2DamageTakenPercent;
-    }
-
-    public FloatModifiable getMaster2MarkRadius() {
-        return master2MarkRadius;
     }
 
     public static class HealingValues implements Value.ValueHolder {

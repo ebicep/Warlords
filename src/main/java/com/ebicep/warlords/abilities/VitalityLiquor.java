@@ -35,9 +35,6 @@ public class VitalityLiquor extends AbstractAbility implements PurpleAbilityIcon
     private int duration = 3;
     private int vitalityRange = 8;
     private int energyPerSecond = 15;
-    private FloatModifiable masterSlowPercent;
-    private FloatModifiable masterSlowTicks;
-    private FloatModifiable master2SpeedPercent;
 
     public VitalityLiquor() {
         super(AbstractAbilityBuilder.create("vitalityLiquor").pvp());
@@ -53,9 +50,6 @@ public class VitalityLiquor extends AbstractAbility implements PurpleAbilityIcon
         this.duration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("duration"), int.class);
         this.vitalityRange = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vitalityRange"), int.class);
         this.energyPerSecond = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyPerSecond"), int.class);
-        this.masterSlowPercent = loadUpgradeValue("master.slowPercent");
-        this.masterSlowTicks = loadUpgradeValue("master.slowTicks");
-        this.master2SpeedPercent = loadUpgradeValue("master2.speedPercent");
     }
 
     @Override
@@ -67,12 +61,12 @@ public class VitalityLiquor extends AbstractAbility implements PurpleAbilityIcon
         for (WarlordsEntity teammate : PlayerFilter.entitiesAround(wp, vitalityRange, vitalityRange, vitalityRange).aliveTeammatesOfExcludingSelf(wp)) {
             teammate.addInstance(InstanceBuilder.healing().ability(this).source(wp).value(healingValues.liquorHealing));
             if (pveMasterUpgrade2) {
-                teammate.addSpeedModifier(wp, "Medicinal Brew", master2SpeedPercent.getCalculatedValue(), duration * 20);
+                teammate.addSpeedModifier(wp, "Medicinal Brew", master2Value("speedPercent"), duration * 20);
             }
         }
         for (WarlordsEntity enemy : PlayerFilter.entitiesAround(wp, vitalityRange, vitalityRange, vitalityRange).aliveEnemiesOf(wp)) {
             if (pveMasterUpgrade) {
-                enemy.addSpeedModifier(wp, "Vitality Slowness", -masterSlowPercent.getCalculatedValue(), masterSlowTicks.getRoundedValue());
+                enemy.addSpeedModifier(wp, "Vitality Slowness", -masterValue("slowPercent"), masterInt("slowTicks"));
             }
             new CooldownFilter<>(enemy, RegularCooldown.class)
                     .filterCooldownClass(Leech.LeechData.class)
@@ -129,14 +123,14 @@ public class VitalityLiquor extends AbstractAbility implements PurpleAbilityIcon
         return List.of(
                 masterStat("vitalityRange"),
                 masterStat("energyDuration"),
-                masterSlowPercent,
-                masterSlowTicks.getRoundedValue()
+                masterValue("slowPercent"),
+                masterInt("slowTicks")
         );
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energyDuration"), master2SpeedPercent);
+        return List.of(master2Stat("energyDuration"), master2Value("speedPercent"));
     }
 
     @Override
@@ -176,18 +170,6 @@ public class VitalityLiquor extends AbstractAbility implements PurpleAbilityIcon
 
     public void setDuration(int duration) {
         this.duration = duration;
-    }
-
-    public FloatModifiable getMasterSlowPercent() {
-        return masterSlowPercent;
-    }
-
-    public FloatModifiable getMasterSlowTicks() {
-        return masterSlowTicks;
-    }
-
-    public FloatModifiable getMaster2SpeedPercent() {
-        return master2SpeedPercent;
     }
 
     public static class HealingValues implements Value.ValueHolder {

@@ -36,8 +36,6 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
     private FloatModifiable splashRadius = new FloatModifiable(4.125f);
     private int overhealMaxHealthPercent = 10;
     private int overhealDurationSeconds = 15;
-    private FloatModifiable masterAllyEnergyPerHit;
-    private FloatModifiable masterAllyEnergyTicks;
 
     public WaterBolt() {
         super(AbstractAbilityBuilder.create("waterBolt").pvp());
@@ -57,8 +55,6 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
         this.splashRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("splashRadius"), float.class));
         this.overhealMaxHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealMaxHealthPercent"), int.class);
         this.overhealDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealDurationSeconds"), int.class);
-        this.masterAllyEnergyPerHit = loadUpgradeValue("master.allyEnergyPerHit");
-        this.masterAllyEnergyTicks = loadUpgradeValue("master.allyEnergyTicks");
     }
 
     @Override
@@ -192,8 +188,8 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
                 cooldownManager -> {
 
                 },
-                masterAllyEnergyTicks.getRoundedValue()
-        ).addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterAllyEnergyPerHit.getCalculatedValue())));
+                masterInt("allyEnergyTicks")
+        ).addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("allyEnergyPerHit"))));
     }
 
     @Override
@@ -213,8 +209,8 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
         return List.of(
                 masterStat("energyPerHit"),
                 masterStat("projectileSpeed"),
-                masterAllyEnergyPerHit,
-                masterAllyEnergyTicks.getRoundedValue()
+                masterValue("allyEnergyPerHit"),
+                masterInt("allyEnergyTicks")
         );
     }
 
@@ -262,14 +258,6 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
 
     public FloatModifiable getDirectHitDamageMultiplier() {
         return directHitDamageMultiplier;
-    }
-
-    public FloatModifiable getMasterAllyEnergyPerHit() {
-        return masterAllyEnergyPerHit;
-    }
-
-    public FloatModifiable getMasterAllyEnergyTicks() {
-        return masterAllyEnergyTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

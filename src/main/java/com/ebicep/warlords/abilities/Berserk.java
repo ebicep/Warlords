@@ -36,13 +36,6 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
     private int tickDuration = 360;
     private int speedBuff = 30;
     private float damageIncreasePercent = 30;
-    private FloatModifiable masterCritPerHitPercent;
-    private FloatModifiable masterMaxCritPercent;
-    private FloatModifiable master2MaxDamage;
-    private FloatModifiable master2EnergyPercent;
-    private FloatModifiable master2ShockwaveDamagePercent;
-    private FloatModifiable master2ShockwaveRadius;
-    private FloatModifiable master2RecastCooldownSeconds;
 
     public Berserk() {
         super(AbstractAbilityBuilder.create("berserk").pvp());
@@ -54,13 +47,6 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.speedBuff = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBuff"), int.class);
         this.damageIncreasePercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncreasePercent"), float.class);
-        this.masterCritPerHitPercent = loadUpgradeValue("master.critPerHitPercent");
-        this.masterMaxCritPercent = loadUpgradeValue("master.maxCritPercent");
-        this.master2MaxDamage = loadUpgradeValue("master2.maxDamage");
-        this.master2EnergyPercent = loadUpgradeValue("master2.energyPercent");
-        this.master2ShockwaveDamagePercent = loadUpgradeValue("master2.shockwaveDamagePercent");
-        this.master2ShockwaveRadius = loadUpgradeValue("master2.shockwaveRadius");
-        this.master2RecastCooldownSeconds = loadUpgradeValue("master2.recastCooldownSeconds");
     }
 
     @Override
@@ -96,8 +82,8 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                         if (event.getCause().isEmpty() || event.getCause().equals("Time Warp")) {
                             return;
                         }
-                        float critBoost = masterCritPerHitPercent.getCalculatedValue() * multiplier.get();
-                        currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(masterMaxCritPercent.getCalculatedValue(), critBoost));
+                        float critBoost = masterValue("critPerHitPercent") * multiplier.get();
+                        currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(masterValue("maxCritPercent"), critBoost));
                     }
                 }
         );
@@ -108,8 +94,8 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                         if (event.getCause().isEmpty() || event.getCause().equals("Time Warp")) {
                             return;
                         }
-                        float critBoost = masterCritPerHitPercent.getCalculatedValue() * multiplier.get();
-                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(masterMaxCritPercent.getCalculatedValue(), critBoost));
+                        float critBoost = masterValue("critPerHitPercent") * multiplier.get();
+                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, Math.min(masterValue("maxCritPercent"), critBoost));
 
                     }
                 }
@@ -140,27 +126,27 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                     return;
                 }
 
-                float finalValue = Math.min(master2MaxDamage.getCalculatedValue(), absorbedDamage.get());
-                wp.addEnergy(wp, "Berserk Master Upgrade", finalValue * master2EnergyPercent.getCalculatedValue() / 100);
+                float finalValue = Math.min(master2Value("maxDamage"), absorbedDamage.get());
+                wp.addEnergy(wp, "Berserk Master Upgrade", finalValue * master2Value("energyPercent") / 100);
 
-                FallingBlockWaveEffect.create(wp.getLocation().clone().add(0, 1, 0), master2ShockwaveRadius.getCalculatedValue(), 10, Material.AMETHYST_CLUSTER);
+                FallingBlockWaveEffect.create(wp.getLocation().clone().add(0, 1, 0), master2Value("shockwaveRadius"), 10, Material.AMETHYST_CLUSTER);
                 Utils.playGlobalSound(wp.getLocation(), "warrior.mortalstrike.impact", 2, 0.5f);
                 EffectUtils.strikeLightning(wp.getLocation(), false);
 
                 for (WarlordsEntity enemy : PlayerFilter
-                        .entitiesAround(wp, master2ShockwaveRadius.getCalculatedValue())
+                        .entitiesAround(wp, master2Value("shockwaveRadius"))
                         .aliveEnemiesOf(wp)
                 ) {
                     enemy.addInstance(InstanceBuilder
                             .damage()
                             .cause("Berserk Unleashed")
                             .source(wp)
-                            .value(finalValue * master2ShockwaveDamagePercent.getCalculatedValue() / 100)
+                            .value(finalValue * master2Value("shockwaveDamagePercent") / 100)
                             .flags(InstanceFlags.IGNORE_SOURCE_DAMAGE_BOOST, InstanceFlags.NO_LUST_HEALING)
                     );
                 }
 
-                masterCooldown.set(master2RecastCooldownSeconds.getRoundedValue());
+                masterCooldown.set(master2Int("recastCooldownSeconds"));
                 absorbedDamage.set(0);
             },
                     true,
@@ -177,12 +163,12 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("damageIncrease"), masterCritPerHitPercent, masterMaxCritPercent);
+        return List.of(masterStat("damageIncrease"), masterValue("critPerHitPercent"), masterValue("maxCritPercent"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2MaxDamage, master2EnergyPercent, master2ShockwaveDamagePercent);
+        return List.of(master2Value("maxDamage"), master2Value("energyPercent"), master2Value("shockwaveDamagePercent"));
     }
 
     @Override
@@ -219,34 +205,6 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
 
     public void setSpeedBuff(int speedBuff) {
         this.speedBuff = speedBuff;
-    }
-
-    public FloatModifiable getMasterCritPerHitPercent() {
-        return masterCritPerHitPercent;
-    }
-
-    public FloatModifiable getMasterMaxCritPercent() {
-        return masterMaxCritPercent;
-    }
-
-    public FloatModifiable getMaster2MaxDamage() {
-        return master2MaxDamage;
-    }
-
-    public FloatModifiable getMaster2EnergyPercent() {
-        return master2EnergyPercent;
-    }
-
-    public FloatModifiable getMaster2ShockwaveDamagePercent() {
-        return master2ShockwaveDamagePercent;
-    }
-
-    public FloatModifiable getMaster2ShockwaveRadius() {
-        return master2ShockwaveRadius;
-    }
-
-    public FloatModifiable getMaster2RecastCooldownSeconds() {
-        return master2RecastCooldownSeconds;
     }
 
     public static class BerserkStats extends AbstractAbilityStats<Berserk, BerserkStats> {

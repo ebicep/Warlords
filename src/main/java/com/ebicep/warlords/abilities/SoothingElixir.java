@@ -45,12 +45,6 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     private int puddleTickDuration = 80;
     private int puddleHealIntervalTicks = 20;
     private int leechStacksApplied;
-    private FloatModifiable masterPuddleHealIntervalTicks;
-    private FloatModifiable masterLeechStacks;
-    private FloatModifiable master2ImmunityTicks;
-    private FloatModifiable master2MaxHealthPerTargetPercent;
-    private FloatModifiable master2MaxHealthPercent;
-    private FloatModifiable master2MaxHealthTicks;
 
     public SoothingElixir() {
         super(AbstractAbilityBuilder.create("soothingElixir").pvp());
@@ -63,12 +57,6 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
         this.puddleTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleTickDuration"), int.class);
         this.puddleHealIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleHealIntervalTicks"), int.class);
         this.leechStacksApplied = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechStacksApplied"), int.class);
-        this.masterPuddleHealIntervalTicks = loadUpgradeValue("master.puddleHealIntervalTicks");
-        this.masterLeechStacks = loadUpgradeValue("master.leechStacks");
-        this.master2ImmunityTicks = loadUpgradeValue("master2.immunityTicks");
-        this.master2MaxHealthPerTargetPercent = loadUpgradeValue("master2.maxHealthPerTargetPercent");
-        this.master2MaxHealthPercent = loadUpgradeValue("master2.maxHealthPercent");
-        this.master2MaxHealthTicks = loadUpgradeValue("master2.maxHealthTicks");
     }
 
     @Override
@@ -133,7 +121,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                                               CooldownTypes.BUFF,
                                               cooldownManager -> {
                                               },
-                                              master2ImmunityTicks.getRoundedValue()
+                                              master2Int("immunityTicks")
                                       ) {
                                           @Override
                                           protected Listener getListener() {
@@ -148,7 +136,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
 
                         @Override
                         public void run() {
-                            if (timeLeft % (pveMasterUpgrade ? Math.max(1, masterPuddleHealIntervalTicks.getRoundedValue()) : puddleHealIntervalTicks) == 0) {
+                            if (timeLeft % (pveMasterUpgrade ? Math.max(1, masterInt("puddleHealIntervalTicks")) : puddleHealIntervalTicks) == 0) {
                                 PlayerFilter.entitiesAround(newLoc, radius, radius, radius)
                                         .aliveTeammatesOf(wp)
                                         .forEach(ally -> ally.addInstance(InstanceBuilder
@@ -172,13 +160,13 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                         Leech.giveLeechCooldown(Leech.LeechInstance
                                 .create(wp, nearEntity)
                                 .withImpalingStrike()
-                                .withInitialStacks(pveMasterUpgrade ? masterLeechStacks.getRoundedValue() : leechStacksApplied)
+                                .withInitialStacks(pveMasterUpgrade ? masterInt("leechStacks") : leechStacksApplied)
                         );
                         nearEntity.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.elixirDamage));
                     }
                     if (pveMasterUpgrade2) {
-                        float healthBoost = wp.getMaxHealth() * Math.min(master2MaxHealthPercent.getCalculatedValue(), (teammatesHit.size() + enemiesHit.size()) * master2MaxHealthPerTargetPercent.getCalculatedValue()) / 100;
-                        wp.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Soothing Elixir", healthBoost, master2MaxHealthTicks.getRoundedValue());
+                        float healthBoost = wp.getMaxHealth() * Math.min(master2Value("maxHealthPercent"), (teammatesHit.size() + enemiesHit.size()) * master2Value("maxHealthPerTargetPercent")) / 100;
+                        wp.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Soothing Elixir", healthBoost, master2Int("maxHealthTicks"));
                         wp.setCurrentHealth(wp.getCurrentHealth() + healthBoost);
                     }
                 }
@@ -200,16 +188,16 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterPuddleHealIntervalTicks.getRoundedValue(), masterLeechStacks);
+        return List.of(masterInt("puddleHealIntervalTicks"), masterValue("leechStacks"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2ImmunityTicks.getRoundedValue(),
-                master2MaxHealthPerTargetPercent,
-                master2MaxHealthPercent,
-                master2MaxHealthTicks.getRoundedValue()
+                master2Int("immunityTicks"),
+                master2Value("maxHealthPerTargetPercent"),
+                master2Value("maxHealthPercent"),
+                master2Int("maxHealthTicks")
         );
     }
 
@@ -274,30 +262,6 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
 
     public void setLeechStacksApplied(int leechStacksApplied) {
         this.leechStacksApplied = leechStacksApplied;
-    }
-
-    public FloatModifiable getMasterPuddleHealIntervalTicks() {
-        return masterPuddleHealIntervalTicks;
-    }
-
-    public FloatModifiable getMasterLeechStacks() {
-        return masterLeechStacks;
-    }
-
-    public FloatModifiable getMaster2ImmunityTicks() {
-        return master2ImmunityTicks;
-    }
-
-    public FloatModifiable getMaster2MaxHealthPerTargetPercent() {
-        return master2MaxHealthPerTargetPercent;
-    }
-
-    public FloatModifiable getMaster2MaxHealthPercent() {
-        return master2MaxHealthPercent;
-    }
-
-    public FloatModifiable getMaster2MaxHealthTicks() {
-        return master2MaxHealthTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

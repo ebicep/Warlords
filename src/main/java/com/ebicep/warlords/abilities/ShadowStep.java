@@ -47,16 +47,6 @@ public class ShadowStep extends AbstractAbility implements
     private float y;
     private float magnitudeFlag;
     private float yFlag;
-    private FloatModifiable masterSpeedPercent;
-    private FloatModifiable masterKnockbackReductionPercent;
-    private FloatModifiable masterDurationTicks;
-    private FloatModifiable masterExtraHitRadius;
-    private FloatModifiable masterExtraHitDelayTicks;
-    private FloatModifiable master2DamageReductionPercent;
-    private FloatModifiable master2DashDistance;
-    private FloatModifiable master2CritPerEnemyPercent;
-    private FloatModifiable master2CritDurationTicks;
-    private FloatModifiable master2MaxDashes;
 
     public ShadowStep() {
         super(AbstractAbilityBuilder.create("shadowStep").pvp());
@@ -72,16 +62,6 @@ public class ShadowStep extends AbstractAbility implements
         this.y = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("y"), float.class);
         this.magnitudeFlag = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("magnitudeFlag"), float.class);
         this.yFlag = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("yFlag"), float.class);
-        this.masterSpeedPercent = loadUpgradeValue("master.speedPercent");
-        this.masterKnockbackReductionPercent = loadUpgradeValue("master.knockbackReductionPercent");
-        this.masterDurationTicks = loadUpgradeValue("master.durationTicks");
-        this.masterExtraHitRadius = loadUpgradeValue("master.extraHitRadius");
-        this.masterExtraHitDelayTicks = loadUpgradeValue("master.extraHitDelayTicks");
-        this.master2DamageReductionPercent = loadUpgradeValue("master2.damageReductionPercent");
-        this.master2DashDistance = loadUpgradeValue("master2.dashDistance");
-        this.master2CritPerEnemyPercent = loadUpgradeValue("master2.critPerEnemyPercent");
-        this.master2CritDurationTicks = loadUpgradeValue("master2.critDurationTicks");
-        this.master2MaxDashes = loadUpgradeValue("master2.maxDashes");
     }
 
     @Override
@@ -116,7 +96,7 @@ public class ShadowStep extends AbstractAbility implements
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterSpeedPercent, masterKnockbackReductionPercent, masterDurationTicks.getRoundedValue());
+        return List.of(masterValue("speedPercent"), masterValue("knockbackReductionPercent"), masterInt("durationTicks"));
     }
 
     @Override
@@ -124,11 +104,11 @@ public class ShadowStep extends AbstractAbility implements
         return List.of(
                 master2Stat("cooldown"),
                 master2Stat("maxCharges"),
-                master2DamageReductionPercent,
-                master2DashDistance,
-                master2CritPerEnemyPercent,
-                master2CritDurationTicks.getRoundedValue(),
-                master2MaxDashes
+                master2Value("damageReductionPercent"),
+                master2Value("dashDistance"),
+                master2Value("critPerEnemyPercent"),
+                master2Int("critDurationTicks"),
+                master2Value("maxDashes")
         );
     }
 
@@ -149,13 +129,13 @@ public class ShadowStep extends AbstractAbility implements
                 },
                 2
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2DamageReductionPercent.getCalculatedValue() / 100);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("damageReductionPercent") / 100);
                 }
         ));
         Set<WarlordsEntity> hit = new HashSet<>();
         AtomicInteger guaranteedCrit = new AtomicInteger(this.guaranteedCrit);
         LocationBuilder locationBuilder = new LocationBuilder(wp.getEyeLocation());
-        for (Block ignored : Utils.getTargetBlockInBetween(wp.getEyeLocation(), master2DashDistance.getRoundedValue())) {
+        for (Block ignored : Utils.getTargetBlockInBetween(wp.getEyeLocation(), master2Int("dashDistance"))) {
             if (!Utils.getTargetBlock(locationBuilder, 1).getType().isAir() ||
                     !locationBuilder.getBlock().getType().isAir() ||
                     !locationBuilder.clone()
@@ -187,7 +167,7 @@ public class ShadowStep extends AbstractAbility implements
         Utils.playGlobalSound(wp.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 2, 1.5f);
         wp.teleportLocationOnly(locationBuilder);
         if (!hit.isEmpty()) {
-            wp.getCooldownManager().limitCooldowns(RegularCooldown.class, ShadowDash.class, master2MaxDashes.getRoundedValue());
+            wp.getCooldownManager().limitCooldowns(RegularCooldown.class, ShadowDash.class, master2Int("maxDashes"));
 
             ShadowDash data = new ShadowDash(hit.size());
             RegularCooldown<ShadowDash> cooldown = new RegularCooldown<>(
@@ -198,7 +178,7 @@ public class ShadowStep extends AbstractAbility implements
                     wp,
                     CooldownTypes.BUFF,
                     cooldownManager -> {},
-                    master2CritDurationTicks.getRoundedValue()
+                    master2Int("critDurationTicks")
             );
             int stacks = new CooldownFilter<>(wp, RegularCooldown.class)
                     .filterCooldownClass(ShadowDash.class)
@@ -206,10 +186,10 @@ public class ShadowStep extends AbstractAbility implements
                     .mapToInt(cd -> ((ShadowDash) cd.getCooldownObject()).getEnemiesHit())
                     .sum();
             cooldown.addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (event, currentCritChance) -> {
-                currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Dash", master2CritPerEnemyPercent.getCalculatedValue() * stacks);
+                currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Dash", master2Value("critPerEnemyPercent") * stacks);
             });
             cooldown.addModifier(Modifier.MODIFY_OUTGOING_CRIT_MULTIPLIER, (event, currentCritMultiplier) -> {
-                currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Dash", master2CritPerEnemyPercent.getCalculatedValue() * stacks);
+                currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Dash", master2Value("critPerEnemyPercent") * stacks);
             });
             wp.getCooldownManager().addCooldown(cooldown);
         }
@@ -275,12 +255,12 @@ public class ShadowStep extends AbstractAbility implements
     }
 
     private void pveMasterOnLand(WarlordsEntity we) {
-        we.addSpeedModifier(we, name, masterSpeedPercent.getCalculatedValue(), masterDurationTicks.getRoundedValue());
-        we.addKnockbackModifier(we, name, -masterKnockbackReductionPercent.getCalculatedValue(), masterDurationTicks.getRoundedValue());
+        we.addSpeedModifier(we, name, masterValue("speedPercent"), masterInt("durationTicks"));
+        we.addKnockbackModifier(we, name, -masterValue("knockbackReductionPercent"), masterInt("durationTicks"));
         new GameRunnable(we.getGame()) {
             @Override
             public void run() {
-                PlayerFilter.entitiesAround(we, masterExtraHitRadius.getCalculatedValue())
+                PlayerFilter.entitiesAround(we, masterValue("extraHitRadius"))
                         .aliveEnemiesOf(we)
                         .forEach(enemy -> {
                             enemy.addInstance(InstanceBuilder
@@ -291,7 +271,7 @@ public class ShadowStep extends AbstractAbility implements
                             );
                         });
             }
-        }.runTaskLater(masterExtraHitDelayTicks.getRoundedValue());
+        }.runTaskLater(masterInt("extraHitDelayTicks"));
     }
 
     @Override
@@ -315,46 +295,6 @@ public class ShadowStep extends AbstractAbility implements
 
     public void setLeapHealThreshold(int leapHealThreshold) {
         this.leapHealThreshold = leapHealThreshold;
-    }
-
-    public FloatModifiable getMasterSpeedPercent() {
-        return masterSpeedPercent;
-    }
-
-    public FloatModifiable getMasterKnockbackReductionPercent() {
-        return masterKnockbackReductionPercent;
-    }
-
-    public FloatModifiable getMasterDurationTicks() {
-        return masterDurationTicks;
-    }
-
-    public FloatModifiable getMasterExtraHitRadius() {
-        return masterExtraHitRadius;
-    }
-
-    public FloatModifiable getMasterExtraHitDelayTicks() {
-        return masterExtraHitDelayTicks;
-    }
-
-    public FloatModifiable getMaster2DamageReductionPercent() {
-        return master2DamageReductionPercent;
-    }
-
-    public FloatModifiable getMaster2DashDistance() {
-        return master2DashDistance;
-    }
-
-    public FloatModifiable getMaster2CritPerEnemyPercent() {
-        return master2CritPerEnemyPercent;
-    }
-
-    public FloatModifiable getMaster2CritDurationTicks() {
-        return master2CritDurationTicks;
-    }
-
-    public FloatModifiable getMaster2MaxDashes() {
-        return master2MaxDashes;
     }
 
     public static class DamageValues implements Value.ValueHolder {

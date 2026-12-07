@@ -53,10 +53,6 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
     private int tickDuration = 120;
     private int hexStacksPerHit = 1;
     private int maxStacks = 3;
-    private FloatModifiable master2DamagePerStackPercent;
-    private FloatModifiable master2MaxStacks;
-    private FloatModifiable master2HexDurationTicks;
-    private FloatModifiable master2ExplosionRadius;
 
     public FortifyingHex() {
         super(AbstractAbilityBuilder.create("fortifyingHex").pvp());
@@ -144,7 +140,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2DamagePerStackPercent, master2MaxStacks);
+        return List.of(master2Value("damagePerStackPercent"), master2Value("maxStacks"));
     }
 
     @Override
@@ -176,22 +172,6 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
 
     public void setMaxAlliesHit(int maxAlliesHit) {
         this.maxAlliesHit = maxAlliesHit;
-    }
-
-    public FloatModifiable getMaster2DamagePerStackPercent() {
-        return master2DamagePerStackPercent;
-    }
-
-    public FloatModifiable getMaster2MaxStacks() {
-        return master2MaxStacks;
-    }
-
-    public FloatModifiable getMaster2HexDurationTicks() {
-        return master2HexDurationTicks;
-    }
-
-    public FloatModifiable getMaster2ExplosionRadius() {
-        return master2ExplosionRadius;
     }
 
     public static class DamageValues implements Value.ValueHolder {
@@ -250,7 +230,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
                                        .crit(damageValues.hexDamage)
                                        .customFlags(new CustomInstanceFlags.ProjectileHitInstanceFlag(projectile)));
         if (pveMasterUpgrade2) {
-            hit.getCooldownManager().limitCooldowns(RegularCooldown.class, WeakeningHex.class, master2MaxStacks.getRoundedValue());
+            hit.getCooldownManager().limitCooldowns(RegularCooldown.class, WeakeningHex.class, master2Int("maxStacks"));
             WeakeningHex data = new WeakeningHex();
             hit.getCooldownManager().addCooldown(new RegularCooldown<>(
                     "Weakening Hex",
@@ -263,13 +243,13 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
                     },
                     cooldownManager -> {
                     },
-                    master2HexDurationTicks.getRoundedValue()
+                    master2Int("hexDurationTicks")
             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                 int stacks = (int) new CooldownFilter<>(hit, RegularCooldown.class)
                         .filterCooldownClass(WeakeningHex.class)
                         .stream()
                         .count();
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,"Weakening Hex", 1 + master2DamagePerStackPercent.getCalculatedValue() / 100 * stacks);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,"Weakening Hex", 1 + master2Value("damagePerStackPercent") / 100 * stacks);
             }));
         }
         stats.addPlayersHit();
@@ -336,10 +316,6 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.hexStacksPerHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexStacksPerHit"), int.class);
         this.maxStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxStacks"), int.class);
-        this.master2DamagePerStackPercent = loadUpgradeValue("master2.damagePerStackPercent");
-        this.master2MaxStacks = loadUpgradeValue("master2.maxStacks");
-        this.master2HexDurationTicks = loadUpgradeValue("master2.hexDurationTicks");
-        this.master2ExplosionRadius = loadUpgradeValue("master2.explosionRadius");
     }
 
     @Override
@@ -468,7 +444,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
             }
             hitEnemy(hit, wp, toReduceBy, projectile);
             if (pveMasterUpgrade2) {
-                for (WarlordsEntity warlordsEntity : PlayerFilter.entitiesAround(hit, master2ExplosionRadius.getCalculatedValue()).aliveTeammatesOfExcludingSelf(hit).toList()) {
+                for (WarlordsEntity warlordsEntity : PlayerFilter.entitiesAround(hit, master2Value("explosionRadius")).aliveTeammatesOfExcludingSelf(hit).toList()) {
                     hitEnemy(warlordsEntity, wp, toReduceBy, projectile);
                     stats.addPlayersHit();
                 }

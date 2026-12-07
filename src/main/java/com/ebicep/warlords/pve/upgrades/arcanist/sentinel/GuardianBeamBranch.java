@@ -12,7 +12,7 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
         super(abilityTree, ability);
 
         masterUpgrade = masterEffect(() -> {
-            float multiplier = 1 + ability.getMasterShieldHealthPercent().getCalculatedValue() / 100;
+            float multiplier = 1 + ability.masterValue("shieldHealthPercent") / 100;
             ability.getShieldValues().replaceAll(shield -> (int) (shield * multiplier));
         });
     }

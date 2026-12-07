@@ -20,7 +20,6 @@ import com.ebicep.warlords.pve.upgrades.paladin.protector.ProtectorStrikeBranch;
 import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 
@@ -37,7 +36,6 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
     private float selfHealing = 60;
     private int maxAllies = 2;
     private double strikeRadius = 10;
-    private FloatModifiable masterLowHealthHealingPercent;
 
     public ProtectorsStrike() {
         super(AbstractAbilityBuilder.create("protectorsStrike").pvp());
@@ -54,7 +52,6 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
         this.selfHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("selfHealing"), float.class);
         this.maxAllies = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAllies"), int.class);
         this.strikeRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("strikeRadius"), float.class);
-        this.masterLowHealthHealingPercent = loadUpgradeValue("master.lowHealthHealingPercent");
     }
 
     @Override
@@ -127,7 +124,7 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
             if (pveMasterUpgrade) {
                 for (WarlordsEntity ally : healedPlayers) {
                     boolean isLeastAlive = ally.getCurrentHealth() < ally.getMaxHealth();
-                    float healing = currentDamageValue * (allyHealingMultiplier + (isLeastAlive ? masterLowHealthHealingPercent.getCalculatedValue() / 100 : 0));
+                    float healing = currentDamageValue * (allyHealingMultiplier + (isLeastAlive ? masterValue("lowHealthHealingPercent") / 100 : 0));
                     ally.addInstance(InstanceBuilder
                             .healing()
                             .ability(this)
@@ -181,7 +178,7 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("strikeRadius"), masterStat("maxAllies"), masterLowHealthHealingPercent);
+        return List.of(masterStat("strikeRadius"), masterStat("maxAllies"), masterValue("lowHealthHealingPercent"));
     }
 
     @Override
@@ -225,10 +222,6 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
 
     public void setStrikeRadius(double strikeRadius) {
         this.strikeRadius = strikeRadius;
-    }
-
-    public FloatModifiable getMasterLowHealthHealingPercent() {
-        return masterLowHealthHealingPercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

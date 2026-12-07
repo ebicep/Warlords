@@ -46,13 +46,6 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     private int kbRes = 10;
     private float kbResDurationSeconds = 1.2f;
     private float kbResMaxDurationSeconds = 3.6f;
-    private FloatModifiable masterEnergyPerBoundHit;
-    private FloatModifiable master2JumpRadius;
-    private FloatModifiable master2CooldownReductionSeconds;
-    private FloatModifiable master2SlowPercent;
-    private FloatModifiable master2SlowTicks;
-    private FloatModifiable master2MaxJumps;
-    private FloatModifiable master2WaveRadius;
 
     public Soulbinding() {
         super(AbstractAbilityBuilder.create("soulbinding").pvp());
@@ -71,13 +64,6 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
         this.kbRes = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("kbRes"), int.class);
         this.kbResDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("kbResDurationSeconds"), float.class);
         this.kbResMaxDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("kbResMaxDurationSeconds"), float.class);
-        this.masterEnergyPerBoundHit = loadUpgradeValue("master.energyPerBoundHit");
-        this.master2JumpRadius = loadUpgradeValue("master2.jumpRadius");
-        this.master2CooldownReductionSeconds = loadUpgradeValue("master2.cooldownReductionSeconds");
-        this.master2SlowPercent = loadUpgradeValue("master2.slowPercent");
-        this.master2SlowTicks = loadUpgradeValue("master2.slowTicks");
-        this.master2MaxJumps = loadUpgradeValue("master2.maxJumps");
-        this.master2WaveRadius = loadUpgradeValue("master2.waveRadius");
     }
 
     @Override
@@ -105,17 +91,17 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("maxAlliesHit"), masterEnergyPerBoundHit, masterStat("allyCooldownReduction"));
+        return List.of(masterStat("maxAlliesHit"), masterValue("energyPerBoundHit"), masterStat("allyCooldownReduction"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2JumpRadius,
-                master2CooldownReductionSeconds,
-                master2SlowPercent,
-                master2SlowTicks.getRoundedValue(),
-                master2MaxJumps
+                master2Value("jumpRadius"),
+                master2Value("cooldownReductionSeconds"),
+                master2Value("slowPercent"),
+                master2Int("slowTicks"),
+                master2Value("maxJumps")
         );
     }
 
@@ -289,7 +275,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
             return;
         }
 
-        if (soulBoundPlayer.getCustodyJumps() >= master2MaxJumps.getRoundedValue()) {
+        if (soulBoundPlayer.getCustodyJumps() >= master2Int("maxJumps")) {
             return;
         }
 
@@ -306,7 +292,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     }
 
     private WarlordsEntity findChainOfCustodyTarget(WarlordsEntity owner, SoulbindingData data, WarlordsEntity fallenEnemy, Location origin) {
-        return PlayerFilter.entitiesAround(origin, master2JumpRadius.getCalculatedValue())
+        return PlayerFilter.entitiesAround(origin, master2Value("jumpRadius"))
                 .aliveEnemiesOf(owner)
                 .excluding(fallenEnemy)
                 .filter(target -> !data.hasBoundPlayer(target))
@@ -338,50 +324,22 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
                 .04
         );
 
-        PlayerFilter.entitiesAround(origin, master2WaveRadius.getCalculatedValue())
+        PlayerFilter.entitiesAround(origin, master2Value("waveRadius"))
                 .aliveTeammatesOf(owner)
                 .forEach(this::reduceCustodyAllyCooldowns);
 
-        PlayerFilter.entitiesAround(origin, master2WaveRadius.getCalculatedValue())
+        PlayerFilter.entitiesAround(origin, master2Value("waveRadius"))
                 .aliveEnemiesOf(owner)
-                .forEach(enemy -> enemy.addSpeedModifier(owner, "Chain of Custody", master2SlowPercent.getCalculatedValue(), master2SlowTicks.getRoundedValue()));
+                .forEach(enemy -> enemy.addSpeedModifier(owner, "Chain of Custody", master2Value("slowPercent"), master2Int("slowTicks")));
     }
 
     private void reduceCustodyAllyCooldowns(WarlordsEntity ally) {
         ally.getAbilities().forEach(ability -> {
             if (ability.getCurrentCooldown() > 0) {
-                ability.subtractCurrentCooldownForce(master2CooldownReductionSeconds.getCalculatedValue());
+                ability.subtractCurrentCooldownForce(master2Value("cooldownReductionSeconds"));
                 playCooldownReductionEffect(ally);
             }
         });
-    }
-
-    public FloatModifiable getMasterEnergyPerBoundHit() {
-        return masterEnergyPerBoundHit;
-    }
-
-    public FloatModifiable getMaster2JumpRadius() {
-        return master2JumpRadius;
-    }
-
-    public FloatModifiable getMaster2CooldownReductionSeconds() {
-        return master2CooldownReductionSeconds;
-    }
-
-    public FloatModifiable getMaster2SlowPercent() {
-        return master2SlowPercent;
-    }
-
-    public FloatModifiable getMaster2SlowTicks() {
-        return master2SlowTicks;
-    }
-
-    public FloatModifiable getMaster2MaxJumps() {
-        return master2MaxJumps;
-    }
-
-    public FloatModifiable getMaster2WaveRadius() {
-        return master2WaveRadius;
     }
 
     public static class SoulbindingData {

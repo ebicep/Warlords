@@ -39,10 +39,6 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
     private int blindDurationInTicks = 30;
     private int damageIncreasePercent;
     private int damageIncreaseHealthThreshold;
-    private FloatModifiable masterDamageTakenPercent;
-    private FloatModifiable masterDurationTicks;
-    private FloatModifiable master2EnergyPerEnemy;
-    private FloatModifiable master2MaxEnergy;
 
     public IncendiaryCurse() {
         this(AbstractAbilityBuilder.create("incendiaryCurse").pvp());
@@ -59,10 +55,6 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
         this.blindDurationInTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("blindDurationInTicks"), int.class);
         this.damageIncreasePercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncreasePercent"), int.class);
         this.damageIncreaseHealthThreshold = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncreaseHealthThreshold"), int.class);
-        this.masterDamageTakenPercent = loadUpgradeValue("master.damageTakenPercent");
-        this.masterDurationTicks = loadUpgradeValue("master.durationTicks");
-        this.master2EnergyPerEnemy = loadUpgradeValue("master2.energyPerEnemy");
-        this.master2MaxEnergy = loadUpgradeValue("master2.maxEnergy");
     }
 
     @Override
@@ -102,12 +94,12 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterDamageTakenPercent, masterDurationTicks.getRoundedValue());
+        return List.of(masterValue("damageTakenPercent"), masterInt("durationTicks"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("curseDamage"), master2Stat("hitbox"), master2EnergyPerEnemy, master2MaxEnergy);
+        return List.of(master2Stat("curseDamage"), master2Stat("hitbox"), master2Value("energyPerEnemy"), master2Value("maxEnergy"));
     }
 
     @Override
@@ -158,9 +150,9 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
                         CooldownTypes.LOW_LEVEL_DEBUFF,
                         cooldownManager -> {
                         },
-                        masterDurationTicks.getRoundedValue()
+                        masterInt("durationTicks")
                 ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + masterDamageTakenPercent.getCalculatedValue() / 100);
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + masterValue("damageTakenPercent") / 100);
                         }
                 ));
             } else if (pveMasterUpgrade2) {
@@ -168,7 +160,7 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
             }
         }
         if (pveMasterUpgrade2) {
-            wp.addEnergy(wp, "Unforseen Curse", Math.min(master2MaxEnergy.getCalculatedValue(), enemies.size() * master2EnergyPerEnemy.getCalculatedValue()));
+            wp.addEnergy(wp, "Unforseen Curse", Math.min(master2Value("maxEnergy"), enemies.size() * master2Value("energyPerEnemy")));
         }
     }
 
@@ -209,22 +201,6 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
 
     public void setDamageIncreasePercent(int damageIncreasePercent) {
         this.damageIncreasePercent = damageIncreasePercent;
-    }
-
-    public FloatModifiable getMasterDamageTakenPercent() {
-        return masterDamageTakenPercent;
-    }
-
-    public FloatModifiable getMasterDurationTicks() {
-        return masterDurationTicks;
-    }
-
-    public FloatModifiable getMaster2EnergyPerEnemy() {
-        return master2EnergyPerEnemy;
-    }
-
-    public FloatModifiable getMaster2MaxEnergy() {
-        return master2MaxEnergy;
     }
 
     public static class DamageValues implements Value.ValueHolder {

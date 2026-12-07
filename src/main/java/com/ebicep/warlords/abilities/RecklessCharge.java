@@ -45,15 +45,6 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
     private boolean verticalMovement = false;
     private int maxChargeDuration = 5;
     private int flagBlockReduction;
-    private FloatModifiable masterCastDamageReductionPercent;
-    private FloatModifiable masterCastDamageReductionTicks;
-    private FloatModifiable masterStrikeDamageTakenPercent;
-    private FloatModifiable master2CastDamageReductionPercent;
-    private FloatModifiable master2CastDamageReductionTicks;
-    private FloatModifiable master2HealingReceivedPercent;
-    private FloatModifiable master2HealingReceivedTicks;
-    private FloatModifiable master2TimerIncreaseTicks;
-    private FloatModifiable master2CrippledDamagePercent;
 
     public RecklessCharge() {
         super(AbstractAbilityBuilder.create("recklessCharge").pvp());
@@ -66,15 +57,6 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
         this.additionalBlocks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("additionalBlocks"), int.class);
         this.flagBlockReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("flagBlockReduction"), int.class);
         this.hitbox = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitBox"), float.class));
-        this.masterCastDamageReductionPercent = loadUpgradeValue("master.castDamageReductionPercent");
-        this.masterCastDamageReductionTicks = loadUpgradeValue("master.castDamageReductionTicks");
-        this.masterStrikeDamageTakenPercent = loadUpgradeValue("master.strikeDamageTakenPercent");
-        this.master2CastDamageReductionPercent = loadUpgradeValue("master2.castDamageReductionPercent");
-        this.master2CastDamageReductionTicks = loadUpgradeValue("master2.castDamageReductionTicks");
-        this.master2HealingReceivedPercent = loadUpgradeValue("master2.healingReceivedPercent");
-        this.master2HealingReceivedTicks = loadUpgradeValue("master2.healingReceivedTicks");
-        this.master2TimerIncreaseTicks = loadUpgradeValue("master2.timerIncreaseTicks");
-        this.master2CrippledDamagePercent = loadUpgradeValue("master2.crippledDamagePercent");
     }
 
     @Override
@@ -90,9 +72,9 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
                       CooldownTypes.ABILITY,
                       cooldownManager -> {
                       },
-                      (pveMasterUpgrade ? masterCastDamageReductionTicks : master2CastDamageReductionTicks).getRoundedValue()
+                      activeMasterInt("castDamageReductionTicks")
               ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                  currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - (pveMasterUpgrade ? masterCastDamageReductionPercent : master2CastDamageReductionPercent).getCalculatedValue() / 100);
+                  currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - activeMasterValue("castDamageReductionPercent") / 100);
                       }
               ));
         }
@@ -166,7 +148,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
                     playersHit.add(otherPlayer);
                     if (otherPlayer.isEnemyAlive(wp)) {
                         stats.targetsCharged++;
-                        float damageMultiplier = pveMasterUpgrade2 && otherPlayer.getCooldownManager().hasCooldown(CripplingStrike.class) ? 1 + master2CrippledDamagePercent.getCalculatedValue() / 100 : 1;
+                        float damageMultiplier = pveMasterUpgrade2 && otherPlayer.getCooldownManager().hasCooldown(CripplingStrike.class) ? 1 + master2Value("crippledDamagePercent") / 100 : 1;
                         otherPlayer.addInstance(InstanceBuilder.damage()
                                                                .ability(RecklessCharge.this)
                                                                .source(wp)
@@ -194,7 +176,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
                                     getStunTimeInTicks()
                             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                                         if (event.getCause().contains("Strike")) {
-                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Reckless Rampage", 1 + masterStrikeDamageTakenPercent.getCalculatedValue() / 100);
+                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Reckless Rampage", 1 + masterValue("strikeDamageTakenPercent") / 100);
                                         }
                                     }
                             ));
@@ -210,13 +192,13 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
 
                                 cooldownManager -> {
                                 },
-                                master2HealingReceivedTicks.getRoundedValue()
+                                master2Int("healingReceivedTicks")
                         ).addModifier(Modifier.MODIFY_INCOMING_HEALING, (event, currentHealValue) -> {
-                            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2HealingReceivedPercent.getCalculatedValue() / 100);
+                            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("healingReceivedPercent") / 100);
                                 }
                         ));
                         new CooldownFilter<>(otherPlayer, RegularCooldown.class).filter(cd -> cd.getCooldownType() != CooldownTypes.LOW_LEVEL_DEBUFF)
-                                                                                .forEach(cd -> cd.setTicksLeft(cd.getTicksLeft() + master2TimerIncreaseTicks.getRoundedValue()));
+                                                                                .forEach(cd -> cd.setTicksLeft(cd.getTicksLeft() + master2Int("timerIncreaseTicks")));
                         EffectUtils.displayParticle(Particle.HEART, otherPlayer.getLocation().add(0, 2, 0), 10, .5, .25, .5, 0);
                     }
                 });
@@ -234,21 +216,21 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterCastDamageReductionPercent,
+                masterValue("castDamageReductionPercent"),
                 masterStat("chargeDamage"),
                 masterStat("immobilizeDuration"),
-                masterStrikeDamageTakenPercent
+                masterValue("strikeDamageTakenPercent")
         );
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2CastDamageReductionPercent,
+                master2Value("castDamageReductionPercent"),
                 master2Stat("additionalBlocks"),
-                master2HealingReceivedPercent,
-                master2HealingReceivedTicks.getRoundedValue(),
-                master2TimerIncreaseTicks.getRoundedValue()
+                master2Value("healingReceivedPercent"),
+                master2Int("healingReceivedTicks"),
+                master2Int("timerIncreaseTicks")
         );
     }
 
@@ -307,42 +289,6 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
 
     public void setMaxChargeDuration(int maxChargeDuration) {
         this.maxChargeDuration = maxChargeDuration;
-    }
-
-    public FloatModifiable getMasterCastDamageReductionPercent() {
-        return masterCastDamageReductionPercent;
-    }
-
-    public FloatModifiable getMasterCastDamageReductionTicks() {
-        return masterCastDamageReductionTicks;
-    }
-
-    public FloatModifiable getMasterStrikeDamageTakenPercent() {
-        return masterStrikeDamageTakenPercent;
-    }
-
-    public FloatModifiable getMaster2CastDamageReductionPercent() {
-        return master2CastDamageReductionPercent;
-    }
-
-    public FloatModifiable getMaster2CastDamageReductionTicks() {
-        return master2CastDamageReductionTicks;
-    }
-
-    public FloatModifiable getMaster2HealingReceivedPercent() {
-        return master2HealingReceivedPercent;
-    }
-
-    public FloatModifiable getMaster2HealingReceivedTicks() {
-        return master2HealingReceivedTicks;
-    }
-
-    public FloatModifiable getMaster2TimerIncreaseTicks() {
-        return master2TimerIncreaseTicks;
-    }
-
-    public FloatModifiable getMaster2CrippledDamagePercent() {
-        return master2CrippledDamagePercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

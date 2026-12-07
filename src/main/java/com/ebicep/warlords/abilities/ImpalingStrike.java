@@ -8,7 +8,6 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.rogue.apothecary.ImpalingStrikeBranch;
 import com.ebicep.warlords.util.warlords.Utils;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 
 import javax.annotation.Nonnull;
@@ -21,9 +20,6 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
     private final DamageValues damageValues = new DamageValues();
     private int leechTickDuration = 120;
     private float leechAmount = 8;
-    private FloatModifiable masterAdditionalTargets;
-    private FloatModifiable masterLeechDamageMultiplier;
-    private FloatModifiable master2AdditionalTargets;
 
     public ImpalingStrike() {
         super(AbstractAbilityBuilder.create("impalingStrike").pvp());
@@ -37,9 +33,6 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
         super.init(builder);
         this.leechTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechTickDuration"), int.class);
         this.leechAmount = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechAmount"), float.class);
-        this.masterAdditionalTargets = loadUpgradeValue("master.additionalTargets");
-        this.masterLeechDamageMultiplier = loadUpgradeValue("master.leechDamageMultiplier");
-        this.master2AdditionalTargets = loadUpgradeValue("master2.additionalTargets");
     }
 
     @Override
@@ -51,7 +44,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
 
     @Override
     protected boolean onHit(@Nonnull WarlordsEntity wp, @Nonnull WarlordsEntity nearPlayer) {
-        float multiplier = pveMasterUpgrade && nearPlayer.getCooldownManager().hasCooldownFromName("Leech Debuff") ? masterLeechDamageMultiplier.getCalculatedValue() : 1;
+        float multiplier = pveMasterUpgrade && nearPlayer.getCooldownManager().hasCooldownFromName("Leech Debuff") ? masterValue("leechDamageMultiplier") : 1;
         Leech.giveLeechCooldown(Leech.LeechInstance.create(wp, nearPlayer).withImpalingStrike(this));
         nearPlayer.addInstance(InstanceBuilder
                 .damage()
@@ -63,7 +56,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
         );
         if (pveMasterUpgrade || pveMasterUpgrade2) {
             additionalHit(
-                    (pveMasterUpgrade ? masterAdditionalTargets : master2AdditionalTargets).getRoundedValue(),
+                    activeMasterInt("additionalTargets"),
                     wp,
                     nearPlayer,
                     warlordsEntity -> {
@@ -98,12 +91,12 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("energy"), masterAdditionalTargets, masterLeechDamageMultiplier);
+        return List.of(masterStat("energy"), masterValue("additionalTargets"), masterValue("leechDamageMultiplier"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energy"), master2AdditionalTargets);
+        return List.of(master2Stat("energy"), master2Value("additionalTargets"));
     }
 
     @Override
@@ -125,18 +118,6 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
 
     public void setLeechAmount(float leechAmount) {
         this.leechAmount = leechAmount;
-    }
-
-    public FloatModifiable getMasterAdditionalTargets() {
-        return masterAdditionalTargets;
-    }
-
-    public FloatModifiable getMasterLeechDamageMultiplier() {
-        return masterLeechDamageMultiplier;
-    }
-
-    public FloatModifiable getMaster2AdditionalTargets() {
-        return master2AdditionalTargets;
     }
 
     public static class DamageValues implements Value.ValueHolder {

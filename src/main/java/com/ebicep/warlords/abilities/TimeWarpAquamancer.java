@@ -31,10 +31,6 @@ import java.util.List;
 
 public class TimeWarpAquamancer extends AbstractTimeWarp {
 
-    private FloatModifiable masterAltarRadius;
-    private FloatModifiable master2CycloneRadius;
-    private FloatModifiable master2HealingPercent;
-    private FloatModifiable master2HealingTicks;
 
     public TimeWarpAquamancer() {
         super(AbstractAbilityBuilder.create("timeWarpAquamancer").descriptionFallback("timeWarp").pvp());
@@ -90,9 +86,9 @@ public class TimeWarpAquamancer extends AbstractTimeWarp {
                                 CooldownTypes.ABILITY,
                                 cooldownManager1 -> {
                                 },
-                                master2HealingTicks.getRoundedValue()
+                                master2Int("healingTicks")
                         ).addModifier(Modifier.MODIFY_OUTGOING_HEALING, (event, currentHealValue) -> {
-                            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2HealingPercent.getCalculatedValue() / 100);
+                            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("healingPercent") / 100);
                                 }
                         ));
                     }
@@ -104,7 +100,7 @@ public class TimeWarpAquamancer extends AbstractTimeWarp {
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (pveMasterUpgrade2) {
                         if (ticksElapsed % 2 == 0) {
-                            PlayerFilter.entitiesAround(wp, master2CycloneRadius.getCalculatedValue()).aliveEnemiesOf(wp).forEach(enemy -> {
+                            PlayerFilter.entitiesAround(wp, master2Value("cycloneRadius")).aliveEnemiesOf(wp).forEach(enemy -> {
                                 Utils.addKnockback(name, wp.getLocation(), enemy, -1.2, 0.2);
                             });
                         }
@@ -143,7 +139,7 @@ public class TimeWarpAquamancer extends AbstractTimeWarp {
                     }
                     if (pveMasterUpgrade && baseLocation != null) {
                         if (ticksElapsed % 4 == 0) {
-                            PlayerFilter.entitiesAround(baseLocation, masterAltarRadius.getCalculatedValue(), 14, masterAltarRadius.getCalculatedValue()).aliveTeammatesOf(wp).forEach(warlordsEntity -> {
+                            PlayerFilter.entitiesAround(baseLocation, masterValue("altarRadius"), 14, masterValue("altarRadius")).aliveTeammatesOf(wp).forEach(warlordsEntity -> {
                                 warlordsEntity.getSpeed().removeNegativeModifiers();
                                 warlordsEntity.getCooldownManager().removeDebuffCooldowns();
                             });
@@ -202,10 +198,6 @@ public class TimeWarpAquamancer extends AbstractTimeWarp {
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.masterAltarRadius = loadUpgradeValue("master.altarRadius");
-        this.master2CycloneRadius = loadUpgradeValue("master2.cycloneRadius");
-        this.master2HealingPercent = loadUpgradeValue("master2.healingPercent");
-        this.master2HealingTicks = loadUpgradeValue("master2.healingTicks");
     }
 
     @Override
@@ -215,22 +207,7 @@ public class TimeWarpAquamancer extends AbstractTimeWarp {
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2CycloneRadius, master2HealingPercent, master2HealingTicks.getRoundedValue());
+        return List.of(master2Value("cycloneRadius"), master2Value("healingPercent"), master2Int("healingTicks"));
     }
 
-    public FloatModifiable getMasterAltarRadius() {
-        return masterAltarRadius;
-    }
-
-    public FloatModifiable getMaster2CycloneRadius() {
-        return master2CycloneRadius;
-    }
-
-    public FloatModifiable getMaster2HealingPercent() {
-        return master2HealingPercent;
-    }
-
-    public FloatModifiable getMaster2HealingTicks() {
-        return master2HealingTicks;
-    }
 }

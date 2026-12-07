@@ -40,11 +40,6 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
     private int pulseIntervalTicks;
     private int slowness;
     private int critMultiplierIncrease;
-    private FloatModifiable masterTickSpeedMultiplier;
-    private FloatModifiable masterDamagePerHitPercent;
-    private FloatModifiable masterMaxDamagePercent;
-    private FloatModifiable master2SpeedPercent;
-    private Value.RangedValue master2ExplosionDamage;
 
     public MirrorBlossom() {
         super(AbstractAbilityBuilder.create("mirrorBlossom").pvp());
@@ -58,11 +53,6 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
         this.pulseIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("pulseIntervalTicks"), int.class);
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
         this.critMultiplierIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critMultiplierIncrease"), int.class);
-        this.masterTickSpeedMultiplier = loadUpgradeValue("master.tickSpeedMultiplier");
-        this.masterDamagePerHitPercent = loadUpgradeValue("master.damagePerHitPercent");
-        this.masterMaxDamagePercent = loadUpgradeValue("master.maxDamagePercent");
-        this.master2SpeedPercent = loadUpgradeValue("master2.speedPercent");
-        this.master2ExplosionDamage = loadUpgradeRange("master2.explosionDamage");
     }
 
     @Override
@@ -100,15 +90,15 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                         .damage()
                                         .cause("Mirror Blossom")
                                         .source(wp)
-                                        .min(master2ExplosionDamage.getMinValue())
-                                        .max(master2ExplosionDamage.getMaxValue())
+                                        .min(master2Value("explosionDamage.min"))
+                                        .max(master2Value("explosionDamage.max"))
                                         .flags(InstanceFlags.PIERCE)
                                 );
                             });
                 },
                 tickDuration,
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
-                    if (ticksElapsed % (pveMasterUpgrade ? Math.max(1, (int) (pulseIntervalTicks / masterTickSpeedMultiplier.getCalculatedValue())) : pulseIntervalTicks) == 0) {
+                    if (ticksElapsed % (pveMasterUpgrade ? Math.max(1, (int) (pulseIntervalTicks / masterValue("tickSpeedMultiplier"))) : pulseIntervalTicks) == 0) {
                         Utils.playGlobalSound(groundLocation, "notreadyalert", 2, 0.5f);
                         EffectUtils.playBlossomAnimation(groundLocation, hitbox, Particle.CHERRY_LEAVES, ticksElapsed);
                         PlayerFilter.entitiesAround(groundLocation, hitbox, hitbox, hitbox)
@@ -141,7 +131,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                             return;
                                         }
                                         if (event.getCause().contains("Judgement")) {
-                                            float multiplier = 1 + Math.min(masterMaxDamagePercent.getCalculatedValue(), stacks.get() * masterDamagePerHitPercent.getCalculatedValue()) / 100;
+                                            float multiplier = 1 + Math.min(masterValue("maxDamagePercent"), stacks.get() * masterValue("damagePerHitPercent")) / 100;
                                             currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, multiplier);
                                         }
                                     }));
@@ -233,12 +223,12 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("duration"), masterTickSpeedMultiplier, masterDamagePerHitPercent, masterMaxDamagePercent);
+        return List.of(masterStat("duration"), masterValue("tickSpeedMultiplier"), masterValue("damagePerHitPercent"), masterValue("maxDamagePercent"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2SpeedPercent, master2ExplosionDamage);
+        return List.of(master2Value("speedPercent"), master2Range("explosionDamage"));
     }
 
     @Override
@@ -256,23 +246,4 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
         this.tickDuration = tickDuration;
     }
 
-    public FloatModifiable getMasterTickSpeedMultiplier() {
-        return masterTickSpeedMultiplier;
-    }
-
-    public FloatModifiable getMasterDamagePerHitPercent() {
-        return masterDamagePerHitPercent;
-    }
-
-    public FloatModifiable getMasterMaxDamagePercent() {
-        return masterMaxDamagePercent;
-    }
-
-    public FloatModifiable getMaster2SpeedPercent() {
-        return master2SpeedPercent;
-    }
-
-    public Value.RangedValue getMaster2ExplosionDamage() {
-        return master2ExplosionDamage;
-    }
 }

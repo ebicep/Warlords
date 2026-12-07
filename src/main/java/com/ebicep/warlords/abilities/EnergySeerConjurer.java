@@ -10,7 +10,6 @@ import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.conjurer.EnergySeerBranchConjurer;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 
@@ -20,8 +19,6 @@ import java.util.List;
 public class EnergySeerConjurer extends AbstractEnergySeer<EnergySeerConjurer.EnergySeerConjurerData> implements Heals<EnergySeerConjurer.HealingValues> {
 
     private int damageIncrease = 10;
-    private FloatModifiable master2AllyRadius;
-    private FloatModifiable master2EnergyGainPercent;
 
     public EnergySeerConjurer() {
         super(AbstractAbilityBuilder.create("energySeerConjurer").pvp());
@@ -31,8 +28,6 @@ public class EnergySeerConjurer extends AbstractEnergySeer<EnergySeerConjurer.En
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.damageIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncrease"), int.class);
-        this.master2AllyRadius = loadUpgradeValue("master2.allyRadius");
-        this.master2EnergyGainPercent = loadUpgradeValue("master2.energyGainPercent");
     }
 
     @Override
@@ -60,10 +55,10 @@ public class EnergySeerConjurer extends AbstractEnergySeer<EnergySeerConjurer.En
         if (warlordsEntity.isEnemy(wp) || warlordsEntity.equals(wp)) {
             return;
         }
-        if (wp.getLocation().distanceSquared(warlordsEntity.getLocation()) > Math.pow(master2AllyRadius.getCalculatedValue(), 2)) {
+        if (wp.getLocation().distanceSquared(warlordsEntity.getLocation()) > Math.pow(master2Value("allyRadius"), 2)) {
             return;
         }
-        float amount = event.getEnergyUsed() * master2EnergyGainPercent.getCalculatedValue() / 100;
+        float amount = event.getEnergyUsed() * master2Value("energyGainPercent") / 100;
         wp.addEnergy(wp, name, amount);
     }
 
@@ -85,7 +80,7 @@ public class EnergySeerConjurer extends AbstractEnergySeer<EnergySeerConjurer.En
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("duration"), master2AllyRadius, master2EnergyGainPercent);
+        return List.of(master2Stat("duration"), master2Value("allyRadius"), master2Value("energyGainPercent"));
     }
 
     @Override
@@ -99,14 +94,6 @@ public class EnergySeerConjurer extends AbstractEnergySeer<EnergySeerConjurer.En
 
     public void setDamageIncrease(int damageIncrease) {
         this.damageIncrease = damageIncrease;
-    }
-
-    public FloatModifiable getMaster2AllyRadius() {
-        return master2AllyRadius;
-    }
-
-    public FloatModifiable getMaster2EnergyGainPercent() {
-        return master2EnergyGainPercent;
     }
 
     public static class EnergySeerConjurerData extends EnergySeerData {

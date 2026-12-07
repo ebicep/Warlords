@@ -9,7 +9,6 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.warrior.berserker.SeismicWaveBranchBerserker;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 
 import javax.annotation.Nonnull;
@@ -20,12 +19,6 @@ import java.util.UUID;
 public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages<SeismicWaveBerserker.DamageValues> {
 
     private final DamageValues damageValues = new DamageValues();
-    private FloatModifiable masterMaxDamageMultiplier;
-    private FloatModifiable masterMaxDamageBlocks;
-    private FloatModifiable masterWoundingPercent;
-    private FloatModifiable masterWoundingTicks;
-    private Value.RangedValue master2Damage;
-    private FloatModifiable master2DurationTicks;
 
     public SeismicWaveBerserker() {
         super(AbstractAbilityBuilder.create("seismicWaveBerserker").descriptionFallback("seismicWave").pvp());
@@ -34,28 +27,22 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.masterMaxDamageMultiplier = loadUpgradeValue("master.maxDamageMultiplier");
-        this.masterMaxDamageBlocks = loadUpgradeValue("master.maxDamageBlocks");
-        this.masterWoundingPercent = loadUpgradeValue("master.woundingPercent");
-        this.masterWoundingTicks = loadUpgradeValue("master.woundingTicks");
-        this.master2Damage = loadUpgradeRange("master2.damage");
-        this.master2DurationTicks = loadUpgradeValue("master2.durationTicks");
     }
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
                 masterStat("size"),
-                masterMaxDamageMultiplier,
-                masterMaxDamageBlocks,
-                masterWoundingPercent,
-                masterWoundingTicks.getRoundedValue()
+                masterValue("maxDamageMultiplier"),
+                masterValue("maxDamageBlocks"),
+                masterValue("woundingPercent"),
+                masterInt("woundingTicks")
         );
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("size"), master2Stat("velocity"), master2Damage, master2DurationTicks.getRoundedValue());
+        return List.of(master2Stat("size"), master2Stat("velocity"), master2Range("damage"), master2Int("durationTicks"));
     }
 
     @Override
@@ -86,8 +73,8 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
                                     .damage()
                                     .ability(SeismicWaveBerserker.this)
                                     .source(wp)
-                                    .min(master2Damage.getMinValue())
-                                    .max(master2Damage.getMaxValue())
+                                    .min(master2Value("damage.min"))
+                                    .max(master2Value("damage.max"))
                                     .crit(damageValues.waveDamage)
                                     .uuid(uuid)
                             );
@@ -95,7 +82,7 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
                     }
                 }
                 secondsElapsed++;
-                if (secondsElapsed * 20 >= master2DurationTicks.getRoundedValue()) {
+                if (secondsElapsed * 20 >= master2Int("durationTicks")) {
                     this.cancel();
                 }
             }
@@ -106,13 +93,13 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
     protected void onHit(@Nonnull WarlordsEntity wp, UUID abilityUUID, int i, WarlordsEntity waveTarget) {
         float multiplier = 1;
         if (pveMasterUpgrade) {
-            multiplier = (masterMaxDamageMultiplier.getCalculatedValue() - 1) * Math.min(i + 1, masterMaxDamageBlocks.getCalculatedValue()) / masterMaxDamageBlocks.getCalculatedValue() + 1;
+            multiplier = (masterValue("maxDamageMultiplier") - 1) * Math.min(i + 1, masterValue("maxDamageBlocks")) / masterValue("maxDamageBlocks") + 1;
             WoundingCooldown.addWoundingCooldown(
                     waveTarget,
                     name,
                     wp,
-                    masterWoundingPercent.getRoundedValue(),
-                    masterWoundingTicks.getRoundedValue()
+                    masterInt("woundingPercent"),
+                    masterInt("woundingTicks")
             );
         }
         if (pveMasterUpgrade2) {
@@ -148,30 +135,6 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
     @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new SeismicWaveBranchBerserker(abilityTree, this);
-    }
-
-    public FloatModifiable getMasterMaxDamageMultiplier() {
-        return masterMaxDamageMultiplier;
-    }
-
-    public FloatModifiable getMasterMaxDamageBlocks() {
-        return masterMaxDamageBlocks;
-    }
-
-    public FloatModifiable getMasterWoundingPercent() {
-        return masterWoundingPercent;
-    }
-
-    public FloatModifiable getMasterWoundingTicks() {
-        return masterWoundingTicks;
-    }
-
-    public Value.RangedValue getMaster2Damage() {
-        return master2Damage;
-    }
-
-    public FloatModifiable getMaster2DurationTicks() {
-        return master2DurationTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

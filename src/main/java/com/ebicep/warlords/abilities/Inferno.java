@@ -31,14 +31,6 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
     private int tickDuration = 360;
     private int critChanceIncrease = 30;
     private int critMultiplierIncrease = 30;
-    private FloatModifiable masterFireballEnergyReduction;
-    private FloatModifiable masterDamagePerHitPercent;
-    private FloatModifiable masterMaxDamagePercent;
-    private FloatModifiable masterBurnIntervalTicks;
-    private FloatModifiable master2DamagePercent;
-    private FloatModifiable master2IgniteDamageMultiplier;
-    private FloatModifiable master2KillEnergy;
-    private FloatModifiable master2ShadowKillEnergy;
 
     public Inferno() {
         super(AbstractAbilityBuilder.create("inferno").pvp());
@@ -54,14 +46,6 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.critChanceIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critChanceIncrease"), int.class);
         this.critMultiplierIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critMultiplierIncrease"), int.class);
-        this.masterFireballEnergyReduction = loadUpgradeValue("master.fireballEnergyReduction");
-        this.masterDamagePerHitPercent = loadUpgradeValue("master.damagePerHitPercent");
-        this.masterMaxDamagePercent = loadUpgradeValue("master.maxDamagePercent");
-        this.masterBurnIntervalTicks = loadUpgradeValue("master.burnIntervalTicks");
-        this.master2DamagePercent = loadUpgradeValue("master2.damagePercent");
-        this.master2IgniteDamageMultiplier = loadUpgradeValue("master2.igniteDamageMultiplier");
-        this.master2KillEnergy = loadUpgradeValue("master2.killEnergy");
-        this.master2ShadowKillEnergy = loadUpgradeValue("master2.shadowKillEnergy");
     }
 
     @Override
@@ -71,7 +55,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
         if (pveMasterUpgrade) {
             wp.getCooldownManager().removeCooldown(Inferno.class, false);
             modifiers = wp.getAbilitiesMatching(Fireball.class).stream().map(ability -> ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                    name + " Master", -masterFireballEnergyReduction.getCalculatedValue()
+                    name + " Master", -masterValue("fireballEnergyReduction")
             )).toList();
         } else {
             modifiers = Collections.emptyList();
@@ -97,7 +81,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                     @EventHandler
                     public void onWarlordsApplyBurnEffect(WarlordsApplyBurnEffectEvent event) {
                         if (pveMasterUpgrade) {
-                            event.setTickPeriod(Math.max(1, masterBurnIntervalTicks.getRoundedValue()));
+                            event.setTickPeriod(Math.max(1, masterInt("burnIntervalTicks")));
                         }
                     }
                 };
@@ -113,9 +97,9 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                 WarlordsEntity hit = event.getWarlordsEntity();
                 int oldHitCount = hitCount.computeIfAbsent(hit, k -> 0);
                 hitCount.put(hit, oldHitCount + 1);
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToMultiplicationDecimal(Math.min(masterMaxDamagePercent.getCalculatedValue(), masterDamagePerHitPercent.getCalculatedValue() * oldHitCount)));
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToMultiplicationDecimal(Math.min(masterValue("maxDamagePercent"), masterValue("damagePerHitPercent") * oldHitCount)));
             } else if (pveMasterUpgrade2) {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2DamagePercent.getCalculatedValue() / 100);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("damagePercent") / 100);
             }
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (event, currentCritChance) -> {
@@ -134,13 +118,13 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_VARIABLE_SET, event -> {
                     if (pveMasterUpgrade2 && event.getCause().equals("Ignite")) {
-                        event.getMin().setBaseValue(event.getMin().getBaseValue() * master2IgniteDamageMultiplier.getCalculatedValue());
-                        event.getMax().setBaseValue(event.getMax().getBaseValue() * master2IgniteDamageMultiplier.getCalculatedValue());
+                        event.getMin().setBaseValue(event.getMin().getBaseValue() * master2Value("igniteDamageMultiplier"));
+                        event.getMax().setBaseValue(event.getMax().getBaseValue() * master2Value("igniteDamageMultiplier"));
                     }
                 }
         ).addModifier(Modifier.ON_ENEMY_DEATH, (event, currentDamageValue, isCrit, isKiller) -> {
                     if (pveMasterUpgrade2 && isKiller) {
-                        wp.addEnergy(wp, "Inferno", event.getWarlordsEntity() instanceof WarlordsNPC warlordsNPC && warlordsNPC.getMob() instanceof EventBoltaroShadow ? master2ShadowKillEnergy.getCalculatedValue() : master2KillEnergy.getCalculatedValue());
+                        wp.addEnergy(wp, "Inferno", event.getWarlordsEntity() instanceof WarlordsNPC warlordsNPC && warlordsNPC.getMob() instanceof EventBoltaroShadow ? master2Value("shadowKillEnergy") : master2Value("killEnergy"));
                     }
                 }
         ));
@@ -156,16 +140,16 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
                 masterStat("duration"),
-                masterFireballEnergyReduction,
-                masterDamagePerHitPercent,
-                masterMaxDamagePercent,
-                masterBurnIntervalTicks.getRoundedValue()
+                masterValue("fireballEnergyReduction"),
+                masterValue("damagePerHitPercent"),
+                masterValue("maxDamagePercent"),
+                masterInt("burnIntervalTicks")
         );
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2DamagePercent, master2IgniteDamageMultiplier, master2KillEnergy);
+        return List.of(master2Value("damagePercent"), master2Value("igniteDamageMultiplier"), master2Value("killEnergy"));
     }
 
     @Override
@@ -206,38 +190,6 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
 
     public void setCritMultiplierIncrease(int critMultiplierIncrease) {
         this.critMultiplierIncrease = critMultiplierIncrease;
-    }
-
-    public FloatModifiable getMasterFireballEnergyReduction() {
-        return masterFireballEnergyReduction;
-    }
-
-    public FloatModifiable getMasterDamagePerHitPercent() {
-        return masterDamagePerHitPercent;
-    }
-
-    public FloatModifiable getMasterMaxDamagePercent() {
-        return masterMaxDamagePercent;
-    }
-
-    public FloatModifiable getMasterBurnIntervalTicks() {
-        return masterBurnIntervalTicks;
-    }
-
-    public FloatModifiable getMaster2DamagePercent() {
-        return master2DamagePercent;
-    }
-
-    public FloatModifiable getMaster2IgniteDamageMultiplier() {
-        return master2IgniteDamageMultiplier;
-    }
-
-    public FloatModifiable getMaster2KillEnergy() {
-        return master2KillEnergy;
-    }
-
-    public FloatModifiable getMaster2ShadowKillEnergy() {
-        return master2ShadowKillEnergy;
     }
 
     public static class InfernoStats extends AbstractAbilityStats<Inferno, InfernoStats> {

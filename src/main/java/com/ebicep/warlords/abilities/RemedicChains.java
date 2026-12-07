@@ -38,8 +38,6 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
     private float healMultiplierOne;
     private float healMultiplierTwo;
     private float healMultiplierThree;
-    private FloatModifiable masterMaxHealthPercent;
-    private FloatModifiable master2DamagePercent;
 
     public RemedicChains() {
         super(AbstractAbilityBuilder.create("remedicChains").pvp());
@@ -55,8 +53,6 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
         this.healMultiplierOne = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healMultiplierOne"), float.class);
         this.healMultiplierTwo = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healMultiplierTwo"), float.class);
         this.healMultiplierThree = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healMultiplierThree"), float.class);
-        this.masterMaxHealthPercent = loadUpgradeValue("master.maxHealthPercent");
-        this.master2DamagePercent = loadUpgradeValue("master2.damagePercent");
     }
 
     @Override
@@ -91,14 +87,14 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
                     .append(Component.text(format(tickDuration / 20f), NamedTextColor.GOLD))
                     .append(Component.text(" seconds!", NamedTextColor.GRAY)));
             warlordsEntity.setRegenTickTimer(1);
-            float healthIncrease = warlordsEntity.getMaxHealth() * masterMaxHealthPercent.getCalculatedValue() / 100;
+            float healthIncrease = warlordsEntity.getMaxHealth() * masterValue("maxHealthPercent") / 100;
             if (pveMasterUpgrade) {
                 healthBoosts.put(warlordsEntity, warlordsEntity.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Remedic Chains", healthIncrease));
                 warlordsEntity.setCurrentHealth(warlordsEntity.getCurrentHealth() + healthIncrease);
             }
         });
         if (pveMasterUpgrade) {
-            float healthIncrease = wp.getMaxHealth() * masterMaxHealthPercent.getCalculatedValue() / 100;
+            float healthIncrease = wp.getMaxHealth() * masterValue("maxHealthPercent") / 100;
             healthBoosts.put(wp, wp.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Remedic Chains", healthIncrease));
             wp.setCurrentHealth(wp.getCurrentHealth() + healthIncrease);
         }
@@ -176,7 +172,7 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
         );
         remedicChainsCooldown.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, damageValues.getBonusDamage().getValue());
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, pveMasterUpgrade2 ? 1 + master2DamagePercent.getCalculatedValue() / 100 : 1);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, pveMasterUpgrade2 ? 1 + master2Value("damagePercent") / 100 : 1);
                 }
         );
         wp.getCooldownManager().removeCooldown(RemedicChains.class, false);
@@ -201,12 +197,12 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("linkBreakRadius"), masterStat("bonusDamage"), masterMaxHealthPercent);
+        return List.of(masterStat("linkBreakRadius"), masterStat("bonusDamage"), masterValue("maxHealthPercent"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("linkBreakRadius"), master2DamagePercent);
+        return List.of(master2Stat("linkBreakRadius"), master2Value("damagePercent"));
     }
 
     @Override
@@ -245,14 +241,6 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
 
     public void setLinkBreakRadius(int linkBreakRadius) {
         this.linkBreakRadius = linkBreakRadius;
-    }
-
-    public FloatModifiable getMasterMaxHealthPercent() {
-        return masterMaxHealthPercent;
-    }
-
-    public FloatModifiable getMaster2DamagePercent() {
-        return master2DamagePercent;
     }
 
     public static class HealingValues implements Value.ValueHolder {

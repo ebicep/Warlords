@@ -13,7 +13,6 @@ import com.ebicep.warlords.pve.upgrades.arcanist.conjurer.SoulfireBeamBranch;
 import com.ebicep.warlords.util.java.MathUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.java.Pair;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -31,7 +30,6 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
     private final SoulfireBeamStats stats = new SoulfireBeamStats();
     private final Map<InternalProjectile, Integer> maxStacksHit = new HashMap<>();
     private final DamageValues damageValues = new DamageValues();
-    private FloatModifiable masterHexDamageMultiplier;
 
     public SoulfireBeam() {
         super(AbstractAbilityBuilder.create("soulfireBeam").pvp());
@@ -61,7 +59,7 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterHexDamageMultiplier);
+        return List.of(masterValue("hexDamageMultiplier"));
     }
 
     @Override
@@ -89,7 +87,6 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.masterHexDamageMultiplier = loadUpgradeValue("master.hexDamageMultiplier");
     }
 
     @Override
@@ -174,10 +171,6 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
     @Override
     public DamageValues getDamageValues() {
         return damageValues;
-    }
-
-    public FloatModifiable getMasterHexDamageMultiplier() {
-        return masterHexDamageMultiplier;
     }
 
     public static class DamageValues implements Value.ValueHolder {

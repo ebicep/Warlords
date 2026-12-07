@@ -30,7 +30,6 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
     private float markDurationSeconds = 8f;
     private int energyPerSecond = 6;
     private int markSpeed = 25;
-    private FloatModifiable master2EnergyCostReduction;
 
     public HolyRadianceCrusader() {
         super(AbstractAbilityBuilder.create("holyRadianceCrusader").pvp());
@@ -43,7 +42,6 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
         this.markDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDurationSeconds"), float.class);
         this.energyPerSecond = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyPerSecond"), int.class);
         this.markSpeed = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markSpeed"), int.class);
-        this.master2EnergyCostReduction = loadUpgradeValue("master2.energyCostReduction");
     }
 
     @Override
@@ -71,7 +69,7 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
             List<FloatModifiable.FloatModifier> modifiers = new ArrayList<>();
             if (pveMasterUpgrade2) {
                 for (AbstractAbility ability : markTarget.getAbilities()) {
-                    modifiers.add(ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Unrivalled Radiance", -master2EnergyCostReduction.getCalculatedValue()));
+                    modifiers.add(ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Unrivalled Radiance", -master2Value("energyCostReduction")));
                 }
             }
             markTarget.addSpeedModifier(wp, "Crusader Mark Speed", markSpeed, Math.round(markDurationSeconds * 20));
@@ -122,7 +120,7 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energyPerSecond"), master2EnergyCostReduction);
+        return List.of(master2Stat("energyPerSecond"), master2Value("energyCostReduction"));
     }
 
     @Override
@@ -157,10 +155,6 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
 
     public void setMarkSpeed(int markSpeed) {
         this.markSpeed = markSpeed;
-    }
-
-    public FloatModifiable getMaster2EnergyCostReduction() {
-        return master2EnergyCostReduction;
     }
 
     public static class HealingValues implements Value.ValueHolder {

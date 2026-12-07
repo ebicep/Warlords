@@ -86,9 +86,6 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
     private float crippleDurationSeconds = 3f;
     private int cripple = 10;
     private int cripplePerStrike = 5;
-    private FloatModifiable masterAdditionalTargets;
-    private FloatModifiable master2AdditionalTargets;
-    private FloatModifiable master2CooldownReductionSeconds;
 
     public CripplingStrike() {
         super(AbstractAbilityBuilder.create("cripplingStrike").pvp());
@@ -104,9 +101,6 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
         this.crippleDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crippleDurationSeconds"), float.class);
         this.cripple = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("cripple"), int.class);
         this.cripplePerStrike = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("cripplePerStrike"), int.class);
-        this.masterAdditionalTargets = loadUpgradeValue("master.additionalTargets");
-        this.master2AdditionalTargets = loadUpgradeValue("master2.additionalTargets");
-        this.master2CooldownReductionSeconds = loadUpgradeValue("master2.cooldownReductionSeconds");
     }
 
     @Override
@@ -125,7 +119,7 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
         ).ifPresent(finalEvent -> onFinalEvent(wp, nearPlayer, finalEvent)
         );
         if (pveMasterUpgrade || pveMasterUpgrade2) {
-            additionalHit((pveMasterUpgrade ? masterAdditionalTargets : master2AdditionalTargets).getRoundedValue(), wp, nearPlayer, warlordsEntity -> {
+            additionalHit(activeMasterInt("additionalTargets"), wp, nearPlayer, warlordsEntity -> {
                         warlordsEntity.addInstance(InstanceBuilder
                                 .damage()
                                 .ability(this)
@@ -141,7 +135,7 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
     private void onFinalEvent(@Nonnull WarlordsEntity wp, @Nonnull WarlordsEntity nearPlayer, WarlordsDamageHealingFinalEvent finalEvent) {
         if (finalEvent.isDead()) {
             if (pveMasterUpgrade2) {
-                wp.getAbilitiesMatching(OrbsOfLife.class).forEach(ability -> ability.subtractCurrentCooldown(master2CooldownReductionSeconds.getCalculatedValue()));
+                wp.getAbilitiesMatching(OrbsOfLife.class).forEach(ability -> ability.subtractCurrentCooldown(master2Value("cooldownReductionSeconds")));
                 playCooldownReductionEffect(finalEvent.getWarlordsEntity());
             }
             return;
@@ -195,12 +189,12 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("energy"), masterAdditionalTargets, masterStat("cripple"));
+        return List.of(masterStat("energy"), masterValue("additionalTargets"), masterStat("cripple"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energy"), master2AdditionalTargets, master2CooldownReductionSeconds);
+        return List.of(master2Stat("energy"), master2Value("additionalTargets"), master2Value("cooldownReductionSeconds"));
     }
 
     @Override
@@ -222,18 +216,6 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
 
     public void setCripplePerStrike(int cripplePerStrike) {
         this.cripplePerStrike = cripplePerStrike;
-    }
-
-    public FloatModifiable getMasterAdditionalTargets() {
-        return masterAdditionalTargets;
-    }
-
-    public FloatModifiable getMaster2AdditionalTargets() {
-        return master2AdditionalTargets;
-    }
-
-    public FloatModifiable getMaster2CooldownReductionSeconds() {
-        return master2CooldownReductionSeconds;
     }
 
     public static class DamageValues implements Value.ValueHolder {

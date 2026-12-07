@@ -12,7 +12,7 @@ public class WoundingStrikeBranchBerserker extends AbstractUpgradeBranch<Woundin
 
         masterUpgrade2 = masterEffect(() -> {
             abilityTree.getWarlordsPlayer().doOnStaticAbility(BloodLust.class, bloodLust -> {
-                bloodLust.setDamageConvertPercent(bloodLust.getDamageConvertPercent() - (int) ability.getMaster2BloodLustHealingReduction().getCalculatedValue());
+                bloodLust.setDamageConvertPercent(bloodLust.getDamageConvertPercent() - (int) ability.master2Value("bloodLustHealingReduction"));
             });
         });
     }

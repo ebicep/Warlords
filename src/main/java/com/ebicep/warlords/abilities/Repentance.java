@@ -31,9 +31,6 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
     private float damageConvertPercent = 10;
     private float energyConvertPercent = 3.5f;
     private int flatHealOnProc = 10;
-    private FloatModifiable masterPoolKeptPercent;
-    private FloatModifiable master2EnergyPerSecondPercent;
-    private FloatModifiable master2DurationTicks;
 
     public Repentance() {
         super(AbstractAbilityBuilder.create("repentance").pvp());
@@ -48,9 +45,6 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
         this.damageConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageConvertPercent"), float.class);
         this.energyConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyConvertPercent"), float.class);
         this.flatHealOnProc = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("flatHealOnProc"), int.class);
-        this.masterPoolKeptPercent = loadUpgradeValue("master.poolKeptPercent");
-        this.master2EnergyPerSecondPercent = loadUpgradeValue("master2.energyPerSecondPercent");
-        this.master2DurationTicks = loadUpgradeValue("master2.durationTicks");
     }
 
     @Override
@@ -69,7 +63,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
                 cooldownManager -> {
                     if (pveMasterUpgrade2) {
                         //TODO message
-                        float energyGain = (float) energyGained.get() * master2EnergyPerSecondPercent.getCalculatedValue() / 100 / 20;
+                        float energyGain = (float) energyGained.get() * master2Value("energyPerSecondPercent") / 100 / 20;
                         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
                                 "Remembrance",
                                 "REME",
@@ -80,7 +74,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
                                 cooldownManager1 -> {
 
                                 },
-                                master2DurationTicks.getRoundedValue()
+                                master2Int("durationTicks")
                         ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
                                         "Remembrance", energyGain
                                 )
@@ -126,7 +120,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2EnergyPerSecondPercent, master2DurationTicks.getRoundedValue());
+        return List.of(master2Value("energyPerSecondPercent"), master2Int("durationTicks"));
     }
 
     @Override
@@ -137,7 +131,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
     @Override
     public void runEverySecond(@Nullable WarlordsEntity warlordsEntity) {
         if (pool > 0) {
-            float newPool = pool * (pveMasterUpgrade ? masterPoolKeptPercent.getCalculatedValue() / 100 : .8f) - poolDecay;
+            float newPool = pool * (pveMasterUpgrade ? masterValue("poolKeptPercent") / 100 : .8f) - poolDecay;
             pool = Math.max(newPool, 0);
         }
     }
@@ -183,18 +177,6 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
 
     public void setEnergyConvertPercent(float energyConvertPercent) {
         this.energyConvertPercent = energyConvertPercent;
-    }
-
-    public FloatModifiable getMasterPoolKeptPercent() {
-        return masterPoolKeptPercent;
-    }
-
-    public FloatModifiable getMaster2EnergyPerSecondPercent() {
-        return master2EnergyPerSecondPercent;
-    }
-
-    public FloatModifiable getMaster2DurationTicks() {
-        return master2DurationTicks;
     }
 
     public static class RepentanceStats extends AbstractAbilityStats<Repentance, RepentanceStats> {

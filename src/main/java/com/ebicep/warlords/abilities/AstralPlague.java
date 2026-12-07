@@ -39,8 +39,6 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
     private int tickDuration = 240;
     private int hexTickDurationIncrease = 40;
     private int hexDamageIncrease= 5;
-    private FloatModifiable masterCritMultiplier;
-    private FloatModifiable master2CooldownReductionPercent;
 
     public AstralPlague() {
         super(AbstractAbilityBuilder.create("astralPlague").pvp());
@@ -51,8 +49,6 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
         super.init(builder);
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.hexTickDurationIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexTickDurationIncrease"), int.class);
-        this.masterCritMultiplier = loadUpgradeValue("master.critMultiplier");
-        this.master2CooldownReductionPercent = loadUpgradeValue("master2.cooldownReductionPercent");
     }
 
     @Override
@@ -130,7 +126,7 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
                         if (pveMasterUpgrade2 && event.getCause().equals("Soulfire Beam") && event.getInstanceFlags().contains(InstanceFlags.FIRST_HIT)) {
 
                             for (SoulfireBeam soulfireBeam : wp.getAbilitiesMatching(SoulfireBeam.class)) {
-                                soulfireBeam.subtractCurrentCooldown(soulfireBeam.getCurrentCooldown() * master2CooldownReductionPercent.getCalculatedValue() / 100);
+                                soulfireBeam.subtractCurrentCooldown(soulfireBeam.getCurrentCooldown() * master2Value("cooldownReductionPercent") / 100);
                             }
                         }
                         WarlordsEntity target = event.getWarlordsEntity();
@@ -154,7 +150,7 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
             }
         }.addModifier(Modifier.MODIFY_OUTGOING_CRIT_MULTIPLIER, (event, currentCritMultiplier) -> {
                     if (pveMasterUpgrade) {
-                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterCritMultiplier.getCalculatedValue());
+                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("critMultiplier"));
                     }
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
@@ -182,12 +178,12 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("duration"), masterCritMultiplier);
+        return List.of(masterStat("duration"), masterValue("critMultiplier"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2CooldownReductionPercent);
+        return List.of(master2Value("cooldownReductionPercent"));
     }
 
     @Override
@@ -208,14 +204,6 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
     @Override
     public AstralPlagueStats getAbilityStats() {
         return stats;
-    }
-
-    public FloatModifiable getMasterCritMultiplier() {
-        return masterCritMultiplier;
-    }
-
-    public FloatModifiable getMaster2CooldownReductionPercent() {
-        return master2CooldownReductionPercent;
     }
 
     public static class AstralPlagueStats extends AbstractAbilityStats<AstralPlague, AstralPlagueStats> {

@@ -1,12 +1,9 @@
 package com.ebicep.warlords.pve.upgrades;
 
-import com.ebicep.warlords.abilities.AstralPlague;
 import com.ebicep.warlords.abilities.internal.Ability;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.util.chat.DescriptionBuilder;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bson.Document;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -73,26 +70,6 @@ class MasterUpgradeValuesTest {
     private static void assertPlaceholders(String location, Document master, List<Object> variables) {
         int placeholders = master == null ? 0 : DescriptionBuilder.countVariablePlaceholders(master.getString("description"));
         assertEquals(placeholders, variables.size(), location);
-    }
-
-    @Test
-    void descriptionShowsTheLiveValueOfOneAbilityOnly() {
-        AstralPlague boosted = init(new AstralPlague());
-        AstralPlague other = init(new AstralPlague());
-        boosted.getMasterCritMultiplier().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Test", 10, 2);
-
-        assertTrue(render(boosted).endsWith("by 55%."));
-        assertTrue(render(other).endsWith("by 45%."));
-
-        for (int i = 0; i < 3; i++) {
-            boosted.runEveryTick(null);
-        }
-        assertTrue(render(boosted).endsWith("by 45%."));
-    }
-
-    private static String render(AstralPlague ability) {
-        String template = ConfigManager.UPGRADE_TREES_CONFIG.getEntry("astralPlague").get("master", Document.class).getString("description");
-        return PlainTextComponentSerializer.plainText().serialize(DescriptionBuilder.fromTemplate(template, ability.getMasterDescriptionVariables()));
     }
 
 }
