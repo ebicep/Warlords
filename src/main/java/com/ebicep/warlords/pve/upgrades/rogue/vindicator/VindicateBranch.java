@@ -12,8 +12,8 @@ public class VindicateBranch extends AbstractUpgradeBranch<Vindicate> {
 
     @Override
     protected void registerSlots() {
-        slot("damageReduction", () -> UpgradeSlot.stat(UpgradeCategory.SHIELD, "+{v}% Damage Reduction", ability::getVindicateDamageReduction, ability::setVindicateDamageReduction));
+        slot("damageReduction", UpgradeCategory.SHIELD, "+{v}% Damage Reduction", () -> UpgradeSlot.stat(ability::getVindicateDamageReduction, ability::setVindicateDamageReduction));
         tickDurationSlot("damageReductionDuration", UpgradeCategory.DURATION, "+{v}s Damage Reduction Duration", ability::getDamageReductionTickDuration, ability::setDamageReductionTickDuration);
-        slot("vindDuration", () -> UpgradeSlot.modifier(null, null, ability.getTickDuration(), FloatModifiable.ModifierType.ADDITIVE, 20));
+        slot("vindDuration", () -> UpgradeSlot.modifier(ability.getTickDuration(), FloatModifiable.ModifierType.ADDITIVE, 20));
     }
 }

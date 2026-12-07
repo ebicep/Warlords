@@ -11,9 +11,7 @@ public class ArcaneShieldBranchCryomancer extends AbstractUpgradeBranch<ArcaneSh
 
     @Override
     protected void registerSlots() {
-        slot("shieldPercentage", () -> UpgradeSlot.stat(
-                UpgradeCategory.SHIELD,
-                "+{v}% Shield Health",
+        slot("shieldPercentage", UpgradeCategory.SHIELD, "+{v}% Shield Health", () -> UpgradeSlot.stat(
                 ability::getShieldPercentage,
                 value -> {
                     ability.setShieldPercentage(value);

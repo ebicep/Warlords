@@ -11,7 +11,7 @@ public class InspiringPresenceBranch extends AbstractUpgradeBranch<InspiringPres
 
     @Override
     protected void registerSlots() {
-        slot("energyPerSecond", () -> UpgradeSlot.intStat(UpgradeCategory.ENERGIZE, "+{v} Energy per Second", ability::getEnergyPerSecond, ability::setEnergyPerSecond));
+        slot("energyPerSecond", UpgradeCategory.ENERGIZE, "+{v} Energy per Second", () -> UpgradeSlot.intStat(ability::getEnergyPerSecond, ability::setEnergyPerSecond));
         intStatSlot("speedBuff", ability::getSpeedBuff, ability::setSpeedBuff);
         statSlot("passiveDamageReduction", () -> (float) abilityTree.getWarlordsPlayer().getSpec().getDamageResistance(), abilityTree.getWarlordsPlayer().getSpec()::setDamageResistance);
     }

@@ -11,9 +11,9 @@ public class EarthlivingWeaponBranch extends AbstractUpgradeBranch<EarthlivingWe
 
     @Override
     protected void registerSlots() {
-        slot("weaponDamage", () -> UpgradeSlot.intStat(UpgradeCategory.DAMAGE, "+{v}% Weapon Damage", ability::getWeaponDamage, ability::setWeaponDamage));
-        slot("procChance", () -> UpgradeSlot.stat(UpgradeCategory.LUCK, "+{v}% Proc Chance", ability::getProcChance, ability::setProcChance));
-        slot("maxHits", () -> UpgradeSlot.intStat(UpgradeCategory.LUCK, "+{v} Earthliving Weapon Hit", ability::getMaxHits, ability::setMaxHits));
+        slot("weaponDamage", UpgradeCategory.DAMAGE, "+{v}% Weapon Damage", () -> UpgradeSlot.intStat(ability::getWeaponDamage, ability::setWeaponDamage));
+        slot("procChance", UpgradeCategory.LUCK, "+{v}% Proc Chance", () -> UpgradeSlot.stat(ability::getProcChance, ability::setProcChance));
+        slot("maxHits", UpgradeCategory.LUCK, "+{v} Earthliving Weapon Hit", () -> UpgradeSlot.intStat(ability::getMaxHits, ability::setMaxHits));
         statSlot("radius", ability::getRadius, ability::setRadius);
     }
 }

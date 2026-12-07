@@ -19,10 +19,8 @@ public class MercifulHexBranch extends AbstractUpgradeBranch<MercifulHex> {
         addSlot("hexHealingFlat", ability.getHealValues().getHexHealing().min(), ability.getHealValues().getHexHealing().max());
         projectileSpeedSlot(ability.getProjectileSpeed());
         slot("hexStacks", () -> UpgradeSlot.all(
-                null,
-                null,
-                UpgradeSlot.intStat(null, null, ability::getHexStacksPerHit, ability::setHexStacksPerHit),
-                UpgradeSlot.intStat(null, null, ability::getHexStacksPerHitAfter, ability::setHexStacksPerHitAfter)
+                UpgradeSlot.intStat(ability::getHexStacksPerHit, ability::setHexStacksPerHit),
+                UpgradeSlot.intStat(ability::getHexStacksPerHitAfter, ability::setHexStacksPerHitAfter)
         ));
         intStatSlot("maxAlliesHit", ability::getMaxAlliesHit, ability::setMaxAlliesHit);
         intStatSlot("maxEnemiesHit", ability::getMaxEnemiesHit, ability::setMaxEnemiesHit);

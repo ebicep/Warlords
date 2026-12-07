@@ -10,7 +10,7 @@ class UpgradeSlotTest {
     private final FloatModifiable ticks = new FloatModifiable(100);
 
     private UpgradeSlot duration(String id) {
-        UpgradeSlot slot = UpgradeSlot.modifier(UpgradeCategory.DURATION, "+{v}s Duration", ticks, FloatModifiable.ModifierType.ADDITIVE, 20);
+        UpgradeSlot slot = UpgradeSlot.modifier(ticks, FloatModifiable.ModifierType.ADDITIVE, 20);
         slot.bindTo(id);
         return slot;
     }

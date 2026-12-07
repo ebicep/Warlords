@@ -12,7 +12,7 @@ public class EnergySeerBranchSentinel extends AbstractUpgradeBranch<EnergySeerSe
 
     @Override
     protected void registerSlots() {
-        slot("seerHealingMultiplier", () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v}% Healing", ability.getHealValues().getSeerHealingMultiplier().value(), FloatModifiable.ModifierType.ADDITIVE, .01f));
+        slot("seerHealingMultiplier", UpgradeCategory.HEALING, "+{v}% Healing", () -> UpgradeSlot.modifier(ability.getHealValues().getSeerHealingMultiplier().value(), FloatModifiable.ModifierType.ADDITIVE, .01f));
         intStatSlot("epsDecrease", ability::getEpsDecrease, ability::setEpsDecrease);
         intStatSlot("energyRestore", ability::getEnergyRestore, ability::setEnergyRestore);
         intStatSlot("damageResistance", ability::getDamageResistance, ability::setDamageResistance);

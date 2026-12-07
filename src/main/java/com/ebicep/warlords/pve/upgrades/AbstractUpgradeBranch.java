@@ -114,7 +114,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     // Config (UPGRADE_TREES)
     // ---------------------------------------------------------------------------------------------
 
-    private final Map<String, Supplier<UpgradeSlot>> slots = new LinkedHashMap<>();
+    private final Map<String, SlotDefinition> slots = new LinkedHashMap<>();
     @Nullable
     private Document configEntry;
     private int configVersion = -1;
@@ -194,44 +194,53 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     }
 
+    /**
+     * @param category tier name, or null to take the name from the next slot in the same tier
+     * @param line     default tier description, {v} is replaced with the tier total, {+v} with its sign and {-v} with the opposite sign
+     */
+    protected final void slot(String key, @Nullable UpgradeCategory category, @Nullable String line, Supplier<UpgradeSlot> slot) {
+        slots.put(key, new SlotDefinition(category, line, slot));
+    }
+
+    /**
+     * For values only "stats" and "runOnce" change, so there is no tier to name or describe.
+     */
     protected final void slot(String key, Supplier<UpgradeSlot> slot) {
-        slots.put(key, slot);
+        slot(key, null, null, slot);
     }
 
     protected final void statSlot(String key, Supplier<Float> getter, Consumer<Float> setter) {
-        slot(key, () -> UpgradeSlot.stat(null, null, getter, setter));
+        slot(key, () -> UpgradeSlot.stat(getter, setter));
     }
 
     protected final void intStatSlot(String key, Supplier<Integer> getter, Consumer<Integer> setter) {
-        slot(key, () -> UpgradeSlot.intStat(null, null, getter, setter));
+        slot(key, () -> UpgradeSlot.intStat(getter, setter));
     }
 
     /**
      * "add" adds a flat amount to the value(s).
      */
     protected final void addSlot(String key, FloatModifiable... values) {
-        slot(key, () -> UpgradeSlot.modifier(null, null, List.of(values), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot(key, () -> UpgradeSlot.modifier(List.of(values), FloatModifiable.ModifierType.ADDITIVE, 1));
     }
 
     protected final void damageSlot(String key, Value value) {
-        slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.DAMAGE, "+{v}% Damage", values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.DAMAGE, "+{v}% Damage", () -> UpgradeSlot.modifier(values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
 
     protected final void damageSlot(String key, Value.ValueHolder values) {
-        slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.DAMAGE, "+{v}% Damage", values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.DAMAGE, "+{v}% Damage", () -> UpgradeSlot.modifier(values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
 
     protected final void healingSlot(String key, Value.ValueHolder values) {
-        slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v}% Healing", values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.HEALING, "+{v}% Healing", () -> UpgradeSlot.modifier(values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
 
     /**
      * Registers "projectileSpeed": +X% projectile speed.
      */
     protected final void projectileSpeedSlot(FloatModifiable projectileSpeed) {
-        slot("projectileSpeed", () -> UpgradeSlot.modifier(
-                UpgradeCategory.SPEED,
-                "+{v}% Projectile Speed",
+        slot("projectileSpeed", UpgradeCategory.SPEED, "+{v}% Projectile Speed", () -> UpgradeSlot.modifier(
                 projectileSpeed,
                 FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
                 .01f
@@ -241,8 +250,12 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     /**
      * Registers a duration kept in ticks as a slot whose config values are seconds.
      */
-    protected final void tickDurationSlot(String key, UpgradeCategory category, String line, Supplier<Integer> ticks, Consumer<Integer> setTicks) {
-        slot(key, () -> UpgradeSlot.stat(category, line, () -> ticks.get() / 20f, seconds -> setTicks.accept(Math.round(seconds * 20))));
+    protected final void tickDurationSlot(String key, @Nullable UpgradeCategory category, @Nullable String line, Supplier<Integer> ticks, Consumer<Integer> setTicks) {
+        slot(key, category, line, () -> UpgradeSlot.stat(() -> ticks.get() / 20f, seconds -> setTicks.accept(Math.round(seconds * 20))));
+    }
+
+    protected final void tickDurationSlot(String key, Supplier<Integer> ticks, Consumer<Integer> setTicks) {
+        tickDurationSlot(key, null, null, ticks, setTicks);
     }
 
     /**
@@ -254,7 +267,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     protected final void healingSlot(String key, Value value) {
-        slot(key, () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v}% Healing", values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.HEALING, "+{v}% Healing", () -> UpgradeSlot.modifier(values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
 
     private static List<FloatModifiable> values(Value.ValueHolder holder) {
@@ -270,33 +283,25 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     private void registerDefaultSlots() {
-        slot("cooldown", () -> UpgradeSlot.modifier(
-                UpgradeCategory.COOLDOWN,
-                "{-v}% Cooldown Reduction",
+        slot("cooldown", UpgradeCategory.COOLDOWN, "{-v}% Cooldown Reduction", () -> UpgradeSlot.modifier(
                 ability.getCooldown(),
                 FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
                 .01f
         ));
-        slot("energy", () -> UpgradeSlot.modifier(
-                UpgradeCategory.ENERGY,
-                "{+v} Energy Cost",
+        slot("energy", UpgradeCategory.ENERGY, "{+v} Energy Cost", () -> UpgradeSlot.modifier(
                 ability.getEnergyCost(),
                 FloatModifiable.ModifierType.ADDITIVE,
                 1
         ));
         if (ability instanceof Splash splash) {
-            slot("splash", () -> UpgradeSlot.modifier(
-                    UpgradeCategory.SPLASH,
-                    "+{v} Splash Radius",
+            slot("splash", UpgradeCategory.SPLASH, "+{v} Splash Radius", () -> UpgradeSlot.modifier(
                     splash.getSplashRadius(),
                     FloatModifiable.ModifierType.ADDITIVE,
                     1
             ));
         }
         if (ability instanceof HitBox hitBox) {
-            slot("hitbox", () -> UpgradeSlot.modifier(
-                    UpgradeCategory.HITBOX,
-                    "+{v} Block Radius",
+            slot("hitbox", UpgradeCategory.HITBOX, "+{v} Block Radius", () -> UpgradeSlot.modifier(
                     hitBox.getHitBoxRadius(),
                     FloatModifiable.ModifierType.ADDITIVE,
                     1
@@ -304,9 +309,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         }
         if (ability instanceof Duration duration) {
             // config values are seconds
-            slot("duration", () -> UpgradeSlot.modifier(
-                    UpgradeCategory.DURATION,
-                    "+{v}s Duration",
+            slot("duration", UpgradeCategory.DURATION, "+{v}s Duration", () -> UpgradeSlot.modifier(
                     duration.getTickDuration(),
                     FloatModifiable.ModifierType.ADDITIVE,
                     20
@@ -316,12 +319,12 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     @Nullable
     private UpgradeSlot resolveSlot(String id, String key) {
-        Supplier<UpgradeSlot> supplier = slots.get(key);
-        if (supplier == null) {
+        SlotDefinition definition = slots.get(key);
+        if (definition == null) {
             ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + id + ": unknown slot '" + key + "', known: " + slots.keySet());
             return null;
         }
-        UpgradeSlot slot = supplier.get();
+        UpgradeSlot slot = definition.slot.get();
         slot.bindTo(id);
         return slot;
     }
@@ -333,13 +336,14 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
             if (slot == null) {
                 return;
             }
+            SlotDefinition definition = slots.get(key);
             Document tier = UpgradeTierValues.toTier(value);
-            String line = tier.containsKey("line") ? tier.getString("line") : slot.line();
+            String line = tier.containsKey("line") ? tier.getString("line") : definition.line;
             SortedMap<Integer, Float> totals = UpgradeTierValues.getTierTotals(tier);
             if (totals.isEmpty()) {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + treeKey + "." + key + ": needs a number, a list, \"value\", \"values\" or \"tier1\" to \"tier4\"");
             }
-            totals.forEach((level, total) -> builder.addTierUpgrade(slot, line, total, UpgradeTierValues.getFlat(tier, total), level));
+            totals.forEach((level, total) -> builder.addTierUpgrade(slot, definition.category, line, total, UpgradeTierValues.getFlat(tier, total), level));
         });
         builder.addTo(tree, tierCost);
     }
@@ -946,6 +950,9 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     public Upgrade getMasterUpgrade2() {
         return masterUpgrade2;
+    }
+
+    private record SlotDefinition(@Nullable UpgradeCategory category, @Nullable String line, Supplier<UpgradeSlot> slot) {
     }
 
 }

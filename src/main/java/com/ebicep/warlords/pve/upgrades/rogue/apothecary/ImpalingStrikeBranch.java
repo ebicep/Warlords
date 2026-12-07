@@ -13,6 +13,6 @@ public class ImpalingStrikeBranch extends AbstractUpgradeBranch<ImpalingStrike> 
     @Override
     protected void registerSlots() {
         damageSlot("strikeDamage", ability.getDamageValues().getStrikeDamage());
-        slot("leechAmount", () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v}% Leech Heal", ability.getLeechAmount(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot("leechAmount", UpgradeCategory.HEALING, "+{v}% Leech Heal", () -> UpgradeSlot.modifier(ability.getLeechAmount(), FloatModifiable.ModifierType.ADDITIVE, 1));
     }
 }

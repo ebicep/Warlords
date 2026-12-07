@@ -86,7 +86,7 @@ public class AvengerStrikeBranch extends AbstractUpgradeBranch<AvengersStrike> {
     @Override
     protected void registerSlots() {
         damageSlot("strikeDamage", ability.getDamageValues().getStrikeDamage());
-        slot("energySteal", () -> UpgradeSlot.stat(UpgradeCategory.ENERGIZE, "+{v} Energy Steal", ability::getEnergySteal, ability::setEnergySteal));
+        slot("energySteal", UpgradeCategory.ENERGIZE, "+{v} Energy Steal", () -> UpgradeSlot.stat(ability::getEnergySteal, ability::setEnergySteal));
         addSlot("strikeCritChance", ability.getDamageValues().getStrikeDamage().critChance());
     }
 }

@@ -13,7 +13,7 @@ public class CrusadersStrikeBranch extends AbstractUpgradeBranch<CrusadersStrike
     @Override
     protected void registerSlots() {
         damageSlot("strikeDamage", ability.getDamageValues().getStrikeDamage());
-        slot("energyGiven", () -> UpgradeSlot.modifier(UpgradeCategory.ENERGIZE, "+{v} Energy Given", ability.getEnergyGiven(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot("energyGiven", UpgradeCategory.ENERGIZE, "+{v} Energy Given", () -> UpgradeSlot.modifier(ability.getEnergyGiven(), FloatModifiable.ModifierType.ADDITIVE, 1));
         addSlot("strikeCritChance", ability.getDamageValues().getStrikeDamage().critChance());
         intStatSlot("energyRadius", ability::getEnergyRadius, ability::setEnergyRadius);
         intStatSlot("energyMaxAllies", ability::getEnergyMaxAllies, ability::setEnergyMaxAllies);

@@ -30,17 +30,18 @@ public class UpgradeTreeBuilder {
     }
 
     /**
-     * @param line  tier description with {v}, {+v} or {-v} for the total, null to hide it
-     * @param total the total for that tier, so it is never scaled by level
-     * @param flat  part of the total that upgrade effectiveness bonuses don't scale
+     * @param category tier name, null to take it from the next slot in the same tier
+     * @param line     tier description with {v}, {+v} or {-v} for the total, null to hide it
+     * @param total    the total for that tier, so it is never scaled by level
+     * @param flat     part of the total that upgrade effectiveness bonuses don't scale
      */
-    public UpgradeTreeBuilder addTierUpgrade(UpgradeSlot slot, @Nullable String line, float total, float flat, int tier) {
+    public UpgradeTreeBuilder addTierUpgrade(UpgradeSlot slot, @Nullable UpgradeCategory category, @Nullable String line, float total, float flat, int tier) {
         FloatModifiable modifiable = new FloatModifiable(total - flat);
         if (warlordsEntity.getGame() != null) {
             Bukkit.getPluginManager().callEvent(new WarlordsUpgradeTreeBuilderAddUpgradeEvent(warlordsEntity, this, modifiable));
         }
         modifiable.refresh();
-        tiers.computeIfAbsent(tier, k -> new ArrayList<>()).add(new TierEntry(slot, line, flat + modifiable.getCalculatedValue()));
+        tiers.computeIfAbsent(tier, k -> new ArrayList<>()).add(new TierEntry(slot, category, line, flat + modifiable.getCalculatedValue()));
         return this;
     }
 
@@ -60,8 +61,8 @@ public class UpgradeTreeBuilder {
 
     private String getTierName(int tier, List<TierEntry> entries) {
         for (TierEntry entry : entries) {
-            if (entry.slot.category() != null) {
-                return entry.slot.category().name + " - Tier " + RomanNumber.toRoman(tier);
+            if (entry.category != null) {
+                return entry.category.name + " - Tier " + RomanNumber.toRoman(tier);
             }
         }
         ChatUtils.MessageType.WARLORDS.sendErrorMessage("Upgrade tree " + upgradeBranch.getConfigKey() + ": no name for tier " + tier);
@@ -72,7 +73,7 @@ public class UpgradeTreeBuilder {
         return upgradeBranch;
     }
 
-    record TierEntry(UpgradeSlot slot, @Nullable String line, float total) {
+    record TierEntry(UpgradeSlot slot, @Nullable UpgradeCategory category, @Nullable String line, float total) {
         @Nullable
         String getDescription() {
             return line == null ? null : line.replace("{v}", NumberFormat.formatOptionalHundredths(total))

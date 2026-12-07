@@ -12,8 +12,8 @@ public class PrismGuardBranch extends AbstractUpgradeBranch<PrismGuard> {
 
     @Override
     protected void registerSlots() {
-        slot("bubbleBaseHealing", () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v} Base Healing", ability.getHealValues().getBubbleBaseHealing().value(), FloatModifiable.ModifierType.ADDITIVE, 1));
-        slot("bubbleMissingHealthHealing", () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v}% Missing Health Healing", ability.getHealValues().getBubbleMissingHealthHealing().value(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot("bubbleBaseHealing", UpgradeCategory.HEALING, "+{v} Base Healing", () -> UpgradeSlot.modifier(ability.getHealValues().getBubbleBaseHealing().value(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot("bubbleMissingHealthHealing", UpgradeCategory.HEALING, "+{v}% Missing Health Healing", () -> UpgradeSlot.modifier(ability.getHealValues().getBubbleMissingHealthHealing().value(), FloatModifiable.ModifierType.ADDITIVE, 1));
         intStatSlot("projectileDamageReduction", ability::getProjectileDamageReduction, ability::setProjectileDamageReduction);
         intStatSlot("maxHealing", ability::getMaxHealing, ability::setMaxHealing);
         intStatSlot("bubbleRadius", ability::getBubbleRadius, ability::setBubbleRadius);

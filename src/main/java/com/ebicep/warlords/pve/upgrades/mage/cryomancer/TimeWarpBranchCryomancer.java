@@ -11,7 +11,7 @@ public class TimeWarpBranchCryomancer extends AbstractUpgradeBranch<TimeWarpCryo
 
     @Override
     protected void registerSlots() {
-        tickDurationSlot("duration", null, null, ability::getTickDuration, ability::setTickDuration);
-        slot("warpHealing", () -> UpgradeSlot.intStat(UpgradeCategory.HEALING, "+{v}% Healing", ability::getWarpHealPercentage, ability::setWarpHealPercentage));
+        tickDurationSlot("duration", ability::getTickDuration, ability::setTickDuration);
+        slot("warpHealing", UpgradeCategory.HEALING, "+{v}% Healing", () -> UpgradeSlot.intStat(ability::getWarpHealPercentage, ability::setWarpHealPercentage));
     }
 }

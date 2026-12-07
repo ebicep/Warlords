@@ -25,37 +25,35 @@ public interface UpgradeSlot {
     String RUN_ONCE_LOG = "PvE (Base)";
 
     /**
-     * @param category    tier name
-     * @param line        default tier description, {v} is replaced with the tier total, {+v} with its sign and {-v} with the opposite sign
-     * @param targets     values the modifier is added to
-     * @param type        how the modifier applies
-     * @param scale       total * scale is the modifier value, e.g. 1/100 for percents
+     * @param targets values the modifier is added to
+     * @param type    how the modifier applies
+     * @param scale   total * scale is the modifier value, e.g. 1/100 for percents
      */
-    static UpgradeSlot modifier(UpgradeCategory category, String line, List<FloatModifiable> targets, FloatModifiable.ModifierType type, float scale) {
-        return new ModifierSlot(category, line, targets, type, scale);
+    static UpgradeSlot modifier(List<FloatModifiable> targets, FloatModifiable.ModifierType type, float scale) {
+        return new ModifierSlot(targets, type, scale);
     }
 
-    static UpgradeSlot modifier(UpgradeCategory category, String line, FloatModifiable target, FloatModifiable.ModifierType type, float scale) {
-        return modifier(category, line, List.of(target), type, scale);
+    static UpgradeSlot modifier(FloatModifiable target, FloatModifiable.ModifierType type, float scale) {
+        return modifier(List.of(target), type, scale);
     }
 
     /**
      * For plain fields. The base is read when the first tier is bought, then each tier sets base + total.
      */
-    static UpgradeSlot stat(UpgradeCategory category, String line, Supplier<Float> getter, Consumer<Float> setter) {
-        return new StatSlot(category, line, getter, setter);
+    static UpgradeSlot stat(Supplier<Float> getter, Consumer<Float> setter) {
+        return new StatSlot(getter, setter);
     }
 
-    static UpgradeSlot intStat(UpgradeCategory category, String line, Supplier<Integer> getter, Consumer<Integer> setter) {
-        return stat(category, line, () -> (float) getter.get(), v -> setter.accept((int) (float) v));
+    static UpgradeSlot intStat(Supplier<Integer> getter, Consumer<Integer> setter) {
+        return stat(() -> (float) getter.get(), v -> setter.accept((int) (float) v));
     }
 
     /**
      * For plain fields scaled by a percent: the base is read when the first tier is bought, then each tier sets base * (1 + total / 100).
      */
-    static UpgradeSlot percentStat(UpgradeCategory category, String line, Supplier<Float> getter, Consumer<Float> setter) {
+    static UpgradeSlot percentStat(Supplier<Float> getter, Consumer<Float> setter) {
         float[] base = {Float.NaN};
-        return custom(category, line, total -> {
+        return custom(total -> {
             if (Float.isNaN(base[0])) {
                 base[0] = getter.get();
             }
@@ -66,18 +64,8 @@ public interface UpgradeSlot {
     /**
      * Applies the same total to several slots, e.g. two radii that always grow together.
      */
-    static UpgradeSlot all(UpgradeCategory category, String line, UpgradeSlot... slots) {
+    static UpgradeSlot all(UpgradeSlot... slots) {
         return new UpgradeSlot() {
-            @Override
-            public UpgradeCategory category() {
-                return category;
-            }
-
-            @Override
-            public String line() {
-                return line;
-            }
-
             @Override
             public void applyTotal(float total) {
                 for (UpgradeSlot slot : slots) {
@@ -119,18 +107,8 @@ public interface UpgradeSlot {
      * For effects that don't fit the other slots. The consumer gets the tier total and must not stack with earlier tiers.
      * Master "stats" can't add to or multiply it.
      */
-    static UpgradeSlot custom(UpgradeCategory category, String line, Consumer<Float> applyTotal) {
+    static UpgradeSlot custom(Consumer<Float> applyTotal) {
         return new UpgradeSlot() {
-            @Override
-            public UpgradeCategory category() {
-                return category;
-            }
-
-            @Override
-            public String line() {
-                return line;
-            }
-
             @Override
             public void applyTotal(float total) {
                 applyTotal.accept(total);
@@ -152,14 +130,6 @@ public interface UpgradeSlot {
             }
         };
     }
-
-    /**
-     * @return the tier name, or null to take the name from the next slot in the same tier
-     */
-    @Nullable
-    UpgradeCategory category();
-
-    String line();
 
     /**
      * Sets this slot's tier effect to the given total.
@@ -190,8 +160,6 @@ public interface UpgradeSlot {
 
     final class ModifierSlot implements UpgradeSlot {
 
-        private final UpgradeCategory category;
-        private final String line;
         private final List<FloatModifiable> targets;
         private final FloatModifiable.ModifierType type;
         private final float scale;
@@ -199,22 +167,10 @@ public interface UpgradeSlot {
         private String id = "";
         private String log = MASTER_LOG;
 
-        private ModifierSlot(UpgradeCategory category, String line, List<FloatModifiable> targets, FloatModifiable.ModifierType type, float scale) {
-            this.category = category;
-            this.line = line;
+        private ModifierSlot(List<FloatModifiable> targets, FloatModifiable.ModifierType type, float scale) {
             this.targets = targets;
             this.type = type;
             this.scale = scale;
-        }
-
-        @Override
-        public UpgradeCategory category() {
-            return category;
-        }
-
-        @Override
-        public String line() {
-            return line;
         }
 
         @Override
@@ -259,28 +215,14 @@ public interface UpgradeSlot {
 
     final class StatSlot implements UpgradeSlot {
 
-        private final UpgradeCategory category;
-        private final String line;
         private final Supplier<Float> getter;
         private final Consumer<Float> setter;
         @Nullable
         private Float base = null;
 
-        private StatSlot(UpgradeCategory category, String line, Supplier<Float> getter, Consumer<Float> setter) {
-            this.category = category;
-            this.line = line;
+        private StatSlot(Supplier<Float> getter, Consumer<Float> setter) {
             this.getter = getter;
             this.setter = setter;
-        }
-
-        @Override
-        public UpgradeCategory category() {
-            return category;
-        }
-
-        @Override
-        public String line() {
-            return line;
         }
 
         @Override

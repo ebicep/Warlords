@@ -11,6 +11,6 @@ public class InfernoBranch extends AbstractUpgradeBranch<Inferno> {
 
     @Override
     protected void registerSlots() {
-        slot("critMultiplier", () -> UpgradeSlot.intStat(UpgradeCategory.DAMAGE, "+{v}% Crit Multiplier", ability::getCritMultiplierIncrease, ability::setCritMultiplierIncrease));
+        slot("critMultiplier", UpgradeCategory.DAMAGE, "+{v}% Crit Multiplier", () -> UpgradeSlot.intStat(ability::getCritMultiplierIncrease, ability::setCritMultiplierIncrease));
     }
 }

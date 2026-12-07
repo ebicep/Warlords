@@ -11,6 +11,6 @@ public class BloodlustBranch extends AbstractUpgradeBranch<BloodLust> {
 
     @Override
     protected void registerSlots() {
-        slot("healReduction", () -> UpgradeSlot.stat(UpgradeCategory.HEALING, "-{v}% AOE Healing Reduction", ability::getHealReductionPercent, ability::setHealReductionPercent));
+        slot("healReduction", UpgradeCategory.HEALING, "-{v}% AOE Healing Reduction", () -> UpgradeSlot.stat(ability::getHealReductionPercent, ability::setHealReductionPercent));
     }
 }

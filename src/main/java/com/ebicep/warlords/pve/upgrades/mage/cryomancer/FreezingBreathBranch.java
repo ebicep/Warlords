@@ -12,7 +12,7 @@ public class FreezingBreathBranch extends AbstractUpgradeBranch<FreezingBreath> 
     @Override
     protected void registerSlots() {
         damageSlot("freezingBreathDamage", ability.getDamageValues().getFreezingBreathDamage());
-        slot("slowness", () -> UpgradeSlot.intStat(UpgradeCategory.SPEED, "+{v}% Slowness", ability::getSlowness, ability::setSlowness));
+        slot("slowness", UpgradeCategory.SPEED, "+{v}% Slowness", () -> UpgradeSlot.intStat(ability::getSlowness, ability::setSlowness));
         intStatSlot("animationTime", ability::getMaxAnimationTime, ability::setMaxAnimationTime);
         intStatSlot("maxCharges", ability::getMaxCharges, ability::setMaxCharges);
     }

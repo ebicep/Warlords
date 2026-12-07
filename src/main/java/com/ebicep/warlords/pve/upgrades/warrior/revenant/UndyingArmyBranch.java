@@ -11,7 +11,7 @@ public class UndyingArmyBranch extends AbstractUpgradeBranch<UndyingArmy> {
 
     @Override
     protected void registerSlots() {
-        slot("flatHealing", () -> UpgradeSlot.stat(UpgradeCategory.HEALING, "+{v} Flat Healing", ability::getFlatHealing, ability::setFlatHealing));
+        slot("flatHealing", UpgradeCategory.HEALING, "+{v} Flat Healing", () -> UpgradeSlot.stat(ability::getFlatHealing, ability::setFlatHealing));
         intStatSlot("radius", ability::getRadius, ability::setRadius);
         intStatSlot("healPeriod", ability::getHealPeriod, ability::setHealPeriod);
     }

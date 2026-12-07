@@ -18,22 +18,16 @@ public class LastStandBranch extends AbstractUpgradeBranch<LastStand> {
 
     @Override
     protected void registerSlots() {
-        slot("selfDamageReduction", () -> UpgradeSlot.modifier(
-                UpgradeCategory.SHIELD,
-                "+{v}% Damage Reduction",
+        slot("selfDamageReduction", UpgradeCategory.SHIELD, "+{v}% Damage Reduction", () -> UpgradeSlot.modifier(
                 ability.getSelfDamageReduction(),
                 FloatModifiable.ModifierType.ADDITIVE,
                 1
         ));
-        slot("teammateDamageReduction", () -> UpgradeSlot.intStat(
-                UpgradeCategory.SHIELD,
-                "+{v}% Ally Damage Reduction",
+        slot("teammateDamageReduction", UpgradeCategory.SHIELD, "+{v}% Ally Damage Reduction", () -> UpgradeSlot.intStat(
                 ability::getTeammateDamageReduction,
                 ability::setTeammateDamageReductionPercent
         ));
-        slot("radius", () -> UpgradeSlot.intStat(
-                UpgradeCategory.HITBOX,
-                "+{v} Block Radius",
+        slot("radius", UpgradeCategory.HITBOX, "+{v} Block Radius", () -> UpgradeSlot.intStat(
                 ability::getRadius,
                 ability::setRadius
         ));

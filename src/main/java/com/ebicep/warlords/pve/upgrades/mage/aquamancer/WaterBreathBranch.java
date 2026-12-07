@@ -15,7 +15,7 @@ public class WaterBreathBranch extends AbstractUpgradeBranch<WaterBreath> {
     @Override
     protected void registerSlots() {
         healingSlot("breathHealing", ability.getHealValues().getBreathHealing());
-        slot("force", () -> UpgradeSlot.custom(UpgradeCategory.FORCE, "+{v}% Knockback\n+{v}% Cone range", total -> {
+        slot("force", UpgradeCategory.FORCE, "+{v}% Knockback\n+{v}% Cone range", () -> UpgradeSlot.custom(total -> {
             ability.setVelocity(velocity * (1 + total / 100));
             int level = Math.round(total / 15);
             ability.getHitbox().addModifier(FloatModifiable.ModifierType.ADDITIVE, UpgradeSlot.TIER_LOG, level * 2);

@@ -11,11 +11,9 @@ public class DeathsDebtBranch extends AbstractUpgradeBranch<DeathsDebt> {
 
     @Override
     protected void registerSlots() {
-        slot("radius", () -> UpgradeSlot.all(
-                UpgradeCategory.HITBOX,
-                "+{v} Block Radius",
-                UpgradeSlot.intStat(UpgradeCategory.HITBOX, "", ability::getDebtRadius, ability::setDebtRadius),
-                UpgradeSlot.intStat(UpgradeCategory.HITBOX, "", ability::getRespiteRadius, ability::setRespiteRadius)
+        slot("radius", UpgradeCategory.HITBOX, "+{v} Block Radius", () -> UpgradeSlot.all(
+                UpgradeSlot.intStat(ability::getDebtRadius, ability::setDebtRadius),
+                UpgradeSlot.intStat(ability::getRespiteRadius, ability::setRespiteRadius)
         ));
         statSlot("delayedDamageTaken", ability::getDelayedDamageTaken, ability::setDelayedDamageTaken);
         statSlot("damagePercent", ability::getDamagePercent, ability::setDamagePercent);

@@ -11,7 +11,7 @@ public class AvengersWrathBranch extends AbstractUpgradeBranch<AvengersWrath> {
 
     @Override
     protected void registerSlots() {
-        slot("energyPerSecond", () -> UpgradeSlot.stat(UpgradeCategory.ENERGIZE, "+{v} Energy per Second", ability::getEnergyPerSecond, ability::setEnergyPerSecond));
+        slot("energyPerSecond", UpgradeCategory.ENERGIZE, "+{v} Energy per Second", () -> UpgradeSlot.stat(ability::getEnergyPerSecond, ability::setEnergyPerSecond));
         statSlot("hitRadius", ability::getHitRadius, ability::setHitRadius);
         intStatSlot("maxTargets", ability::getMaxTargets, ability::setMaxTargets);
     }

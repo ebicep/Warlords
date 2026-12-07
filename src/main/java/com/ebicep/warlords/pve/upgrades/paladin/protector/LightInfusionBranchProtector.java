@@ -11,7 +11,7 @@ public class LightInfusionBranchProtector extends AbstractUpgradeBranch<LightInf
 
     @Override
     protected void registerSlots() {
-        slot("energyGiven", () -> UpgradeSlot.intStat(UpgradeCategory.ENERGIZE, "+{v} Energy Given", ability::getEnergyGiven, ability::setEnergyGiven));
-        slot("speedBuff", () -> UpgradeSlot.stat(UpgradeCategory.SPEED, "+{v}% Speed", ability::getSpeedBuff, ability::setSpeedBuff));
+        slot("energyGiven", UpgradeCategory.ENERGIZE, "+{v} Energy Given", () -> UpgradeSlot.intStat(ability::getEnergyGiven, ability::setEnergyGiven));
+        slot("speedBuff", UpgradeCategory.SPEED, "+{v}% Speed", () -> UpgradeSlot.stat(ability::getSpeedBuff, ability::setSpeedBuff));
     }
 }
