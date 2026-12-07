@@ -47,7 +47,6 @@ import javax.annotation.Nullable;
 import java.time.Instant;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 
 import static com.ebicep.warlords.menu.Menu.*;
@@ -156,20 +155,11 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         Document defaults = ConfigManager.UPGRADE_TREES_CONFIG.getDefaults();
         registerAllSlots();
 
-        Integer maxUpgrades = getInt(entry, defaults, "maxUpgrades");
-        if (maxUpgrades != null) {
-            this.maxUpgrades = maxUpgrades;
-        }
-        Integer upgradesRequiredForMaster = getInt(entry, defaults, "upgradesRequiredForMaster");
-        if (upgradesRequiredForMaster != null) {
-            this.upgradesRequiredForMaster = upgradesRequiredForMaster;
-        }
-        Integer freeUpgrades = getInt(entry, null, "freeUpgrades");
-        if (freeUpgrades != null) {
-            setFreeUpgrades(freeUpgrades);
-        }
+        maxUpgrades = getInt(defaults, "maxUpgrades", maxUpgrades);
+        upgradesRequiredForMaster = getInt(defaults, "upgradesRequiredForMaster", upgradesRequiredForMaster);
+        int tierCost = getInt(defaults, "tierCost", UpgradeTreesConfig.DEFAULT_TIER_COST);
+        int masterCost = getInt(defaults, "masterCost", UpgradeTreesConfig.DEFAULT_MASTER_COST);
 
-        IntUnaryOperator tierCost = getTierCost(entry, defaults);
         if (entry.containsKey("treeA")) {
             treeA.clear();
             buildTree(entry, "treeA", treeA, tierCost);
@@ -179,8 +169,6 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
             buildTree(entry, "treeB", treeB, tierCost);
         }
 
-        Integer masterCostDefault = getInt(entry, defaults, "masterCost");
-        int masterCost = masterCostDefault == null ? UpgradeTreesConfig.DEFAULT_MASTER_COST : masterCostDefault;
         Document master = entry.get("master", Document.class);
         if (master != null) {
             masterUpgrade = buildMaster("master", master, masterCost, masterUpgrade, ability::getMasterDescriptionVariables);
@@ -332,7 +320,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         return slot;
     }
 
-    private void buildTree(Document entry, String treeKey, List<Upgrade> tree, IntUnaryOperator tierCost) {
+    private void buildTree(Document entry, String treeKey, List<Upgrade> tree, int tierCost) {
         UpgradeTreeBuilder builder = UpgradeTreeBuilder.create(abilityTree, this);
         getSlotValues(entry, treeKey, getConfigKey()).forEach((key, value) -> {
             UpgradeSlot slot = resolveSlot(treeKey + "." + key, key);
@@ -350,17 +338,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         builder.addTo(tree, tierCost);
     }
 
-    private IntUnaryOperator getTierCost(Document entry, Document defaults) {
-        List<Integer> tierCosts = entry.getList("tierCosts", Number.class, List.of()).stream().map(Number::intValue).toList();
-        if (!tierCosts.isEmpty()) {
-            return tier -> tierCosts.get(Math.min(tier, tierCosts.size()) - 1);
-        }
-        Integer tierCost = getInt(entry, defaults, "tierCost");
-        int perTier = tierCost == null ? UpgradeTreesConfig.DEFAULT_TIER_COST : tierCost;
-        return tier -> perTier * tier;
-    }
-
-    private Upgrade buildMaster(String key, Document master, int defaultCost, Upgrade javaUpgrade, Supplier<List<Object>> variables) {
+    private Upgrade buildMaster(String key, Document master, int cost, Upgrade javaUpgrade, Supplier<List<Object>> variables) {
         Runnable javaEffect = javaUpgrade.getOnUpgrade();
         String template = Objects.requireNonNullElse(master.getString("description"), "");
         if (template.isEmpty()) {
@@ -371,13 +349,12 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         if (placeholders != variableCount) {
             ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": " + placeholders + " placeholders, " + variableCount + " variables");
         }
-        Number cost = master.get("cost", Number.class);
         Document stats = getSlotValues(master, "stats", getConfigKey() + "." + key);
         return new Upgrade(
                 Objects.requireNonNullElse(master.getString("name"), "ERROR"),
                 ability.getName() + " - Master Upgrade",
                 () -> DescriptionBuilder.fromTemplate(template, variables.get()),
-                cost != null ? cost.intValue() : defaultCost,
+                cost,
                 () -> {
                     applyStats(key + ".stats", stats);
                     javaEffect.run();
@@ -425,15 +402,8 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         });
     }
 
-    @Nullable
-    private static Integer getInt(@Nullable Document entry, @Nullable Document defaults, String key) {
-        if (entry != null && entry.get(key) instanceof Number value) {
-            return value.intValue();
-        }
-        if (defaults != null && defaults.get(key) instanceof Number value) {
-            return value.intValue();
-        }
-        return null;
+    private static int getInt(Document document, String key, int defaultValue) {
+        return document.get(key) instanceof Number value ? value.intValue() : defaultValue;
     }
 
     protected final List<Float> getConfigFloats(String path) {

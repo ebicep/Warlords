@@ -41,13 +41,13 @@ class UpgradeTreesConfigTest {
         UpgradeTreesConfig config = new UpgradeTreesConfig();
         config.load(Document.parse("""
                 {"pve": {
-                  "base": {"treeA": {"cooldown": 5}, "masterCost": 1},
-                  "child": {"extends": "base", "masterCost": 2}
+                  "base": {"treeA": {"cooldown": 5}, "treeB": {"energy": 1}},
+                  "child": {"extends": "base", "treeB": {"energy": 2}}
                 }}
                 """));
 
         Document child = config.getEntry("child");
-        assertEquals(2, child.getInteger("masterCost"));
+        assertEquals(new Document("energy", 2), child.get("treeB"));
         assertNotNull(child.get("treeA"));
         assertNull(config.getEntry("missing"));
     }

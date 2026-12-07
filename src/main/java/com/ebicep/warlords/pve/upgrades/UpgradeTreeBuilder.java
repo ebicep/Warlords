@@ -10,7 +10,6 @@ import org.bukkit.Bukkit;
 
 import javax.annotation.Nullable;
 import java.util.*;
-import java.util.function.IntUnaryOperator;
 
 /**
  * Collects the slots of a tree's tiers and turns each tier into one {@link Upgrade}.
@@ -47,12 +46,14 @@ public class UpgradeTreeBuilder {
 
     /**
      * Adds tiers in level order, whatever order they were added in.
+     *
+     * @param tierCost cost per tier: 5000 costs 5000, 10000, 15000, 20000
      */
-    public void addTo(List<Upgrade> upgrades, IntUnaryOperator tierCost) {
+    public void addTo(List<Upgrade> upgrades, int tierCost) {
         tiers.forEach((tier, entries) -> upgrades.add(new Upgrade(
                 getTierName(tier, entries),
                 String.join("\n", entries.stream().map(TierEntry::getDescription).filter(Objects::nonNull).toList()),
-                tierCost.applyAsInt(tier),
+                tierCost * tier,
                 () -> entries.forEach(entry -> entry.slot.applyTotal(entry.total))
         )));
     }

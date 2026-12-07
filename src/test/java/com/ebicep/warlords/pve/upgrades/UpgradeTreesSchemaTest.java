@@ -169,7 +169,7 @@ class UpgradeTreesSchemaTest {
             for (String masterKey : MASTERS) {
                 Document master = new Document(entry.get(masterKey, new Document()));
                 addUnknown(key + "." + masterKey + ".stats", master.get("stats", new Document()), names.slots, unknown);
-                master.keySet().removeAll(List.of("name", "description", "cost", "stats"));
+                master.keySet().removeAll(List.of("name", "description", "stats"));
                 addUnknown(key + "." + masterKey, master, names.masterNumbers.get(masterKey), unknown);
             }
         });
@@ -212,7 +212,7 @@ class UpgradeTreesSchemaTest {
                           "additionalProperties": false,
                           "properties": {
                             "defaults": {
-                              "description": "Used by every ability that doesn't set its own.",
+                              "description": "Used by every ability.",
                               "type": "object",
                               "additionalProperties": false,
                               "properties": {
@@ -231,11 +231,9 @@ class UpgradeTreesSchemaTest {
                   "definitions": {
                     "extends": { "description": "Copies every field this entry doesn't set from another entry.", "enum": [%s] },
                     "tierCost": { "description": "Insignia cost per tier: 5000 costs 5000, 10000, 15000, 20000.", "type": "integer" },
-                    "tierCosts": { "description": "Insignia cost of each tier, instead of tierCost.", "type": "array", "items": { "type": "integer" } },
                     "masterCost": { "description": "Insignia cost of a master upgrade.", "type": "integer" },
                     "maxUpgrades": { "description": "Tiers a player can buy across both trees.", "type": "integer" },
                     "upgradesRequiredForMaster": { "description": "Tiers a player needs before buying a master upgrade.", "type": "integer" },
-                    "freeUpgrades": { "description": "First tiers a player gets for free.", "type": "integer" },
                     "numbers": { "type": "array", "items": { "type": "number" } },
                     "totals": { "description": "Total at each tier, such as [25, 50, 100, 150].", "type": "array", "maxItems": 4, "items": { "type": "number" } },
                     "tierTotal": { "description": "Total at this tier. Tiers left out don't change this slot.", "type": "number" },
@@ -295,9 +293,7 @@ class UpgradeTreesSchemaTest {
 
     private static Document buildEntry(Names names) {
         Document properties = new Document();
-        for (String field : List.of("extends", "tierCost", "tierCosts", "masterCost", "maxUpgrades", "upgradesRequiredForMaster", "freeUpgrades")) {
-            properties.append(field, ref(field));
-        }
+        properties.append("extends", ref("extends"));
         for (String field : List.of("pveDamageMultipliers", "pveShieldValues")) {
             properties.append(field, ref("numbers"));
         }
@@ -308,7 +304,6 @@ class UpgradeTreesSchemaTest {
             master.get("properties", Document.class)
                   .append("name", ref("name"))
                   .append("description", ref("description"))
-                  .append("cost", ref("masterCost"))
                   .append("stats", stats);
             properties.append(masterKey, master.append("required", List.of("name", "description")));
         }
