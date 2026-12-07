@@ -53,12 +53,12 @@ class UpgradeTreesConfigTest {
     }
 
     @Test
-    void defaultsAreReadAndVersionBumpsOnLoad() throws IOException {
+    void loadReplacesEverything() throws IOException {
         UpgradeTreesConfig config = loadRepoConfig();
         assertEquals(5000, config.getDefaults().getInteger("tierCost"));
-        int version = config.getVersion();
+        assertNotNull(config.getEntry("fireball"));
         config.load(new Document());
-        assertEquals(version + 1, config.getVersion());
+        assertNull(config.getEntry("fireball"));
         assertTrue(config.getDefaults().isEmpty());
     }
 

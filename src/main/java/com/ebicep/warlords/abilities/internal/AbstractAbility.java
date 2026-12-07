@@ -38,7 +38,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -116,8 +115,6 @@ public abstract class AbstractAbility implements AbilityIcon {
     private boolean initialized = false;
     private boolean initializedGame = false;
     private static final Map<Class<?>, String> DEFAULT_FIELD_NAMES = new ConcurrentHashMap<>();
-    private final Map<String, Float> upgradeValues = new HashMap<>();
-    private int upgradeValuesVersion = -1;
 
     public AbstractAbility(AbstractAbilityBuilder builder) {
         this.builder = builder;
@@ -278,24 +275,12 @@ public abstract class AbstractAbility implements AbilityIcon {
      * A number that has to change mid-game needs its own {@link FloatModifiable} field in the ability instead.
      */
     public float getUpgradeValue(String path) {
-        int version = ConfigManager.UPGRADE_TREES_CONFIG.getVersion();
-        if (version != upgradeValuesVersion) {
-            upgradeValues.clear();
-            upgradeValuesVersion = version;
-        }
-        Float cached = upgradeValues.get(path);
-        if (cached != null) {
-            return cached;
-        }
         String key = getUpgradeTreeKey();
-        float result = 0;
         if (UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(key), path) instanceof Number number) {
-            result = number.floatValue();
-        } else {
-            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": expected a number");
+            return number.floatValue();
         }
-        upgradeValues.put(path, result);
-        return result;
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": expected a number");
+        return 0;
     }
 
     /**

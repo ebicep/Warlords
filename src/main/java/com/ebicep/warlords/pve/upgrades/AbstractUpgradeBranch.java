@@ -115,9 +115,6 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     // ---------------------------------------------------------------------------------------------
 
     private final Map<String, SlotDefinition> slots = new LinkedHashMap<>();
-    @Nullable
-    private Document configEntry;
-    private int configVersion = -1;
     /**
      * "add": 5 adds, "multiply": 2 doubles, "increase"/"reduce": 20 multiplies by 1.2/0.8, "set": 5 replaces the value
      */
@@ -135,12 +132,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
      */
     @Nullable
     public Document getConfigEntry() {
-        int version = ConfigManager.UPGRADE_TREES_CONFIG.getVersion();
-        if (version != configVersion) {
-            configEntry = ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getConfigKey());
-            configVersion = version;
-        }
-        return configEntry;
+        return ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getConfigKey());
     }
 
     /**

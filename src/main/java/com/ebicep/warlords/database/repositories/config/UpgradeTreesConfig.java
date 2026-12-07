@@ -4,7 +4,9 @@ import com.ebicep.warlords.util.chat.ChatUtils;
 import org.bson.Document;
 
 import javax.annotation.Nullable;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -26,9 +28,9 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
 
     private Document upgradeTreesConfig;
     /**
-     * Incremented on every load so branches know to re-read values they cached
+     * Every entry with its "extends" chain merged in, replaced on every load
      */
-    private int version = 0;
+    private Map<String, Document> entries = Map.of();
 
     @Override
     public String getName() {
@@ -38,7 +40,16 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
     @Override
     public void load(Document doc) {
         this.upgradeTreesConfig = doc;
-        this.version++;
+        Map<String, Document> entries = new HashMap<>();
+        Document namespace = getNamespace();
+        if (namespace != null) {
+            namespace.forEach((key, value) -> {
+                if (value instanceof Document) {
+                    entries.put(key, mergeEntry(namespace, key));
+                }
+            });
+        }
+        this.entries = entries;
     }
 
     @Override
@@ -46,20 +57,16 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
         return this.upgradeTreesConfig;
     }
 
-    public int getVersion() {
-        return version;
-    }
-
     /**
      * @return the entry with its "extends" chain merged in (own fields win), or null if there is no entry
      */
     @Nullable
     public Document getEntry(String key) {
-        Document namespace = getNamespace();
-        if (namespace == null) {
-            return null;
-        }
-        Document merged = null;
+        return entries.get(key);
+    }
+
+    private static Document mergeEntry(Document namespace, String key) {
+        Document merged = new Document();
         Set<String> seen = new LinkedHashSet<>();
         String current = key;
         while (current != null) {
@@ -67,25 +74,14 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree extends cycle: " + String.join(" -> ", seen) + " -> " + current);
                 break;
             }
-            Document entry = namespace.get(current, Document.class);
-            if (entry == null) {
-                if (merged != null) {
-                    ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + " extends missing entry " + current);
-                }
+            if (!(namespace.get(current) instanceof Document entry)) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + " extends missing entry " + current);
                 break;
             }
-            if (merged == null) {
-                merged = new Document(entry);
-            } else {
-                for (var field : entry.entrySet()) {
-                    merged.putIfAbsent(field.getKey(), field.getValue());
-                }
-            }
+            entry.forEach(merged::putIfAbsent);
             current = entry.getString("extends");
         }
-        if (merged != null) {
-            merged.remove("extends");
-        }
+        merged.remove("extends");
         return merged;
     }
 
