@@ -190,6 +190,7 @@ tasks {
 
     test {
         useJUnitPlatform()
+        inputs.files(fileTree("config"), fileTree("schemas")) // read by tests
     }
 }
 
