@@ -31,7 +31,7 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
 
     private final EarthlivingWeaponStats stats = new EarthlivingWeaponStats();
     private final HealingValues healingValues = new HealingValues();
-    private int tickDuration = 160;
+    private FloatModifiable tickDuration = new FloatModifiable(160);
     private float procChance = 40;
     private int maxAllies = 2;
     private int weaponDamage = 240;
@@ -50,7 +50,7 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.procChance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("procChance"), float.class);
         this.maxAllies = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAllies"), int.class);
         this.weaponDamage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("weaponDamage"), int.class);
@@ -71,7 +71,7 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
                 CooldownTypes.ABILITY,
                 cooldownManager -> {
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         EffectUtils.displayParticle(Particle.HAPPY_VILLAGER, wp.getLocation().add(0, 1.2, 0), 2, 0.3, 0.3, 0.3, 0.1);
@@ -99,7 +99,7 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(procChance, maxAllies, weaponDamage, tickDuration);
+        return List.of(procChance, maxAllies, weaponDamage, getDurationTicks());
     }
 
     @Override
@@ -207,13 +207,8 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

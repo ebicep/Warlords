@@ -39,7 +39,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     private final HealingRainStats stats = new HealingRainStats();
     private final DamageValues damageValues = new DamageValues();
     private final HealingValues healingValues = new HealingValues();
-    private int tickDuration = 200;
+    private FloatModifiable tickDuration = new FloatModifiable(200);
     private int castRadius;
 
     private FloatModifiable radius = new FloatModifiable(8);
@@ -58,7 +58,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.castRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("castRadius"), int.class);
         this.healIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healIntervalTicks"), int.class);
@@ -137,7 +137,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                     }
                 },
                 false,
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     List<Pair<WarlordsEntity, CircleEffect>> personalCloudList = personalCloud.get();
                     if (pveMasterUpgrade2) {
@@ -279,7 +279,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
         return List.of(
                 healingValues.rainHealing,
                 healIntervalTicks,
-                tickDuration,
+                getDurationTicks(),
                 overhealMaxHealthPercent,
                 (float) overhealDurationSeconds
         );
@@ -340,13 +340,8 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

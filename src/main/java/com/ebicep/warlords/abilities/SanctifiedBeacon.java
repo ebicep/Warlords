@@ -70,7 +70,7 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
         String stackSuffix = stacksGranted != 1 ? "s" : "";
         if (inPve) {
             return List.of(
-                    tickDuration,
+                    getDurationTicks(),
                     radius,
                     damageReductionPve,
                     maxAllies,
@@ -81,7 +81,7 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
             );
         }
         return List.of(
-                tickDuration,
+                getDurationTicks(),
                 radius,
                 critMultiplierReducedBy,
                 maxAllies,

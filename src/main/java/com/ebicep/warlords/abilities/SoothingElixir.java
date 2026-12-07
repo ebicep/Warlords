@@ -42,7 +42,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     private double speed = 0.220;
     private double gravity = -0.008;
     private FloatModifiable puddleRadius = new FloatModifiable(5);
-    private int puddleTickDuration = 80;
+    private FloatModifiable puddleTickDuration = new FloatModifiable(80);
     private int puddleHealIntervalTicks = 20;
     private int leechStacksApplied;
 
@@ -54,7 +54,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.puddleRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleRadius"), float.class));
-        this.puddleTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleTickDuration"), int.class);
+        this.puddleTickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleTickDuration"), int.class));
         this.puddleHealIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleHealIntervalTicks"), int.class);
         this.leechStacksApplied = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechStacksApplied"), int.class);
     }
@@ -132,7 +132,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                     }
                     new GameRunnable(wp.getGame()) {
 
-                        int timeLeft = puddleTickDuration;
+                        int timeLeft = getDurationTicks();
 
                         @Override
                         public void run() {
@@ -182,7 +182,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                 damageValues.elixirDamage,
                 healingValues.elixirDOTHealing,
                 puddleHealIntervalTicks,
-                puddleTickDuration
+                getDurationTicks()
         );
     }
 
@@ -207,13 +207,8 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return puddleTickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.puddleTickDuration = tickDuration;
     }
 
     @Override
@@ -253,7 +248,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     }
 
     public int getPuddleTickDuration() {
-        return puddleTickDuration;
+        return getDurationTicks();
     }
 
     public int getLeechStacksApplied() {

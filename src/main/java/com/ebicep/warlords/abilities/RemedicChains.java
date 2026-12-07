@@ -31,7 +31,7 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
     private final RemedicChainsStats stats = new RemedicChainsStats();
     private final HealingValues healingValues = new HealingValues();
     private final DamageValues damageValues = new DamageValues();
-    private int tickDuration = 160;
+    private FloatModifiable tickDuration = new FloatModifiable(160);
     private int alliesAffected = 3;
     private int linkBreakRadius = 15;
     private int castRange = 10;
@@ -46,7 +46,7 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.alliesAffected = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("alliesAffected"), int.class);
         this.linkBreakRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("linkBreakRadius"), int.class);
         this.castRange = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("castRange"), int.class);
@@ -84,7 +84,7 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
                     .append(Component.text(" is now increasing your ", NamedTextColor.GRAY))
                     .append(Component.text("damage", NamedTextColor.RED))
                     .append(Component.text(" for ", NamedTextColor.GRAY))
-                    .append(Component.text(format(tickDuration / 20f), NamedTextColor.GOLD))
+                    .append(Component.text(format(getDurationTicks() / 20f), NamedTextColor.GOLD))
                     .append(Component.text(" seconds!", NamedTextColor.GRAY)));
             warlordsEntity.setRegenTickTimer(1);
             float healthIncrease = warlordsEntity.getMaxHealth() * masterValue("maxHealthPercent") / 100;
@@ -120,7 +120,7 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
                         }
                     }
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     Set<WarlordsEntity> linkedEntities = cooldown.getLinkedEntities();
                     if (ticksElapsed % 20 == 0) {
@@ -189,7 +189,7 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
                 alliesAffected,
                 damageValues.bonusDamage,
                 healingValues.chainHealing,
-                tickDuration,
+                getDurationTicks(),
                 linkBreakRadius,
                 castRange
         );
@@ -216,13 +216,8 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

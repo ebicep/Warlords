@@ -160,7 +160,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
                             otherPlayer.getEntity()
                                        .showTitle(Title.title(Component.empty(),
                                                Component.text("IMMOBILIZED", NamedTextColor.LIGHT_PURPLE),
-                                               Title.Times.times(Ticks.duration(0), Ticks.duration(stunTimeInTicks), Ticks.duration(0))
+                                               Title.Times.times(Ticks.duration(0), Ticks.duration(getStunTimeInTicks()), Ticks.duration(0))
                                        ));
                         }
                         if (pveMasterUpgrade) {
@@ -210,7 +210,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageValues.chargeDamage, stunTimeInTicks);
+        return List.of(damageValues.chargeDamage, getStunTimeInTicks());
     }
 
     @Override
@@ -218,7 +218,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
         return List.of(
                 masterValue("castDamageReductionPercent"),
                 masterStat("chargeDamage"),
-                masterStat("immobilizeDuration"),
+                masterInt("immobilizeTicks"),
                 masterValue("strikeDamageTakenPercent")
         );
     }
@@ -240,7 +240,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
     }
 
     public int getStunTimeInTicks() {
-        return stunTimeInTicks;
+        return pveMasterUpgrade ? masterInt("immobilizeTicks") : stunTimeInTicks;
     }
 
     public void setStunTimeInTicks(int stunTimeInTicks) {

@@ -21,6 +21,7 @@ import com.ebicep.warlords.util.bukkit.EntitiesUtils;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -54,7 +55,7 @@ public class MercifulHex extends AbstractPiercingProjectile<MercifulHex, Mercifu
     private int maxEnemiesHit = 1;
     private int ticksBetweenDot = 40;
     private int maxStacks = 3;
-    private int tickDuration = 60;
+    private FloatModifiable tickDuration = new FloatModifiable(60);
 
     public MercifulHex() {
         super(AbstractAbilityBuilder.create("mercifulHex").pvp());
@@ -104,7 +105,7 @@ public class MercifulHex extends AbstractPiercingProjectile<MercifulHex, Mercifu
                 hexStacksPerHit != 1 ? "s" : "",
                 healingValues.hexDOTHealing,
                 ticksBetweenDot,
-                tickDuration * 2,
+                getDurationTicks() * 2,
                 maxStacks,
                 maxDistance
         );
@@ -143,7 +144,7 @@ public class MercifulHex extends AbstractPiercingProjectile<MercifulHex, Mercifu
         this.maxEnemiesHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxEnemiesHit"), int.class);
         this.ticksBetweenDot = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("ticksBetweenDot"), int.class);
         this.maxStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxStacks"), int.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
     }
 
     @Override
@@ -446,7 +447,7 @@ public class MercifulHex extends AbstractPiercingProjectile<MercifulHex, Mercifu
 
     public static void giveMercifulHex(WarlordsEntity from, WarlordsEntity to) {
         MercifulHex fromHex = getFromHex(from);
-        int tickDuration = fromHex.getTickDuration();
+        int tickDuration = fromHex.getDurationTicks();
         HealingValues values = fromHex.healingValues;
         int ticksBetweenDot = fromHex.getTicksBetweenDot();
         String name = fromHex.getName();
@@ -481,13 +482,8 @@ public class MercifulHex extends AbstractPiercingProjectile<MercifulHex, Mercifu
 
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     public int getTicksBetweenDot() {

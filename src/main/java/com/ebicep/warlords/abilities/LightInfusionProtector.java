@@ -32,7 +32,7 @@ public class LightInfusionProtector extends AbstractLightInfusion {
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         wp.addEnergy(wp, name, energyGiven);
         Utils.playGlobalSound(wp.getLocation(), "paladin.infusionoflight.activation", 2, 1);
-        wp.addSpeedModifier(wp, name, speedBuff, tickDuration);
+        wp.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
         wp.getCooldownManager().addRegularCooldown(
                 name,
                 "INF",
@@ -44,7 +44,7 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                 cooldownManager -> {
                     wp.getSpeed().removeModifier(name);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         EffectUtils.displayParticle(Particle.EFFECT, wp.getLocation().add(0, 1.2, 0), 2, 0.3, 0.1, 0.3, 0.2, new Particle.Spell(Color.fromRGB(140, 25, 240), 1));
@@ -92,7 +92,7 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                     CooldownTypes.ABILITY,
                     cooldownManager -> {
                     },
-                    tickDuration,
+                    getDurationTicks(),
                     Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
 
                     })

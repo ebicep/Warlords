@@ -10,6 +10,7 @@ import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.LinkedCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Particle;
 
 import javax.annotation.Nonnull;
@@ -22,7 +23,7 @@ public class HealingLink extends AbstractAbility implements PurpleAbilityIcon, D
     private final HealingValues healingValues = new HealingValues();
     private float radius = 10;
     private float damagePercentTaken = 30;
-    private int tickDuration = 120;
+    private FloatModifiable tickDuration = new FloatModifiable(120);
     private int maxTargets = 1;
 
     public HealingLink() {
@@ -30,13 +31,8 @@ public class HealingLink extends AbstractAbility implements PurpleAbilityIcon, D
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override
@@ -44,7 +40,7 @@ public class HealingLink extends AbstractAbility implements PurpleAbilityIcon, D
         super.init(builder);
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class);
         this.damagePercentTaken = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damagePercentTaken"), float.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.maxTargets = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxTargets"), int.class);
     }
 
@@ -70,7 +66,7 @@ public class HealingLink extends AbstractAbility implements PurpleAbilityIcon, D
                 },
                 cooldownManager -> {
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 20 == 0) {
                         for (WarlordsEntity linked : new HashSet<>(cooldown.getLinkedEntities())) {
@@ -103,7 +99,7 @@ public class HealingLink extends AbstractAbility implements PurpleAbilityIcon, D
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(healingValues.linkHealing, tickDuration, damagePercentTaken);
+        return List.of(healingValues.linkHealing, getDurationTicks(), damagePercentTaken);
     }
 
     @Override

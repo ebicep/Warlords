@@ -77,7 +77,7 @@ public class ConsecrateAvenger extends AbstractConsecrate implements Damages<Con
 
                 },
                 false,
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     Location updatedLocation = wp.getLocation();
                     circleEffect.setCenter(updatedLocation);

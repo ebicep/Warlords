@@ -47,7 +47,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     public static final ItemStack PURPLE_TOTEM = new ItemStack(Material.CHISELED_COPPER);
     private static final String RITE_ATTACK_SPEED_MODIFIER = "Rite of the Unpaid";
     private final DeathsDebtStats stats = new DeathsDebtStats();
-    private int tickDuration = 120;
+    private FloatModifiable tickDuration = new FloatModifiable(120);
     private int respiteRadius = 10;
     private int debtRadius = 8;
     private float damagePercent = 15;
@@ -71,7 +71,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
 
     @Override
     protected void onActivation(WarlordsEntity wp, ArmorStand totemStand) {
-        final int duration = tickDuration + (2 * Math.round(wp.getCurrentHealth() / wp.getMaxHealth())) * 20;
+        final int duration = getDurationTicks() + (2 * Math.round(wp.getCurrentHealth() / wp.getMaxHealth())) * 20;
         CircleEffect circleEffect = new CircleEffect(wp,
                 totemStand.getLocation().clone().add(0, 1.25, 0),
                 respiteRadius,
@@ -283,7 +283,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.respiteRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("respiteRadius"), int.class);
         this.debtRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("debtRadius"), int.class);
         this.damagePercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damagePercent"), float.class);
@@ -296,8 +296,8 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     public List<Object> getDescriptionVariables() {
         return List.of(
                 respiteDamageDelayPercent,
-                tickDuration / 20f,
-                tickDuration / 20f + 2,
+                getDurationTicks() / 20f,
+                getDurationTicks() / 20f + 2,
                 respiteRadius,
                 delayedDamageTaken,
                 debtTickDuration,
@@ -335,13 +335,8 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

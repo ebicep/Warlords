@@ -31,7 +31,7 @@ import java.util.*;
 public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Duration, AbilityStats<BloodLust, BloodLust.BloodLustStats> {
 
     private final BloodLustStats stats = new BloodLustStats();
-    private int tickDuration = 300;
+    private FloatModifiable tickDuration = new FloatModifiable(300);
     private int damageConvertPercent = 65;
     private float healReductionPercent = 10;
 
@@ -46,7 +46,7 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.damageConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageConvertPercent"), int.class);
         this.healReductionPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healReductionPercent"), float.class);
     }
@@ -74,7 +74,7 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
                         );
                     }
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 3 == 0) {
                         EffectUtils.displayParticle(Particle.DUST,
@@ -170,9 +170,9 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
     @Override
     public List<Object> getDescriptionVariables() {
         if (inPve) {
-            return List.of(damageConvertPercent, healReductionPercent, tickDuration);
+            return List.of(damageConvertPercent, healReductionPercent, getDurationTicks());
         }
-        return List.of(damageConvertPercent, tickDuration);
+        return List.of(damageConvertPercent, getDurationTicks());
     }
 
     @Override
@@ -191,13 +191,8 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

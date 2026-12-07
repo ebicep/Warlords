@@ -50,7 +50,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
     private int maxEnemiesHit = 1;
     private int maxAlliesHit = 2;
     private int maxFullDistance = 40;
-    private int tickDuration = 120;
+    private FloatModifiable tickDuration = new FloatModifiable(120);
     private int hexStacksPerHit = 1;
     private int maxStacks = 3;
 
@@ -63,7 +63,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
         FortifyingHex fromHex = getFromHex(from);
         String hexName = fromHex.getName();
         int maxStacks = fromHex.getMaxStacks();
-        int duration = fromHex.getTickDuration();
+        int duration = fromHex.getDurationTicks();
         to.getCooldownManager().limitCooldowns(RegularCooldown.class, FortifyingHexData.class, maxStacks);
         FortifyingHexData data = new FortifyingHexData(fromHex.getDamageReduction().getCalculatedValue(), fromHex.getDamageReductionFlagMultiplier());
         RegularCooldown<FortifyingHexData> cd = new RegularCooldown<>(
@@ -125,7 +125,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
                 damageValues.hexDamage,
                 hexStacksPerHit,
                 hexStacksPerHit != 1 ? "s" : "",
-                tickDuration,
+                getDurationTicks(),
                 damageReduction,
                 damageReductionFlagMultiplier,
                 maxStacks,
@@ -313,7 +313,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
         this.maxEnemiesHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxEnemiesHit"), int.class);
         this.maxAlliesHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAlliesHit"), int.class);
         this.maxFullDistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxFullDistance"), int.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.hexStacksPerHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexStacksPerHit"), int.class);
         this.maxStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxStacks"), int.class);
     }
@@ -473,17 +473,12 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
     }
 
     public FloatModifiable getDamageReduction() {
         return damageReduction;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
 }

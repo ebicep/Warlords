@@ -33,9 +33,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Duration, AbilityStats<Berserk, Berserk.BerserkStats> {
 
     private final BerserkStats stats = new BerserkStats();
-    private int tickDuration = 360;
+    private FloatModifiable tickDuration = new FloatModifiable(360);
     private int speedBuff = 30;
-    private float damageIncreasePercent = 30;
+    private FloatModifiable damageIncreasePercent = new FloatModifiable(30);
 
     public Berserk() {
         super(AbstractAbilityBuilder.create("berserk").pvp());
@@ -44,15 +44,15 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.speedBuff = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBuff"), int.class);
-        this.damageIncreasePercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncreasePercent"), float.class);
+        this.damageIncreasePercent = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncreasePercent"), float.class));
     }
 
     @Override
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         Utils.playGlobalSound(wp.getLocation(), "warrior.berserk.activation", 2, 1);
-        wp.addSpeedModifier(wp, name, speedBuff, tickDuration);
+        wp.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
         wp.getCooldownManager().removeCooldown(Berserk.class, false);
         AtomicInteger multiplier = new AtomicInteger();
         AtomicInteger absorbedDamage = new AtomicInteger();
@@ -68,7 +68,7 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                 cooldownManager -> {
                     wp.getSpeed().removeModifier(name);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 3 == 0) {
                         EffectUtils.displayParticle(Particle.ANGRY_VILLAGER, wp.getLocation().add(0, 1.75, 0), 1, 0, 0, 0, 0.1F);
@@ -106,7 +106,7 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
                     stats.hitsDoneAmplified++;
                     multiplier.getAndIncrement();
                     absorbedDamage.addAndGet((int) currentDamageValue.getCalculatedValue());
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, damageIncreasePercent / 100);
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, damageIncreasePercent.getCalculatedValue() / 100);
                 }
         );
         wp.getCooldownManager().addCooldown(berserkCooldown);
@@ -158,7 +158,7 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageIncreasePercent, speedBuff, tickDuration);
+        return List.of(damageIncreasePercent.getCalculatedValue(), speedBuff, getDurationTicks());
     }
 
     @Override
@@ -177,13 +177,8 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override
@@ -191,12 +186,8 @@ public class Berserk extends AbstractAbility implements OrangeAbilityIcon, Durat
         return stats;
     }
 
-    public float getDamageIncreasePercent() {
+    public FloatModifiable getDamageIncreasePercent() {
         return damageIncreasePercent;
-    }
-
-    public void setDamageIncreasePercent(float damageIncreasePercent) {
-        this.damageIncreasePercent = damageIncreasePercent;
     }
 
     public int getSpeedBuff() {

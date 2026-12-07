@@ -23,7 +23,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
 
     protected FloatModifiable hitBox;
     protected int strikeDamageBoost;
-    protected int tickDuration;
+    protected FloatModifiable tickDuration = new FloatModifiable(0);
     protected int damageIntervalTicks = 20;
     private final AbstractConsecrateStats stats = new AbstractConsecrateStats();
 
@@ -36,7 +36,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
         super.init(builder);
         this.strikeDamageBoost = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("strikeDamageBoost"), int.class);
         this.hitBox = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitBox"), float.class));
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.damageIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIntervalTicks"), int.class);
     }
 
@@ -67,7 +67,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
                 cooldownManager -> {
                 },
                 false,
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if ((inPve && ticksElapsed % 7 == 0) || (!inPve && ticksElapsed % 5 == 0)) {
                         //circleEffect.playEffects();
@@ -107,7 +107,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(getConsecrateDamage(), damageIntervalTicks, strikeDamageBoost, hitBox, tickDuration);
+        return List.of(getConsecrateDamage(), damageIntervalTicks, strikeDamageBoost, hitBox, getDurationTicks());
     }
 
     @Override
@@ -130,13 +130,8 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

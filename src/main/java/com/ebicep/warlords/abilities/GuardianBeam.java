@@ -13,6 +13,7 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.sentinel.GuardianBeamBranch;
 import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -34,7 +35,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
     private List<Integer> shieldValues = new ArrayList<>(List.of(5, 10, 20));
     private float carrierBonusMultiplier = 2.4f;
     private float runeTimerIncrease = 1.5f;
-    private int tickDuration = 120;
+    private FloatModifiable tickDuration = new FloatModifiable(120);
 
     public GuardianBeam() {
         super(AbstractAbilityBuilder.create("guardianBeam").pvp());
@@ -105,7 +106,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
                     shieldValues.get(1),
                     shieldValues.get(2),
                     carrierBonusMultiplier,
-                    tickDuration,
+                    getDurationTicks(),
                     maxDistance
             );
         }
@@ -114,7 +115,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
                 shieldValues.get(1),
                 shieldValues.get(2),
                 carrierBonusMultiplier,
-                tickDuration,
+                getDurationTicks(),
                 maxDistance
         );
     }
@@ -145,7 +146,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
         this.shieldValues = ConfigManager.getAbilityConfigListValue(builder.getNamespaces(), builder.getAppendedFieldName("shieldValues"), int.class);
         this.carrierBonusMultiplier = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("carrierBonusMultiplier"), float.class);
         this.runeTimerIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("runeTimerIncrease"), float.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
     }
 
     @Override
@@ -196,7 +197,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
                 },
                 cooldownManager -> {
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         Location location = to.getLocation();
@@ -220,13 +221,8 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

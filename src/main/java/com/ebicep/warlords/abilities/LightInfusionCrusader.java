@@ -29,11 +29,11 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         wp.addEnergy(wp, name, energyGiven);
         Utils.playGlobalSound(wp.getLocation(), "paladin.infusionoflight.activation", 2, 1);
-        wp.addSpeedModifier(wp, name, speedBuff, tickDuration);
+        wp.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
         wp.getCooldownManager().addRegularCooldown(name, "INF", LightInfusionCrusader.class, null, wp, CooldownTypes.ABILITY, cooldownManager -> {
                 }, cooldownManager -> {
             wp.getSpeed().removeModifier(name);
-                }, tickDuration, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+                }, getDurationTicks(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         EffectUtils.displayParticle(Particle.EFFECT, wp.getLocation().add(0, 1.2, 0), 2, 0.3, 0.1, 0.3, 0.2);
                     }
@@ -41,12 +41,12 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
         );
         if (pveMasterUpgrade) {
             for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, masterValue("allyRadius")).aliveTeammatesOfExcludingSelf(wp)) {
-                infusionTarget.addSpeedModifier(wp, name, speedBuff, tickDuration);
+                infusionTarget.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
                 infusionTarget.addEnergy(wp, name, energyGiven * masterValue("allyEnergyPercent") / 100);
                 infusionTarget.getCooldownManager().addRegularCooldown(name, "INF", LightInfusionCrusader.class, null, wp, CooldownTypes.ABILITY, cooldownManager -> {
                         }, cooldownManager -> {
                     infusionTarget.getSpeed().removeModifier(name);
-                        }, tickDuration, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+                        }, getDurationTicks(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                             if (ticksElapsed % 4 == 0) {
                                 EffectUtils.displayParticle(Particle.EFFECT, wp.getLocation().add(0, 1.2, 0), 2, 0.3, 0.1, 0.3, 0.2, new Particle.Spell(Color.fromRGB(140, 25, 240), 1));
                             }

@@ -5,6 +5,7 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.UpgradeCategory;
 import com.ebicep.warlords.pve.upgrades.UpgradeSlot;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 /**
  * Trees and master upgrades come from the UPGRADE_TREES config ("lastStand").
@@ -17,11 +18,12 @@ public class LastStandBranch extends AbstractUpgradeBranch<LastStand> {
 
     @Override
     protected void registerSlots() {
-        slot("selfDamageReduction", () -> UpgradeSlot.intStat(
+        slot("selfDamageReduction", () -> UpgradeSlot.modifier(
                 UpgradeCategory.SHIELD,
                 "+{v}% Damage Reduction",
-                ability::getSelfDamageReduction,
-                ability::setSelfDamageReductionPercent
+                ability.getSelfDamageReduction(),
+                FloatModifiable.ModifierType.ADDITIVE,
+                1
         ));
         slot("teammateDamageReduction", () -> UpgradeSlot.intStat(
                 UpgradeCategory.SHIELD,

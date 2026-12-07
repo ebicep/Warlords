@@ -77,7 +77,7 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
                 cooldownManager -> {},
                 cooldownManager -> {},
                 false,
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     Location updatedLocation = wp.getLocation();
                     circleEffect.setCenter(updatedLocation);

@@ -39,7 +39,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
     private final SanctuaryStats stats = new SanctuaryStats();
     private int hexTickDurationIncrease = 40;
     private int additionalDamageReduction = 4;
-    private int tickDuration = 240;
+    private FloatModifiable tickDuration = new FloatModifiable(240);
     private int lethalDamageHealing = 15;
 
     public Sanctuary() {
@@ -51,7 +51,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
         super.init(builder);
         this.hexTickDurationIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexTickDurationIncrease"), int.class);
         this.additionalDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("additionalDamageReduction"), int.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.lethalDamageHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("lethalDamageHealing"), int.class);
     }
 
@@ -97,7 +97,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
                                 }
                             },
                             false,
-                            tickDuration,
+                            getDurationTicks(),
                             Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                                 if (wp.isDead()) {
                                     cooldown.setTicksLeft(0);
@@ -214,7 +214,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(hexTickDurationIncrease, additionalDamageReduction, lethalDamageHealing, tickDuration);
+        return List.of(hexTickDurationIncrease, additionalDamageReduction, lethalDamageHealing, getDurationTicks());
     }
 
     @Override
@@ -238,13 +238,8 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

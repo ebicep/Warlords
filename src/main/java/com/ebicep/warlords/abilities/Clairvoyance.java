@@ -23,7 +23,7 @@ public class Clairvoyance extends AbstractAbility implements PurpleAbilityIcon, 
     private final HealingValues healingValues = new HealingValues();
     private float healingIncreasePercent = 35;
     private int speedIncrease = 40;
-    private int tickDuration = 100;
+    private FloatModifiable tickDuration = new FloatModifiable(100);
     private float energyRestore = 45;
 
     public Clairvoyance() {
@@ -35,7 +35,7 @@ public class Clairvoyance extends AbstractAbility implements PurpleAbilityIcon, 
         super.init(builder);
         this.healingIncreasePercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingIncreasePercent"), float.class);
         this.speedIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedIncrease"), int.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.energyRestore = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyRestore"), float.class);
     }
 
@@ -44,7 +44,7 @@ public class Clairvoyance extends AbstractAbility implements PurpleAbilityIcon, 
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         wp.addEnergy(wp, name, energyRestore);
         Utils.playGlobalSound(wp.getLocation(), "mage.timewarp.activation", 3, 1.5f);
-        wp.addSpeedModifier(wp, name, speedIncrease, tickDuration);
+        wp.addSpeedModifier(wp, name, speedIncrease, getDurationTicks());
         wp.addInstance(InstanceBuilder.healing().ability(this).source(wp).value(healingValues.healing));
         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
                 name,
@@ -58,7 +58,7 @@ public class Clairvoyance extends AbstractAbility implements PurpleAbilityIcon, 
                 cooldownManager -> {
                     wp.getSpeed().removeModifier(name);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
 
                 })
@@ -75,7 +75,7 @@ public class Clairvoyance extends AbstractAbility implements PurpleAbilityIcon, 
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(healingValues.healing, energyRestore, healingIncreasePercent, speedIncrease, tickDuration);
+        return List.of(healingValues.healing, energyRestore, healingIncreasePercent, speedIncrease, getDurationTicks());
     }
 
     @Override
@@ -84,13 +84,8 @@ public class Clairvoyance extends AbstractAbility implements PurpleAbilityIcon, 
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

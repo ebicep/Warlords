@@ -67,7 +67,7 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
         AtomicInteger timesReduced = new AtomicInteger();
         wp.getCooldownManager().addCooldown(new RegularCooldown<>(name, null, AbstractConsecrate.class, null, wp, CooldownTypes.ABILITY, cooldownManager -> {
         }, cooldownManager -> {
-        }, false, tickDuration, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+        }, false, getDurationTicks(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
             Location updatedLocation = wp.getLocation();
             circleEffect.setCenter(updatedLocation);
             if (ticksElapsed % 5 == 0) {

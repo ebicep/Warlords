@@ -33,8 +33,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon, Duration, AbilityStats<WindfuryWeapon, WindfuryWeapon.WindfuryWeaponStats> {
 
     private final WindfuryWeaponStats stats = new WindfuryWeaponStats();
-    private int tickDuration = 160;
-    private float procChance = 35;
+    private FloatModifiable tickDuration = new FloatModifiable(160);
+    private FloatModifiable procChance = new FloatModifiable(35);
     private int maxHits = 2;
     private float weaponDamage = 135;
     private int guaranteedHits = 1;
@@ -46,8 +46,8 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
-        this.procChance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("procChance"), float.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
+        this.procChance = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("procChance"), float.class));
         this.maxHits = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxHits"), int.class);
         this.weaponDamage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("weaponDamage"), float.class);
         this.guaranteedHits = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("guaranteedHits"), int.class);
@@ -73,7 +73,7 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
                 cooldownManager -> {
                     shreddingFurySpeed.setTicksLeft(0);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         EffectUtils.displayParticle(Particle.CRIT, wp.getLocation().add(0, 1.2, 0), 3, 0.2, 0, 0.2, 0.1);
@@ -90,7 +90,7 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
                         guaranteedHitsLeft[0]--;
                         windfuryActivate = 0;
                     }
-                    if (!(windfuryActivate < procChance)) {
+                    if (!(windfuryActivate < procChance.getCalculatedValue())) {
                         return;
                     }
                     procs.incrementAndGet();
@@ -144,7 +144,7 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(procChance, maxHits, weaponDamage, tickDuration, guaranteedHits);
+        return List.of(procChance.getCalculatedValue(), maxHits, weaponDamage, getDurationTicks(), guaranteedHits);
     }
 
     @Override
@@ -169,13 +169,8 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override
@@ -191,12 +186,8 @@ public class WindfuryWeapon extends AbstractAbility implements PurpleAbilityIcon
         this.guaranteedHits = guaranteedHits;
     }
 
-    public float getProcChance() {
+    public FloatModifiable getProcChance() {
         return procChance;
-    }
-
-    public void setProcChance(float procChance) {
-        this.procChance = procChance;
     }
 
     public int getMaxHits() {

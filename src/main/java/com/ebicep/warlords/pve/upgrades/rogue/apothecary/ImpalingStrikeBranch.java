@@ -2,6 +2,7 @@ package com.ebicep.warlords.pve.upgrades.rogue.apothecary;
 
 import com.ebicep.warlords.abilities.ImpalingStrike;
 import com.ebicep.warlords.pve.upgrades.*;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 public class ImpalingStrikeBranch extends AbstractUpgradeBranch<ImpalingStrike> {
 
@@ -12,6 +13,6 @@ public class ImpalingStrikeBranch extends AbstractUpgradeBranch<ImpalingStrike> 
     @Override
     protected void registerSlots() {
         damageSlot("strikeDamage", ability.getDamageValues().getStrikeDamage());
-        slot("leechAmount", () -> UpgradeSlot.stat(UpgradeCategory.HEALING, "+{v}% Leech Heal", ability::getLeechAmount, ability::setLeechAmount));
+        slot("leechAmount", () -> UpgradeSlot.modifier(UpgradeCategory.HEALING, "+{v}% Leech Heal", ability.getLeechAmount(), FloatModifiable.ModifierType.ADDITIVE, 1));
     }
 }

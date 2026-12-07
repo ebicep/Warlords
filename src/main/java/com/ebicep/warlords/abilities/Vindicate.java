@@ -34,7 +34,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
 
     private final VindicateStats stats = new VindicateStats();
     private int radius = 8;
-    private int vindTickDuration = 240;
+    private FloatModifiable vindTickDuration = new FloatModifiable(240);
     private int damageReductionTickDuration = 160;
     private float vindicateDamageReduction = 30;
     private int knockbackResistance = 35;
@@ -47,7 +47,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), int.class);
-        this.vindTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindTickDuration"), int.class);
+        this.vindTickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindTickDuration"), int.class));
         this.damageReductionTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionTickDuration"), int.class);
         this.vindicateDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindicateDamageReductionPercent"), float.class);
         this.knockbackResistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("knockbackResistance"), int.class);
@@ -70,12 +70,12 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
                         .append(Component.text(" " + wp.getName() + "'s ", NamedTextColor.GRAY))
                         .append(Component.text("Vindicate", NamedTextColor.YELLOW))
                         .append(Component.text(" is now protecting you from de-buffs for ", NamedTextColor.GRAY))
-                        .append(Component.text(format(vindTickDuration / 20f), NamedTextColor.GOLD))
+                        .append(Component.text(format(getDurationTicks() / 20f), NamedTextColor.GOLD))
                         .append(Component.text(" seconds!", NamedTextColor.GRAY))
                 );
             }
             stats.debuffsRemovedOnCast += vindicateTarget.getCooldownManager().removeDebuffCooldownsVind();
-            giveVindicateCooldown(wp, vindicateTarget, Vindicate.class, null, vindTickDuration);
+            giveVindicateCooldown(wp, vindicateTarget, Vindicate.class, null, getDurationTicks());
         }
         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
                 "Vindicate Resistance",
@@ -177,7 +177,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
     public List<Object> getDescriptionVariables() {
         return List.of(
                 radius,
-                vindTickDuration,
+                getDurationTicks(),
                 knockbackResistance,
                 vindicateDamageReduction,
                 damageReductionTickDuration
@@ -200,19 +200,8 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
     }
 
     @Override
-    public void multiplyTickDuration(float multiplier) {
-        this.vindTickDuration *= multiplier;
-        this.damageReductionTickDuration *= multiplier;
-    }
-
-    @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return vindTickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.vindTickDuration = tickDuration;
     }
 
     @Override
@@ -234,14 +223,6 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
 
     public void setDamageReductionTickDuration(int damageReductionTickDuration) {
         this.damageReductionTickDuration = damageReductionTickDuration;
-    }
-
-    public int getVindTickDuration() {
-        return vindTickDuration;
-    }
-
-    public void setVindTickDuration(int vindTickDuration) {
-        this.vindTickDuration = vindTickDuration;
     }
 
     public static class VindicateStats extends AbstractAbilityStats<Vindicate, VindicateStats> {

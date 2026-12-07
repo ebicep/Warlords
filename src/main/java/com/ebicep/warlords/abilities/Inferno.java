@@ -28,7 +28,7 @@ import java.util.*;
 public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Duration, AbilityStats<Inferno, Inferno.InfernoStats> {
 
     private final InfernoStats stats = new InfernoStats();
-    private int tickDuration = 360;
+    private FloatModifiable tickDuration = new FloatModifiable(360);
     private int critChanceIncrease = 30;
     private int critMultiplierIncrease = 30;
 
@@ -43,7 +43,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.critChanceIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critChanceIncrease"), int.class);
         this.critMultiplierIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critMultiplierIncrease"), int.class);
     }
@@ -64,7 +64,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
         wp.getCooldownManager().addCooldown(new RegularCooldown<>(name, "INFR", Inferno.class, null, wp, CooldownTypes.ABILITY, cooldownManager -> {
         }, cooldownManager -> {
             modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
-        }, tickDuration, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+        }, getDurationTicks(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
             if (ticksElapsed % 3 == 0) {
                 Location loc = wp.getLocation().add(0, 1.2, 0);
                 EffectUtils.displayParticle(Particle.DRIPPING_LAVA, loc, 1, 0.5, 0.3, 0.5, 0.4);
@@ -133,7 +133,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(critChanceIncrease, critMultiplierIncrease, tickDuration);
+        return List.of(critChanceIncrease, critMultiplierIncrease, getDurationTicks());
     }
 
     @Override
@@ -158,13 +158,8 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

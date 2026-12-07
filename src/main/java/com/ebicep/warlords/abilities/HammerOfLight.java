@@ -51,7 +51,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     private final HealingValues healingValues = new HealingValues();
     private FloatModifiable hammerRadius = new FloatModifiable(6);
     private FloatModifiable crownRadius = new FloatModifiable(6);
-    private int tickDuration = 200;
+    private FloatModifiable tickDuration = new FloatModifiable(200);
     private int crownEnergyReduction = 10;
     private float crownBonusHealing = 35;
     private int pulseIntervalTicks = 20;
@@ -65,7 +65,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
         super.init(builder);
         this.hammerRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.crownRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crownRadius"), float.class));
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.crownEnergyReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crownEnergyReduction"), int.class);
         this.crownBonusHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crownBonusHealing"), float.class);
         this.pulseIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("pulseIntervalTicks"), int.class);
@@ -118,7 +118,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                     }
                 },
                 false,
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (pveMasterUpgrade2 && ticksElapsed % 5 == 0) {
                         for (WarlordsEntity allyTarget : PlayerFilter
@@ -313,7 +313,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                 healingValues.hammerHealing,
                 pulseIntervalTicks,
                 hammerRadius,
-                tickDuration,
+                getDurationTicks(),
                 crownBonusHealing,
                 crownEnergyReduction
         );
@@ -432,13 +432,8 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

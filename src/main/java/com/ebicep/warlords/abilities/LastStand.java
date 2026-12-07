@@ -35,9 +35,9 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
 
     private final LastStandStats stats = new LastStandStats();
     private int radius = 7;
-    private int selfTickDuration = 240;
+    private FloatModifiable selfTickDuration = new FloatModifiable(240);
     private int allyTickDuration = 120;
-    private int selfDamageReductionPercent = 35;
+    private FloatModifiable selfDamageReductionPercent = new FloatModifiable(35);
     private int teammateDamageReductionPercent = 35;
 
     public LastStand() {
@@ -52,9 +52,9 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), int.class);
-        this.selfTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("selfTickDuration"), int.class);
+        this.selfTickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("selfTickDuration"), int.class));
         this.allyTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyTickDuration"), int.class);
-        this.selfDamageReductionPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("selfDamageReductionPercent"), int.class);
+        this.selfDamageReductionPercent = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("selfDamageReductionPercent"), int.class));
         this.teammateDamageReductionPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(),
                 builder.getAppendedFieldName("teammateDamageReductionPercent"),
                 int.class
@@ -134,7 +134,7 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
                         modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                     }
                 },
-                selfTickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (pveMasterUpgrade && ticksLeft % 15 == 0) {
                         for (WarlordsEntity we : PlayerFilter.entitiesAround(wp, radius, radius, radius)
@@ -151,7 +151,7 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
         lastStandCooldown.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(
                     FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
-                    convertToDivisionDecimal(selfDamageReductionPercent),
+                    convertToDivisionDecimal((int) selfDamageReductionPercent.getCalculatedValue()),
                     contribution -> data.addAmountPrevented(Math.abs(contribution))
             );
 
@@ -218,8 +218,8 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(
-                selfDamageReductionPercent,
-                selfTickDuration,
+                (int) selfDamageReductionPercent.getCalculatedValue(),
+                getDurationTicks(),
                 radius,
                 teammateDamageReductionPercent,
                 allyTickDuration
@@ -253,19 +253,8 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
     }
 
     @Override
-    public void multiplyTickDuration(float multiplier) {
-        this.selfTickDuration *= multiplier;
-        this.allyTickDuration *= multiplier;
-    }
-
-    @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return selfTickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.selfTickDuration = tickDuration;
     }
 
     @Override
@@ -273,12 +262,8 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
         return stats;
     }
 
-    public int getSelfDamageReduction() {
+    public FloatModifiable getSelfDamageReduction() {
         return selfDamageReductionPercent;
-    }
-
-    public void setSelfDamageReductionPercent(int selfDamageReductionPercent) {
-        this.selfDamageReductionPercent = selfDamageReductionPercent;
     }
 
     public int getTeammateDamageReduction() {

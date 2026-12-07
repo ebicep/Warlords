@@ -30,7 +30,7 @@ import java.util.List;
 public class AvengersWrath extends AbstractAbility implements OrangeAbilityIcon, Duration, AbilityStats<AvengersWrath, AvengersWrath.AvengersWrathStats> {
 
     private final AvengersWrathStats stats = new AvengersWrathStats();
-    private int tickDuration = 240;
+    private FloatModifiable tickDuration = new FloatModifiable(240);
     private float energyPerSecond = 20;
     private int maxTargets = 2;
     private float hitRadius = 5;
@@ -42,7 +42,7 @@ public class AvengersWrath extends AbstractAbility implements OrangeAbilityIcon,
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.energyPerSecond = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyPerSecond"), float.class);
         this.maxTargets = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxTargets"), int.class);
         this.hitRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitRadius"), int.class);
@@ -61,7 +61,7 @@ public class AvengersWrath extends AbstractAbility implements OrangeAbilityIcon,
                 wp,
                 CooldownTypes.ABILITY,
                 cooldownManager -> {},
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         EffectUtils.displayParticle(Particle.EFFECT, wp.getLocation().add(0, 1.2, 0), 6, 0.3F, 0.1F, 0.3F, 0.2F);
@@ -148,7 +148,7 @@ public class AvengersWrath extends AbstractAbility implements OrangeAbilityIcon,
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(maxTargets, hitRadius, energyPerSecond, tickDuration);
+        return List.of(maxTargets, hitRadius, energyPerSecond, getDurationTicks());
     }
 
     @Override
@@ -167,13 +167,8 @@ public class AvengersWrath extends AbstractAbility implements OrangeAbilityIcon,
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

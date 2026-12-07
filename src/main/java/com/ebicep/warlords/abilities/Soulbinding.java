@@ -36,7 +36,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
 
     private final SoulbindingStats stats = new SoulbindingStats();
     private final HealingValues healingValues = new HealingValues();
-    private int tickDuration = 240;
+    private FloatModifiable tickDuration = new FloatModifiable(240);
     private float selfCooldownReduction = 1.5f;
     private float allyCooldownReduction = .75f;
     private int bindDuration = 60;
@@ -54,7 +54,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.selfCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("selfCooldownReduction"), float.class);
         this.allyCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyCooldownReduction"), float.class);
         this.bindDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("bindDurationTicks"), int.class);
@@ -82,7 +82,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
                 selfCooldownReduction,
                 allyCooldownReduction,
                 maxAlliesHit,
-                tickDuration,
+                getDurationTicks(),
                 kbRes,
                 kbResDurationSeconds,
                 kbResMaxDurationSeconds
@@ -134,11 +134,11 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
                         }
                     }
                 },
-                tickDuration,
+                getDurationTicks(),
                 soulbinding -> soulbinding.getSoulBindedPlayers().isEmpty(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed == 1) {
-                        this.energyCost.addModifier(FloatModifiable.ModifierType.OVERRIDING, "Soulbinding Reactivation", 0, tickDuration);
+                        this.energyCost.addModifier(FloatModifiable.ModifierType.OVERRIDING, "Soulbinding Reactivation", 0, getDurationTicks());
                     }
                     if (ticksElapsed % 4 == 0) {
                         Location location = wp.getLocation();
@@ -183,13 +183,8 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

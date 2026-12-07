@@ -26,7 +26,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
 
     private final RepentanceStats stats = new RepentanceStats();
     private float pool = 0;
-    private int tickDuration = 240;
+    private FloatModifiable tickDuration = new FloatModifiable(240);
     private int poolDecay = 60;
     private float damageConvertPercent = 10;
     private float energyConvertPercent = 3.5f;
@@ -40,7 +40,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.pool = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("pool"), float.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.poolDecay = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("poolDecay"), int.class);
         this.damageConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageConvertPercent"), float.class);
         this.energyConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyConvertPercent"), float.class);
@@ -81,7 +81,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
                         ));
                     }
                 },
-                tickDuration
+                getDurationTicks()
         ) {
             @Override
             public boolean distinct() {
@@ -110,7 +110,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(flatHealOnProc, damageConvertPercent, tickDuration);
+        return List.of(flatHealOnProc, damageConvertPercent, getDurationTicks());
     }
 
     @Override
@@ -137,13 +137,8 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

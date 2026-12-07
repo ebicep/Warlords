@@ -30,7 +30,7 @@ import java.util.Collections;
 public abstract class AbstractBeaconAbility<T extends AbstractBeaconAbility<T, R>, R extends AbstractBeaconAbility.BeaconData> extends AbstractAbility implements Duration, HitBox {
 
     protected FloatModifiable radius;
-    protected int tickDuration;
+    protected FloatModifiable tickDuration = new FloatModifiable(0);
     private int maxBeaconsAtATime;
 
     public AbstractBeaconAbility(AbstractAbilityBuilder builder) {
@@ -41,7 +41,7 @@ public abstract class AbstractBeaconAbility<T extends AbstractBeaconAbility<T, R
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.maxBeaconsAtATime = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxBeaconsAtATime"), int.class);
     }
 
@@ -111,7 +111,7 @@ public abstract class AbstractBeaconAbility<T extends AbstractBeaconAbility<T, R
                     onRemove(dataObject);
                 },
                 false,
-                tickDuration + 1,
+                getDurationTicks() + 1,
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     //particle effects
                     if ((inPve && ticksElapsed % 10 == 0) || (!inPve && ticksElapsed % 8 == 0)) {
@@ -157,13 +157,8 @@ public abstract class AbstractBeaconAbility<T extends AbstractBeaconAbility<T, R
     public abstract void whileActive(@Nonnull WarlordsEntity wp, RegularCooldown<R> cooldown, Integer ticksLeft, Integer ticksElapsed);
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

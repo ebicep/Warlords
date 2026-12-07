@@ -1536,11 +1536,11 @@
         },
         "master": {
           "name": "Reckless Rampage",
-          "description": "+{{upgrade;%}} damage reduction on cast.\n+{{upgrade;%}} Damage.\n\nReckless Charge stuns enemies for {{seconds}}. Additionally, stunned enemies take {{damage;%}} more damage from all strikes.",
+          "description": "+{{upgrade;%}} damage reduction on cast.\n+{{upgrade;%}} Damage.\n\nReckless Charge stuns enemies for {{ticks}}. Additionally, stunned enemies take {{damage;%}} more damage from all strikes.",
           "stats": {
-            "chargeDamage": { "add": 150 },
-            "immobilizeDuration": { "set": 3 }
+            "chargeDamage": { "add": 150 }
           },
+          "immobilizeTicks": 60,
           "castDamageReductionPercent": 80,
           "castDamageReductionTicks": 40,
           "strikeDamageTakenPercent": 25

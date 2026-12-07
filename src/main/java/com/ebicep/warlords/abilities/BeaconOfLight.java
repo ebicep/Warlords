@@ -33,7 +33,7 @@ public class BeaconOfLight extends AbstractBeaconAbility<BeaconOfLight, BeaconOf
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(tickDuration, radius, healingValues.beaconHealing, getMaxBeaconsAtATime());
+        return List.of(getDurationTicks(), radius, healingValues.beaconHealing, getMaxBeaconsAtATime());
     }
 
     @Override

@@ -304,7 +304,13 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         }
         if (ability instanceof Duration duration) {
             // config values are seconds
-            tickDurationSlot("duration", UpgradeCategory.DURATION, "+{v}s Duration", duration::getTickDuration, duration::setTickDuration);
+            slot("duration", () -> UpgradeSlot.modifier(
+                    UpgradeCategory.DURATION,
+                    "+{v}s Duration",
+                    duration.getTickDuration(),
+                    FloatModifiable.ModifierType.ADDITIVE,
+                    20
+            ));
         }
     }
 

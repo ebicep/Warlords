@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
 public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, Duration, AbilityStats<AstralPlague, AstralPlague.AstralPlagueStats> {
 
     private final AstralPlagueStats stats = new AstralPlagueStats();
-    private int tickDuration = 240;
+    private FloatModifiable tickDuration = new FloatModifiable(240);
     private int hexTickDurationIncrease = 40;
     private int hexDamageIncrease= 5;
 
@@ -47,7 +47,7 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.hexTickDurationIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexTickDurationIncrease"), int.class);
     }
 
@@ -70,7 +70,7 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
                 },
                 cooldownManager -> {
                 },
-                tickDuration
+                getDurationTicks()
         ) {
 
             @Override
@@ -171,9 +171,9 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
     @Override
     public List<Object> getDescriptionVariables() {
         if (inPve) {
-            return List.of(hexTickDurationIncrease, (hexDamageIncrease - 1) * 100f, tickDuration);
+            return List.of(hexTickDurationIncrease, (hexDamageIncrease - 1) * 100f, getDurationTicks());
         }
-        return List.of(hexTickDurationIncrease, tickDuration);
+        return List.of(hexTickDurationIncrease, getDurationTicks());
     }
 
     @Override
@@ -192,13 +192,8 @@ public class AstralPlague extends AbstractAbility implements OrangeAbilityIcon, 
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

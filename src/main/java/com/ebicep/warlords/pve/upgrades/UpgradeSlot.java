@@ -241,12 +241,19 @@ public interface UpgradeSlot {
 
         @Override
         public void multiply(float factor) {
+            if (log.equals(RUN_ONCE_LOG)) {
+                // part of the PvE base value, so it doesn't scale tiers
+                targets.forEach(target -> target.setBaseValue(target.getBaseValue() * factor));
+                return;
+            }
             targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, log + id, factor));
         }
 
         @Override
         public void set(float value) {
-            targets.forEach(target -> target.setBaseValue(value));
+            // additive slots share the base value's unit, e.g. seconds for durations kept in ticks
+            float baseValue = type == FloatModifiable.ModifierType.ADDITIVE ? value * scale : value;
+            targets.forEach(target -> target.setBaseValue(baseValue));
         }
     }
 

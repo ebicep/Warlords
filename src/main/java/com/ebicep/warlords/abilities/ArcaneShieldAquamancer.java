@@ -100,7 +100,7 @@ public class ArcaneShieldAquamancer extends AbstractArcaneShield {
                     }
                     getAbilityStats().totalAbsorbed += shield.getMaxShieldHealth() - Math.max(0, shield.getShieldHealth());
                 },
-                getTickDuration(),
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 3 == 0) {
                         Location location = wp.getLocation();

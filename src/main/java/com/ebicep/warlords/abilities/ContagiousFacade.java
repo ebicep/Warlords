@@ -34,7 +34,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
 
     private final ContagiousFacadeStats stats = new ContagiousFacadeStats();
     private FloatModifiable damageAbsorption = new FloatModifiable(30);
-    private int tickDuration = 100;
+    private FloatModifiable tickDuration = new FloatModifiable(100);
     private int shieldTickDuration = 100;
     private float poisonRadius = 8;
     private int speedIncrease = 40;
@@ -51,7 +51,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.damageAbsorption = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageAbsorption"), float.class));
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.shieldTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("shieldTickDuration"), int.class);
         this.poisonRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("poisonRadius"), float.class);
         this.speedIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedIncrease"), int.class);
@@ -114,7 +114,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                                                                   .append(Component.text(name, NamedTextColor.YELLOW))
                                                                   .append(Component.text(" is now shielding you!", NamedTextColor.GRAY)));
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 3 == 0) {
                         EffectUtils.displayParticle(Particle.CRIMSON_SPORE, wp.getLocation(), 1, 0.05, 0.1, 0.05, 0.25);
@@ -154,7 +154,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
     public List<Object> getDescriptionVariables() {
         return List.of(
                 damageAbsorption,
-                tickDuration,
+                getDurationTicks(),
                 speedIncrease,
                 speedIncreaseDuration,
                 stacksGranted,
@@ -228,13 +228,8 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

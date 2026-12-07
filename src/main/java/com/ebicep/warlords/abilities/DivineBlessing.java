@@ -41,7 +41,7 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
     private int hexTickDurationIncrease = 40;
     private int hexHealingBonus = 30;
     private int postHealthTickDelay = 40;
-    private int tickDuration = 240;
+    private FloatModifiable tickDuration = new FloatModifiable(240);
 
     public DivineBlessing() {
         super(AbstractAbilityBuilder.create("divineBlessing").pvp());
@@ -53,7 +53,7 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
         this.hexTickDurationIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexTickDurationIncrease"), int.class);
         this.hexHealingBonus = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexHealingBonus"), int.class);
         this.postHealthTickDelay = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("postHealthTickDelay"), int.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
     }
 
     @Override
@@ -91,7 +91,7 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
                         healAllies(wp);
                     }
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed == postHealthTickDelay) {
                         healAllies(wp);
@@ -109,7 +109,7 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
                                             .count() >= maxStacks)
                                     .forEach(teammate -> {
                                         if (pveMasterUpgrade) {
-                                            Vindicate.giveVindicateCooldown(wp, teammate, DivineBlessing.class, new DivineBlessing(), tickDuration);
+                                            Vindicate.giveVindicateCooldown(wp, teammate, DivineBlessing.class, new DivineBlessing(), getDurationTicks());
                                         }
                                         teammate.getCooldownManager().removeCooldownByObject(data);
                                         teammate.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -192,7 +192,7 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
                 hexHealingBonus,
                 postHealthTickDelay,
                 healingValues.divineBlessingPostHeal,
-                tickDuration
+                getDurationTicks()
         );
     }
 
@@ -228,13 +228,8 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

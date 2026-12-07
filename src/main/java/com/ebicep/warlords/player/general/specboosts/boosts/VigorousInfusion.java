@@ -50,7 +50,7 @@ public class VigorousInfusion implements SpecBoostManager.SpecBoost<VigorousInfu
             warlordsPlayer.getEnergy().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", maxEnergyIncrease);
             warlordsPlayer.getAbilitiesMatching(LightInfusionCrusader.class).forEach(lightInfusion -> {
                 lightInfusion.setSpeedBuff(lightInfusion.getSpeedBuff() + infusionSpeedIncrease);
-                lightInfusion.setTickDuration(lightInfusion.getTickDuration() + infusionDurationIncreaseTicks);
+                lightInfusion.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", infusionDurationIncreaseTicks);
                 lightInfusion.getCooldown().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -cooldownReductionSeconds);
             });
         }

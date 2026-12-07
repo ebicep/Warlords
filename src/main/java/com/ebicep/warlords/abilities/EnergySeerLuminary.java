@@ -49,13 +49,13 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
             variables.add(healingIncrease);
             variables.add(energyRestore);
             variables.add(hexPierceIncrease);
-            variables.add(tickDuration);
+            variables.add(getDurationTicks());
             variables.add(epsDecrease);
             variables.add(speedBuff);
             variables.add(postEffectTickDuration);
             return variables;
         }
-        return List.of(energyRestore, hexPierceIncrease, tickDuration, epsDecrease, speedBuff, postEffectTickDuration);
+        return List.of(energyRestore, hexPierceIncrease, getDurationTicks(), epsDecrease, speedBuff, postEffectTickDuration);
     }
 
     @Override

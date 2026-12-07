@@ -62,7 +62,7 @@ public class Clairvoyance implements SpecBoostManager.SpecBoost<Clairvoyance> {
                     clairvoyance.init(clairvoyance.getBuilder());
                     abilities.set(i, clairvoyance);
                 } else if (ability instanceof HealingRain healingRain) {
-                    healingRain.setTickDuration(healingRain.getTickDuration() - healingRainDurationDecreaseTicks);
+                    healingRain.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -healingRainDurationDecreaseTicks);
                     healingRain.getHealValues().getRainHealing().forEachValue(floatModifiable ->
                             floatModifiable.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Spec Boost", healingRainHealIncreasePercent / 100)
                     );

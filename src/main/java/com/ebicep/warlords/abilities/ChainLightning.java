@@ -70,7 +70,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
     private FloatModifiable damageReductionPerBounce = new FloatModifiable(10);
     private FloatModifiable maxDamageReduction = new FloatModifiable(25);
     private FloatModifiable damageDecreasePerBounce = new FloatModifiable(15);
-    private int damageReductionTickDuration = 90;
+    private FloatModifiable damageReductionTickDuration = new FloatModifiable(90);
 
     public ChainLightning() {
         super(AbstractAbilityBuilder.create("chainLightning").pvp());
@@ -98,7 +98,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                 builder.getAppendedFieldName("damageDecreasePerBounce"),
                 float.class
         ));
-        this.damageReductionTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionTickDuration"), int.class);
+        this.damageReductionTickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionTickDuration"), int.class));
     }
 
     @Override
@@ -119,7 +119,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                 wp,
                 CooldownTypes.BUFF,
                 cooldownManager -> {},
-                damageReductionTickDuration
+                getDurationTicks()
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
                             convertToDivisionDecimal(Math.min(hitCounter * damageReductionPerBounce.getCalculatedValue(), maxDamageReduction.getCalculatedValue()))
@@ -147,7 +147,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                 damageDecreasePerBounce,
                 damageReductionPerBounce,
                 maxDamageReduction,
-                damageReductionTickDuration,
+                getDurationTicks(),
                 radius
         );
     }
@@ -180,13 +180,8 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return damageReductionTickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.damageReductionTickDuration = tickDuration;
     }
 
     @Override
@@ -291,7 +286,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
     }
 
     public int getDamageReductionTickDuration() {
-        return damageReductionTickDuration;
+        return getDurationTicks();
     }
 
     public static class DamageValues implements Value.ValueHolder {

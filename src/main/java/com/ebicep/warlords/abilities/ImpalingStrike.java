@@ -8,6 +8,7 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.rogue.apothecary.ImpalingStrikeBranch;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 
 import javax.annotation.Nonnull;
@@ -19,7 +20,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
     private final ImpalingStrikeStats stats = new ImpalingStrikeStats();
     private final DamageValues damageValues = new DamageValues();
     private int leechTickDuration = 120;
-    private float leechAmount = 8;
+    private FloatModifiable leechAmount = new FloatModifiable(8);
 
     public ImpalingStrike() {
         super(AbstractAbilityBuilder.create("impalingStrike").pvp());
@@ -32,7 +33,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.leechTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechTickDuration"), int.class);
-        this.leechAmount = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechAmount"), float.class);
+        this.leechAmount = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechAmount"), float.class));
     }
 
     @Override
@@ -86,7 +87,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageValues.strikeDamage, leechTickDuration, leechAmount);
+        return List.of(damageValues.strikeDamage, leechTickDuration, leechAmount.getCalculatedValue());
     }
 
     @Override
@@ -112,12 +113,8 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
         this.leechTickDuration = leechTickDuration;
     }
 
-    public float getLeechAmount() {
+    public FloatModifiable getLeechAmount() {
         return leechAmount;
-    }
-
-    public void setLeechAmount(float leechAmount) {
-        this.leechAmount = leechAmount;
     }
 
     public static class DamageValues implements Value.ValueHolder {

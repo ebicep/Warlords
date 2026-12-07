@@ -36,7 +36,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
 
     private final DamageValues damageValues = new DamageValues();
     private FloatModifiable radius;
-    private int tickDuration;
+    private FloatModifiable tickDuration = new FloatModifiable(0);
     private int pulseIntervalTicks;
     private int slowness;
     private int critMultiplierIncrease;
@@ -49,7 +49,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.pulseIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("pulseIntervalTicks"), int.class);
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
         this.critMultiplierIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critMultiplierIncrease"), int.class);
@@ -96,7 +96,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                 );
                             });
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % (pveMasterUpgrade ? Math.max(1, (int) (pulseIntervalTicks / masterValue("tickSpeedMultiplier"))) : pulseIntervalTicks) == 0) {
                         Utils.playGlobalSound(groundLocation, "notreadyalert", 2, 0.5f);
@@ -218,7 +218,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(tickDuration, damageValues.blossomDamage, pulseIntervalTicks, radius, slowness, critMultiplierIncrease, damageValues.recastDamage);
+        return List.of(getDurationTicks(), damageValues.blossomDamage, pulseIntervalTicks, radius, slowness, critMultiplierIncrease, damageValues.recastDamage);
     }
 
     @Override
@@ -237,13 +237,8 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
 }

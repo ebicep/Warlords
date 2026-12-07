@@ -29,7 +29,7 @@ import java.util.*;
 public class VitalityConcoction extends AbstractAbility implements PurpleAbilityIcon, Duration, AbilityStats<VitalityConcoction, VitalityConcoction.VitalityConcoctionStats> {
 
     private final VitalityConcoctionStats stats = new VitalityConcoctionStats();
-    private int tickDuration = 15;
+    private FloatModifiable tickDuration = new FloatModifiable(15);
     private int damageResistance = 80;
     private int speedBoost = 150;
     private float leechRadius = 3;
@@ -41,7 +41,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.damageResistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageResistance"), int.class);
         this.speedBoost = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBoost"), int.class);
         this.leechRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechRadius"), float.class);
@@ -61,7 +61,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
             );
         }
         wp.getCooldownManager().removeDebuffCooldowns();
-        wp.addSpeedModifier(wp, name, speedBoost, tickDuration);
+        wp.addSpeedModifier(wp, name, speedBoost, getDurationTicks());
         Set<WarlordsEntity> leeched = new HashSet<>();
         RegularCooldown<VitalityConcoction> cooldown = new RegularCooldown<>(
                 name,
@@ -75,7 +75,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
                 cooldownManager -> {
                     modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown2, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 3 == 0) {
                         PlayerFilter.entitiesAround(wp, leechRadius, leechRadius, leechRadius)
@@ -111,7 +111,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
             ) {
                 EffectUtils.playParticleLinkAnimation(wp.getLocation(), we.getLocation(), Particle.SCULK_SOUL);
                 we.getCooldownManager().removeDebuffCooldowns();
-                we.addSpeedModifier(wp, name + " Allies", speedBoost * masterValue("allyEffectPercent") / 100, Math.round(tickDuration * masterValue("allyDurationMultiplier")));
+                we.addSpeedModifier(wp, name + " Allies", speedBoost * masterValue("allyEffectPercent") / 100, Math.round(getDurationTicks() * masterValue("allyDurationMultiplier")));
                 we.getCooldownManager().addCooldown(new RegularCooldown<>(
                         name,
                         "STIM ALLIES",
@@ -124,7 +124,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
                         cooldownManager -> {
                             modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                         },
-                        Math.round(tickDuration * masterValue("allyDurationMultiplier")),
+                        Math.round(getDurationTicks() * masterValue("allyDurationMultiplier")),
                         Collections.singletonList((cooldown2, ticksLeft, ticksElapsed) -> {
                             if (ticksElapsed % 3 == 0) {
                                 PlayerFilter.entitiesAround(we, leechRadius, leechRadius, leechRadius)
@@ -164,7 +164,7 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(speedBoost, damageResistance, tickDuration, leechRadius);
+        return List.of(speedBoost, damageResistance, getDurationTicks(), leechRadius);
     }
 
     @Override
@@ -183,13 +183,8 @@ public class VitalityConcoction extends AbstractAbility implements PurpleAbility
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

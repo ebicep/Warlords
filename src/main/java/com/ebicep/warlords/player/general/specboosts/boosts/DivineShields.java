@@ -3,6 +3,7 @@ package com.ebicep.warlords.player.general.specboosts.boosts;
 import com.ebicep.warlords.abilities.GuardianBeam;
 import com.ebicep.warlords.player.general.specboosts.SpecBoostManager;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 import java.util.List;
 
@@ -45,7 +46,7 @@ public class DivineShields implements SpecBoostManager.SpecBoost<DivineShields> 
                 guardianBeam.getShieldValues().replaceAll(
                         value -> (int) (value + (value * guardianBeamShieldIncreasePercent / 100))
                 );
-                guardianBeam.setTickDuration(guardianBeam.getTickDuration() + guardianBeamShieldDurationIncreaseTicks);
+                guardianBeam.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", guardianBeamShieldDurationIncreaseTicks);
             });
         }
 

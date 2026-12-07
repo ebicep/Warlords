@@ -40,7 +40,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityIcon, Duration, AbilityStats<OrderOfEviscerate, OrderOfEviscerate.OrderOfEviscerateStats>, OrderOfEviscerateLike {
 
     private final OrderOfEviscerateStats stats = new OrderOfEviscerateStats();
-    private int tickDuration = 160;
+    private FloatModifiable tickDuration = new FloatModifiable(160);
     private float maxDamageThreshold = 600;
     private float vulnerableDamageBonus = 20;
     private int speedBuff = 40;
@@ -54,7 +54,7 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.maxDamageThreshold = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxDamageThreshold"), float.class);
         this.vulnerableDamageBonus = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vulnerableDamageBonus"), float.class);
         this.speedBuff = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBuff"), int.class);
@@ -71,10 +71,10 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                     .forEach(warlordsEntity -> {
                         warlordsEntity.playSound(wp.getLocation(), Sound.ENTITY_GHAST_SHOOT, 1.5f, 0.7f);
                     });
-        wp.addSpeedModifier(wp, name, speedBuff, tickDuration);
+        wp.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
         wp.getCooldownManager().removeCooldown(OrderOfEviscerateData.class, false);
         if (!FlagHolder.isPlayerHolderFlag(wp)) {
-            giveCloak(wp, tickDuration);
+            giveCloak(wp, getDurationTicks());
         }
         OrderOfEviscerateData data = new OrderOfEviscerateData(maxDamageThreshold);
         RegularCooldown<OrderOfEviscerateData> orderOfEviscerateCooldown = new RegularCooldown<>(
@@ -95,7 +95,7 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                         }
                     }
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((orderCooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 2 == 0) {
                         PlayerFilter.playingGame(wp.getGame())
@@ -278,7 +278,7 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
             int killReduction = 6 + (pveMasterUpgrade ? masterInt("killCooldownReductionSeconds") : 0);
             int assistReduction = 3 + (pveMasterUpgrade ? masterInt("assistCooldownReductionSeconds") : 0);
             return List.of(
-                    tickDuration,
+                    getDurationTicks(),
                     speedBuff,
                     maxDamageThreshold,
                     vulnerableDamageBonus,
@@ -287,7 +287,7 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
             );
         }
         return List.of(
-                tickDuration,
+                getDurationTicks(),
                 speedBuff,
                 maxDamageThreshold,
                 vulnerableDamageBonus,
@@ -363,13 +363,8 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

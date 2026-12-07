@@ -29,7 +29,7 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
 
     private final CapacitorTotemStats stats = new CapacitorTotemStats();
     private final DamageValues damageValues = new DamageValues();
-    private int tickDuration = 160;
+    private FloatModifiable tickDuration = new FloatModifiable(160);
     private float radius = 6;
 
     public CapacitorTotem() {
@@ -53,7 +53,7 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
         RegularCooldown<CapacitorTotemData> totemCooldown = new RegularCooldown<>(name, "TOTEM", CapacitorTotemData.class, data, wp, CooldownTypes.ABILITY, cooldownManager -> {
         }, cooldownManager -> {
             totemStand.remove();
-        }, tickDuration, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+        }, getDurationTicks(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
             if (ticksElapsed % 5 != 0) {
                 return;
             }
@@ -106,13 +106,13 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class);
     }
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageValues.totemDamage, radius, tickDuration);
+        return List.of(damageValues.totemDamage, radius, getDurationTicks());
     }
 
     @Override
@@ -136,13 +136,8 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

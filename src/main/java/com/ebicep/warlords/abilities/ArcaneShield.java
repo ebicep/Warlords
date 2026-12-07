@@ -31,27 +31,22 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
     private final ArcaneShieldStats stats = new ArcaneShieldStats();
     private int maxShieldHealth;
     private float shieldPercentage = 50;
-    private int tickDuration = 120;
+    private FloatModifiable tickDuration = new FloatModifiable(120);
 
     public ArcaneShield() {
         super(AbstractAbilityBuilder.create("arcaneShield").pvp());
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.shieldPercentage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("shieldPercentage"), float.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
     }
 
     @Override
@@ -112,7 +107,7 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
                     }
                     stats.totalAbsorbed += shield.getMaxShieldHealth() - Math.max(0, shield.getShieldHealth());
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 3 == 0) {
                         Location location = wp.getLocation();
@@ -134,7 +129,7 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(shieldPercentage, tickDuration);
+        return List.of(shieldPercentage, getDurationTicks());
     }
 
     @Override

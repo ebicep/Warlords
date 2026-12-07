@@ -43,7 +43,7 @@ public class WindfuryBranch extends AbstractUpgradeBranch<WindfuryWeapon> {
     @Override
     protected void registerSlots() {
         slot("weaponDamage", () -> UpgradeSlot.stat(UpgradeCategory.DAMAGE, "+{v}% Windfury Damage", ability::getWeaponDamage, ability::setWeaponDamage));
-        slot("procChance", () -> UpgradeSlot.stat(UpgradeCategory.LUCK, "+{v}% Proc Chance", ability::getProcChance, ability::setProcChance));
+        slot("procChance", () -> UpgradeSlot.modifier(UpgradeCategory.LUCK, "+{v}% Proc Chance", ability.getProcChance(), FloatModifiable.ModifierType.ADDITIVE, 1));
         slot("maxHits", () -> UpgradeSlot.intStat(UpgradeCategory.LUCK, "+{v} Windfury Hit", ability::getMaxHits, ability::setMaxHits));
     }
 }
