@@ -14,6 +14,5 @@ public class HealingRainBranch extends AbstractUpgradeBranch<HealingRain> {
     protected void registerSlots() {
         healingSlot("rainHealing", ability.getHealValues().getRainHealing());
         addSlot("cooldownSeconds", ability.getCooldown());
-        variable("strikeDamage", () -> ability.getDamageValues().getRainStrikeDamage());
     }
 }

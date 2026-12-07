@@ -11,13 +11,21 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.paladin.crusader.LightInfusionBranchCrusader;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
+import java.util.List;
 
 public class LightInfusionCrusader extends AbstractLightInfusion implements CanReduceCooldowns {
+
+    private FloatModifiable masterAllyRadius;
+    private FloatModifiable masterAllyEnergyPercent;
+    private FloatModifiable master2AllyRadius;
+    private FloatModifiable master2CooldownReductionSeconds;
+    private FloatModifiable master2AllyEnergyPercent;
 
     public LightInfusionCrusader() {
         super(AbstractAbilityBuilder.create("lightInfusionCrusader").descriptionFallback("lightInfusion").pvp());
@@ -38,9 +46,9 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
                 })
         );
         if (pveMasterUpgrade) {
-            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, masterValue("allyRadius")).aliveTeammatesOfExcludingSelf(wp)) {
+            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, masterAllyRadius.getCalculatedValue()).aliveTeammatesOfExcludingSelf(wp)) {
                 infusionTarget.addSpeedModifier(wp, name, speedBuff, tickDuration);
-                infusionTarget.addEnergy(wp, name, energyGiven * masterValue("allyEnergyPercent") / 100);
+                infusionTarget.addEnergy(wp, name, energyGiven * masterAllyEnergyPercent.getCalculatedValue() / 100);
                 infusionTarget.getCooldownManager().addRegularCooldown(name, "INF", LightInfusionCrusader.class, null, wp, CooldownTypes.ABILITY, cooldownManager -> {
                         }, cooldownManager -> {
                     infusionTarget.getSpeed().removeModifier(name);
@@ -52,10 +60,10 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
                 );
             }
         } else if (pveMasterUpgrade2) {
-            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, master2Value("allyRadius")).aliveTeammatesOfExcludingSelf(wp)) {
+            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, master2AllyRadius.getCalculatedValue()).aliveTeammatesOfExcludingSelf(wp)) {
                 playCastEffect(infusionTarget);
-                infusionTarget.getSpec().decreaseAllCooldownTimersBy(master2Value("cooldownReductionSeconds"));
-                infusionTarget.addEnergy(wp, name, energyGiven * master2Value("allyEnergyPercent") / 100);
+                infusionTarget.getSpec().decreaseAllCooldownTimersBy(master2CooldownReductionSeconds.getCalculatedValue());
+                infusionTarget.addEnergy(wp, name, energyGiven * master2AllyEnergyPercent.getCalculatedValue() / 100);
             }
         }
         playCastEffect(wp);
@@ -70,6 +78,21 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+        this.masterAllyRadius = loadUpgradeValue("master.allyRadius");
+        this.masterAllyEnergyPercent = loadUpgradeValue("master.allyEnergyPercent");
+        this.master2AllyRadius = loadUpgradeValue("master2.allyRadius");
+        this.master2CooldownReductionSeconds = loadUpgradeValue("master2.cooldownReductionSeconds");
+        this.master2AllyEnergyPercent = loadUpgradeValue("master2.allyEnergyPercent");
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("duration"), masterAllyEnergyPercent);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("duration"), master2CooldownReductionSeconds, master2AllyEnergyPercent);
     }
 
     @Override
@@ -77,4 +100,23 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
         return new LightInfusionBranchCrusader(abilityTree, this);
     }
 
+    public FloatModifiable getMasterAllyRadius() {
+        return masterAllyRadius;
+    }
+
+    public FloatModifiable getMasterAllyEnergyPercent() {
+        return masterAllyEnergyPercent;
+    }
+
+    public FloatModifiable getMaster2AllyRadius() {
+        return master2AllyRadius;
+    }
+
+    public FloatModifiable getMaster2CooldownReductionSeconds() {
+        return master2CooldownReductionSeconds;
+    }
+
+    public FloatModifiable getMaster2AllyEnergyPercent() {
+        return master2AllyEnergyPercent;
+    }
 }

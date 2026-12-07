@@ -42,6 +42,8 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
     private int hexHealingBonus = 30;
     private int postHealthTickDelay = 40;
     private int tickDuration = 240;
+    private FloatModifiable master2Radius;
+    private FloatModifiable master2ResistanceShredPercent;
 
     public DivineBlessing() {
         super(AbstractAbilityBuilder.create("divineBlessing").pvp());
@@ -54,6 +56,8 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
         this.hexHealingBonus = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexHealingBonus"), int.class);
         this.postHealthTickDelay = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("postHealthTickDelay"), int.class);
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.master2Radius = loadUpgradeValue("master2.radius");
+        this.master2ResistanceShredPercent = loadUpgradeValue("master2.resistanceShredPercent");
     }
 
     @Override
@@ -175,7 +179,7 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
             });
         });
         if (pveMasterUpgrade2) {
-            PlayerFilter.entitiesAround(wp, master2Value("radius")).aliveTeammatesOf(wp).forEach(warlordsEntity -> {
+            PlayerFilter.entitiesAround(wp, master2Radius.getCalculatedValue()).aliveTeammatesOf(wp).forEach(warlordsEntity -> {
                 new CooldownFilter<>(warlordsEntity, RegularCooldown.class).filterCooldownClass(MercifulHex.class).forEach(regularCooldown -> {
                     regularCooldown.setTicksLeft(regularCooldown.getStartingTicks() + hexTickDurationIncrease);
                     stats.hexesProlonged++;
@@ -197,6 +201,16 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("duration"), masterStat("hexHealingBonus"), healingValues.divineBlessingPostHeal);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Radius, master2ResistanceShredPercent);
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new DivineBlessingBranch(abilityTree, this);
     }
@@ -206,7 +220,7 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
             return;
         }
         WarlordsEntity victim = event.getWarlordsEntity();
-        victim.setDamageResistance(victim.getSpec().getDamageResistance() - master2Value("resistanceShredPercent"));
+        victim.setDamageResistance(victim.getSpec().getDamageResistance() - master2ResistanceShredPercent.getCalculatedValue());
     }
 
     private void healAllies(@Nonnull WarlordsEntity wp) {
@@ -247,6 +261,14 @@ public class DivineBlessing extends AbstractAbility implements OrangeAbilityIcon
 
     public int getPostHealthTickDelay() {
         return postHealthTickDelay;
+    }
+
+    public FloatModifiable getMaster2Radius() {
+        return master2Radius;
+    }
+
+    public FloatModifiable getMaster2ResistanceShredPercent() {
+        return master2ResistanceShredPercent;
     }
 
     public static class HealingValues implements Value.ValueHolder {

@@ -34,6 +34,10 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
     private double projectileWidth = 0.24D;
     private float critChancePerBlock = 1f;
     private float maxBonusCritChance = 100f;
+    private FloatModifiable masterDistanceExponent;
+    private FloatModifiable master2DamagePerTargetPercent;
+    private FloatModifiable master2MaxDamagePercent;
+    private FloatModifiable master2SplashToHitboxDivisor;
 
     public FlameBurst() {
         super(AbstractAbilityBuilder.create("flameBurst").pvp());
@@ -51,6 +55,10 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
         this.projectileWidth = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("projectileWidth"), float.class);
         this.critChancePerBlock = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critChancePerBlock"), float.class);
         this.maxBonusCritChance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxBonusCritChance"), float.class);
+        this.masterDistanceExponent = loadUpgradeValue("master.distanceExponent");
+        this.master2DamagePerTargetPercent = loadUpgradeValue("master2.damagePerTargetPercent");
+        this.master2MaxDamagePercent = loadUpgradeValue("master2.maxDamagePercent");
+        this.master2SplashToHitboxDivisor = loadUpgradeValue("master2.splashToHitboxDivisor");
     }
 
     @Override
@@ -119,7 +127,7 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
             stats.addNumberOfDismounts();
         }
         if (pveMasterUpgrade) {
-            int damageIncrease = (int) Math.pow(currentLocation.distanceSquared(startingLocation), masterValue("distanceExponent"));
+            int damageIncrease = (int) Math.pow(currentLocation.distanceSquared(startingLocation), masterDistanceExponent.getCalculatedValue());
             nearEntity.addInstance(InstanceBuilder
                     .damage()
                     .ability(this)
@@ -134,7 +142,7 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
             float damageBoost = 1;
             float blocksTravelled = (float) projectile.getBlocksTravelled();
             if (pveMasterUpgrade2) {
-                damageBoost += Math.min(master2Value("maxDamagePercent"), (projectile.getHit().size() - 1) * master2Value("damagePerTargetPercent")) / 100;
+                damageBoost += Math.min(master2MaxDamagePercent.getCalculatedValue(), (projectile.getHit().size() - 1) * master2DamagePerTargetPercent.getCalculatedValue()) / 100;
             }
             nearEntity.addInstance(InstanceBuilder
                     .damage()
@@ -243,6 +251,16 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("flameBurstDamage"), masterStat("splash"), masterStat("projectileSpeed"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2DamagePerTargetPercent, master2MaxDamagePercent);
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new FlameburstBranch(abilityTree, this);
     }
@@ -263,6 +281,22 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
 
     public void setProjectileWidth(double projectileWidth) {
         this.projectileWidth = projectileWidth;
+    }
+
+    public FloatModifiable getMasterDistanceExponent() {
+        return masterDistanceExponent;
+    }
+
+    public FloatModifiable getMaster2DamagePerTargetPercent() {
+        return master2DamagePerTargetPercent;
+    }
+
+    public FloatModifiable getMaster2MaxDamagePercent() {
+        return master2MaxDamagePercent;
+    }
+
+    public FloatModifiable getMaster2SplashToHitboxDivisor() {
+        return master2SplashToHitboxDivisor;
     }
 
     public static class DamageValues implements Value.ValueHolder {

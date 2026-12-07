@@ -17,20 +17,12 @@
         "master2": {
           "name": "Arcane Energy",
           "description": "When arcane shield ends or breaks, gain the ARC status for {{ticks}}, reducing the energy cost of Right-Click attacks by {{energy;%}}.",
-          "variables": [
-            "arcDurationTicks",
-            "energyReductionPercent"
-          ],
           "arcDurationTicks": 120,
           "energyReductionPercent": 25
         },
         "master": {
           "name": "Arcane Aegis",
           "description": "When arcane shield ends or breaks, unleash a shockwave that stuns enemies for {{ticks}} within a {{blocks; block}} radius.",
-          "variables": [
-            "stunTicks",
-            "radius"
-          ],
           "stunTicks": 120,
           "radius": 6
         }
@@ -46,13 +38,6 @@
         "master2": {
           "name": "Blazing Anarchy",
           "description": "+{{upgrade;s}} Duration\n\nWhile Arcane Shield is active, summon {{blue}} blazing saw blades around you, dealing {{damage}} damage. Each hit increases the damage by {{damage;%}} (max {{damage;%}}).",
-          "variables": [
-            "duration",
-            "bladeCount",
-            "damage",
-            "damagePerHitPercent",
-            "maxDamagePercent"
-          ],
           "stats": { "duration": { "add": 2 } },
           "bladeCount": 3,
           "damage": {
@@ -65,12 +50,6 @@
         "master": {
           "name": "Arcane Energy",
           "description": "When arcane shield ends or breaks, unleash a shockwave that stuns enemies for {{ticks}} within a {{blocks; block}} radius. Additionally, gain the ARC status for {{ticks}}, reducing the energy cost of Right-Click attacks by {{energy;%}}.",
-          "variables": [
-            "stunTicks",
-            "radius",
-            "arcDurationTicks",
-            "energyReductionPercent"
-          ],
           "stunTicks": 120,
           "radius": 6,
           "arcDurationTicks": 120,
@@ -83,19 +62,12 @@
         "master": {
           "name": "Virulent State",
           "description": "+{{upgrade;s}} Duration\n\nFor the duration of Astral Plague, increase Crit Multiplier by {{damage;%}}.",
-          "variables": [
-            "duration",
-            "critMultiplier"
-          ],
           "stats": { "duration": { "add": 5 } },
           "critMultiplier": 45
         },
         "master2": {
           "name": "Crimson Catastrophe",
           "description": "For the duration of Astral Plague, if the first target hit by Soulfire Beam has max stacks reduce the cooldown of Soulfire Beam by {{gold;%}}.",
-          "variables": [
-            "cooldownReductionPercent"
-          ],
           "cooldownReductionPercent": 60
         }
       },
@@ -112,13 +84,6 @@
         "master": {
           "name": "Avenger's Slash",
           "description": "-{{upgrade}} Additional energy cost.\n+{{upgrade}} Block Radius.\n\nAvenger's Strike hits {{blue}} additional enemies.\n\nDeal {{damage;%}} more damage against ADVANCED or lower enemies and deal {{damage;%}} max health damage against ELITE or higher enemies.",
-          "variables": [
-            "energy",
-            "hitbox",
-            "additionalTargets",
-            "advancedDamagePercent",
-            "eliteMaxHealthPercent"
-          ],
           "stats": {
             "energy": { "add": 5 },
             "hitbox": { "add": 1 }
@@ -131,15 +96,6 @@
         "master2": {
           "name": "Avenging Strike",
           "description": "+{{upgrade}} Block Radius.\n\nStrike damage is increased by {{damage;%}}, and crit chance is increased by {{damage;%}}.\n\nIf there are fewer than {{blue}} enemies within {{blocks}}, strike damage is increased by an additional {{damage;%}} and movement speed is increased by {{speed;%}}.",
-          "variables": [
-            "hitbox",
-            "damagePercent",
-            "strikeCritChance",
-            "enemyThreshold",
-            "enemyRadius",
-            "fewEnemiesDamagePercent",
-            "speedPercent"
-          ],
           "stats": {
             "hitbox": { "add": 1 },
             "strikeCritChance": { "add": 15 }
@@ -157,11 +113,6 @@
         "master": {
           "name": "Avenger’s Armageddon",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nAvenger's Wrath hits {{blue}} additional targets and has {{upgrade;x}} the hit radius.",
-          "variables": [
-            "cooldown",
-            "maxTargets",
-            "hitRadius"
-          ],
           "stats": {
             "cooldown": { "reduce": 20 },
             "maxTargets": { "add": 3 },
@@ -171,9 +122,6 @@
         "master2": {
           "name": "Avenger's Vexation",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nStrikes cast during Avenger's Wrath hit twice per opponent.",
-          "variables": [
-            "cooldown"
-          ],
           "stats": { "cooldown": { "reduce": 20 } }
         }
       },
@@ -186,11 +134,6 @@
         "master": {
           "name": "Maniacal Rage",
           "description": "+{{upgrade;%}} Additional damage increase\n\nGain {{damage;%}} Crit chance and Crit Multiplier for each instance of damage you deal to an enemy while Berserk is active. (Max {{damage;%}})",
-          "variables": [
-            "damageIncrease",
-            "critPerHitPercent",
-            "maxCritPercent"
-          ],
           "stats": { "damageIncrease": { "add": 20 } },
           "critPerHitPercent": 1,
           "maxCritPercent": 60
@@ -198,11 +141,6 @@
         "master2": {
           "name": "Visceral Rage",
           "description": "While Berserk is active, all damage you deal will stack up (max {{damage}} damage). You may recast Berserk to convert all dealt damage into {{energy;%}} energy and unleash a massive shockwave dealing {{damage;%}} damage. The re-cast has unlimited uses.",
-          "variables": [
-            "maxDamage",
-            "energyPercent",
-            "shockwaveDamagePercent"
-          ],
           "maxDamage": 50000,
           "energyPercent": 0.2,
           "shockwaveDamagePercent": 15,
@@ -216,11 +154,6 @@
         "master": {
           "name": "Sanguineous",
           "description": "+{{upgrade;s}} Duration\n\nWhile Blood Lust is active, each hit against enemies affected by bleed or wounding reduces the cooldown of your non-ultimate skills by {{seconds}}. When Blood Lust ends heal yourself for {{heal;%}} of your missing health.",
-          "variables": [
-            "duration",
-            "cooldownReductionSeconds",
-            "missingHealthPercent"
-          ],
           "stats": { "duration": { "add": 2 } },
           "cooldownReductionSeconds": 0.15,
           "missingHealthPercent": 20
@@ -228,10 +161,6 @@
         "master2": {
           "name": "Blood Thirsty",
           "description": "While Bloodlust is active, each strike hits again for {{damage;%}} of the original damage (Additional strikes don't heal with Bloodlust) and enemies affected by BLEED take {{damage;%}} more damage.",
-          "variables": [
-            "extraStrikeDamagePercent",
-            "bleedDamagePercent"
-          ],
           "extraStrikeDamagePercent": 40,
           "bleedDamagePercent": 30
         }
@@ -242,11 +171,6 @@
         "master": {
           "name": "Terrestrial Meteor",
           "description": "+{{upgrade;%}} Damage\n{{upgrade;x}} Splash Radius\n{{damage;x}} Cooldown\n\nBoulder throws upwards, with reduced knockback.",
-          "variables": [
-            "boulderDamage",
-            "splash",
-            "cooldown"
-          ],
           "stats": {
             "boulderDamage": { "add": 300 },
             "splash": { "multiply": 3 },
@@ -257,11 +181,6 @@
         "master2": {
           "name": "Tectonic Rival",
           "description": "+{{upgrade;%}} Damage\n\nBoulder will now explode on impact causing a small earthquake within a {{blocks; block}} radius. The earthquake deals {{damage}} damage.",
-          "variables": [
-            "boulderDamage",
-            "earthquakeRadius",
-            "earthquakeDamage"
-          ],
           "stats": { "boulderDamage": { "add": 200 } },
           "earthquakeRadius": 5
         }
@@ -275,11 +194,6 @@
         "master": {
           "name": "Incapacitating Totem",
           "description": "+{{upgrade;%}} Damage\n\nEach Capacitor Totem proc increases the hit radius by {{blocks}} and permanently reduces the damage resistance of enemies hit by {{damageReduction;%}}.",
-          "variables": [
-            "totemDamage",
-            "radiusPerProc",
-            "resistanceReductionPercent"
-          ],
           "stats": { "totemDamage": { "add": 20 } },
           "radiusPerProc": 0.5,
           "resistanceReductionPercent": 5
@@ -287,12 +201,6 @@
         "master2": {
           "name": "Electric Artifact",
           "description": "Each Capacitor Totem proc increases the duration of the totem by {{ticks}} with a cap of {{ticks}} and for every enemy hit the caster gains {{damageReduction;%}} damage reduction for the duration of the totem with a cap of {{damageReduction;%}}.",
-          "variables": [
-            "durationTicksPerProc",
-            "maxBonusDurationTicks",
-            "damageReductionPerHitPercent",
-            "maxDamageReductionPercent"
-          ],
           "durationTicksPerProc": 10,
           "maxBonusDurationTicks": 200,
           "damageReductionPerHitPercent": 1,
@@ -308,13 +216,6 @@
         "master": {
           "name": "Chain of Eradication",
           "description": "+{{upgrade}} Blocks cast and bounce range.\n+{{upgrade}} Ally hit\n\nIncrease the Crit Chance by {{damage;%}} and Crit Multiplier by {{damage;%}} of all healed allies for {{ticks}}.",
-          "variables": [
-            "range",
-            "additionalBounces",
-            "critChance",
-            "critMultiplier",
-            "durationTicks"
-          ],
           "stats": {
             "range": { "add": 5 },
             "additionalBounces": { "add": 1 }
@@ -326,13 +227,6 @@
         "master2": {
           "name": "Chains of Blessings",
           "description": "+{{upgrade}} Blocks cast and bounce range.\n+{{upgrade}} Ally hit\n\nAllies healed by chain will be connected to the caster for {{ticks}}. All connected players gain {{energy}} energy per second and are healed every second for {{heal;%}} of the caster max HP.",
-          "variables": [
-            "range",
-            "additionalBounces",
-            "durationTicks",
-            "energyPerSecond",
-            "maxHealthHealPercent"
-          ],
           "stats": {
             "range": { "add": 5 },
             "additionalBounces": { "add": 2 }
@@ -354,10 +248,6 @@
         "master": {
           "name": "Electrifying Chains",
           "description": "{{upgrade;x}} Chain Bounces\n\nChain Lightning now deals {{damage;%}} more damage per bounce instead of less.",
-          "variables": [
-            "additionalBounces",
-            "damagePerBounce"
-          ],
           "stats": {
             "additionalBounces": { "multiply": 3 },
             "damageDecreasePerBounce": { "multiply": -1 }
@@ -366,11 +256,6 @@
         "master2": {
           "name": "Aftershock",
           "description": "Chain Lightning will now give enemies hit the {{yellow:SHOCKED}} status for {{ticks}}.\n\n{{yellow:SHOCKED}}: Enemies that are shocked take {{damage;%}} more damage from the caster and reduces the caster's ultimate ability cooldown by {{seconds}} if killed by the caster.",
-          "variables": [
-            "shockDurationTicks",
-            "damageTakenPercent",
-            "cooldownReductionSeconds"
-          ],
           "shockDurationTicks": 100,
           "damageTakenPercent": 20,
           "cooldownReductionSeconds": 0.5
@@ -388,12 +273,6 @@
         "master": {
           "name": "Sanctify",
           "description": "+{{upgrade;%}} Damage\n-{{upgrade}} Energy cost\n+{{upgrade}} Additional blocks hit radius\n+{{upgrade;%}} Cooldown reduction",
-          "variables": [
-            "consecrateDamage",
-            "energy",
-            "hitbox",
-            "cooldown"
-          ],
           "stats": {
             "consecrateDamage": { "add": 150 },
             "energy": { "add": 30 },
@@ -407,10 +286,6 @@
         "master2": {
           "name": "Sanctifying Ring",
           "description": "Transform consecrate into a mobile ring that travels with you, damaging nearby enemies every {{ticks}}.\nEnemies hit by Sanctifying Ring take {{damage;%}} more damage from your attacks while the ring is active.",
-          "variables": [
-            "pulseIntervalTicks",
-            "strikeDamageBoost"
-          ],
           "stats": { "strikeDamageBoost": { "set": 30 } },
           "pulseIntervalTicks": 30
         }
@@ -420,12 +295,6 @@
         "master2": {
           "name": "Sanctifying Ring",
           "description": "Transform consecrate into a mobile ring that travels with you, damaging nearby enemies every {{ticks}} in a {{blocks; block}} radius.\nEnemies hit by Sanctifying Ring will grant you {{energy}} energy, max {{energy}} per proc.",
-          "variables": [
-            "pulseIntervalTicks",
-            "hitbox",
-            "energyPerEnemy",
-            "maxEnergyPerPulse"
-          ],
           "stats": { "hitbox": { "set": 5 } },
           "pulseIntervalTicks": 30,
           "energyPerEnemy": 10,
@@ -437,12 +306,6 @@
         "master2": {
           "name": "Sanctifying Ring",
           "description": "Transform consecrate into a mobile ring that travels with you, damaging nearby enemies every {{ticks}} in a {{blocks; block}} radius.\nEvery enemy hit, up to {{blue}} per proc, will reduce the cooldown of Hammer of Light by {{seconds}}.",
-          "variables": [
-            "pulseIntervalTicks",
-            "hitbox",
-            "maxReductionsPerPulse",
-            "cooldownReductionSeconds"
-          ],
           "stats": { "hitbox": { "set": 5 } },
           "pulseIntervalTicks": 30,
           "cooldownReductionSeconds": 0.25,
@@ -459,11 +322,6 @@
         "master": {
           "name": "Corrosive Facade",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nWhen reactivating Contagious Facade, increase EPS by {{energy}} for {{ticks}} and Poisonous Hex infliction now affects all enemies within the radius.",
-          "variables": [
-            "cooldown",
-            "energyPerSecond",
-            "durationTicks"
-          ],
           "stats": { "cooldown": { "reduce": 20 } },
           "energyPerSecond": 10,
           "durationTicks": 160
@@ -471,11 +329,6 @@
         "master2": {
           "name": "Polluting Guise",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Absorb Damage\n\n{{upgrade;x}} Shield Health",
-          "variables": [
-            "cooldown",
-            "damageAbsorption",
-            "shieldMultiplier"
-          ],
           "stats": {
             "cooldown": { "reduce": 20 },
             "damageAbsorption": { "add": 20 }
@@ -491,11 +344,6 @@
         "master": {
           "name": "Crippling Slash",
           "description": "-{{upgrade}} Energy cost\n\nCrippling Strike deals damage to {{blue}} additional targets, the cripple status now reduces enemy damage dealt by {{damageReduction;%}}.",
-          "variables": [
-            "energy",
-            "additionalTargets",
-            "cripple"
-          ],
           "stats": {
             "energy": { "add": 10 },
             "cripple": { "set": 40 }
@@ -505,11 +353,6 @@
         "master2": {
           "name": "Productive Strike",
           "description": "-{{upgrade}} Energy cost\n\nCrippling Strikes deals damage to {{blue}} additional targets, Strike kills will reduce the cooldown of Orbs of Life by {{seconds}}.",
-          "variables": [
-            "energy",
-            "additionalTargets",
-            "cooldownReductionSeconds"
-          ],
           "stats": { "energy": { "add": 20 } },
           "additionalTargets": 3,
           "cooldownReductionSeconds": 0.25
@@ -525,13 +368,6 @@
         "master": {
           "name": "Crusader’s Slash",
           "description": "+{{upgrade;%}} Damage\n{{damage}} Energy Given\n\n{{upgrade;x}} the energy given to allies radius and increase the amount of allies that receive energy by {{blue}}.\n\nAdditionally, Crusader's Strike hits {{blue}} additional enemies. (excluding energy given)",
-          "variables": [
-            "strikeDamage",
-            "energyGiven",
-            "energyRadius",
-            "energyMaxAllies",
-            "additionalTargets"
-          ],
           "stats": {
             "strikeDamage": { "add": 25 },
             "energyGiven": { "add": -5 },
@@ -546,13 +382,6 @@
         "master2": {
           "name": "Crusading Strike",
           "description": "-{{upgrade}} Energy cost\n\nStrike crit chance is increased by {{damage;%}}. Crit hits grant an additional {{energy}} energy from strike while also providing a {{speed;%}} speed increase to nearby allies for {{ticks}}.",
-          "variables": [
-            "energy",
-            "strikeCritChance",
-            "critEnergy",
-            "speedPercent",
-            "speedDurationTicks"
-          ],
           "stats": {
             "energy": { "add": 10 },
             "strikeCritChance": { "add": 5 }
@@ -570,13 +399,6 @@
         "master": {
           "name": "Rite of the Unpaid",
           "description": "Death's Debt summons an infernal ritual. Death's Debt no longer deals damage but you only take {{damageReduction;%}} of the delayed damage.\n\nFor every {{damage}} damage you take while Spirit's Respite is active, the totem releases a ritual wave, reducing nearby allies' cooldowns by {{seconds}} and lowering the delay between their melee attacks to {{ticks}} for {{ticks}}.",
-          "variables": [
-            "delayedDamageTaken",
-            "damagePerWave",
-            "cooldownReductionSeconds",
-            "meleeDelayTicks",
-            "meleeDelayDurationTicks"
-          ],
           "stats": {
             "damagePercent": { "set": 0 },
             "delayedDamageTaken": { "set": 5 }
@@ -590,13 +412,6 @@
         "master2": {
           "name": "Death Parade",
           "description": "{{damageReduction;%}} Delayed damage taken\n+{{upgrade;%}} Damage dealt based on damage taken\n\nAll enemies struck by Death's Debt are afflicted with Soulbinding, max {{blue}}. For every enemy Soulbound by Death's Debt, gain {{damageReduction;%}} damage reduction for {{ticks}}.",
-          "variables": [
-            "delayedDamageTaken",
-            "damagePercent",
-            "maxEnemies",
-            "damageReductionPerEnemyPercent",
-            "durationTicks"
-          ],
           "stats": {
             "delayedDamageTaken": { "add": -40 },
             "damagePercent": { "increase": 50 }
@@ -613,11 +428,6 @@
         "master": {
           "name": "Graceful Ascent",
           "description": "+{{upgrade;s}} Duration\n\nHealing from all sources bonus increased by {{heal;%}}. All allies restore another {{heal}} health after Divine Blessing ends. Additionally, you and allies at max stacks are immune to debuffs for the duration of Divine Blessing.",
-          "variables": [
-            "duration",
-            "hexHealingBonus",
-            "postHeal"
-          ],
           "stats": {
             "duration": { "add": 5 },
             "hexHealingBonus": { "add": 10 }
@@ -626,10 +436,6 @@
         "master2": {
           "name": "Dampened Descent",
           "description": "Upon cast, all allies within {{blocks}} will have their current Merciful Hex duration reset. These reset stacks of Merciful Hex will be boosted by Divine Blessing.\n\nAdditionally, allies at max HEX stacks gain the ability to shred damage resistances at {{upgrade;%}} per hit (excluding DoT).",
-          "variables": [
-            "radius",
-            "resistanceShredPercent"
-          ],
           "radius": 10,
           "resistanceShredPercent": 0.25
         }
@@ -640,13 +446,6 @@
         "master": {
           "name": "Liquidizing Miasma",
           "description": "{{damage;%}} Damage\n{{upgrade;x}} Range\n{{upgrade;x}} Duration\n\nAfflicted enemies will permanently have their damage reduced by {{damageReduction;%}} and will explode on death, dealing {{damage;%}} max health damage to all nearby enemies.",
-          "variables": [
-            "miasmaDamage",
-            "radius",
-            "duration",
-            "enemyDamageReductionPercent",
-            "explosionMaxHealthPercent"
-          ],
           "stats": {
             "miasmaDamage": { "add": -75 },
             "maxHealthDamage": { "reduce": 75 },
@@ -661,12 +460,6 @@
         "master2": {
           "name": "Toxic Immunity",
           "description": "{{damage;%}} Damage\n{{upgrade;x}} Range\n{{upgrade;x}} Duration\n\nAllies within the radius will be healed for {{heal;%}} of their max HP every second.\nAdditionally, the healing from Miasma can Overheal and all players, including the Apothecary, will be immune to debuffs for the duration.",
-          "variables": [
-            "miasmaDamage",
-            "radius",
-            "duration",
-            "maxHealthHealPercent"
-          ],
           "stats": {
             "miasmaDamage": { "add": -50 },
             "maxHealthDamage": { "reduce": 50 },
@@ -689,12 +482,6 @@
         "master": {
           "name": "Earthen Rupture",
           "description": "+{{upgrade}} Blocks hit radius\n\nEarthen Spike will emit an additional Earth Rupture on impact that deals {{damage}} damage to all nearby enemies and slow them by {{speed;%}} for {{ticks}}.",
-          "variables": [
-            "spikeHitbox",
-            "ruptureDamage",
-            "slowPercent",
-            "slowDurationTicks"
-          ],
           "stats": { "spikeHitbox": { "add": 1.5 } },
           "ruptureDelayTicks": 15,
           "ruptureRadius": 6,
@@ -704,12 +491,6 @@
         "master2": {
           "name": "Earthen Verdancy",
           "description": "+{{upgrade;%}} Damage\n\nEarthen Spike becomes a single-target ability that chains between up to {{blue}} enemies.\n\nEnemies hit are CRIPPLED for {{ticks}}, and killed enemies heal the user for {{heal;%}} of the damage dealt.",
-          "variables": [
-            "spikeDamage",
-            "maxTargets",
-            "crippleDurationTicks",
-            "damageHealPercent"
-          ],
           "stats": { "spikeDamage": { "add": 200 } },
           "maxTargets": 4,
           "crippleDurationTicks": 100,
@@ -729,21 +510,12 @@
         "master2": {
           "name": "Gaianic Gift",
           "description": "+{{upgrade;s}} Duration\n\nEPH is increased by {{energy}} for the duration of Earthliving. Additionally, the first Earthliving proc on each enemy will be a guaranteed crit.",
-          "variables": [
-            "duration",
-            "energyPerHit"
-          ],
           "stats": { "duration": { "add": 5 } },
           "energyPerHit": 10
         },
         "master": {
           "name": "Loamliving Weapon",
           "description": "Each additional Earthliving Weapon proc on an enemy stuns them for {{ticks}}. Afterwards they will emit a shockwave that heals all nearby allies for {{heal;%}} of their missing health and restores energy equal to {{energy;%}} of the healing.",
-          "variables": [
-            "stunDurationTicks",
-            "missingHealthPercent",
-            "healEnergyPercent"
-          ],
           "stunDurationTicks": 40,
           "shockwaveRadius": 10,
           "missingHealthPercent": 10,
@@ -756,10 +528,6 @@
         "master": {
           "name": "Energizing Oracle",
           "description": "Remove energy loss.\n+{{upgrade;%}} damage bonus.\n+{{upgrade}} Energy.",
-          "variables": [
-            "damageIncrease",
-            "energyRestore"
-          ],
           "stats": {
             "epsDecrease": { "set": 0 },
             "damageIncrease": { "add": 20 },
@@ -769,11 +537,6 @@
         "master2": {
           "name": "Replicating Sight",
           "description": "Remove energy loss.\n+{{upgrade;s}} duration.\n\nWhen nearby allies within a {{blocks; block}} radius expend energy while Energy Seer is active, gain {{upgrade;%}} of their energy spent.",
-          "variables": [
-            "duration",
-            "allyRadius",
-            "energyGainPercent"
-          ],
           "stats": {
             "epsDecrease": { "set": 0 },
             "duration": { "add": 5 }
@@ -788,10 +551,6 @@
         "master": {
           "name": "Energizing Oracle",
           "description": "Remove energy loss.\n\nAdd an additional {{heal;%}} healing bonus and {{upgrade;x}} energy restored.",
-          "variables": [
-            "healingIncrease",
-            "energyRestore"
-          ],
           "stats": {
             "epsDecrease": { "set": 0 },
             "healingIncrease": { "add": 20 },
@@ -801,10 +560,6 @@
         "master2": {
           "name": "Benevolent Gaze",
           "description": "Remove energy loss.\n\n+{{upgrade;s}} duration.\n+{{upgrade;%}} Additional Cooldown Reduction\n\nFor the duration of Energy Seer reduce the energy cost of Merciful hex by 10. (cannot stack.)",
-          "variables": [
-            "duration",
-            "cooldown"
-          ],
           "stats": {
             "epsDecrease": { "set": 0 },
             "duration": { "add": 5 },
@@ -819,10 +574,6 @@
         "master": {
           "name": "Energizing Clairvoyant",
           "description": "Remove energy loss.\nIncrease damage reduction by {{damageReduction;%}} and {{upgrade;x}} the energy restored.",
-          "variables": [
-            "damageResistance",
-            "energyRestore"
-          ],
           "stats": {
             "epsDecrease": { "set": 0 },
             "damageResistance": { "add": 3 },
@@ -832,10 +583,6 @@
         "master2": {
           "name": "Collective Vaticinator",
           "description": "Remove energy loss.\n+{{upgrade;s}} duration.\n+{{upgrade;%}} Additional Cooldown Reduction",
-          "variables": [
-            "duration",
-            "cooldown"
-          ],
           "stats": {
             "epsDecrease": { "set": 0 },
             "duration": { "add": 6 },
@@ -850,18 +597,11 @@
         "master": {
           "name": "Grave Compass",
           "description": "Fallen Souls bends toward enemies targeting your allies within a {{blocks; block}} radius.\n\nEnemies hit by Fallen Souls are forced to target you.",
-          "variables": [
-            "radius"
-          ],
           "radius": 20
         },
         "master2": {
           "name": "Soul Feast",
           "description": "Enemies struck by Fallen Souls will have their damage dealt permanently reduced by {{damageReduction;%}}, stacking up to {{damageReduction;%}}.",
-          "variables": [
-            "damageReductionPercent",
-            "maxDamageReductionPercent"
-          ],
           "damageReductionPercent": 2.5,
           "maxDamageReductionPercent": 25
         }
@@ -878,12 +618,6 @@
         "master": {
           "name": "Fiery Fusillade",
           "description": "+{{upgrade;%}} Direct Hit Damage\n\nDirect-hits apply the {{red:BURN}} status for {{ticks}}.\n\n{{red:BURN}}: Enemies take {{damage;%}} more damage from all sources and burn for {{damage;%}} of their max health every second.",
-          "variables": [
-            "directHitMultiplier",
-            "burnDurationTicks",
-            "burnDamageTakenPercent",
-            "burnMaxHealthPercent"
-          ],
           "stats": { "directHitMultiplier": { "add": 50 } },
           "burnDurationTicks": 100,
           "burnDamageTakenPercent": 15,
@@ -892,11 +626,6 @@
         "master2": {
           "name": "Volatile Flames",
           "description": "Fires {{blue}} projectiles. Direct-hits apply the {{red:IGNITE}} status.\n\n{{red:IGNITE}}: Enemies will explode after {{ticks}} dealing {{damage}} true damage to nearby enemies.",
-          "variables": [
-            "shotsFired",
-            "igniteDelayTicks",
-            "igniteDamage"
-          ],
           "stats": { "shotsFired": { "set": 2 } },
           "igniteDelayTicks": 20,
           "igniteRadius": 3
@@ -914,11 +643,6 @@
         "master": {
           "name": "Flame Awakening",
           "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Splash Radius\n-{{damage;%}} Projectile Speed\n\nFlame Burst ramps up Crit Chance, Crit Multiplier and damage very quickly per block traveled.",
-          "variables": [
-            "flameBurstDamage",
-            "splash",
-            "projectileSpeed"
-          ],
           "stats": {
             "flameBurstDamage": { "add": 100 },
             "splash": { "add": 5 },
@@ -930,10 +654,6 @@
         "master2": {
           "name": "Backfire",
           "description": "Converts the burst into a flaming boomerang that can pierce multiple targets dealing {{damage;%}} more damage per target hit (Max {{damage;%}}).",
-          "variables": [
-            "damagePerTargetPercent",
-            "maxDamagePercent"
-          ],
           "stats": { "maxDistance": { "add": -132 } },
           "damagePerTargetPercent": 5,
           "maxDamagePercent": 75,
@@ -957,10 +677,6 @@
         "master": {
           "name": "Bolstering Hex",
           "description": "-{{upgrade}} Energy cost.\n\nFortifying Hex can now pierce through infinite targets. Additionally, increase the damage reduction of Fortifying Hex by {{damageReduction;%}}.",
-          "variables": [
-            "energy",
-            "damageReduction"
-          ],
           "stats": {
             "energy": { "add": 10 },
             "damageReduction": { "add": 3 },
@@ -971,10 +687,6 @@
         "master2": {
           "name": "Augmenting Hex",
           "description": "Fortifying Hex now explodes on contact, targets hit receive a Weakening Hex stack. Each stack of Weakening Hex on enemies increases damage taken by {{damage;%}} (max {{blue}} stacks).",
-          "variables": [
-            "damagePerStackPercent",
-            "maxStacks"
-          ],
           "damagePerStackPercent": 5,
           "maxStacks": 4,
           "hexDurationTicks": 120,
@@ -990,12 +702,6 @@
         "master": {
           "name": "Blizzard",
           "description": "Unleash a blizzard typhoon in front of you, dealing {{damage;%}} more damage.\n\nAdditionally, gain {{damageReduction;%}} damage reduction for each enemy hit, lasts {{ticks}}. (up to {{damageReduction;%}})",
-          "variables": [
-            "freezingBreathDamage",
-            "damageReductionPerEnemyPercent",
-            "durationTicks",
-            "maxDamageReductionPercent"
-          ],
           "stats": {
             "freezingBreathDamage": { "add": 50 },
             "hitbox": { "multiply": 1.6 },
@@ -1008,14 +714,6 @@
         "master2": {
           "name": "Cold Front",
           "description": "+{{upgrade}} Max Charges\n\nCondense the breath into a ball of ice and snow, now a projectile, will explode on impact. Enemies hit will be {{aqua:CHILLED}} for {{ticks}}. Damage increases by {{damage;%}} per block traveled (max {{damage;%}}).\n\n{{aqua:CHILLED}}: Become slowed by {{speed;%}} and deal {{damageReduction;%}} less damage.",
-          "variables": [
-            "maxCharges",
-            "chillDurationTicks",
-            "damagePerBlockPercent",
-            "maxDamagePercent",
-            "slowPercent",
-            "damageReductionPercent"
-          ],
           "stats": {
             "maxCharges": { "add": 1 },
             "hitbox": { "multiply": 1.6 },
@@ -1041,23 +739,12 @@
         "master": {
           "name": "Shatter Bolt",
           "description": "Directly-hit enemies shatter after {{ticks}}, dealing {{damage}} damage to all nearby enemies and slow them by 50% for 2 seconds.",
-          "variables": [
-            "shatterDelayTicks",
-            "shatterDamage"
-          ],
           "shatterDelayTicks": 30,
           "shatterRadius": 3
         },
         "master2": {
           "name": "Splintered Ice",
           "description": "Now fires Icicles, becoming piercing shots, all enemies hit have their movement speed reduced by {{speed;%}} for {{ticks}}.\nAdditionally, enemies hit will take {{damage;%}} more damage from all sources for {{ticks}} (max {{blue}} stacks).",
-          "variables": [
-            "slowPercent",
-            "slowDurationTicks",
-            "damageTakenPercent",
-            "damageTakenDurationTicks",
-            "maxStacks"
-          ],
           "stats": { "splash": { "add": 1.5 } },
           "slowPercent": 35,
           "slowDurationTicks": 40,
@@ -1073,9 +760,6 @@
         "master": {
           "name": "Earthen Tremor",
           "description": "Casting Ground Slam will leap you in the air for a short duration. Upon landing, activate a second Ground Slam for {{damage;%}} of the original damage.",
-          "variables": [
-            "secondSlamDamagePercent"
-          ],
           "secondSlamDamagePercent": 150
         }
       },
@@ -1084,11 +768,6 @@
         "master2": {
           "name": "Reverberation",
           "description": "Casting Ground Slam will leap you in the air for a short duration. Upon landing, activate a second Ground Slam that will increase your damage by {{damage;%}} per enemy hit for {{ticks}}, max {{damage;%}}.",
-          "variables": [
-            "percentPerEnemy",
-            "durationTicks",
-            "maxPercent"
-          ],
           "percentPerEnemy": 5,
           "maxPercent": 25,
           "durationTicks": 100
@@ -1099,11 +778,6 @@
         "master2": {
           "name": "Reverberation",
           "description": "Casting Ground Slam will leap you in the air for a short duration. Upon landing, activate a second Ground Slam that will increase your damage reduction by {{damageReduction;%}} per enemy hit for {{ticks}}, max {{damageReduction;%}}.",
-          "variables": [
-            "percentPerEnemy",
-            "durationTicks",
-            "maxPercent"
-          ],
           "percentPerEnemy": 5,
           "maxPercent": 25,
           "durationTicks": 100
@@ -1114,11 +788,6 @@
         "master2": {
           "name": "Reverberation",
           "description": "Casting Ground Slam will leap you in the air for a short duration. Upon landing, activate a second Ground Slam that will increase your healing output by {{heal;%}} per enemy hit for {{ticks}}, max {{heal;%}}.",
-          "variables": [
-            "percentPerEnemy",
-            "durationTicks",
-            "maxPercent"
-          ],
           "percentPerEnemy": 5,
           "maxPercent": 25,
           "durationTicks": 100
@@ -1139,22 +808,12 @@
         "master": {
           "name": "Sentry Beam",
           "description": "Enemy cooldowns are increased by an additional {{seconds}}. Additionally, shield health is increased by {{upgrade;%}}.",
-          "variables": [
-            "runeTimerIncrease",
-            "shieldHealthPercent"
-          ],
           "stats": { "runeTimerIncrease": { "add": 3 } },
           "shieldHealthPercent": 75
         },
         "master2": {
           "name": "Conservator Beam",
           "description": "+10 Blocks range\n+{{upgrade;%}} Damage\n\nWhen Guardian Beam hits an enemy, reduce their speed by {{speed;%}} for {{ticks}}. Additionally, when Guardian Beam hits an ally, reduce their cooldowns by {{seconds}}.",
-          "variables": [
-            "beamDamage",
-            "slowPercent",
-            "slowDurationTicks",
-            "cooldownReduction"
-          ],
           "stats": { "beamDamage": { "add": 25 } },
           "slowPercent": 25,
           "slowDurationTicks": 100
@@ -1172,21 +831,12 @@
         "master": {
           "name": "Hammer of Illusion",
           "description": "Upon activating Crown of Light, release {{blue}} additional light rays that deal {{damage;x}} the damage to all nearby enemies and heal allies for the same amount.",
-          "variables": [
-            "rayCount",
-            "damageMultiplier"
-          ],
           "rayCount": 4,
           "damageMultiplier": 5
         },
         "master2": {
           "name": "Hammer of Disillusion",
           "description": "+{{upgrade;s}} Duration\n\nHammer of Light/Crown of Light now grants de-buff immunity. Additionally, enemies within the radius will take {{damage;%}} more damage and the energy cost of Protector's Strike is reduced by an additional {{energy}} energy.",
-          "variables": [
-            "duration",
-            "damageTakenPercent",
-            "crownEnergyReduction"
-          ],
           "stats": {
             "duration": { "add": 8 },
             "crownEnergyReduction": { "add": 15 },
@@ -1205,23 +855,12 @@
         "master2": {
           "name": "Nimbus",
           "description": "Allies within the radius of Healing Rain are instead, granted a personal rain cloud that heals the same as the original, additionally increases EPS by {{energy}} for the duration. The single clouds can follow allies up to {{blocks}} away from you.",
-          "variables": [
-            "energyPerSecond",
-            "maxDistance"
-          ],
           "energyPerSecond": 5,
           "maxDistance": 40
         },
         "master": {
           "name": "Electrifying Storm",
           "description": "+{{upgrade;s}} Duration\n\nUp to {{blue}} enemies in Healing Rain will be struck with lightning for {{damage}} (+{{damage;%}} of their max health) damage every {{ticks}}.",
-          "variables": [
-            "duration",
-            "maxEnemies",
-            "strikeDamage",
-            "maxHealthPercent",
-            "strikeIntervalTicks"
-          ],
           "stats": { "duration": { "add": 4 } },
           "maxEnemies": 8,
           "maxEnemiesOnEnd": 10,
@@ -1238,13 +877,6 @@
         "master": {
           "name": "Healing Obelisk",
           "description": "{{upgrade;x}} Duration\n{{upgrade;%}} Decremental healing\n\nAll enemies within the radius of Healing Totem are perpetually slowed and crippled, reducing their movement speed by {{speed;%}} and damage dealt by {{damageReduction;%}}. Additionally, reduce their passive damage resistance by {{damageReduction;%}} for each second they are in range of your Healing Totem.",
-          "variables": [
-            "duration",
-            "healingIncrement",
-            "slowPercent",
-            "damageReductionPercent",
-            "resistanceReductionPercent"
-          ],
           "stats": {
             "duration": { "multiply": 2 },
             "healingIncrement": { "add": -15 }
@@ -1256,12 +888,6 @@
         "master2": {
           "name": "Void Totem",
           "description": "Enemies are perpetually sucked into your healing totem every second. Enemies within {{blocks}} of the Totem take {{damage}} damage every second. The totem will explode at the end removing {{damageReduction;%}} damage resistance and dealing {{damage}} damage.",
-          "variables": [
-            "damageRadius",
-            "damage",
-            "resistanceReductionPercent",
-            "explosionDamage"
-          ],
           "damageRadius": 4.5,
           "damage": {
             "min": 750,
@@ -1280,11 +906,6 @@
         "master": {
           "name": "Heart of Hearts",
           "description": "Heart To Heart no longer targets allies and now deals {{damage}} damage to all enemies you pass through. Enemies hit are stunned for {{ticks}}. Deal an additional {{damage}} damage to your initial target.",
-          "variables": [
-            "passThroughDamage",
-            "stunTicks",
-            "targetDamage"
-          ],
           "stunTicks": 20,
           "targetDamage": 1800,
           "passThroughRadius": 3
@@ -1292,11 +913,6 @@
         "master2": {
           "name": "Heart in Hearts",
           "description": "+{{upgrade}} Additional Block Radius\n\nFor every block traveled, gain a {{damageReduction;%}} damage reduction for {{ticks}}.",
-          "variables": [
-            "hitbox",
-            "damageReductionPerBlockPercent",
-            "durationTicks"
-          ],
           "stats": { "hitbox": { "add": 10 } },
           "damageReductionPerBlockPercent": 3,
           "durationTicks": 120
@@ -1314,10 +930,6 @@
         "master": {
           "name": "Edifying Radiance",
           "description": "Avenger's Mark is now AoE.\n\nAdditionally, marked targets take {{damage;%}} more damage from Avenger's Strike and receive strike priority.\nMarked enemies also deal {{damageReduction;%}} less damage.",
-          "variables": [
-            "strikeDamagePercent",
-            "damageReductionPercent"
-          ],
           "strikeDamagePercent": 40,
           "damageReductionPercent": 10,
           "markRadius": 8
@@ -1325,9 +937,6 @@
         "master2": {
           "name": "Unrivalled Radiance",
           "description": "Avenger's Mark is now an AoE.\n\nMarked enemies take {{damage;%}} more damage from all sources and receive strike priority.",
-          "variables": [
-            "damageTakenPercent"
-          ],
           "damageTakenPercent": 20,
           "markRadius": 8
         }
@@ -1338,10 +947,6 @@
         "master": {
           "name": "Edifying Radiance",
           "description": "Crusader's Holy Mark provides {{energy;x}} the energy per second and {{speed;x}} the speed.",
-          "variables": [
-            "energyPerSecond",
-            "markSpeed"
-          ],
           "stats": {
             "energyPerSecond": { "multiply": 3 },
             "markSpeed": { "multiply": 3 }
@@ -1350,10 +955,6 @@
         "master2": {
           "name": "Unrivalled Radiance",
           "description": "Crusader's Holy Mark provides {{energy}} more energy per second and will have the energy cost of their abilities decreased by {{energy}}.",
-          "variables": [
-            "energyPerSecond",
-            "energyCostReduction"
-          ],
           "stats": { "energyPerSecond": { "add": 10 } },
           "energyCostReduction": 10
         }
@@ -1370,21 +971,11 @@
         "master": {
           "name": "Edifying Radiance",
           "description": "Protector's Mark is now AoE with a {{blocks; block}} radius and has no target limit. Additionally, the mark duration is increased by {{seconds}}.",
-          "variables": [
-            "currentMarkRadius",
-            "markDuration"
-          ],
           "stats": { "markDuration": { "add": 2 } }
         },
         "master2": {
           "name": "Unrivalled Radiance",
           "description": "+{{upgrade}} Block Radius\n\nMarked players will now emit healing to any player within {{blocks}} for {{heal}} health every {{ticks}} for the duration of mark.",
-          "variables": [
-            "markRadius",
-            "healRadius",
-            "markHealing",
-            "healIntervalTicks"
-          ],
           "stats": { "markRadius": { "add": 12 } },
           "healRadius": 10,
           "healIntervalTicks": 20
@@ -1402,11 +993,6 @@
         "master": {
           "name": "Aggravating Hailstorm",
           "description": "Surround yourself in a glacial super shield, gaining {{upgrade;%}} knockback resistance and slowing all nearby enemies by {{speed;%}}. Additionally, reduce their damage reduction by {{damageReduction;%}} for every 0.5 seconds in your glacial shield.",
-          "variables": [
-            "knockbackReductionPercent",
-            "slowPercent",
-            "resistanceReductionPercent"
-          ],
           "knockbackReductionPercent": 30,
           "radius": 6,
           "slowPercent": 75,
@@ -1415,10 +1001,6 @@
         "master2": {
           "name": "Ice Wall",
           "description": "Ice Barrier has been converted into a projected wall of ice. Enemies that pass through this wall will be slowed by {{speed;%}} and take {{damage;%}} more damage from all sources for the duration of Ice Barrier.",
-          "variables": [
-            "slowPercent",
-            "damageTakenPercent"
-          ],
           "slowPercent": 50,
           "damageTakenPercent": 35
         }
@@ -1436,11 +1018,6 @@
         "master": {
           "name": "Impaling Slash",
           "description": "-{{upgrade}} Energy cost\n\nYour Impaling strikes now hit {{blue}} additional targets and deal {{damage;x}} the damage to enemies afflicted by LEECH.",
-          "variables": [
-            "energy",
-            "additionalTargets",
-            "leechDamageMultiplier"
-          ],
           "stats": { "energy": { "add": 10 } },
           "additionalTargets": 2,
           "leechDamageMultiplier": 2
@@ -1448,10 +1025,6 @@
         "master2": {
           "name": "Impaling Assault",
           "description": "-{{upgrade}} Energy cost\n\nImpaling Strike now hits {{blue}} additional targets.",
-          "variables": [
-            "energy",
-            "additionalTargets"
-          ],
           "stats": { "energy": { "add": 20 } },
           "additionalTargets": 5
         }
@@ -1470,22 +1043,12 @@
         "master": {
           "name": "Blazing Curse",
           "description": "All enemies hit become disoriented. Increase the damage they take by {{damage;%}} for {{ticks}}.",
-          "variables": [
-            "damageTakenPercent",
-            "durationTicks"
-          ],
           "damageTakenPercent": 30,
           "durationTicks": 100
         },
         "master2": {
           "name": "Unforeseen Curse",
           "description": "+{{upgrade;%}} Damage\n\nIncrease the block radius by {{aqua}}. Additionally, every enemy stunned gives {{energy}} energy (Max {{energy}}).",
-          "variables": [
-            "curseDamage",
-            "hitbox",
-            "energyPerEnemy",
-            "maxEnergy"
-          ],
           "stats": {
             "curseDamage": { "add": 30 },
             "hitbox": { "add": 3 }
@@ -1500,13 +1063,6 @@
         "master": {
           "name": "Dante’s Inferno",
           "description": "+{{upgrade;s}} Duration\n\nWhile inferno is active fireball costs {{energy}} less energy.\n\nAdditionally, damaging the same target will cause your damage against that target to increase by {{damage;%}} (up to {{damage;%}}). {{red:BURN}} now activates every {{ticks}}.",
-          "variables": [
-            "duration",
-            "fireballEnergyReduction",
-            "damagePerHitPercent",
-            "maxDamagePercent",
-            "burnIntervalTicks"
-          ],
           "stats": { "duration": { "add": 5 } },
           "fireballEnergyReduction": 5,
           "damagePerHitPercent": 5,
@@ -1516,11 +1072,6 @@
         "master2": {
           "name": "Promethean Gaze",
           "description": "While Inferno is active, increased damage by {{damage;%}}, Ignition deals {{damage;x}} damage, and enemies killed by Ignition damage will refund the caster {{energy}} energy.",
-          "variables": [
-            "damagePercent",
-            "igniteDamageMultiplier",
-            "killEnergy"
-          ],
           "damagePercent": 20,
           "igniteDamageMultiplier": 2,
           "killEnergy": 30,
@@ -1536,11 +1087,6 @@
         "master": {
           "name": "Transcendent Presence",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nReduce the cooldown on all caster's and nearby allies' abilities by {{seconds}} (excluding Inspiring Presence.) Additionally, allies gain {{upgrade;%}} cooldown reduction for the duration of Inspiring Presence.",
-          "variables": [
-            "cooldown",
-            "cooldownReductionSeconds",
-            "allyCooldownReductionPercent"
-          ],
           "stats": { "cooldown": { "reduce": 10 } },
           "cooldownReductionSeconds": 15,
           "allyCooldownReductionPercent": 20
@@ -1548,12 +1094,6 @@
         "master2": {
           "name": "Resilient Presence",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Speed\n+{{upgrade;%}} Passive damage reduction\n\nFor the duration of Inspiring Presence, every hit you take restores {{energy}} energy to you and any other ally affected by Inspiring Presence.",
-          "variables": [
-            "cooldown",
-            "speedBuff",
-            "passiveDamageReduction",
-            "energyPerHit"
-          ],
           "stats": {
             "cooldown": { "reduce": 20 },
             "speedBuff": { "add": 25 },
@@ -1570,10 +1110,6 @@
         "master": {
           "name": "Intersection",
           "description": "+{{upgrade}} Chain Targets\n{{upgrade;%}} Damage taken\n\nRemove the damage, cast and break range limit on Intervene.",
-          "variables": [
-            "maxTargets",
-            "damageReduction"
-          ],
           "stats": {
             "maxTargets": { "add": 2 },
             "damageReduction": { "add": -35 },
@@ -1585,10 +1121,6 @@
         "master2": {
           "name": "Interference",
           "description": "+{{upgrade}} Chain Target\n\nRemove the damage, cast and break range limit on Intervene. Additionally, Intervene gives a {{speed;%}} speed increase as well as knockback immunity.",
-          "variables": [
-            "maxTargets",
-            "speedPercent"
-          ],
           "stats": {
             "maxTargets": { "add": 1 },
             "maxDamagePrevented": { "set": 10000000 },
@@ -1612,13 +1144,6 @@
         "master": {
           "name": "Death Strike",
           "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Healing on Strike Kill\n-{{upgrade}} Energy cost\n\nEach strike deals {{damage;%}} of the target's max health as bonus damage. Additionally, strikes guaranteed crit occurs every {{blue}} hits.",
-          "variables": [
-            "strikeDamage",
-            "strikeHealing",
-            "energy",
-            "maxHealthDamagePercent",
-            "strikeCritInterval"
-          ],
           "stats": {
             "strikeDamage": { "add": 15 },
             "strikeHealing": { "add": 100 },
@@ -1630,10 +1155,6 @@
         "master2": {
           "name": "Judgemental Fury",
           "description": "+{{upgrade;%}} Crit multiplier\n\nJudgement Strike will hit an additional strike for {{damage;%}} of the damage, the second strike is counted as an additional strike for a guaranteed crit.",
-          "variables": [
-            "strikeCritMultiplier",
-            "secondStrikeDamagePercent"
-          ],
           "stats": { "strikeCritMultiplier": { "add": 30 } },
           "secondStrikeDamagePercent": 50
         }
@@ -1645,12 +1166,6 @@
         "master": {
           "name": "Final Stand",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Self Damage Reduction\n{{upgrade;x}} the radius of Last Stand and take {{damageReduction;%}} less knockback while active.",
-          "variables": [
-            "cooldown",
-            "selfDamageReduction",
-            "radius",
-            "knockbackReductionPercent"
-          ],
           "stats": {
             "cooldown": { "reduce": 25 },
             "selfDamageReduction": { "add": 10 },
@@ -1661,13 +1176,6 @@
         "master2": {
           "name": "Enduring Defense",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Ally Damage Reduction\n{{upgrade;x}} the radius of Last Stand and Seismic Wave and Ground Slam cooldowns are reduced by {{upgrade;%}} and Seismic Wave's energy cost is reduced to {{energy}} while active.",
-          "variables": [
-            "cooldown",
-            "teammateDamageReduction",
-            "radius",
-            "abilityCooldownReductionPercent",
-            "seismicWaveEnergyCost"
-          ],
           "stats": {
             "cooldown": { "reduce": 25 },
             "teammateDamageReduction": { "add": 15 },
@@ -1686,19 +1194,11 @@
         "master": {
           "name": "Holy Imbusion",
           "description": "Each Avenger's Strike cast while Light Infusion is active will refund {{energy}} energy when Light Infusion ends.",
-          "variables": [
-            "energyPerStrike"
-          ],
           "energyPerStrike": 20
         },
         "master2": {
           "name": "Stellar Light",
           "description": "+{{upgrade;s}} Duration\n\nFor the duration of Light Infusion gain +{{energy}} energy per second and +{{energy}} energy per hit.",
-          "variables": [
-            "duration",
-            "energyPerSecond",
-            "energyPerHit"
-          ],
           "stats": { "duration": { "add": 2 } },
           "energyPerSecond": 10,
           "energyPerHit": 20
@@ -1713,10 +1213,6 @@
         "master": {
           "name": "Holy Imbusion",
           "description": "+{{upgrade;s}} Duration\n\nCasting Light Infusion near other allies will give them Light Infusion. ({{energy;%}} of the energy given.)",
-          "variables": [
-            "duration",
-            "allyEnergyPercent"
-          ],
           "stats": { "duration": { "add": 3 } },
           "allyRadius": 6,
           "allyEnergyPercent": 50
@@ -1724,11 +1220,6 @@
         "master2": {
           "name": "Proxima Light",
           "description": "+{{upgrade;s}} Duration\n\nCasting Light Infusion near allies will reduce their cooldowns by {{seconds}} and give them {{energy;%}} of the energy given.",
-          "variables": [
-            "duration",
-            "cooldownReductionSeconds",
-            "allyEnergyPercent"
-          ],
           "stats": { "duration": { "add": 2 } },
           "allyRadius": 6,
           "cooldownReductionSeconds": 2,
@@ -1744,11 +1235,6 @@
         "master": {
           "name": "Ornament of Light",
           "description": "Gain {{damageReduction;%}} damage reduction and {{upgrade;%}} knockback resistance and immunity to de-buffs for {{ticks}} and reset Holy Radiance's cooldown on cast.",
-          "variables": [
-            "damageReductionPercent",
-            "knockbackReductionPercent",
-            "durationTicks"
-          ],
           "damageReductionPercent": 90,
           "knockbackReductionPercent": 50,
           "durationTicks": 80
@@ -1756,14 +1242,6 @@
         "master2": {
           "name": "Ornament of Darkness",
           "description": "+{{damage;%}} Cooldown increase\n+{{upgrade;s}} Duration\n\nFall into darkness, causing your healing to be reduced by {{heal;%}} but all your attacks (excluding Consecrate) grant you a stack of corruption. Upon reactivating the ability, consume all stacks to increase your damage by {{damage;%}} per stack (max {{damage;%}}) for {{ticks}}.",
-          "variables": [
-            "cooldown",
-            "duration",
-            "healingReductionPercent",
-            "damagePerStackPercent",
-            "maxDamagePercent",
-            "damageDurationTicks"
-          ],
           "stats": {
             "cooldown": { "increase": 100 },
             "duration": { "add": 9 }
@@ -1786,10 +1264,6 @@
         "master": {
           "name": "Lightning Volley",
           "description": "-{{upgrade}} Energy cost\n\nLightning Bolt shoots {{blue}} projectiles.",
-          "variables": [
-            "energy",
-            "shotsFired"
-          ],
           "stats": {
             "energy": { "add": 10 },
             "shotsFired": { "set": 3 }
@@ -1798,11 +1272,6 @@
         "master2": {
           "name": "Electric Bolt",
           "description": "+{{damage}} Energy cost\n\nThe first target hit takes {{damage;%}} more damage, each subsequent enemy hit increases damage by an additional {{damage;%}}.",
-          "variables": [
-            "energyCost",
-            "firstHitDamagePercent",
-            "damagePerHitPercent"
-          ],
           "stats": { "energyCost": { "add": 10 } },
           "firstHitDamagePercent": 40,
           "damagePerHitPercent": 10
@@ -1817,13 +1286,6 @@
         "master": {
           "name": "Thunderbolt",
           "description": "Upon casting Lightning Rod, gain a {{speed;%}} buff to speed and {{damage;%}} to damage for {{ticks}}.\n\nAdditionally, Lightning Rod will activate {{blue}} more times, once every {{ticks}}. The additional activations will only deal knockback, heal, and restore energy.",
-          "variables": [
-            "speedPercent",
-            "damagePercent",
-            "durationTicks",
-            "additionalActivations",
-            "activationIntervalTicks"
-          ],
           "speedPercent": 20,
           "damagePercent": 20,
           "durationTicks": 240,
@@ -1833,12 +1295,6 @@
         "master2": {
           "name": "Call of Thunder",
           "description": "Lightning Rod now applies {{yellow:SHOCKED}} and stuns enemies for {{ticks}} instead of knocking them away. Additionally, upon casting Lightning Rod, reduce the energy cost of chain lightning by {{energy}} and gain +{{energy}} EPS for {{ticks}}.",
-          "variables": [
-            "stunTicks",
-            "energyCostReduction",
-            "energyPerSecond",
-            "durationTicks"
-          ],
           "stunTicks": 60,
           "energyCostReduction": 25,
           "energyPerSecond": 15,
@@ -1863,12 +1319,6 @@
         "master": {
           "name": "Benevolent Hex",
           "description": "+{{upgrade;%}} Projectile speed\n-{{upgrade}} Energy cost\n+{{upgrade}} Healing (excluding HoT)\n\nAll allies hit receive {{blue}} extra stack of Merciful Hex.",
-          "variables": [
-            "projectileSpeed",
-            "energy",
-            "hexHealingFlat",
-            "hexStacks"
-          ],
           "stats": {
             "projectileSpeed": { "add": 200 },
             "energy": { "add": 5 },
@@ -1879,10 +1329,6 @@
         "master2": {
           "name": "Rainbow Hex",
           "description": "-{{upgrade}} Energy cost\n\nMerciful Hex healing occurs every {{ticks}}.",
-          "variables": [
-            "energy",
-            "ticksBetweenDot"
-          ],
           "stats": {
             "energy": { "add": 15 },
             "ticksBetweenDot": { "set": 10 }
@@ -1895,12 +1341,6 @@
         "master": {
           "name": "Marked for Blossom",
           "description": "Duration is {{upgrade;x}} as long and the damage ticks {{upgrade;x}} as fast. Additionally, each subsequent hit causes your Judgement Strike to deal {{damage;%}} (max {{damage;%}}) more damage per hit they took from Mirror Blossom.",
-          "variables": [
-            "duration",
-            "tickSpeedMultiplier",
-            "damagePerHitPercent",
-            "maxDamagePercent"
-          ],
           "stats": { "duration": { "multiply": 2 } },
           "tickSpeedMultiplier": 2,
           "damagePerHitPercent": 5,
@@ -1909,10 +1349,6 @@
         "master2": {
           "name": "Mirror of Judgement",
           "description": "+{{upgrade;%}} Speed\n\nEnemies standing in your Mirror Blossom will be marked. Causing your Judgement Strike to chain to 2 additional targets within 6 blocks. When Mirror Blossom ends it will explode. Dealing {{damage}} pierce damage to all enemies within range.",
-          "variables": [
-            "speedPercent",
-            "explosionDamage"
-          ],
           "speedPercent": 20,
           "explosionDamage": {
             "min": 2205,
@@ -1926,12 +1362,6 @@
         "master": {
           "name": "Transcendent Barrier",
           "description": "+{{upgrade;s}} Duration\n+{{upgrade;%}} Additional Cooldown Reduction\n\nDraw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by {{upgrade}} and increase amount of shield granted for each damage instance by {{upgrade}}.",
-          "variables": [
-            "duration",
-            "cooldown",
-            "shieldMaxHealth",
-            "shieldIncrease"
-          ],
           "stats": {
             "duration": { "add": 3 },
             "cooldown": { "reduce": 20 },
@@ -1943,10 +1373,6 @@
         "master2": {
           "name": "Illusory Barrier",
           "description": "Mystical Barrier, will now grant yourself and up to {{blue}} nearby allies the shield. Players under the effect of Mystical Barrier receive {{upgrade;x}} more shields from Guardian Beam.",
-          "variables": [
-            "maxAllies",
-            "guardianBeamShieldMultiplier"
-          ],
           "stats": { "guardianBeamShieldMultiplier": { "set": 3 } },
           "maxAllies": 5
         }
@@ -1957,11 +1383,6 @@
         "master": {
           "name": "Orbs of Time",
           "description": "+{{upgrade;%}} Healing\n{{upgrade;x}} Orb Duration\n{{upgrade;x}} Orb healing increase over time\n\nOrbs of Life can now Overheal. Upon reactivation, orbs will now retain its healing increase.",
-          "variables": [
-            "orbHealing",
-            "orbDuration",
-            "healingIncrease"
-          ],
           "stats": {
             "orbHealing": { "add": 30 },
             "orbDuration": { "multiply": 2 },
@@ -1971,10 +1392,6 @@
         "master2": {
           "name": "Orbs of Eruption",
           "description": "-{{damage;%}} Healing\n\nPicking up an orb of life will detonate it. Dealing {{damage}} damage to nearby enemies.",
-          "variables": [
-            "orbHealing",
-            "damage"
-          ],
           "stats": { "orbHealing": { "reduce": 50 } },
           "damage": {
             "min": 295,
@@ -1990,11 +1407,6 @@
         "master": {
           "name": "Killing Order",
           "description": "+{{upgrade;s}} Duration\n\nKills while Order of Eviscerate is active reduce the cooldown by an additional {{seconds}}. Additionally, attacks from behind deal {{damage;%}} more damage.",
-          "variables": [
-            "duration",
-            "killCooldownReductionSeconds",
-            "backstabDamagePercent"
-          ],
           "stats": { "duration": { "add": 4 } },
           "killCooldownReductionSeconds": 4,
           "assistCooldownReductionSeconds": 2,
@@ -2003,11 +1415,6 @@
         "master2": {
           "name": "Cloaked Engagement",
           "description": "Killing your mark will now increase your damage by {{damage;%}} for {{ticks}}, max {{blue}} stacks.",
-          "variables": [
-            "damagePerStackPercent",
-            "durationTicks",
-            "maxStacks"
-          ],
           "damagePerStackPercent": 30,
           "durationTicks": 160,
           "maxStacks": 2
@@ -2026,10 +1433,6 @@
         "master": {
           "name": "Intrusive Hex",
           "description": "+{{upgrade}} Pierce\n\nPoisonous Hex damage occurs every {{ticks}}.",
-          "variables": [
-            "maxEnemiesHit",
-            "ticksBetweenDot"
-          ],
           "stats": {
             "maxEnemiesHit": { "add": 28 },
             "ticksBetweenDot": { "set": 10 }
@@ -2038,11 +1441,6 @@
         "master2": {
           "name": "Baneful Hex",
           "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Pierce\n\nPHEX can now stack up to {{blue}} times.",
-          "variables": [
-            "hexDamage",
-            "maxEnemiesHit",
-            "maxStacks"
-          ],
           "stats": {
             "hexDamage": { "add": 45 },
             "maxEnemiesHit": { "add": 12 },
@@ -2064,12 +1462,6 @@
         "master": {
           "name": "Deflective Tesseract",
           "description": "+{{upgrade;%}} Passive damage reduction\n{{upgrade;x}} Radius\n\nGain {{damageReduction;%}} damage reduction and enemies in a {{blocks; block}} radius will target you while Prism Guard is active.",
-          "variables": [
-            "passiveDamageReduction",
-            "bubbleRadius",
-            "damageReductionPercent",
-            "aggroRadius"
-          ],
           "stats": {
             "passiveDamageReduction": { "add": 15 },
             "bubbleRadius": { "multiply": 2 }
@@ -2080,11 +1472,6 @@
         "master2": {
           "name": "Alacrity",
           "description": "{{upgrade;x}} Radius\n\nReduce the melee damage of enemies in the radius by {{damageReduction;%}} and deal {{damage;%}} more damage to silenced enemies. Additionally, gain knockback immunity while protected by Prism Guard.",
-          "variables": [
-            "bubbleRadius",
-            "meleeDamageReductionPercent",
-            "silencedDamageTakenPercent"
-          ],
           "stats": { "bubbleRadius": { "multiply": 2 } },
           "meleeDamageReductionPercent": 25,
           "silencedDamageTakenPercent": 10,
@@ -2101,11 +1488,6 @@
         "master": {
           "name": "Alleviating Strike",
           "description": "{{upgrade;x}} Healing range\n+{{upgrade}} Ally limit\n\nIncrease the healing of Protector's Strike on the lowest health allies and you by {{heal;%}}.",
-          "variables": [
-            "strikeRadius",
-            "maxAllies",
-            "lowHealthHealingPercent"
-          ],
           "stats": {
             "strikeRadius": { "multiply": 2 },
             "maxAllies": { "add": 2 }
@@ -2115,12 +1497,6 @@
         "master2": {
           "name": "Protecting Strike",
           "description": "+{{upgrade;%}} Damage\n+{{upgrade;%}} Crit chance\n{{upgrade;x}} Healing range\n+{{upgrade}} Ally limit",
-          "variables": [
-            "strikeDamage",
-            "strikeCritChance",
-            "strikeRadius",
-            "maxAllies"
-          ],
           "stats": {
             "strikeDamage": { "add": 20 },
             "strikeCritChance": { "add": 15 },
@@ -2139,11 +1515,6 @@
         "master": {
           "name": "Divine Light",
           "description": "Ray of Light will grant allies a {{damage;%}} damage bonus, {{damage;%}} if the ally has max stacks of Merciful Hex, for {{ticks}}.",
-          "variables": [
-            "damagePercent",
-            "maxStacksDamagePercent",
-            "durationTicks"
-          ],
           "damagePercent": 5,
           "maxStacksDamagePercent": 20,
           "durationTicks": 100
@@ -2151,12 +1522,6 @@
         "master2": {
           "name": "Radiant Orb",
           "description": "+{{damage;%}} Cooldown\n\nCasting Ray of Light summons a floating orb above you for {{ticks}}. Every {{ticks}}, the orb fires {{blue}} Ray of Light beams towards the nearest players.",
-          "variables": [
-            "cooldownIncrease",
-            "orbDurationTicks",
-            "beamIntervalTicks",
-            "beamCount"
-          ],
           "stats": { "cooldownIncrease": { "add": 30 } },
           "orbDurationTicks": 240,
           "beamIntervalTicks": 60,
@@ -2172,12 +1537,6 @@
         "master": {
           "name": "Reckless Rampage",
           "description": "+{{upgrade;%}} damage reduction on cast.\n+{{upgrade;%}} Damage.\n\nReckless Charge stuns enemies for {{seconds}}. Additionally, stunned enemies take {{damage;%}} more damage from all strikes.",
-          "variables": [
-            "castDamageReductionPercent",
-            "chargeDamage",
-            "immobilizeDuration",
-            "strikeDamageTakenPercent"
-          ],
           "stats": {
             "chargeDamage": { "add": 150 },
             "immobilizeDuration": { "set": 3 }
@@ -2189,13 +1548,6 @@
         "master2": {
           "name": "Curated Charge",
           "description": "+{{upgrade;%}} damage reduction on cast.\n+{{upgrade}} Block distance.\n\nAdditionally, allies you charge through receive {{heal;%}} more healing for {{ticks}} and have their active timers increased by {{ticks}}.",
-          "variables": [
-            "castDamageReductionPercent",
-            "additionalBlocks",
-            "healingReceivedPercent",
-            "healingReceivedTicks",
-            "timerIncreaseTicks"
-          ],
           "stats": { "additionalBlocks": { "set": 3 } },
           "castDamageReductionPercent": 80,
           "castDamageReductionTicks": 40,
@@ -2212,11 +1564,6 @@
         "master": {
           "name": "Crystallizing Chains",
           "description": "+{{upgrade}} Block link break radius\n\nIncrease bonus damage dealt by an additional {{damage}} and temporarily increase all linked allies' max health by {{heal;%}}.",
-          "variables": [
-            "linkBreakRadius",
-            "bonusDamage",
-            "maxHealthPercent"
-          ],
           "stats": {
             "linkBreakRadius": { "add": 20 },
             "bonusDamage": { "add": 80 }
@@ -2226,10 +1573,6 @@
         "master2": {
           "name": "Counterstrike",
           "description": "+{{upgrade}} Block link break radius\n\nIncrease linked ally damage by {{damage;%}} and their EPS by 5.",
-          "variables": [
-            "linkBreakRadius",
-            "damagePercent"
-          ],
           "stats": { "linkBreakRadius": { "add": 20 } },
           "damagePercent": 15
         }
@@ -2240,10 +1583,6 @@
         "master": {
           "name": "Revengeance",
           "description": "Repentance's pool decay per second is reduced by {{upgrade;%}} and the energy conversion based on damage taken is increased by {{energy;%}}.",
-          "variables": [
-            "poolDecay",
-            "energyConvertPercent"
-          ],
           "stats": {
             "poolDecay": { "reduce": 90 },
             "energyConvertPercent": { "increase": 50 }
@@ -2253,10 +1592,6 @@
         "master2": {
           "name": "Remembrance",
           "description": "Repentance can now Overheal. Additionally, after Repentance ends, you gain an EPS buff equivalent to {{energy;%}} of the energy gained during Repentance for {{ticks}}.",
-          "variables": [
-            "energyPerSecondPercent",
-            "durationTicks"
-          ],
           "energyPerSecondPercent": 30.3,
           "durationTicks": 160
         }
@@ -2268,11 +1603,6 @@
         "master": {
           "name": "Righteous Slash",
           "description": "Righteous Strike hits {{blue}} additional enemies. Additionally, your initial strike target will be silenced for {{ticks}} when struck, additional targets will be silenced for {{ticks}} instead.",
-          "variables": [
-            "additionalTargets",
-            "silenceTicks",
-            "additionalSilenceTicks"
-          ],
           "additionalTargets": 4,
           "additionalTargetRadius": 4,
           "silenceTicks": 120,
@@ -2281,12 +1611,6 @@
         "master2": {
           "name": "Righteous Assault",
           "description": "-{{upgrade}} Energy Cost\n\nRighteous Strike hits {{blue}} additional enemies. Every enemy hit, refund yourself 2.5 energy. Every {{blue}} enemies, will reduce the cooldown of Soul Shackle by {{seconds}}.",
-          "variables": [
-            "energy",
-            "additionalTargets",
-            "hitsPerReduction",
-            "cooldownReductionSeconds"
-          ],
           "stats": { "energy": { "add": 10 } },
           "additionalTargets": 4,
           "additionalTargetRadius": 4,
@@ -2300,13 +1624,6 @@
         "master": {
           "name": "Beacon of Nine",
           "description": "{{upgrade;x}} Radius\n\nThe beacon alternates between sending out {{blue}} seeking projectiles that heal allies for {{heal}} health,\nor damage enemies for {{damage}}. Additionally, the delay between Merciful Hex stacks is reduced by {{upgrade;%}}.",
-          "variables": [
-            "hitbox",
-            "projectileCount",
-            "projectileHealing",
-            "projectileDamage",
-            "hexInterval"
-          ],
           "stats": {
             "hitbox": { "multiply": 2 },
             "hexInterval": { "reduce": 50 }
@@ -2320,13 +1637,6 @@
         "master2": {
           "name": "Shadow Garden",
           "description": "{{upgrade;x}} Radius\n\nAllies within the radius will have their crit multiplier increased by {{damage;%}} and knockback resistance by {{upgrade;%}}.\n\nEnemies in the radius have their damage reduced by an additional {{damageReduction;%}}. Enemies (excluding bosses) that walk through it have their movement speed permanently reduced by {{speed;%}}.",
-          "variables": [
-            "hitbox",
-            "critMultiplier",
-            "knockbackReductionPercent",
-            "damageReductionPve",
-            "slowPercent"
-          ],
           "stats": {
             "hitbox": { "multiply": 2 },
             "damageReductionPve": { "add": 15 }
@@ -2342,12 +1652,6 @@
         "master": {
           "name": "Oasis",
           "description": "+{{upgrade;s}} Duration.\n\nAll allies with max stacks of Fortifying Hex gain an additional {{damageReduction;%}} damage reduction. Allies revived by Sanctuary deal true damage equal to {{damage;x}} of the player's total health to all enemies within a {{blocks; block}} radius.",
-          "variables": [
-            "duration",
-            "damageReductionPercent",
-            "maxHealthDamageMultiplier",
-            "reviveDamageRadius"
-          ],
           "stats": { "duration": { "add": 5 } },
           "damageReductionPercent": 15,
           "maxHealthDamageMultiplier": 2,
@@ -2356,10 +1660,6 @@
         "master2": {
           "name": "Asylum",
           "description": "For the duration of Sanctuary, reduce the cooldown of Guardian Beam by {{upgrade;%}} while Sanctuary is active and increase the shield provided to allies by {{upgrade}}.",
-          "variables": [
-            "cooldownReductionPercent",
-            "shieldIncrease"
-          ],
           "cooldownReductionPercent": 30,
           "shieldIncrease": 600
         }
@@ -2373,12 +1673,6 @@
         "master2": {
           "name": "Wild Wave",
           "description": "Increase the size of Seismic Wave by {{upgrade;%}} and knockback is reduced by {{damage;%}}.\n\nAfter seismic wave ends the area affected becomes unstable causing enemies to take {{damage}} damage per second within the area for {{ticks}}.",
-          "variables": [
-            "size",
-            "velocity",
-            "damage",
-            "durationTicks"
-          ],
           "stats": {
             "size": { "increase": 150 },
             "velocity": { "reduce": 40 }
@@ -2392,13 +1686,6 @@
         "master": {
           "name": "Seismic Smash",
           "description": "Increase the size of Seismic Wave by {{upgrade;%}} and deal increased damage the further away the enemy is. (Max {{damage;x}} at {{blocks}}). Additionally, all hit targets get wounded, reducing their healing by {{heal;%}} for {{ticks}}.",
-          "variables": [
-            "size",
-            "maxDamageMultiplier",
-            "maxDamageBlocks",
-            "woundingPercent",
-            "woundingTicks"
-          ],
           "stats": { "size": { "increase": 150 } },
           "maxDamageMultiplier": 3,
           "maxDamageBlocks": 15,
@@ -2411,11 +1698,6 @@
         "master2": {
           "name": "Wild Wave",
           "description": "Increase the size of Seismic Wave by {{upgrade;%}}. Additionally, enemies hit by Seismic Wave will reduce the cooldown of Last Stand by {{seconds}} (max {{seconds}}).",
-          "variables": [
-            "size",
-            "cooldownReductionSeconds",
-            "maxCooldownReductionSeconds"
-          ],
           "stats": { "size": { "increase": 150 } },
           "cooldownReductionSeconds": 0.25,
           "maxCooldownReductionSeconds": 2.5
@@ -2423,11 +1705,6 @@
         "master": {
           "name": "Seismic Smash",
           "description": "Increase the size of Seismic Wave by {{upgrade;%}} and deal increased damage the further away the enemy is. (Max {{damage;x}} at {{blocks}}). Additionally, all hit targets get wounded.",
-          "variables": [
-            "size",
-            "maxDamageMultiplier",
-            "maxDamageBlocks"
-          ],
           "stats": { "size": { "increase": 150 } },
           "maxDamageMultiplier": 2.5,
           "maxDamageBlocks": 15
@@ -2439,11 +1716,6 @@
         "master": {
           "name": "Shadow Stagger",
           "description": "Gain {{speed;%}} speed and {{upgrade;%}} knockback resistance upon landing for {{ticks}}. Shadow Step can now hit the same enemy on leap and land and will do an additional hit after a small delay.",
-          "variables": [
-            "speedPercent",
-            "knockbackReductionPercent",
-            "durationTicks"
-          ],
           "speedPercent": 80,
           "knockbackReductionPercent": 80,
           "durationTicks": 100,
@@ -2453,15 +1725,6 @@
         "master2": {
           "name": "Shadow Dash",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade}} Max Charges\n\nInstead of leaping forward gain {{damageReduction;%}} damage resistance and instantly dash forward {{blocks}} dealing damage to enemies passed through.\nEach dash that hits an enemy increases your crit chance and crit multiplier by {{damage;%}} for {{ticks}} for every enemy hit by your previous dashes that are still active (max {{blue}}).",
-          "variables": [
-            "cooldown",
-            "maxCharges",
-            "damageReductionPercent",
-            "dashDistance",
-            "critPerEnemyPercent",
-            "critDurationTicks",
-            "maxDashes"
-          ],
           "stats": {
             "cooldown": { "reduce": 10 },
             "maxCharges": { "add": 1 }
@@ -2483,12 +1746,6 @@
         "master2": {
           "name": "Healing Elixir",
           "description": "Allies hit by Soothing Elixir, including the caster, have all current debuffs removed and become immune to debuffs for {{ticks}}. Additionally, for every target hit, increase the users max HP by {{heal;%}} (max {{heal;%}}) for {{ticks}}.",
-          "variables": [
-            "immunityTicks",
-            "maxHealthPerTargetPercent",
-            "maxHealthPercent",
-            "maxHealthTicks"
-          ],
           "immunityTicks": 100,
           "maxHealthPerTargetPercent": 1.5,
           "maxHealthPercent": 25,
@@ -2497,10 +1754,6 @@
         "master": {
           "name": "Alleviating Elixir",
           "description": "Soothing Puddle now heals every {{ticks}} within the puddle radius and inflicts LEECH with {{blue}} stacks.",
-          "variables": [
-            "puddleHealIntervalTicks",
-            "leechStacks"
-          ],
           "puddleHealIntervalTicks": 5,
           "leechStacks": 3
         }
@@ -2511,21 +1764,12 @@
         "master": {
           "name": "Conscience Crush",
           "description": "+{{upgrade;s}} Silence Duration\n\nSoul Shackle now hits up to {{blue}} enemies in a cone.",
-          "variables": [
-            "silenceDuration",
-            "maxTargets"
-          ],
           "stats": { "silenceDuration": { "add": 4 } },
           "maxTargets": 8
         },
         "master2": {
           "name": "Oppressive Chains",
           "description": "Soul Shackle now hits up to {{blue}} enemies, all enemies hit take {{damage;%}} more damage from all sources for {{ticks}}.",
-          "variables": [
-            "maxTargets",
-            "damageTakenPercent",
-            "damageTakenTicks"
-          ],
           "maxTargets": 8,
           "damageTakenPercent": 25,
           "damageTakenTicks": 60
@@ -2547,13 +1791,6 @@
         "master": {
           "name": "Tricky Switch",
           "description": "While swapping and upon landing, gain {{damageReduction;%}} damage reduction and become invisible for {{ticks}}. Additionally, at the start and end locations of the swap, increase movement speed by {{speed;%}} for self and allies within a {{blocks; block}} radius for {{ticks}}.",
-          "variables": [
-            "damageReductionPercent",
-            "invisibilityTicks",
-            "speedPercent",
-            "speedRadius",
-            "speedTicks"
-          ],
           "stats": {
             "blindnessTicks": { "add": 30 },
             "decoyTicks": { "add": 40 }
@@ -2567,11 +1804,6 @@
         "master2": {
           "name": "Soul Burst",
           "description": "Swapping with an enemy causes it to violently explode. Dealing {{damage}} true damage to nearby enemies. Additionally increase your crit chance by {{damage;%}} for {{ticks}}.",
-          "variables": [
-            "damage",
-            "critChance",
-            "critChanceTicks"
-          ],
           "damage": {
             "min": 844,
             "max": 1105
@@ -2588,11 +1820,6 @@
         "master": {
           "name": "Curse Binding",
           "description": "Soulbinding weapon's buffs affect {{blue}} additional allies.\n\nGain {{energy}} energy for each soulbound target hit by Fallen Souls and Spirit Link, increase the allied ability cooldown reduction by {{seconds}}.",
-          "variables": [
-            "maxAlliesHit",
-            "energyPerBoundHit",
-            "allyCooldownReduction"
-          ],
           "stats": {
             "maxAlliesHit": { "add": 2 },
             "allyCooldownReduction": { "add": 0.3 }
@@ -2602,13 +1829,6 @@
         "master2": {
           "name": "Chain of Custody",
           "description": "When a BOUND enemy dies, BOUND jumps to the nearest unbound enemy within {{blocks}}.\n\nEach jump releases a spirit wave from the fallen enemy, reducing nearby allies' cooldowns by {{seconds}} and slowing nearby enemies by {{speed;%}} for {{ticks}}.\n\nBOUND can jump up to {{blue}} times per Soulbinding cast.",
-          "variables": [
-            "jumpRadius",
-            "cooldownReductionSeconds",
-            "slowPercent",
-            "slowTicks",
-            "maxJumps"
-          ],
           "jumpRadius": 6,
           "cooldownReductionSeconds": 0.1,
           "slowPercent": 25,
@@ -2632,20 +1852,11 @@
         "master": {
           "name": "Eradicating Beam",
           "description": "The bonus damage based on hex stacks is {{damage;x}} as high.",
-          "variables": [
-            "hexDamageMultiplier"
-          ],
           "hexDamageMultiplier": 2.5
         },
         "master2": {
           "name": "Volatile Beam",
           "description": "+{{upgrade}} Additional Block Radius\n+{{upgrade}} Block range\n-{{upgrade}} Energy Cost\n\nSoulfire Beam fires {{blue}} beams and hit targets receive a stack of PHEX.",
-          "variables": [
-            "hitbox",
-            "maxDistance",
-            "energy",
-            "shotsFired"
-          ],
           "stats": {
             "hitbox": { "add": 1 },
             "maxDistance": { "add": 15 },
@@ -2661,16 +1872,6 @@
         "master": {
           "name": "Court of Spirits",
           "description": "Spirit Link Judges enemies hit for {{ticks}}.\n\nJudged enemies are punished based on their actions: damaging you causes {{damage}} additional damage, damaging allies applies BOUND and damaging nobody slows them by {{speed;%}} for {{ticks}}.\n\nJudging {{blue}} or more enemies grants Tribunal Guard for {{ticks}}. Granting you {{damageReduction;%}} damage reduction and {{upgrade;%}} knockback resistance.",
-          "variables": [
-            "judgeTicks",
-            "judgeDamage",
-            "slowPercent",
-            "slowTicks",
-            "guardTargets",
-            "guardTicks",
-            "guardDamageReductionPercent",
-            "guardKnockbackReductionPercent"
-          ],
           "stats": { "additionalBounces": { "add": 1 } },
           "judgeTicks": 60,
           "judgeDamage": 1000,
@@ -2684,10 +1885,6 @@
         "master2": {
           "name": "Puppet Strings",
           "description": "{{upgrade;x}} Damage Reduction Duration\n+{{upgrade}} Bounces\n\nSpirit Link now pulls the aggro of targets hit. Additionally, Soulbound targets no longer count as a bounce.",
-          "variables": [
-            "damageReductionDuration",
-            "additionalBounces"
-          ],
           "stats": {
             "damageReductionDuration": { "multiply": 2 },
             "additionalBounces": { "add": 2 }
@@ -2700,20 +1897,12 @@
         "master": {
           "name": "Monsoon Leap",
           "description": "{{upgrade;x}} Duration\n\nTime Warp can now be re-activated to teleport you back early. Additionally, leave a water altar that grants allies immunity to debuffs and slowness effects while near it. The altar is removed upon warping back.",
-          "variables": [
-            "duration"
-          ],
           "stats": { "duration": { "multiply": 3 } },
           "altarRadius": 15
         },
         "master2": {
           "name": "Cyclone",
           "description": "Time Warp forms a cyclone of water around you as you walk, enemies that are within {{blocks}} of you while the ability is active are knocked back.\nAfter warping back, outgoing healing is increased by {{heal;%}} for {{ticks}}.",
-          "variables": [
-            "cycloneRadius",
-            "healingPercent",
-            "healingTicks"
-          ],
           "cycloneRadius": 3,
           "healingPercent": 15,
           "healingTicks": 100
@@ -2725,13 +1914,6 @@
         "master": {
           "name": "Frostbite Leap",
           "description": "{{upgrade;x}} Duration\n\nTime Warp can now be re-activated to teleport you back early. Additionally, summon a cryopod that draws nearby enemies and shatters nearby enemies if destroyed, slowing them by {{speed;%}} for {{ticks}}. Upon warping back, you're granted {{damageReduction;%}} damage reduction for {{ticks}}.",
-          "variables": [
-            "duration",
-            "slowPercent",
-            "slowTicks",
-            "damageReductionPercent",
-            "damageReductionTicks"
-          ],
           "stats": { "duration": { "multiply": 2 } },
           "shatterRadius": 5,
           "slowPercent": 80,
@@ -2742,12 +1924,6 @@
         "master2": {
           "name": "Freezing Cold",
           "description": "All enemies within a {{blocks; block}} radius will be slowed by {{speed;%}} for {{ticks}}.\n\nAdditionally, enemies that are actively being slowed by Time Warp will be more susceptible to damage from all sources by {{damage;%}}.",
-          "variables": [
-            "radius",
-            "slowPercent",
-            "durationTicks",
-            "damageTakenPercent"
-          ],
           "radius": 30,
           "slowPercent": 80,
           "durationTicks": 100,
@@ -2760,22 +1936,12 @@
         "master": {
           "name": "Infernal Leap",
           "description": "Time Warp can now be re-activated to teleport you back early.\n\nAdditionally, gain {{damage;%}} damage for each block travelled, when Time Warp ends gain the accumulated damage buff for {{ticks}}. The buff keeps growing as you move.",
-          "variables": [
-            "damagePerBlockPercent",
-            "damageTicks"
-          ],
           "damagePerBlockPercent": 0.75,
           "damageTicks": 160
         },
         "master2": {
           "name": "Accursed Leap",
           "description": "{{upgrade;s}} warp duration\n\nAfter warping back, enemies within {{blocks}} will combust dealing {{damage;%}} of their max hp as damage.\nThe cooldown of Time Warp is reduced by {{seconds}} for each enemy killed.",
-          "variables": [
-            "duration",
-            "radius",
-            "maxHealthDamagePercent",
-            "cooldownReductionSeconds"
-          ],
           "stats": { "duration": { "add": -2 } },
           "radius": 12,
           "maxHealthDamagePercent": 7.5,
@@ -2788,11 +1954,6 @@
         "master": {
           "name": "Relentless Army",
           "description": "{{upgrade;x}} Range\n\nUndying Army healing occurs every {{ticks}}.\n\nAdditionally, reduce the Cooldown of Reckless Charge and Ground Slam by {{upgrade;%}} for the duration of Undying Army.",
-          "variables": [
-            "radius",
-            "healPeriod",
-            "cooldownReductionPercent"
-          ],
           "stats": {
             "radius": { "multiply": 2 },
             "healPeriod": { "set": 10 }
@@ -2807,10 +1968,6 @@
         "master2": {
           "name": "Vengeful Army",
           "description": "Upon casting, enemies within the radius are marked for the duration of Undying Army. Marked enemies build up stacks of Vengeance that accrue every second, each stack equals {{damage}} damage. After undying army ends marked enemies pop, taking damage based on stacks accrued as well as {{damage;%}} of their max health.\n\nIf Orbs of Life is active, marked enemies that are killed will produce an orb.",
-          "variables": [
-            "damagePerSecond",
-            "maxHealthDamagePercent"
-          ],
           "damagePerSecond": 500,
           "maxHealthDamagePercent": 2
         }
@@ -2824,21 +1981,12 @@
         "master": {
           "name": "Reflective Barrier",
           "description": "Enemies who try to attack you while Vindicate is active are pushed back, {{damage;%}} of their damage is reflected and you take {{damageReduction;%}} less damage.",
-          "variables": [
-            "reflectPercent",
-            "damageReductionPercent"
-          ],
           "reflectPercent": 75,
           "damageReductionPercent": 90
         },
         "master2": {
           "name": "Liberation",
           "description": "+{{upgrade;s}} VIND Buff Duration\n\nWhen activated, allies within the radius are granted {{damageReduction;%}} damage reduction and enemies within the radius are silenced for {{ticks}}.",
-          "variables": [
-            "vindDuration",
-            "damageReductionPercent",
-            "silenceTicks"
-          ],
           "stats": { "vindDuration": { "add": 4 } },
           "damageReductionPercent": 15,
           "silenceTicks": 200
@@ -2851,12 +1999,6 @@
         "master": {
           "name": "Concoction Zone",
           "description": "Vitality Concoction now grants allies the buff at {{upgrade;%}} effect but for {{upgrade;x}} the duration. Additionally, heal allies for {{heal}} health in a {{blocks; block}} radius.",
-          "variables": [
-            "allyEffectPercent",
-            "allyDurationMultiplier",
-            "healing",
-            "allyRadius"
-          ],
           "allyEffectPercent": 50,
           "allyDurationMultiplier": 2,
           "healing": {
@@ -2868,9 +2010,6 @@
         "master2": {
           "name": "Concoction Party",
           "description": "During the duration of Vitality concoction reduce the energy cost of Impaling strike by {{energy;%}}.",
-          "variables": [
-            "energyCostReductionPercent"
-          ],
           "energyCostReductionPercent": 75
         }
       },
@@ -2883,12 +2022,6 @@
         "master": {
           "name": "Liquor Of Life",
           "description": "{{upgrade;x}} Impact range\n{{upgrade;x}} Bonus energy per second duration\n\nAll enemies hit are slowed by {{speed;%}} for {{ticks}}.",
-          "variables": [
-            "vitalityRange",
-            "energyDuration",
-            "slowPercent",
-            "slowTicks"
-          ],
           "stats": {
             "vitalityRange": { "multiply": 2 },
             "energyDuration": { "multiply": 2 }
@@ -2899,10 +2032,6 @@
         "master2": {
           "name": "Medicinal Brew",
           "description": "{{upgrade;x}} Bonus energy per second duration\n\nAllies healed by Vitality, including the Apothecary, are given {{speed;%}} speed.",
-          "variables": [
-            "energyDuration",
-            "speedPercent"
-          ],
           "stats": { "energyDuration": { "multiply": 2 } },
           "speedPercent": 30
         }
@@ -2919,12 +2048,6 @@
         "master": {
           "name": "Aquatic Assault",
           "description": "+{{upgrade}} Energy per hit\n+{{upgrade;%}} Projectile speed\n\nWater Bolt increases the energy per hit of all allies it hits by +{{energy}} for {{ticks}}.",
-          "variables": [
-            "energyPerHit",
-            "projectileSpeed",
-            "allyEnergyPerHit",
-            "allyEnergyTicks"
-          ],
           "stats": {
             "energyPerHit": { "add": 6 },
             "projectileSpeed": { "add": 100 }
@@ -2935,10 +2058,6 @@
         "master2": {
           "name": "Hydro Shot",
           "description": "+{{upgrade;%}} Projectile speed\n+{{upgrade;%}} Crit Multiplier\n\nWater Bolt direct-hits on enemies and allies are guaranteed crits.",
-          "variables": [
-            "projectileSpeed",
-            "healingCritMultiplier"
-          ],
           "stats": {
             "projectileSpeed": { "add": 100 },
             "healingCritMultiplier": { "add": 25 }
@@ -2951,12 +2070,6 @@
         "master": {
           "name": "Typhoon",
           "description": "+{{upgrade;%}} Additional cone range\n\nAll allies hit by Water Breath have their cooldowns reduced by {{seconds}} and are healed for {{heal;%}} of their max health per second for {{ticks}}.",
-          "variables": [
-            "coneRange",
-            "cooldownReductionSeconds",
-            "maxHealthHealPercent",
-            "healTicks"
-          ],
           "stats": {
             "coneRange": { "increase": 100 },
             "coneHitbox": { "increase": 100 },
@@ -2969,12 +2082,6 @@
         "master2": {
           "name": "Bubble Blessing",
           "description": "+{{upgrade;%}} Cooldown reduction\n\nHealing allies grants them knockback immunity for {{ticks}}. Additionally, allies hit by Water Breath are given Bubble Blessing, causing all their attacks (excluding DoT) to have a {{upgrade;%}} chance to hit enemies for an additional {{damage}} damage.",
-          "variables": [
-            "cooldown",
-            "blessingTicks",
-            "procChance",
-            "damage"
-          ],
           "stats": { "cooldown": { "reduce": 15 } },
           "blessingTicks": 80,
           "knockbackReductionPercent": 100,
@@ -2997,23 +2104,12 @@
         "master": {
           "name": "Shredding Fury",
           "description": "Each hit deals {{damage;%}} of the target's max health as bonus damage.\n\nHits on an enemy will permanently reduce their damage reduction by {{damageReduction;%}} for each additional Windfury proc.",
-          "variables": [
-            "maxHealthDamagePercent",
-            "damageResistanceShred"
-          ],
           "maxHealthDamagePercent": 0.75,
           "damageResistanceShred": 2
         },
         "master2": {
           "name": "Elemental Fury",
           "description": "+{{upgrade;%}} Proc chance\n\nFor every Windfury proc, increase movement speed by {{speed;%}} and reduce damage taken by {{damageReduction;%}} for the duration of Windfury, max {{speed;%}} and {{damageReduction;%}} respectively.",
-          "variables": [
-            "procChance",
-            "speedPerProcPercent",
-            "damageReductionPerProcPercent",
-            "maxSpeedPercent",
-            "maxDamageReductionPercent"
-          ],
           "stats": { "procChance": { "add": 15 } },
           "speedPerProcPercent": 2.5,
           "damageReductionPerProcPercent": 2.5,
@@ -3031,13 +2127,6 @@
         "master": {
           "name": "Lacerating Strike",
           "description": "-{{upgrade}} Energy cost\n+{{upgrade;%}} Damage\n\nWounding Strike now applies {{red:BLEED}} instead of wounding.\n\n{{red:BLEED}}: Enemies afflicted take {{damage;%}} more damage from Wounding Strike while Blood Lust is active. Bleeding enemies have their healing reduced by {{heal;%}} and lose {{damage;%}} of their max health per second.",
-          "variables": [
-            "energy",
-            "strikeDamage",
-            "bloodLustDamagePercent",
-            "healingReductionPercent",
-            "bleedMaxHealthPercent"
-          ],
           "stats": {
             "energy": { "add": 5 },
             "strikeDamage": { "add": 50 }
@@ -3049,12 +2138,6 @@
         "master2": {
           "name": "Lustful Strike",
           "description": "-{{upgrade}} Energy cost\n\nWounding Strike now hits {{blue}} additional enemies. Strikes deal {{damage;%}} more damage while Blood Lust is active, additionally Blood lust healing is reduced by {{heal;%}}.",
-          "variables": [
-            "energy",
-            "additionalTargets",
-            "bloodLustDamagePercent",
-            "bloodLustHealingReduction"
-          ],
           "stats": { "energy": { "add": 10 } },
           "additionalTargets": 2,
           "bloodLustDamagePercent": 25,
@@ -3068,12 +2151,6 @@
         "master": {
           "name": "Lacerating Strike",
           "description": "+{{upgrade;%}} Crit chance\n+{{upgrade;%}} Crit multiplier\n\nCritical Strikes grant you and nearby allies {{damageReduction;%}} damage reduction for {{ticks}}.",
-          "variables": [
-            "strikeCritChance",
-            "strikeCritMultiplier",
-            "damageReductionPercent",
-            "damageReductionTicks"
-          ],
           "stats": {
             "strikeCritChance": { "add": 100 },
             "strikeCritMultiplier": { "add": 50 }
@@ -3085,14 +2162,6 @@
         "master2": {
           "name": "Shredding Strike",
           "description": "-{{upgrade}} Energy cost\n+{{upgrade}} Max health\n\nWounding Strike now hits {{blue}} additional enemies. Striking an enemy draws their aggro towards yourself and they will deal {{damageReduction;%}} less damage for {{ticks}}. Additionally, if Last Stand is active, each Strike will increase the duration by {{ticks}} (max 2.5s).",
-          "variables": [
-            "energy",
-            "maxHealth",
-            "additionalTargets",
-            "enemyDamageReductionPercent",
-            "enemyDamageReductionTicks",
-            "lastStandTicks"
-          ],
           "stats": {
             "energy": { "add": 10 },
             "maxHealth": { "add": 800 }

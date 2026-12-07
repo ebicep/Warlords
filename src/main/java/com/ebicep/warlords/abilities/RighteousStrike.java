@@ -16,6 +16,7 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.rogue.vindicator.RighteousStrikeBranch;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -31,6 +32,14 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
     private int abilityReductionInTicks = 16;
     private int additionalReductionInTicks = 4;
     private float prismGuardCooldownReduction = 0.5f;
+    private FloatModifiable masterAdditionalTargets;
+    private FloatModifiable masterAdditionalTargetRadius;
+    private FloatModifiable masterSilenceTicks;
+    private FloatModifiable masterAdditionalSilenceTicks;
+    private FloatModifiable master2AdditionalTargets;
+    private FloatModifiable master2AdditionalTargetRadius;
+    private FloatModifiable master2HitsPerReduction;
+    private FloatModifiable master2CooldownReductionSeconds;
 
     public RighteousStrike() {
         super(AbstractAbilityBuilder.create("righteousStrike").pvp());
@@ -46,6 +55,14 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
         this.abilityReductionInTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("abilityReductionInTicks"), int.class);
         this.additionalReductionInTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("additionalReductionInTicks"), int.class);
         this.prismGuardCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("prismGuardCooldownReduction"), float.class);
+        this.masterAdditionalTargets = loadUpgradeValue("master.additionalTargets");
+        this.masterAdditionalTargetRadius = loadUpgradeValue("master.additionalTargetRadius");
+        this.masterSilenceTicks = loadUpgradeValue("master.silenceTicks");
+        this.masterAdditionalSilenceTicks = loadUpgradeValue("master.additionalSilenceTicks");
+        this.master2AdditionalTargets = loadUpgradeValue("master2.additionalTargets");
+        this.master2AdditionalTargetRadius = loadUpgradeValue("master2.additionalTargetRadius");
+        this.master2HitsPerReduction = loadUpgradeValue("master2.hitsPerReduction");
+        this.master2CooldownReductionSeconds = loadUpgradeValue("master2.cooldownReductionSeconds");
     }
 
     @Override
@@ -83,22 +100,22 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
         }
         if (pveMasterUpgrade || pveMasterUpgrade2) {
             if (pveMasterUpgrade) {
-                SoulShackle.shacklePlayer(wp, nearPlayer, masterInt("silenceTicks"));
+                SoulShackle.shacklePlayer(wp, nearPlayer, masterSilenceTicks.getRoundedValue());
             }
             for (WarlordsEntity we : PlayerFilter
-                    .entitiesAround(nearPlayer, activeMasterValue("additionalTargetRadius"))
+                    .entitiesAround(nearPlayer, (pveMasterUpgrade ? masterAdditionalTargetRadius : master2AdditionalTargetRadius).getCalculatedValue())
                     .aliveEnemiesOf(wp)
                     .closestFirst(nearPlayer)
                     .excluding(nearPlayer)
-                    .limit(activeMasterInt("additionalTargets"))
+                    .limit((pveMasterUpgrade ? masterAdditionalTargets : master2AdditionalTargets).getRoundedValue())
             ) {
                 targetsStruck++;
                 if (pveMasterUpgrade) {
-                    SoulShackle.shacklePlayer(wp, we, masterInt("additionalSilenceTicks"));
+                    SoulShackle.shacklePlayer(wp, we, masterAdditionalSilenceTicks.getRoundedValue());
                 }
                 we.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.strikeDamage));
-                if (pveMasterUpgrade2 && targetsStruck % Math.max(1, master2Int("hitsPerReduction")) == 0) {
-                    wp.getAbilitiesMatching(SoulShackle.class).forEach(soulShackle -> soulShackle.subtractCurrentCooldown(master2Value("cooldownReductionSeconds")));
+                if (pveMasterUpgrade2 && targetsStruck % Math.max(1, master2HitsPerReduction.getRoundedValue()) == 0) {
+                    wp.getAbilitiesMatching(SoulShackle.class).forEach(soulShackle -> soulShackle.subtractCurrentCooldown(master2CooldownReductionSeconds.getCalculatedValue()));
                     playCooldownReductionEffect(we);
                 }
             }
@@ -127,8 +144,59 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterAdditionalTargets,
+                masterSilenceTicks.getRoundedValue(),
+                masterAdditionalSilenceTicks.getRoundedValue()
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("energy"),
+                master2AdditionalTargets,
+                master2HitsPerReduction,
+                master2CooldownReductionSeconds
+        );
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new RighteousStrikeBranch(abilityTree, this);
+    }
+
+    public FloatModifiable getMasterAdditionalTargets() {
+        return masterAdditionalTargets;
+    }
+
+    public FloatModifiable getMasterAdditionalTargetRadius() {
+        return masterAdditionalTargetRadius;
+    }
+
+    public FloatModifiable getMasterSilenceTicks() {
+        return masterSilenceTicks;
+    }
+
+    public FloatModifiable getMasterAdditionalSilenceTicks() {
+        return masterAdditionalSilenceTicks;
+    }
+
+    public FloatModifiable getMaster2AdditionalTargets() {
+        return master2AdditionalTargets;
+    }
+
+    public FloatModifiable getMaster2AdditionalTargetRadius() {
+        return master2AdditionalTargetRadius;
+    }
+
+    public FloatModifiable getMaster2HitsPerReduction() {
+        return master2HitsPerReduction;
+    }
+
+    public FloatModifiable getMaster2CooldownReductionSeconds() {
+        return master2CooldownReductionSeconds;
     }
 
     public static class DamageValues implements Value.ValueHolder {

@@ -40,6 +40,11 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
     private float flagDistance;
     private float vindDurationSeconds = 6f;
     private boolean targetEnemies = false;
+    private FloatModifiable masterStunTicks;
+    private FloatModifiable masterTargetDamage;
+    private FloatModifiable masterPassThroughRadius;
+    private FloatModifiable master2DamageReductionPerBlockPercent;
+    private FloatModifiable master2DurationTicks;
 
     public HeartToHeart() {
         super(AbstractAbilityBuilder.create("heartToHeart").pvp());
@@ -51,6 +56,11 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.flagDistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("flagDistance"), float.class);
         this.vindDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindDurationSeconds"), float.class);
+        this.masterStunTicks = loadUpgradeValue("master.stunTicks");
+        this.masterTargetDamage = loadUpgradeValue("master.targetDamage");
+        this.masterPassThroughRadius = loadUpgradeValue("master.passThroughRadius");
+        this.master2DamageReductionPerBlockPercent = loadUpgradeValue("master2.damageReductionPerBlockPercent");
+        this.master2DurationTicks = loadUpgradeValue("master2.durationTicks");
     }
 
     @Override
@@ -71,7 +81,7 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
                         .lookingAtFirst(wp)
                 ) {
                     activateAbility(wp, heartTarget);
-                    heartTarget.addInstance(InstanceBuilder.damage().cause("Heart to Heart").source(wp).value(masterValue("targetDamage")));
+                    heartTarget.addInstance(InstanceBuilder.damage().cause("Heart to Heart").source(wp).value(masterTargetDamage.getCalculatedValue()));
                     return true;
                 }
             }
@@ -112,6 +122,16 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(vindDurationSeconds, healingValues.heartToHeartHealing, radius);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(damageValues.heartOfHeartsDamage, masterStunTicks.getRoundedValue(), masterTargetDamage);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("hitbox"), master2DamageReductionPerBlockPercent, master2DurationTicks.getRoundedValue());
     }
 
     @Override
@@ -158,7 +178,7 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
                 if (timer >= 8 || (heartTarget.isDead() || wp.isDead())) {
                     if (pveMasterUpgrade2) {
                         double distanceTravelled = playerLoc.distance(wp.getLocation());
-                        float damageMultiplier = (float) (1 - distanceTravelled * master2Value("damageReductionPerBlockPercent") / 100);
+                        float damageMultiplier = (float) (1 - distanceTravelled * master2DamageReductionPerBlockPercent.getCalculatedValue() / 100);
                         wp.getCooldownManager()
                           .addCooldown(new RegularCooldown<>(
                                   "Heart in Hearts",
@@ -169,7 +189,7 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
                                   CooldownTypes.BUFF,
                                   cooldownManager -> {
                                   },
-                                  master2Int("durationTicks")
+                                  master2DurationTicks.getRoundedValue()
                           ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                               currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, damageMultiplier);
                                   }
@@ -204,9 +224,9 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
                     );
                 }
                 if (pveMasterUpgrade) {
-                    for (WarlordsEntity we : PlayerFilter.entitiesAround(wp, masterValue("passThroughRadius")).aliveEnemiesOf(wp).excluding(playersHit)) {
+                    for (WarlordsEntity we : PlayerFilter.entitiesAround(wp, masterPassThroughRadius.getCalculatedValue()).aliveEnemiesOf(wp).excluding(playersHit)) {
                         playersHit.add(we);
-                        we.setStunTicks(masterInt("stunTicks"));
+                        we.setStunTicks(masterStunTicks.getRoundedValue());
                         we.addInstance(InstanceBuilder.damage().cause("Heart of Hearts").source(wp).value(damageValues.heartOfHeartsDamage));
                     }
                 }
@@ -255,6 +275,26 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
 
     public void setTargetEnemies(boolean targetEnemies) {
         this.targetEnemies = targetEnemies;
+    }
+
+    public FloatModifiable getMasterStunTicks() {
+        return masterStunTicks;
+    }
+
+    public FloatModifiable getMasterTargetDamage() {
+        return masterTargetDamage;
+    }
+
+    public FloatModifiable getMasterPassThroughRadius() {
+        return masterPassThroughRadius;
+    }
+
+    public FloatModifiable getMaster2DamageReductionPerBlockPercent() {
+        return master2DamageReductionPerBlockPercent;
+    }
+
+    public FloatModifiable getMaster2DurationTicks() {
+        return master2DurationTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

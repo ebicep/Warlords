@@ -42,6 +42,14 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
     private float damageReductionDuration = 4.5f;
     private float damageDecreasePerBounce = 20;
     private int maxStacks = 10;
+    private FloatModifiable masterJudgeTicks;
+    private FloatModifiable masterJudgeDamage;
+    private FloatModifiable masterSlowPercent;
+    private FloatModifiable masterSlowTicks;
+    private FloatModifiable masterGuardTargets;
+    private FloatModifiable masterGuardTicks;
+    private FloatModifiable masterGuardDamageReductionPercent;
+    private FloatModifiable masterGuardKnockbackReductionPercent;
 
     public SpiritLink() {
         super(AbstractAbilityBuilder.create("spiritLink").pvp());
@@ -56,6 +64,14 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
         this.damageReductionDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionDurationSeconds"), float.class);
         this.damageDecreasePerBounce = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageDecreasePerBounce"), float.class);
         this.maxStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxStacks"), int.class);
+        this.masterJudgeTicks = loadUpgradeValue("master.judgeTicks");
+        this.masterJudgeDamage = loadUpgradeValue("master.judgeDamage");
+        this.masterSlowPercent = loadUpgradeValue("master.slowPercent");
+        this.masterSlowTicks = loadUpgradeValue("master.slowTicks");
+        this.masterGuardTargets = loadUpgradeValue("master.guardTargets");
+        this.masterGuardTicks = loadUpgradeValue("master.guardTicks");
+        this.masterGuardDamageReductionPercent = loadUpgradeValue("master.guardDamageReductionPercent");
+        this.masterGuardKnockbackReductionPercent = loadUpgradeValue("master.guardKnockbackReductionPercent");
     }
 
     @Override
@@ -82,7 +98,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
 
                 additionalBounce(wp, hitCounter, nearPlayer, new ArrayList<>(Arrays.asList(wp, nearPlayer)), pveMasterUpgrade2 && !soulbindings.isEmpty() ? -1 : 0);
 
-                if (pveMasterUpgrade && hitCounter.size() >= masterInt("guardTargets")) {
+                if (pveMasterUpgrade && hitCounter.size() >= masterGuardTargets.getRoundedValue()) {
                     applyTribunalGuard(wp);
                 }
 
@@ -141,6 +157,25 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterJudgeTicks.getRoundedValue(),
+                masterJudgeDamage,
+                masterSlowPercent,
+                masterSlowTicks.getRoundedValue(),
+                masterGuardTargets,
+                masterGuardTicks.getRoundedValue(),
+                masterGuardDamageReductionPercent,
+                masterGuardKnockbackReductionPercent
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("damageReductionDuration"), master2Stat("additionalBounces"));
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new SpiritLinkBranch(abilityTree, this);
     }
@@ -161,6 +196,38 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
 
     public void setDamageReduction(float damageReduction) {
         this.damageReduction = damageReduction;
+    }
+
+    public FloatModifiable getMasterJudgeTicks() {
+        return masterJudgeTicks;
+    }
+
+    public FloatModifiable getMasterJudgeDamage() {
+        return masterJudgeDamage;
+    }
+
+    public FloatModifiable getMasterSlowPercent() {
+        return masterSlowPercent;
+    }
+
+    public FloatModifiable getMasterSlowTicks() {
+        return masterSlowTicks;
+    }
+
+    public FloatModifiable getMasterGuardTargets() {
+        return masterGuardTargets;
+    }
+
+    public FloatModifiable getMasterGuardTicks() {
+        return masterGuardTicks;
+    }
+
+    public FloatModifiable getMasterGuardDamageReductionPercent() {
+        return masterGuardDamageReductionPercent;
+    }
+
+    public FloatModifiable getMasterGuardKnockbackReductionPercent() {
+        return masterGuardKnockbackReductionPercent;
     }
 
     public static class SpiritLinkData {
@@ -228,7 +295,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                                                                       .filter(binding -> binding.hasBoundPlayerSoul(hitPlayer))
                                                                       .forEach(binding -> {
                                                                           if (binding.getSoulbinding().isPveMasterUpgrade()) {
-                                                                              warlordsPlayer.addEnergy(warlordsPlayer, "Soulbinding Weapon", binding.getSoulbinding().masterValue("energyPerBoundHit"));
+                                                                              warlordsPlayer.addEnergy(warlordsPlayer, "Soulbinding Weapon", binding.getSoulbinding().getMasterEnergyPerBoundHit().getCalculatedValue());
                                                                           }
                                                                       });
     }
@@ -308,7 +375,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
 
         if (existingJudgement.isPresent()) {
             RegularCooldown cooldown = existingJudgement.get();
-            cooldown.setTicksLeft(masterInt("judgeTicks"));
+            cooldown.setTicksLeft(masterJudgeTicks.getRoundedValue());
 
             Object cooldownObject = cooldown.getCooldownObject();
             if (cooldownObject instanceof CourtOfSpiritsData courtOfSpiritsData) {
@@ -329,7 +396,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                 CooldownTypes.LOW_LEVEL_DEBUFF,
                 cooldownManager -> data.resolve(),
                 cooldownManager -> data.removeHologramLine(),
-                masterInt("judgeTicks")
+                masterJudgeTicks.getRoundedValue()
         );
 
         cooldown.addModifier(Modifier.ON_OUTGOING_DAMAGE, (event, currentDamageValue, isCrit) -> {
@@ -367,7 +434,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                 .findFirst();
 
         if (existingGuard.isPresent()) {
-            existingGuard.get().setTicksLeft(masterInt("guardTicks"));
+            existingGuard.get().setTicksLeft(masterGuardTicks.getRoundedValue());
             return;
         }
 
@@ -380,19 +447,19 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                 CooldownTypes.BUFF,
                 cooldownManager -> {
                 },
-                masterInt("guardTicks")
+                masterGuardTicks.getRoundedValue()
         );
 
         tribunalGuard.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(
                     FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
                     "Tribunal Guard",
-                    1 - masterValue("guardDamageReductionPercent") / 100
+                    1 - masterGuardDamageReductionPercent.getCalculatedValue() / 100
             );
         });
 
         wp.getCooldownManager().addCooldown(tribunalGuard);
-        wp.addKnockbackModifier(wp, "Tribunal Guard", -masterValue("guardKnockbackReductionPercent"), tribunalGuard);
+        wp.addKnockbackModifier(wp, "Tribunal Guard", -masterGuardKnockbackReductionPercent.getCalculatedValue(), tribunalGuard);
 
         EffectUtils.displayParticle(
                 Particle.SOUL_FIRE_FLAME,
@@ -506,7 +573,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
                         .damage()
                         .cause("Court of Spirits")
                         .source(judge)
-                        .value(masterValue("judgeDamage"))
+                        .value(masterJudgeDamage.getCalculatedValue())
                 );
                 EffectUtils.displayParticle(
                         Particle.SOUL_FIRE_FLAME,
@@ -520,7 +587,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
             }
 
             if (!damagedJudge && !damagedAlly) {
-                target.addSpeedModifier(judge, "Court of Spirits", masterValue("slowPercent"), masterInt("slowTicks"));
+                target.addSpeedModifier(judge, "Court of Spirits", masterSlowPercent.getCalculatedValue(), masterSlowTicks.getRoundedValue());
                 EffectUtils.displayParticle(
                         Particle.SMOKE,
                         target.getLocation().clone().add(0, 1.2, 0),

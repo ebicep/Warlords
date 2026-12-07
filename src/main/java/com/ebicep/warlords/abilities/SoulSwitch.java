@@ -54,6 +54,15 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
     private int decoyMaxTicksLived = 60;
 
     private boolean canSwitchToCarrier = false;
+    private FloatModifiable masterDamageReductionPercent;
+    private FloatModifiable masterInvisibilityTicks;
+    private FloatModifiable masterSpeedPercent;
+    private FloatModifiable masterSpeedRadius;
+    private FloatModifiable masterSpeedTicks;
+    private Value.RangedValue master2Damage;
+    private FloatModifiable master2ExplosionRadius;
+    private FloatModifiable master2CritChance;
+    private FloatModifiable master2CritChanceTicks;
 
     public SoulSwitch() {
         super(AbstractAbilityBuilder.create("soulSwitch").pvp());
@@ -71,6 +80,15 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
         this.invisTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("invisTicks"), int.class);
         this.damageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReduction"), int.class);
         this.damageReductionTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionTickDuration"), int.class);
+        this.masterDamageReductionPercent = loadUpgradeValue("master.damageReductionPercent");
+        this.masterInvisibilityTicks = loadUpgradeValue("master.invisibilityTicks");
+        this.masterSpeedPercent = loadUpgradeValue("master.speedPercent");
+        this.masterSpeedRadius = loadUpgradeValue("master.speedRadius");
+        this.masterSpeedTicks = loadUpgradeValue("master.speedTicks");
+        this.master2Damage = loadUpgradeRange("master2.damage");
+        this.master2ExplosionRadius = loadUpgradeValue("master2.explosionRadius");
+        this.master2CritChance = loadUpgradeValue("master2.critChance");
+        this.master2CritChanceTicks = loadUpgradeValue("master2.critChanceTicks");
     }
 
     @Override
@@ -151,14 +169,14 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
                     if (pveMasterUpgrade2) {
                         EffectUtils.displayParticle(Particle.EXPLOSION, swapTarget.getLocation(), 2);
                         Utils.playGlobalSound(swapTarget.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 2, 0.8f);
-                        PlayerFilter.entitiesAround(swapLocation, master2Value("explosionRadius"))
+                        PlayerFilter.entitiesAround(swapLocation, master2ExplosionRadius.getCalculatedValue())
                                     .aliveEnemiesOf(wp)
                                     .forEach(enemy -> enemy.addInstance(InstanceBuilder
                                             .damage()
                                             .cause("Soul Burst")
                                             .source(wp)
-                                            .min(master2Value("damage.min"))
-                                            .max(master2Value("damage.max"))
+                                            .min(master2Damage.getMinValue())
+                                            .max(master2Damage.getMaxValue())
                                             .flags(InstanceFlags.TRUE_DAMAGE)
                                     ));
                         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -169,12 +187,12 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
                                 wp,
                                 CooldownTypes.ABILITY,
                                 cooldownManager -> {},
-                                master2Int("critChanceTicks"),
+                                master2CritChanceTicks.getRoundedValue(),
                                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
 
                                 })
                         ).addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (event, currentCritChance) -> {
-                            currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Tricky Switch", master2Value("critChance"));
+                            currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Tricky Switch", master2CritChance.getCalculatedValue());
                                 }
                         ));
                     }
@@ -191,24 +209,24 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
                         CooldownTypes.BUFF,
                         cooldownManager -> {},
                         cooldownManager -> wp.removePotionEffect(PotionEffectType.INVISIBILITY),
-                        masterInt("invisibilityTicks"),
+                        masterInvisibilityTicks.getRoundedValue(),
                         Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                             if (ticksElapsed % 3 == 0) {
                                 wp.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, ticksLeft, 0, true, false));
                             }
                         })
                 ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterDamageReductionPercent.getCalculatedValue() / 100);
                         }
                 ));
 
-                PlayerFilter.entitiesAround(swapLocation, masterValue("speedRadius"))
+                PlayerFilter.entitiesAround(swapLocation, masterSpeedRadius.getCalculatedValue())
                             .aliveTeammatesOf(wp)
-                            .forEach(warlordsEntity -> warlordsEntity.addSpeedModifier(wp, "Shadow Burst", masterValue("speedPercent"), masterInt("speedTicks")));
+                            .forEach(warlordsEntity -> warlordsEntity.addSpeedModifier(wp, "Shadow Burst", masterSpeedPercent.getCalculatedValue(), masterSpeedTicks.getRoundedValue()));
 
-                PlayerFilter.entitiesAround(ownLocation, masterValue("speedRadius"))
+                PlayerFilter.entitiesAround(ownLocation, masterSpeedRadius.getCalculatedValue())
                             .aliveTeammatesOf(wp)
-                            .forEach(warlordsEntity -> warlordsEntity.addSpeedModifier(wp, "Shadow Burst", masterValue("speedPercent"), masterInt("speedTicks")));
+                            .forEach(warlordsEntity -> warlordsEntity.addSpeedModifier(wp, "Shadow Burst", masterSpeedPercent.getCalculatedValue(), masterSpeedTicks.getRoundedValue()));
             }
 
             return true;
@@ -220,6 +238,22 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(blindnessTicks, damageReduction, damageReductionTickDuration, radius);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterDamageReductionPercent,
+                masterInvisibilityTicks.getRoundedValue(),
+                masterSpeedPercent,
+                masterSpeedRadius,
+                masterSpeedTicks.getRoundedValue()
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Damage, master2CritChance, master2CritChanceTicks.getRoundedValue());
     }
 
     @Override
@@ -284,6 +318,42 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
 
     public void setInvisTicks(int invisTicks) {
         this.invisTicks = invisTicks;
+    }
+
+    public FloatModifiable getMasterDamageReductionPercent() {
+        return masterDamageReductionPercent;
+    }
+
+    public FloatModifiable getMasterInvisibilityTicks() {
+        return masterInvisibilityTicks;
+    }
+
+    public FloatModifiable getMasterSpeedPercent() {
+        return masterSpeedPercent;
+    }
+
+    public FloatModifiable getMasterSpeedRadius() {
+        return masterSpeedRadius;
+    }
+
+    public FloatModifiable getMasterSpeedTicks() {
+        return masterSpeedTicks;
+    }
+
+    public Value.RangedValue getMaster2Damage() {
+        return master2Damage;
+    }
+
+    public FloatModifiable getMaster2ExplosionRadius() {
+        return master2ExplosionRadius;
+    }
+
+    public FloatModifiable getMaster2CritChance() {
+        return master2CritChance;
+    }
+
+    public FloatModifiable getMaster2CritChanceTicks() {
+        return master2CritChanceTicks;
     }
 
     public static class HealingValues implements Value.ValueHolder {

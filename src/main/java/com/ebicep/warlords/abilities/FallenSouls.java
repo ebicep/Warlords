@@ -48,6 +48,9 @@ public class FallenSouls extends AbstractPiercingProjectile<FallenSouls, FallenS
     private final FallenSoulsStats stats = new FallenSoulsStats();
     private final DamageValues damageValues = new DamageValues();
     private int cooldownReduction = 2;
+    private FloatModifiable masterRadius;
+    private FloatModifiable master2DamageReductionPercent;
+    private FloatModifiable master2MaxDamageReductionPercent;
 
     public FallenSouls() {
         this(AbstractAbilityBuilder.create("fallenSouls").pvp());
@@ -64,6 +67,9 @@ public class FallenSouls extends AbstractPiercingProjectile<FallenSouls, FallenS
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.cooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("cooldownReduction"), int.class);
+        this.masterRadius = loadUpgradeValue("master.radius");
+        this.master2DamageReductionPercent = loadUpgradeValue("master2.damageReductionPercent");
+        this.master2MaxDamageReductionPercent = loadUpgradeValue("master2.maxDamageReductionPercent");
     }
 
     @Override
@@ -221,7 +227,7 @@ public class FallenSouls extends AbstractPiercingProjectile<FallenSouls, FallenS
                         .filterCooldownClassAndMapToObjectsOfClass(FallenSoulsBranch.SoulFeast.class)
                         .forEach(FallenSoulsBranch.SoulFeast::reduce);
             } else {
-                FallenSoulsBranch.SoulFeast soulFeast = new FallenSoulsBranch.SoulFeast(master2Value("damageReductionPercent"), master2Value("maxDamageReductionPercent"));
+                FallenSoulsBranch.SoulFeast soulFeast = new FallenSoulsBranch.SoulFeast(master2DamageReductionPercent.getCalculatedValue(), master2MaxDamageReductionPercent.getCalculatedValue());
                 enemy.getCooldownManager().addCooldown(new PermanentCooldown<>(
                         "Soul Feast",
                         "FEAST",
@@ -294,7 +300,7 @@ public class FallenSouls extends AbstractPiercingProjectile<FallenSouls, FallenS
                                                               }
 
                                                               if (soulbinding.isPveMasterUpgrade()) {
-                                                                  wp.addEnergy(wp, "Soulbinding Weapon", soulbinding.masterValue("energyPerBoundHit"));
+                                                                  wp.addEnergy(wp, "Soulbinding Weapon", soulbinding.getMasterEnergyPerBoundHit().getCalculatedValue());
                                                               }
                                                           });
     }
@@ -302,6 +308,16 @@ public class FallenSouls extends AbstractPiercingProjectile<FallenSouls, FallenS
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.fallenSoulDamage, (float) cooldownReduction, maxDistance);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterRadius);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2DamageReductionPercent, master2MaxDamageReductionPercent);
     }
 
     @Override
@@ -317,6 +333,18 @@ public class FallenSouls extends AbstractPiercingProjectile<FallenSouls, FallenS
     @Override
     public FallenSoulsStats getAbilityStats() {
         return stats;
+    }
+
+    public FloatModifiable getMasterRadius() {
+        return masterRadius;
+    }
+
+    public FloatModifiable getMaster2DamageReductionPercent() {
+        return master2DamageReductionPercent;
+    }
+
+    public FloatModifiable getMaster2MaxDamageReductionPercent() {
+        return master2MaxDamageReductionPercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {
@@ -375,7 +403,7 @@ public class FallenSouls extends AbstractPiercingProjectile<FallenSouls, FallenS
         WarlordsEntity shooter = projectile.getShooter();
         Location currentLocation = projectile.getCurrentLocation();
 
-        List<WarlordsEntity> targets = PlayerFilter.entitiesAround(currentLocation, masterValue("radius"))
+        List<WarlordsEntity> targets = PlayerFilter.entitiesAround(currentLocation, masterRadius.getCalculatedValue())
                 .aliveEnemiesOf(shooter)
                 .excluding(projectile.getHit())
                 .filter(target -> target instanceof WarlordsNPC warlordsNPC && isTargetingAlly(warlordsNPC, shooter))

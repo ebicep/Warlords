@@ -47,6 +47,16 @@ public class EnergySeerSentinel extends AbstractEnergySeer<AbstractEnergySeer.En
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("damageResistance"), masterStat("energyRestore"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("duration"), master2Stat("cooldown"));
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new EnergySeerBranchSentinel(abilityTree, this);
     }

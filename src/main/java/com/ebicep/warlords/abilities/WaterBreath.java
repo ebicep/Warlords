@@ -19,6 +19,7 @@ import com.ebicep.warlords.pve.upgrades.mage.aquamancer.WaterBreathBranch;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -41,6 +42,13 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
     private double velocity = 1.1;
     private int overhealMaxHealthPercent = 10;
     private int overhealDurationSeconds = 15;
+    private FloatModifiable masterCooldownReductionSeconds;
+    private FloatModifiable masterMaxHealthHealPercent;
+    private FloatModifiable masterHealTicks;
+    private FloatModifiable master2BlessingTicks;
+    private FloatModifiable master2KnockbackReductionPercent;
+    private FloatModifiable master2ProcChance;
+    private Value.RangedValue master2Damage;
 
     public WaterBreath() {
         super(AbstractAbilityBuilder.create("waterBreath").pvp());
@@ -59,11 +67,33 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
         this.velocity = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("velocity"), float.class);
         this.overhealMaxHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealMaxHealthPercent"), int.class);
         this.overhealDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealDurationSeconds"), int.class);
+        this.masterCooldownReductionSeconds = loadUpgradeValue("master.cooldownReductionSeconds");
+        this.masterMaxHealthHealPercent = loadUpgradeValue("master.maxHealthHealPercent");
+        this.masterHealTicks = loadUpgradeValue("master.healTicks");
+        this.master2BlessingTicks = loadUpgradeValue("master2.blessingTicks");
+        this.master2KnockbackReductionPercent = loadUpgradeValue("master2.knockbackReductionPercent");
+        this.master2ProcChance = loadUpgradeValue("master2.procChance");
+        this.master2Damage = loadUpgradeRange("master2.damage");
     }
 
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(healingValues.breathHealing, overhealMaxHealthPercent, (float) overhealDurationSeconds);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("coneRange"),
+                masterCooldownReductionSeconds,
+                masterMaxHealthHealPercent,
+                masterHealTicks.getRoundedValue()
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("cooldown"), master2BlessingTicks.getRoundedValue(), master2ProcChance, master2Damage);
     }
 
     @Override
@@ -135,10 +165,10 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 giver,
                 CooldownTypes.ABILITY,
                 cooldownManager -> {},
-                masterInt("healTicks"),
+                masterHealTicks.getRoundedValue(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % 20 == 0) {
-                        float healing = hit.getMaxHealth() * masterValue("maxHealthHealPercent") / 100;
+                        float healing = hit.getMaxHealth() * masterMaxHealthHealPercent.getCalculatedValue() / 100;
                         hit.addInstance(InstanceBuilder
                                 .healing()
                                 .ability(this)
@@ -150,7 +180,7 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 })
         );
         if (!hasPreviousCooldown) {
-            hit.getSpec().decreaseAllCooldownTimersBy(masterValue("cooldownReductionSeconds"));
+            hit.getSpec().decreaseAllCooldownTimersBy(masterCooldownReductionSeconds.getCalculatedValue());
         }
     }
 
@@ -166,7 +196,7 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 CooldownTypes.ABILITY,
                 cooldownManager -> {
                 },
-                master2Int("blessingTicks"),
+                master2BlessingTicks.getRoundedValue(),
                 Collections.singletonList((cooldown1, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % 5 == 0) {
                         EffectUtils.displayParticle(Particle.BUBBLE, breathTarget.getLocation().add(0, 1.25, 0), 5, 0.4f, 0.4f, 0.4f, 0);
@@ -181,20 +211,20 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                     if (event.getFlags().contains(InstanceFlags.DOT)) {
                         return;
                     }
-                    if (ThreadLocalRandom.current().nextDouble() < master2Value("procChance") / 100) {
+                    if (ThreadLocalRandom.current().nextDouble() < master2ProcChance.getCalculatedValue() / 100) {
                         WarlordsEntity enemy = event.getWarlordsEntity();
                         enemy.addInstance(InstanceBuilder
                                 .damage()
                                 .cause("Bubble Blessing")
-                                .min(master2Value("damage.min"))
-                                .max(master2Value("damage.max"))
+                                .min(master2Damage.getMinValue())
+                                .max(master2Damage.getMaxValue())
                                 .source(breathTarget)
                         );
                         Utils.playGlobalSound(enemy.getLocation(), Sound.BLOCK_BUBBLE_COLUMN_BUBBLE_POP, 1, 1);
                     }
                 }
         );
-        breathTarget.addKnockbackModifier(wp, "Water Breath Master", -master2Value("knockbackReductionPercent"), cooldown);
+        breathTarget.addKnockbackModifier(wp, "Water Breath Master", -master2KnockbackReductionPercent.getCalculatedValue(), cooldown);
         breathTargetCooldownManager.addCooldown(cooldown);
     }
 
@@ -248,6 +278,34 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
 
     public void setMaxAnimationEffects(int maxAnimationEffects) {
         this.maxAnimationEffects = maxAnimationEffects;
+    }
+
+    public FloatModifiable getMasterCooldownReductionSeconds() {
+        return masterCooldownReductionSeconds;
+    }
+
+    public FloatModifiable getMasterMaxHealthHealPercent() {
+        return masterMaxHealthHealPercent;
+    }
+
+    public FloatModifiable getMasterHealTicks() {
+        return masterHealTicks;
+    }
+
+    public FloatModifiable getMaster2BlessingTicks() {
+        return master2BlessingTicks;
+    }
+
+    public FloatModifiable getMaster2KnockbackReductionPercent() {
+        return master2KnockbackReductionPercent;
+    }
+
+    public FloatModifiable getMaster2ProcChance() {
+        return master2ProcChance;
+    }
+
+    public Value.RangedValue getMaster2Damage() {
+        return master2Damage;
     }
 
     public static class HealingValues implements Value.ValueHolder {

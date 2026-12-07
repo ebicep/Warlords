@@ -13,6 +13,7 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.sentinel.GuardianBeamBranch;
 import com.ebicep.warlords.util.java.Pair;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -35,6 +36,9 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
     private float carrierBonusMultiplier = 2.4f;
     private float runeTimerIncrease = 1.5f;
     private int tickDuration = 120;
+    private FloatModifiable masterShieldHealthPercent;
+    private FloatModifiable master2SlowPercent;
+    private FloatModifiable master2SlowDurationTicks;
 
     public GuardianBeam() {
         super(AbstractAbilityBuilder.create("guardianBeam").pvp());
@@ -84,7 +88,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
                 }
                 hit.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.beamDamage));
                 if (pveMasterUpgrade2) {
-                    hit.addSpeedModifier(wp, "Conservator Beam", -master2Value("slowPercent"), master2Int("slowDurationTicks"));
+                    hit.addSpeedModifier(wp, "Conservator Beam", -master2SlowPercent.getCalculatedValue(), master2SlowDurationTicks.getRoundedValue());
                 }
             } else {
                 giveShield(wp, hit);
@@ -120,6 +124,21 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("runeTimerIncrease"), masterShieldHealthPercent);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("beamDamage"),
+                master2SlowPercent,
+                master2SlowDurationTicks.getRoundedValue(),
+                runeTimerIncrease
+        );
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new GuardianBeamBranch(abilityTree, this);
     }
@@ -131,6 +150,9 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
         this.carrierBonusMultiplier = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("carrierBonusMultiplier"), float.class);
         this.runeTimerIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("runeTimerIncrease"), float.class);
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.masterShieldHealthPercent = loadUpgradeValue("master.shieldHealthPercent");
+        this.master2SlowPercent = loadUpgradeValue("master2.slowPercent");
+        this.master2SlowDurationTicks = loadUpgradeValue("master2.slowDurationTicks");
     }
 
     @Override
@@ -233,6 +255,18 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
 
     public void setShieldValues(List<Integer> shieldValues) {
         this.shieldValues = shieldValues;
+    }
+
+    public FloatModifiable getMasterShieldHealthPercent() {
+        return masterShieldHealthPercent;
+    }
+
+    public FloatModifiable getMaster2SlowPercent() {
+        return master2SlowPercent;
+    }
+
+    public FloatModifiable getMaster2SlowDurationTicks() {
+        return master2SlowDurationTicks;
     }
 
     public static class GuardianBeamShield extends Shield {

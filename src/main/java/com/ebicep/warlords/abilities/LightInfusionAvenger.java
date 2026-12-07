@@ -17,9 +17,14 @@ import org.bukkit.Sound;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class LightInfusionAvenger extends AbstractLightInfusion {
+
+    private FloatModifiable masterEnergyPerStrike;
+    private FloatModifiable master2EnergyPerSecond;
+    private FloatModifiable master2EnergyPerHit;
 
     public LightInfusionAvenger() {
         super(AbstractAbilityBuilder.create("lightInfusionAvenger").descriptionFallback("lightInfusion").pvp());
@@ -42,7 +47,7 @@ public class LightInfusionAvenger extends AbstractLightInfusion {
 
                 cooldownManager -> {
                     if (pveMasterUpgrade) {
-                        wp.addEnergy(wp, name, masterValue("energyPerStrike") * strikesUsed.get());
+                        wp.addEnergy(wp, name, masterEnergyPerStrike.getCalculatedValue() * strikesUsed.get());
                         wp.playSound(wp.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 0.9f);
                     }
                 },
@@ -65,8 +70,8 @@ public class LightInfusionAvenger extends AbstractLightInfusion {
                 }
         );
         if (pveMasterUpgrade2) {
-            infusionCooldown.addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, master2Value("energyPerSecond") / 20));
-            infusionCooldown.addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, master2Value("energyPerHit")));
+            infusionCooldown.addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, master2EnergyPerSecond.getCalculatedValue() / 20));
+            infusionCooldown.addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, master2EnergyPerHit.getCalculatedValue()));
         }
         wp.getCooldownManager().addCooldown(infusionCooldown);
         playCastEffect(wp);
@@ -81,6 +86,30 @@ public class LightInfusionAvenger extends AbstractLightInfusion {
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+        this.masterEnergyPerStrike = loadUpgradeValue("master.energyPerStrike");
+        this.master2EnergyPerSecond = loadUpgradeValue("master2.energyPerSecond");
+        this.master2EnergyPerHit = loadUpgradeValue("master2.energyPerHit");
     }
 
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterEnergyPerStrike);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("duration"), master2EnergyPerSecond, master2EnergyPerHit);
+    }
+
+    public FloatModifiable getMasterEnergyPerStrike() {
+        return masterEnergyPerStrike;
+    }
+
+    public FloatModifiable getMaster2EnergyPerSecond() {
+        return master2EnergyPerSecond;
+    }
+
+    public FloatModifiable getMaster2EnergyPerHit() {
+        return master2EnergyPerHit;
+    }
 }

@@ -14,6 +14,5 @@ public class EarthenSpikeBranch extends AbstractUpgradeBranch<EarthenSpike> {
         damageSlot("spikeDamage", ability.getDamageValues().getSpikeDamage());
         slot("spikeSpeed", () -> UpgradeSlot.percentStat(UpgradeCategory.SPEED, "+{v}% Spike Speed", ability::getSpeed, ability::setSpeed));
         statSlot("spikeHitbox", () -> (float) ability.getSpikeHitbox(), value -> ability.setSpikeHitbox(value));
-        variable("ruptureDamage", () -> ability.getDamageValues().getSpikeDamage());
     }
 }

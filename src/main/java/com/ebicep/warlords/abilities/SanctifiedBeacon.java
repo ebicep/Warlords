@@ -46,6 +46,14 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
 
     private ChasingOrbsAbility chasingItemDamage;
     private ChasingOrbsAbility chasingItemHealing;
+    private FloatModifiable masterProjectileCount;
+    private FloatModifiable masterProjectileHealing;
+    private FloatModifiable masterProjectileDamage;
+    private FloatModifiable masterDamageIntervalTicks;
+    private FloatModifiable masterHealIntervalTicks;
+    private FloatModifiable master2CritMultiplier;
+    private FloatModifiable master2KnockbackReductionPercent;
+    private FloatModifiable master2SlowPercent;
 
     public SanctifiedBeacon() {
         super(AbstractAbilityBuilder.create("sanctifiedBeacon").pvp());
@@ -63,6 +71,14 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
         this.hexIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexIntervalTicks"), int.class);
         this.stacksGranted = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("stacksGranted"), int.class);
         this.damageReductionPve = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPve"), float.class);
+        this.masterProjectileCount = loadUpgradeValue("master.projectileCount");
+        this.masterProjectileHealing = loadUpgradeValue("master.projectileHealing");
+        this.masterProjectileDamage = loadUpgradeValue("master.projectileDamage");
+        this.masterDamageIntervalTicks = loadUpgradeValue("master.damageIntervalTicks");
+        this.masterHealIntervalTicks = loadUpgradeValue("master.healIntervalTicks");
+        this.master2CritMultiplier = loadUpgradeValue("master2.critMultiplier");
+        this.master2KnockbackReductionPercent = loadUpgradeValue("master2.knockbackReductionPercent");
+        this.master2SlowPercent = loadUpgradeValue("master2.slowPercent");
     }
 
     @Override
@@ -89,6 +105,28 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
                 stackSuffix,
                 hexIntervalTicks,
                 getMaxBeaconsAtATime()
+        );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("hitbox"),
+                masterProjectileCount,
+                masterProjectileHealing,
+                masterProjectileDamage,
+                masterStat("hexInterval")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("hitbox"),
+                master2CritMultiplier,
+                master2KnockbackReductionPercent,
+                master2Stat("damageReductionPve"),
+                master2SlowPercent
         );
     }
 
@@ -152,10 +190,10 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
                                 6
                         );
                         shadowGardenCooldown.addModifier(Modifier.MODIFY_OUTGOING_CRIT_MULTIPLIER, (event, currentCritMultiplier) -> {
-                            currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Garden", master2Value("critMultiplier"));
+                            currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Garden", master2CritMultiplier.getCalculatedValue());
                                 }
                         );
-                        nearBy.addKnockbackModifier(wp, "Shadow Garden", -master2Value("knockbackReductionPercent"), shadowGardenCooldown);
+                        nearBy.addKnockbackModifier(wp, "Shadow Garden", -master2KnockbackReductionPercent.getCalculatedValue(), shadowGardenCooldown);
                         nearBy.getCooldownManager().addCooldown(shadowGardenCooldown);
                     }
                 } else {
@@ -206,7 +244,7 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
                                 return;
                             }
                             nearBy.getSpeed().removeModifier(name);
-                            nearBy.addSpeedModifier(wp, name, -master2Value("slowPercent"), 9999);
+                            nearBy.addSpeedModifier(wp, name, -master2SlowPercent.getCalculatedValue(), 9999);
                         }
                     }
                 }
@@ -214,8 +252,8 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
         }
         ItemDisplay crystal = beacon.getAllyCrystal();
         Location orbitLocation = crystal.getLocation().clone().add(0, -4, 0);
-        chasingItemDamage = new ChasingOrbsAbility(wp, Math.min(masterInt("projectileCount"), wp.getGame().playersCount()), 40, 0.6, 3, masterInt("projectileDamage"), 0, Material.AMETHYST_SHARD, 0.7f, false, orbitLocation);
-        chasingItemHealing = new ChasingOrbsAbility(wp, masterInt("projectileCount"), 40, 0.6, 3, masterInt("projectileHealing"), 0, Material.LIME_STAINED_GLASS, 0.7f, true, orbitLocation);
+        chasingItemDamage = new ChasingOrbsAbility(wp, Math.min(masterProjectileCount.getRoundedValue(), wp.getGame().playersCount()), 40, 0.6, 3, masterProjectileDamage.getRoundedValue(), 0, Material.AMETHYST_SHARD, 0.7f, false, orbitLocation);
+        chasingItemHealing = new ChasingOrbsAbility(wp, masterProjectileCount.getRoundedValue(), 40, 0.6, 3, masterProjectileHealing.getRoundedValue(), 0, Material.LIME_STAINED_GLASS, 0.7f, true, orbitLocation);
         if (ticksElapsed % 2 == 0) {
             Location crystalLocation = crystal.getLocation();
             crystalLocation.setYaw(crystalLocation.getYaw() + 10);
@@ -244,9 +282,9 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
             EffectUtils.playCircularEffectAround(wp.getGame(), crystal.getLocation(), Particle.HAPPY_VILLAGER, 1, 1, 0.1, 8, 1, 3);
         }
         if (pveMasterUpgrade) {
-            if (ticksElapsed % Math.max(1, masterInt("damageIntervalTicks")) == 0) {
+            if (ticksElapsed % Math.max(1, masterDamageIntervalTicks.getRoundedValue()) == 0) {
                 chasingItemDamage.start(wp.getGame());
-            } else if (ticksElapsed % Math.max(1, masterInt("healIntervalTicks")) == 0) {
+            } else if (ticksElapsed % Math.max(1, masterHealIntervalTicks.getRoundedValue()) == 0) {
                 chasingItemHealing.start(wp.getGame());
             }
         }
@@ -292,6 +330,38 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
 
     public void setStacksGranted(int stacksGranted) {
         this.stacksGranted = stacksGranted;
+    }
+
+    public FloatModifiable getMasterProjectileCount() {
+        return masterProjectileCount;
+    }
+
+    public FloatModifiable getMasterProjectileHealing() {
+        return masterProjectileHealing;
+    }
+
+    public FloatModifiable getMasterProjectileDamage() {
+        return masterProjectileDamage;
+    }
+
+    public FloatModifiable getMasterDamageIntervalTicks() {
+        return masterDamageIntervalTicks;
+    }
+
+    public FloatModifiable getMasterHealIntervalTicks() {
+        return masterHealIntervalTicks;
+    }
+
+    public FloatModifiable getMaster2CritMultiplier() {
+        return master2CritMultiplier;
+    }
+
+    public FloatModifiable getMaster2KnockbackReductionPercent() {
+        return master2KnockbackReductionPercent;
+    }
+
+    public FloatModifiable getMaster2SlowPercent() {
+        return master2SlowPercent;
     }
 
     public static class SanctifiedBeaconData extends AbstractBeaconAbility.BeaconData {

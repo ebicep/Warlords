@@ -81,6 +81,16 @@ public class PoisonousHex extends AbstractPiercingProjectile<PoisonousHex, Poiso
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("maxEnemiesHit"), masterStat("ticksBetweenDot"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("hexDamage"), master2Stat("maxEnemiesHit"), master2Stat("maxStacks"));
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new PoisonousHexBranch(abilityTree, this);
     }

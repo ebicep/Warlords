@@ -42,6 +42,15 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
     private int slowness = 40;
     private FloatModifiable hitbox = new FloatModifiable(10);
     private int maxAnimationTime = 12;
+    private FloatModifiable masterDamageReductionPerEnemyPercent;
+    private FloatModifiable masterMaxDamageReductionPercent;
+    private FloatModifiable masterDurationTicks;
+    private FloatModifiable master2ChillDurationTicks;
+    private FloatModifiable master2SlowPercent;
+    private FloatModifiable master2DamageReductionPercent;
+    private FloatModifiable master2ExplosionRadius;
+    private FloatModifiable master2DamagePerBlockPercent;
+    private FloatModifiable master2MaxDamagePercent;
 
     public FreezingBreath() {
         super(AbstractAbilityBuilder.create("freezingBreath").pvp());
@@ -58,6 +67,15 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
         this.hitbox = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitbox"), float.class));
         this.maxAnimationTime = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAnimationTime"), int.class);
+        this.masterDamageReductionPerEnemyPercent = loadUpgradeValue("master.damageReductionPerEnemyPercent");
+        this.masterMaxDamageReductionPercent = loadUpgradeValue("master.maxDamageReductionPercent");
+        this.masterDurationTicks = loadUpgradeValue("master.durationTicks");
+        this.master2ChillDurationTicks = loadUpgradeValue("master2.chillDurationTicks");
+        this.master2SlowPercent = loadUpgradeValue("master2.slowPercent");
+        this.master2DamageReductionPercent = loadUpgradeValue("master2.damageReductionPercent");
+        this.master2ExplosionRadius = loadUpgradeValue("master2.explosionRadius");
+        this.master2DamagePerBlockPercent = loadUpgradeValue("master2.damagePerBlockPercent");
+        this.master2MaxDamagePercent = loadUpgradeValue("master2.maxDamagePercent");
     }
 
     @Override
@@ -191,14 +209,14 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
         Location currentLocation = projectile.getCurrentLocation();
         Utils.playGlobalSound(currentLocation, "shaman.boulder.impact", 2, .5f);
         int playersHit = 0;
-        for (WarlordsEntity nearEntity : PlayerFilter.entitiesAround(currentLocation, master2Value("explosionRadius")).aliveEnemiesOf(shooter).excluding(projectile.getHit())) {
+        for (WarlordsEntity nearEntity : PlayerFilter.entitiesAround(currentLocation, master2ExplosionRadius.getCalculatedValue()).aliveEnemiesOf(shooter).excluding(projectile.getHit())) {
             getProjectiles(projectile).forEach(p -> p.getHit().add(nearEntity));
             playersHit++;
             if (nearEntity.onHorse()) {
                 stats.addNumberOfDismounts();
             }
-            nearEntity.addSpeedModifier(shooter, name, -master2Value("slowPercent"), master2Int("chillDurationTicks"));
-            float damageIncrease = 1 + (float) Math.min(projectile.getBlocksTravelled() * master2Value("damagePerBlockPercent"), master2Value("maxDamagePercent")) / 100;
+            nearEntity.addSpeedModifier(shooter, name, -master2SlowPercent.getCalculatedValue(), master2ChillDurationTicks.getRoundedValue());
+            float damageIncrease = 1 + (float) Math.min(projectile.getBlocksTravelled() * master2DamagePerBlockPercent.getCalculatedValue(), master2MaxDamagePercent.getCalculatedValue()) / 100;
             nearEntity.addInstance(InstanceBuilder
                     .damage()
                     .ability(this)
@@ -216,11 +234,11 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
                     shooter,
                     CooldownTypes.LOW_LEVEL_DEBUFF,
                     cooldownManager -> {},
-                    master2Int("chillDurationTicks")
+                    master2ChillDurationTicks.getRoundedValue()
             ).addModifier(
                     Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE,
                     (event, currentDamageValue) -> {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("damageReductionPercent") / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2DamageReductionPercent.getCalculatedValue() / 100);
                     }
             ));
         }
@@ -237,9 +255,9 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
                 we,
                 CooldownTypes.BUFF,
                 cooldownManager -> {},
-                masterInt("durationTicks")
+                masterDurationTicks.getRoundedValue()
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - Math.min(masterValue("maxDamageReductionPercent"), masterValue("damageReductionPerEnemyPercent") * counter) / 100);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - Math.min(masterMaxDamageReductionPercent.getCalculatedValue(), masterDamageReductionPerEnemyPercent.getCalculatedValue() * counter) / 100);
         }));
     }
 
@@ -251,6 +269,28 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.freezingBreathDamage, slowness, slowDurationSeconds);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("freezingBreathDamage"),
+                masterDamageReductionPerEnemyPercent,
+                masterDurationTicks.getRoundedValue(),
+                masterMaxDamageReductionPercent
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("maxCharges"),
+                master2ChillDurationTicks.getRoundedValue(),
+                master2DamagePerBlockPercent,
+                master2MaxDamagePercent,
+                master2SlowPercent,
+                master2DamageReductionPercent
+        );
     }
 
     @Override
@@ -282,6 +322,42 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
 
     public void setSlowness(int slowness) {
         this.slowness = slowness;
+    }
+
+    public FloatModifiable getMasterDamageReductionPerEnemyPercent() {
+        return masterDamageReductionPerEnemyPercent;
+    }
+
+    public FloatModifiable getMasterMaxDamageReductionPercent() {
+        return masterMaxDamageReductionPercent;
+    }
+
+    public FloatModifiable getMasterDurationTicks() {
+        return masterDurationTicks;
+    }
+
+    public FloatModifiable getMaster2ChillDurationTicks() {
+        return master2ChillDurationTicks;
+    }
+
+    public FloatModifiable getMaster2SlowPercent() {
+        return master2SlowPercent;
+    }
+
+    public FloatModifiable getMaster2DamageReductionPercent() {
+        return master2DamageReductionPercent;
+    }
+
+    public FloatModifiable getMaster2ExplosionRadius() {
+        return master2ExplosionRadius;
+    }
+
+    public FloatModifiable getMaster2DamagePerBlockPercent() {
+        return master2DamagePerBlockPercent;
+    }
+
+    public FloatModifiable getMaster2MaxDamagePercent() {
+        return master2MaxDamagePercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

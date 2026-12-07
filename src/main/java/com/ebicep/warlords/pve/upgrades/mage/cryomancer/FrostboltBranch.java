@@ -13,6 +13,5 @@ public class FrostboltBranch extends AbstractUpgradeBranch<FrostBolt> {
     protected void registerSlots() {
         damageSlot("boltDamage", ability.getDamageValues().getBoltDamage());
         projectileSpeedSlot(ability.getProjectileSpeed());
-        variable("shatterDamage", () -> ability.getDamageValues().getShatterBoltDamage());
     }
 }

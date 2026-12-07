@@ -40,7 +40,7 @@ public class AvengerStrikeBranch extends AbstractUpgradeBranch<AvengersStrike> {
 
                         if (isAboveElite && event.getCause().equals("Avenger's Strike") && isNotDuplicateStrike) {
                             currentDamageValue.addModifier(50, MultiFloatModifiable.ApplyFloatModifiableType.ADDITIVE, FloatModifiable.ModifierType.ADDITIVE,
-                                    "Avenger's Slash", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * getConfigFloat("master.eliteMaxHealthPercent") / 100)
+                                    "Avenger's Slash", DamageCheck.clamp(event.getWarlordsEntity().getMaxHealth() * ability.getMasterEliteMaxHealthPercent().getCalculatedValue() / 100)
                             );
                         }
                     }
@@ -65,14 +65,14 @@ public class AvengerStrikeBranch extends AbstractUpgradeBranch<AvengersStrike> {
                     false,
                     (cooldown, ticksElapsed) -> {
                         if (ticksElapsed % 20 == 0) {
-                            float enemyRadius = getConfigFloat("master2.enemyRadius");
-                            float speedPercent = getConfigFloat("master2.speedPercent");
+                            float enemyRadius = ability.getMaster2EnemyRadius().getCalculatedValue();
+                            float speedPercent = ability.getMaster2SpeedPercent().getCalculatedValue();
                             long enemiesNearBy = PlayerFilter.entitiesAround(warlordsPlayer, enemyRadius, enemyRadius, enemyRadius)
                                                              .aliveEnemiesOf(warlordsPlayer)
                                                              .stream()
                                                              .count();
                             float oldModifier = modifier.getModifier();
-                            if (enemiesNearBy >= getConfigFloat("master2.enemyThreshold") && oldModifier != speedPercent) {
+                            if (enemiesNearBy >= ability.getMaster2EnemyThreshold().getCalculatedValue() && oldModifier != speedPercent) {
                                 modifier.setModifier(speedPercent);
                             } else if (oldModifier != 0) {
                                 modifier.setModifier(0);

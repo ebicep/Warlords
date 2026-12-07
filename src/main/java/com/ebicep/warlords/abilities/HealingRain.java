@@ -46,6 +46,12 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     private int healIntervalTicks = 10;
     private int overhealMaxHealthPercent = 10;
     private int overhealDurationSeconds = 15;
+    private FloatModifiable masterMaxEnemies;
+    private FloatModifiable masterMaxEnemiesOnEnd;
+    private FloatModifiable masterMaxHealthPercent;
+    private FloatModifiable masterStrikeIntervalTicks;
+    private FloatModifiable master2EnergyPerSecond;
+    private FloatModifiable master2MaxDistance;
 
     public HealingRain() {
         super(AbstractAbilityBuilder.create("healingRain").pvp());
@@ -64,6 +70,12 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
         this.healIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healIntervalTicks"), int.class);
         this.overhealMaxHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealMaxHealthPercent"), int.class);
         this.overhealDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealDurationSeconds"), int.class);
+        this.masterMaxEnemies = loadUpgradeValue("master.maxEnemies");
+        this.masterMaxEnemiesOnEnd = loadUpgradeValue("master.maxEnemiesOnEnd");
+        this.masterMaxHealthPercent = loadUpgradeValue("master.maxHealthPercent");
+        this.masterStrikeIntervalTicks = loadUpgradeValue("master.strikeIntervalTicks");
+        this.master2EnergyPerSecond = loadUpgradeValue("master2.energyPerSecond");
+        this.master2MaxDistance = loadUpgradeValue("master2.maxDistance");
     }
 
     @Override
@@ -124,7 +136,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                         for (WarlordsEntity enemyInRain : PlayerFilter
                                 .entitiesAround(data.target.getLocation(), radius, radius, radius)
                                 .aliveEnemiesOf(wp)
-                                .limit(masterInt("maxEnemiesOnEnd"))
+                                .limit(masterMaxEnemiesOnEnd.getRoundedValue())
                         ) {
                             Utils.playGlobalSound(enemyInRain.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 2, 1.8f);
                             EffectUtils.playFirework(enemyInRain.getLocation(), FireworkEffect.builder()
@@ -168,7 +180,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
 
                         if (pveMasterUpgrade2) {
                             // cloud only give to those in cloud or has been in cloud and is within 40 blocks of player
-                            personalCloudList.removeIf(teammate -> teammate.getA().getLocation().distanceSquared(wp.getLocation()) > Math.pow(master2Value("maxDistance"), 2));
+                            personalCloudList.removeIf(teammate -> teammate.getA().getLocation().distanceSquared(wp.getLocation()) > Math.pow(master2MaxDistance.getCalculatedValue(), 2));
                             for (WarlordsEntity teammateInRain : teammatesInRain) {
                                 if (personalCloudList.stream().noneMatch(pair -> pair.getA() == teammateInRain)) {
                                     personalCloudList.add(new Pair<>(teammateInRain,
@@ -198,7 +210,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                                         },
                                         10
                                 ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                                                "Nimbus", master2Value("energyPerSecond") / 20
+                                                "Nimbus", master2EnergyPerSecond.getCalculatedValue() / 20
                                         )
                                 ));
                             }
@@ -208,12 +220,12 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                             }
                         }
                     }
-                    if (pveMasterUpgrade && ticksElapsed % Math.max(1, masterInt("strikeIntervalTicks")) == 0) {
+                    if (pveMasterUpgrade && ticksElapsed % Math.max(1, masterStrikeIntervalTicks.getRoundedValue()) == 0) {
                         if (pveMasterUpgrade) {
                             for (WarlordsEntity enemyInRain : PlayerFilter
                                     .entitiesAround(data.target.getLocation(), radius, radius, radius)
                                     .aliveEnemiesOf(wp)
-                                    .limit(masterInt("maxEnemies"))
+                                    .limit(masterMaxEnemies.getRoundedValue())
                             ) {
                                 Utils.playGlobalSound(enemyInRain.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 2, 1.8f);
                                 EffectUtils.playFirework(enemyInRain.getLocation(), FireworkEffect.builder()
@@ -286,13 +298,29 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("duration"),
+                masterMaxEnemies,
+                damageValues.rainStrikeDamage,
+                masterMaxHealthPercent,
+                masterStrikeIntervalTicks.getRoundedValue()
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2EnergyPerSecond, master2MaxDistance);
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new HealingRainBranch(abilityTree, this);
     }
 
     private void strikeInRain(WarlordsEntity giver, WarlordsEntity hit) {
         EffectUtils.strikeLightning(hit.getLocation(), true);
-        float healthDamage = hit.getMaxHealth() * masterValue("maxHealthPercent") / 100;
+        float healthDamage = hit.getMaxHealth() * masterMaxHealthPercent.getCalculatedValue() / 100;
         healthDamage = DamageCheck.clamp(healthDamage);
         hit.addInstance(InstanceBuilder
                 .damage()
@@ -346,6 +374,30 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     @Override
     public HealingRainStats getAbilityStats() {
         return stats;
+    }
+
+    public FloatModifiable getMasterMaxEnemies() {
+        return masterMaxEnemies;
+    }
+
+    public FloatModifiable getMasterMaxEnemiesOnEnd() {
+        return masterMaxEnemiesOnEnd;
+    }
+
+    public FloatModifiable getMasterMaxHealthPercent() {
+        return masterMaxHealthPercent;
+    }
+
+    public FloatModifiable getMasterStrikeIntervalTicks() {
+        return masterStrikeIntervalTicks;
+    }
+
+    public FloatModifiable getMaster2EnergyPerSecond() {
+        return master2EnergyPerSecond;
+    }
+
+    public FloatModifiable getMaster2MaxDistance() {
+        return master2MaxDistance;
     }
 
     public static class HealingRainData {

@@ -41,6 +41,11 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
     private int additionalDamageReduction = 4;
     private int tickDuration = 240;
     private int lethalDamageHealing = 15;
+    private FloatModifiable masterDamageReductionPercent;
+    private FloatModifiable masterMaxHealthDamageMultiplier;
+    private FloatModifiable masterReviveDamageRadius;
+    private FloatModifiable master2CooldownReductionPercent;
+    private FloatModifiable master2ShieldIncrease;
 
     public Sanctuary() {
         super(AbstractAbilityBuilder.create("sanctuary").pvp());
@@ -53,6 +58,11 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
         this.additionalDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("additionalDamageReduction"), int.class);
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.lethalDamageHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("lethalDamageHealing"), int.class);
+        this.masterDamageReductionPercent = loadUpgradeValue("master.damageReductionPercent");
+        this.masterMaxHealthDamageMultiplier = loadUpgradeValue("master.maxHealthDamageMultiplier");
+        this.masterReviveDamageRadius = loadUpgradeValue("master.reviveDamageRadius");
+        this.master2CooldownReductionPercent = loadUpgradeValue("master2.cooldownReductionPercent");
+        this.master2ShieldIncrease = loadUpgradeValue("master2.shieldIncrease");
     }
 
     @Override
@@ -67,7 +77,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
             modifiers = wp.getAbilitiesMatching(GuardianBeam.class)
                           .stream()
                           .map(ability -> ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                  name + " Master", 1 - master2Value("cooldownReductionPercent") / 100
+                                  name + " Master", 1 - master2CooldownReductionPercent.getCalculatedValue() / 100
                           ))
                           .toList();
         } else {
@@ -125,7 +135,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
                                         stats.hexesProlonged++;
                                     }
                                     if (pveMasterUpgrade2 && event.getWarlordsEntity().equals(teammate) && cdObject instanceof GuardianBeam.GuardianBeamShield guardianBeamShield) {
-                                        float newShieldHealth = guardianBeamShield.getShieldValue() + master2Value("shieldIncrease");
+                                        float newShieldHealth = guardianBeamShield.getShieldValue() + master2ShieldIncrease.getCalculatedValue();
                                         guardianBeamShield.setMaxShieldHealth(newShieldHealth);
                                         guardianBeamShield.setShieldHealth(newShieldHealth);
                                     }
@@ -151,12 +161,12 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
                                     Utils.playGlobalSound(warlordsEntity.getLocation(), Sound.ITEM_TOTEM_USE, 2, 0.75f);
                                     if (pveMasterUpgrade) {
                                         for (WarlordsEntity resTarget : PlayerFilter
-                                                .entitiesAround(warlordsEntity, masterValue("reviveDamageRadius"))
+                                                .entitiesAround(warlordsEntity, masterReviveDamageRadius.getCalculatedValue())
                                                 .aliveEnemiesOf(warlordsEntity)
                                         ) {
                                             EffectUtils.strikeLightning(resTarget.getLocation(), true);
                                             EffectUtils.playCrownAnimation(resTarget.getLocation(), Particle.CHERRY_LEAVES);
-                                            float damage = warlordsEntity.getEntity() instanceof Player ? warlordsEntity.getMaxHealth() * masterValue("maxHealthDamageMultiplier") : warlordsEntity.getMaxHealth() * 0.1f;
+                                            float damage = warlordsEntity.getEntity() instanceof Player ? warlordsEntity.getMaxHealth() * masterMaxHealthDamageMultiplier.getCalculatedValue() : warlordsEntity.getMaxHealth() * 0.1f;
                                             resTarget.addInstance(InstanceBuilder.damage()
                                                                                  .ability(Sanctuary.this)
                                                                                  .source(warlordsEntity)
@@ -202,7 +212,7 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
                     if (pveMasterUpgrade) {
                         currentDamageValue.addModifier(
                                 FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
-                                1 - masterValue("damageReductionPercent") / 100,
+                                1 - masterDamageReductionPercent.getCalculatedValue() / 100,
                                 contribution -> stats.damageReduced += Math.abs(contribution)
                         );
                     }
@@ -215,6 +225,21 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(hexTickDurationIncrease, additionalDamageReduction, lethalDamageHealing, tickDuration);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("duration"),
+                masterDamageReductionPercent,
+                masterMaxHealthDamageMultiplier,
+                masterReviveDamageRadius
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2CooldownReductionPercent, master2ShieldIncrease);
     }
 
     @Override
@@ -251,6 +276,26 @@ public class Sanctuary extends AbstractAbility implements OrangeAbilityIcon, Dur
 
     public void setAdditionalDamageReduction(int additionalDamageReduction) {
         this.additionalDamageReduction = additionalDamageReduction;
+    }
+
+    public FloatModifiable getMasterDamageReductionPercent() {
+        return masterDamageReductionPercent;
+    }
+
+    public FloatModifiable getMasterMaxHealthDamageMultiplier() {
+        return masterMaxHealthDamageMultiplier;
+    }
+
+    public FloatModifiable getMasterReviveDamageRadius() {
+        return masterReviveDamageRadius;
+    }
+
+    public FloatModifiable getMaster2CooldownReductionPercent() {
+        return master2CooldownReductionPercent;
+    }
+
+    public FloatModifiable getMaster2ShieldIncrease() {
+        return master2ShieldIncrease;
     }
 
     public static class SanctuaryStats extends AbstractAbilityStats<Sanctuary, SanctuaryStats> {

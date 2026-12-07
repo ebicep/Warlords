@@ -55,6 +55,9 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     private int crownEnergyReduction = 10;
     private float crownBonusHealing = 35;
     private int pulseIntervalTicks = 20;
+    private FloatModifiable masterRayCount;
+    private FloatModifiable masterDamageMultiplier;
+    private FloatModifiable master2DamageTakenPercent;
 
     public HammerOfLight() {
         super(AbstractAbilityBuilder.create("hammerOfLight").pvp());
@@ -69,6 +72,9 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
         this.crownEnergyReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crownEnergyReduction"), int.class);
         this.crownBonusHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crownBonusHealing"), float.class);
         this.pulseIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("pulseIntervalTicks"), int.class);
+        this.masterRayCount = loadUpgradeValue("master.rayCount");
+        this.masterDamageMultiplier = loadUpgradeValue("master.damageMultiplier");
+        this.master2DamageTakenPercent = loadUpgradeValue("master2.damageTakenPercent");
     }
 
     @Override
@@ -295,7 +301,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                         protectorsStrike.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Hammer of Light", -crownEnergyReduction);
                     }
                     if (pveMasterUpgrade) {
-                        for (int i = 1; i <= masterInt("rayCount"); i++) {
+                        for (int i = 1; i <= masterRayCount.getRoundedValue(); i++) {
                             pulseHeal(wp, 20 * i, .5 + i, data);
                         }
                     }
@@ -317,6 +323,16 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                 crownBonusHealing,
                 crownEnergyReduction
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterRayCount, masterDamageMultiplier);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("duration"), master2DamageTakenPercent, master2Stat("crownEnergyReduction"));
     }
 
     @Override
@@ -360,7 +376,7 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                 },
                 20
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Hammer of Disillusion", 1 + master2Value("damageTakenPercent") / 100);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Hammer of Disillusion", 1 + master2DamageTakenPercent.getCalculatedValue() / 100);
                 }
         ));
     }
@@ -386,8 +402,8 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                     allyTarget.addInstance(InstanceBuilder.healing()
                                                           .cause("Hammer of Illusion")
                                                           .source(wp)
-                                                          .min(healingValues.hammerHealing.getMinValue() * masterValue("damageMultiplier"))
-                                                          .max(healingValues.hammerHealing.getMaxValue() * masterValue("damageMultiplier"))
+                                                          .min(healingValues.hammerHealing.getMinValue() * masterDamageMultiplier.getCalculatedValue())
+                                                          .max(healingValues.hammerHealing.getMaxValue() * masterDamageMultiplier.getCalculatedValue())
                                                           .critChance(20)
                                                           .critMultiplier(150)).ifPresent(warlordsDamageHealingFinalEvent -> {
                         hammerOfLightData.addAmountHealed(warlordsDamageHealingFinalEvent.getValue());
@@ -401,8 +417,8 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
                             .damage()
                             .cause("Hammer of Illusion")
                             .source(wp)
-                            .min(damageValues.hammerDamage.getMinValue() * masterValue("damageMultiplier"))
-                            .max(damageValues.hammerDamage.getMaxValue() * masterValue("damageMultiplier"))
+                            .min(damageValues.hammerDamage.getMinValue() * masterDamageMultiplier.getCalculatedValue())
+                            .max(damageValues.hammerDamage.getMaxValue() * masterDamageMultiplier.getCalculatedValue())
                             .critChance(20)
                             .critMultiplier(150)
                     );
@@ -463,6 +479,18 @@ public class HammerOfLight extends AbstractAbility implements OrangeAbilityIcon,
     @Override
     public FloatModifiable getHitBoxRadius() {
         return hammerRadius;
+    }
+
+    public FloatModifiable getMasterRayCount() {
+        return masterRayCount;
+    }
+
+    public FloatModifiable getMasterDamageMultiplier() {
+        return masterDamageMultiplier;
+    }
+
+    public FloatModifiable getMaster2DamageTakenPercent() {
+        return master2DamageTakenPercent;
     }
 
     public static class HammerOfLightData {

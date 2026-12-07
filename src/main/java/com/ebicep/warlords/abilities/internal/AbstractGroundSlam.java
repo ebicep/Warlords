@@ -27,6 +27,7 @@ public abstract class AbstractGroundSlam extends AbstractAbility implements Purp
     private final AbstractGroundSlamStats stats = new AbstractGroundSlamStats();
     private FloatModifiable slamSize = new FloatModifiable(6);
     private float velocity = 1.25f;
+    private FloatModifiable masterSecondSlamDamagePercent;
 
     public AbstractGroundSlam(AbstractAbilityBuilder builder) {
         super(builder);
@@ -37,6 +38,7 @@ public abstract class AbstractGroundSlam extends AbstractAbility implements Purp
         super.init(builder);
         this.velocity = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("velocity"), float.class);
         this.slamSize = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slamSize"), float.class));
+        this.masterSecondSlamDamagePercent = loadUpgradeValue("master.secondSlamDamagePercent");
     }
 
     @Override
@@ -71,7 +73,7 @@ public abstract class AbstractGroundSlam extends AbstractAbility implements Purp
 
                         Utils.playGlobalSound(wp.getLocation(), Sound.ENTITY_IRON_GOLEM_DEATH, 2, 0.2f);
                         Utils.playGlobalSound(wp.getLocation(), "warrior.groundslam.activation", 2, 0.8f);
-                        activateAbility(wp, pveMasterUpgrade ? masterValue("secondSlamDamagePercent") / 100 : 1f, abilityUUID, true);
+                        activateAbility(wp, pveMasterUpgrade ? masterSecondSlamDamagePercent.getCalculatedValue() / 100 : 1f, abilityUUID, true);
                         this.cancel();
                     }
                 }
@@ -83,6 +85,11 @@ public abstract class AbstractGroundSlam extends AbstractAbility implements Purp
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(getSlamDamage());
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterSecondSlamDamagePercent);
     }
 
     @Override
@@ -199,6 +206,10 @@ public abstract class AbstractGroundSlam extends AbstractAbility implements Purp
 
     public void setTrueDamage(boolean trueDamage) {
         this.trueDamage = trueDamage;
+    }
+
+    public FloatModifiable getMasterSecondSlamDamagePercent() {
+        return masterSecondSlamDamagePercent;
     }
 
     public static class AbstractGroundSlamStats extends AbstractAbilityStats<AbstractGroundSlam, AbstractGroundSlamStats> {

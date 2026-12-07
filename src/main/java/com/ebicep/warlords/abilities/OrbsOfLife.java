@@ -18,6 +18,7 @@ import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -52,6 +53,8 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
     private int healingIncreaseTickTime = 130;
     private int healingIncrease = 40;
     private float healRadius = 4;
+    private Value.RangedValue master2Damage;
+    private FloatModifiable master2MaxEnemies;
 
     public OrbsOfLife() {
         super(AbstractAbilityBuilder.create("orbsOfLife").pvp());
@@ -68,6 +71,8 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
         this.healingIncreaseTickTime = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingIncreaseTickTime"), int.class);
         this.healingIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingIncrease"), int.class);
         this.healRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healRadius"), float.class);
+        this.master2Damage = loadUpgradeRange("master2.damage");
+        this.master2MaxEnemies = loadUpgradeValue("master2.maxEnemies");
     }
 
     @Override
@@ -136,7 +141,7 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
                                 for (WarlordsEntity nearPlayer : PlayerFilter
                                         .entitiesAround(teammateToHeal, healRadius, healRadius, healRadius)
                                         .aliveEnemiesOf(teammateToHeal)
-                                        .limit(master2Int("maxEnemies"))
+                                        .limit(master2MaxEnemies.getRoundedValue())
                                 ) {
                                     Utils.playGlobalSound(nearPlayer.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
                                     EffectUtils.displayParticle(Particle.EXPLOSION, nearPlayer.getLocation(), 1);
@@ -144,8 +149,8 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
                                             .damage()
                                             .cause("Orbs of Eruption")
                                             .source(wp)
-                                            .min(master2Value("damage.min"))
-                                            .max(master2Value("damage.max"))
+                                            .min(master2Damage.getMinValue())
+                                            .max(master2Damage.getMaxValue())
                                             .flags(InstanceFlags.NO_HEALING_ORBS)
                                     );
                                 }
@@ -251,6 +256,16 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("orbHealing"), masterStat("orbDuration"), masterStat("healingIncrease"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("orbHealing"), master2Damage);
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new OrbsOfLifeBranch(abilityTree, this);
     }
@@ -351,6 +366,14 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
 
     public void setOrbTickDuration(int orbTickDuration) {
         this.orbTickDuration = orbTickDuration;
+    }
+
+    public Value.RangedValue getMaster2Damage() {
+        return master2Damage;
+    }
+
+    public FloatModifiable getMaster2MaxEnemies() {
+        return master2MaxEnemies;
     }
 
     public static class OrbOfLife extends OrbPassenger {

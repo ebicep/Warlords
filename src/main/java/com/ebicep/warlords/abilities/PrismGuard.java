@@ -47,6 +47,11 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
     private int projectileDamageReduction = 40;
     private int maxHealing = 1200;
     private int maxDamageReduction = 21;
+    private FloatModifiable masterDamageReductionPercent;
+    private FloatModifiable masterAggroRadius;
+    private FloatModifiable master2MeleeDamageReductionPercent;
+    private FloatModifiable master2SilencedDamageTakenPercent;
+    private FloatModifiable master2KnockbackReductionPercent;
 
     public PrismGuard() {
         super(AbstractAbilityBuilder.create("prismGuard").pvp());
@@ -66,6 +71,11 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
         this.projectileDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("projectileDamageReduction"), int.class);
         this.maxHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxHealing"), int.class);
         this.maxDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxDamageReduction"), int.class);
+        this.masterDamageReductionPercent = loadUpgradeValue("master.damageReductionPercent");
+        this.masterAggroRadius = loadUpgradeValue("master.aggroRadius");
+        this.master2MeleeDamageReductionPercent = loadUpgradeValue("master2.meleeDamageReductionPercent");
+        this.master2SilencedDamageTakenPercent = loadUpgradeValue("master2.silencedDamageTakenPercent");
+        this.master2KnockbackReductionPercent = loadUpgradeValue("master2.knockbackReductionPercent");
     }
 
     @Override
@@ -179,7 +189,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                                                 cooldownManager -> {},
                                                 6
                                         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("silencedDamageTakenPercent") / 100);
+                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2SilencedDamageTakenPercent.getCalculatedValue() / 100);
                                                 }
                                         ));
                                     }
@@ -224,7 +234,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                     }
                     if (ticksElapsed % 10 == 0) {
                         if (pveMasterUpgrade) {
-                            for (WarlordsEntity we : PlayerFilter.entitiesAroundInGame(wp, masterValue("aggroRadius")).aliveEnemiesOf(wp).closestFirst(wp)) {
+                            for (WarlordsEntity we : PlayerFilter.entitiesAroundInGame(wp, masterAggroRadius.getCalculatedValue()).aliveEnemiesOf(wp).closestFirst(wp)) {
                                 if (we instanceof WarlordsNPC) {
                                     ((WarlordsNPC) we).getMob().setTarget(wp);
                                 }
@@ -252,7 +262,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                         }
                         if (event.getCause().isEmpty()) {
                             event.applyToMinMax(floatModifiable ->
-                                    floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("meleeDamageReductionPercent") / 100)
+                                    floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2MeleeDamageReductionPercent.getCalculatedValue() / 100)
                             );
                         }
                     }
@@ -269,7 +279,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                         }
                     }
                     if (pveMasterUpgrade) {
-                        totalReduction += masterValue("damageReductionPercent");
+                        totalReduction += masterDamageReductionPercent.getCalculatedValue();
                     }
             currentDamageValue.addModifier(
                     FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
@@ -279,7 +289,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                 }
         );
         if (pveMasterUpgrade2) {
-            wp.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), prismGuardCooldown);
+            wp.addKnockbackModifier(wp, name, -master2KnockbackReductionPercent.getCalculatedValue(), prismGuardCooldown);
         }
         wp.getCooldownManager().addCooldown(prismGuardCooldown);
         return true;
@@ -298,6 +308,21 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                 maxHealing,
                 maxDamageReduction
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("passiveDamageReduction"),
+                masterStat("bubbleRadius"),
+                masterDamageReductionPercent,
+                masterAggroRadius
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("bubbleRadius"), master2MeleeDamageReductionPercent, master2SilencedDamageTakenPercent);
     }
 
     @Override
@@ -347,6 +372,26 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
 
     public void setMaxHealing(int maxHealing) {
         this.maxHealing = maxHealing;
+    }
+
+    public FloatModifiable getMasterDamageReductionPercent() {
+        return masterDamageReductionPercent;
+    }
+
+    public FloatModifiable getMasterAggroRadius() {
+        return masterAggroRadius;
+    }
+
+    public FloatModifiable getMaster2MeleeDamageReductionPercent() {
+        return master2MeleeDamageReductionPercent;
+    }
+
+    public FloatModifiable getMaster2SilencedDamageTakenPercent() {
+        return master2SilencedDamageTakenPercent;
+    }
+
+    public FloatModifiable getMaster2KnockbackReductionPercent() {
+        return master2KnockbackReductionPercent;
     }
 
     public static class HealingValues implements Value.ValueHolder {

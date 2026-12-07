@@ -32,6 +32,8 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
     private FloatModifiable markRadius = new FloatModifiable(15);
     private float markDurationSeconds = 8f;
     private float markBonusHealing = 10;
+    private FloatModifiable master2HealRadius;
+    private FloatModifiable master2HealIntervalTicks;
 
     public HolyRadianceProtector() {
         super(AbstractAbilityBuilder.create("holyRadianceProtector").pvp());
@@ -43,6 +45,8 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
         this.markRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markRadius"), float.class));
         this.markDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markDurationSeconds"), float.class);
         this.markBonusHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("markBonusHealing"), float.class);
+        this.master2HealRadius = loadUpgradeValue("master2.healRadius");
+        this.master2HealIntervalTicks = loadUpgradeValue("master2.healIntervalTicks");
     }
 
     @Override
@@ -92,6 +96,21 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
         return List.of(healingValues.radianceHealing, markDurationSeconds, markBonusHealing, markRadius);
     }
 
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(markRadius, masterStat("markDuration"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("markRadius"),
+                master2HealRadius,
+                healingValues.unrivalledRadianceHealing,
+                master2HealIntervalTicks.getRoundedValue()
+        );
+    }
+
     private void emitMarkRadiance(WarlordsEntity giver, WarlordsEntity target) {
         target.getCooldownManager().addCooldown(new RegularCooldown<>(
                 name,
@@ -108,8 +127,8 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
                         EffectUtils.playCylinderAnimation(target.getLocation(), 1, 0, 255, 70, 6, 3, .4);
                     }
                     if (pveMasterUpgrade2) {
-                        if (ticksElapsed % Math.max(1, master2Int("healIntervalTicks")) == 0 && ticksElapsed != 0) {
-                            PlayerFilter.entitiesAroundInGame(target, master2Value("healRadius")).aliveTeammatesOf(giver).forEach(warlordsEntity -> {
+                        if (ticksElapsed % Math.max(1, master2HealIntervalTicks.getRoundedValue()) == 0 && ticksElapsed != 0) {
+                            PlayerFilter.entitiesAroundInGame(target, master2HealRadius.getCalculatedValue()).aliveTeammatesOf(giver).forEach(warlordsEntity -> {
                                 warlordsEntity.addInstance(InstanceBuilder.healing().ability(this).source(giver).value(healingValues.unrivalledRadianceHealing));
                             });
                         }
@@ -149,6 +168,14 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
 
     public void setMarkDuration(float markDurationSeconds) {
         this.markDurationSeconds = markDurationSeconds;
+    }
+
+    public FloatModifiable getMaster2HealRadius() {
+        return master2HealRadius;
+    }
+
+    public FloatModifiable getMaster2HealIntervalTicks() {
+        return master2HealIntervalTicks;
     }
 
     public static class HealingValues implements Value.ValueHolder {

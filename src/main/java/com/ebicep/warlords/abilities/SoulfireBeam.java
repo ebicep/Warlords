@@ -13,6 +13,7 @@ import com.ebicep.warlords.pve.upgrades.arcanist.conjurer.SoulfireBeamBranch;
 import com.ebicep.warlords.util.java.MathUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.java.Pair;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -30,6 +31,7 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
     private final SoulfireBeamStats stats = new SoulfireBeamStats();
     private final Map<InternalProjectile, Integer> maxStacksHit = new HashMap<>();
     private final DamageValues damageValues = new DamageValues();
+    private FloatModifiable masterHexDamageMultiplier;
 
     public SoulfireBeam() {
         super(AbstractAbilityBuilder.create("soulfireBeam").pvp());
@@ -57,6 +59,16 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
         return List.of(damageValues.beamDamage, formatPhexDamageBonuses(), maxDistance);
     }
 
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterHexDamageMultiplier);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("hitbox"), master2Stat("maxDistance"), master2Stat("energy"), master2Stat("shotsFired"));
+    }
+
     private String formatPhexDamageBonuses() {
         StringBuilder bonuses = new StringBuilder();
         for (int i = 1; i < damageValues.damageMultipliers.size(); i++) {
@@ -77,6 +89,7 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+        this.masterHexDamageMultiplier = loadUpgradeValue("master.hexDamageMultiplier");
     }
 
     @Override
@@ -161,6 +174,10 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
     @Override
     public DamageValues getDamageValues() {
         return damageValues;
+    }
+
+    public FloatModifiable getMasterHexDamageMultiplier() {
+        return masterHexDamageMultiplier;
     }
 
     public static class DamageValues implements Value.ValueHolder {

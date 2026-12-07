@@ -48,6 +48,13 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
     private float speed = 1;
     private double spikeHitbox = 2.5;
     private double verticalVelocity = .625;
+    private FloatModifiable masterRuptureDelayTicks;
+    private FloatModifiable masterRuptureRadius;
+    private FloatModifiable masterSlowPercent;
+    private FloatModifiable masterSlowDurationTicks;
+    private FloatModifiable master2MaxTargets;
+    private FloatModifiable master2CrippleDurationTicks;
+    private FloatModifiable master2DamageHealPercent;
 
     public EarthenSpike() {
         super(AbstractAbilityBuilder.create("earthenSpike").pvp());
@@ -64,6 +71,13 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
         this.speed = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speed"), float.class);
         this.spikeHitbox = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("spikeHitbox"), float.class);
         this.verticalVelocity = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("verticalVelocity"), float.class);
+        this.masterRuptureDelayTicks = loadUpgradeValue("master.ruptureDelayTicks");
+        this.masterRuptureRadius = loadUpgradeValue("master.ruptureRadius");
+        this.masterSlowPercent = loadUpgradeValue("master.slowPercent");
+        this.masterSlowDurationTicks = loadUpgradeValue("master.slowDurationTicks");
+        this.master2MaxTargets = loadUpgradeValue("master2.maxTargets");
+        this.master2CrippleDurationTicks = loadUpgradeValue("master2.crippleDurationTicks");
+        this.master2DamageHealPercent = loadUpgradeValue("master2.damageHealPercent");
     }
 
     @Override
@@ -90,6 +104,26 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.spikeDamage, radius);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("spikeHitbox"),
+                damageValues.spikeDamage,
+                masterSlowPercent,
+                masterSlowDurationTicks.getRoundedValue()
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("spikeDamage"),
+                master2MaxTargets,
+                master2CrippleDurationTicks.getRoundedValue(),
+                master2DamageHealPercent
+        );
     }
 
     @Override
@@ -133,18 +167,18 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
                             @Override
                             public void run() {
                                 FallingBlockWaveEffect.create(targetLocation.add(0, 1, 0), 4, 7, Material.DIRT);
-                                for (WarlordsEntity wave : PlayerFilter.entitiesAround(targetLocation, masterValue("ruptureRadius")).aliveEnemiesOf(wp)) {
+                                for (WarlordsEntity wave : PlayerFilter.entitiesAround(targetLocation, masterRuptureRadius.getCalculatedValue()).aliveEnemiesOf(wp)) {
                                     wave.addInstance(InstanceBuilder
                                             .damage()
                                             .cause("Earthen Rupture")
                                             .source(wp)
                                             .value(damageValues.spikeDamage));
-                                    wave.addSpeedModifier(wp, "Spike Slow", -masterValue("slowPercent"), masterInt("slowDurationTicks"));
+                                    wave.addSpeedModifier(wp, "Spike Slow", -masterSlowPercent.getCalculatedValue(), masterSlowDurationTicks.getRoundedValue());
                                 }
                                 Utils.playGlobalSound(targetLocation, Sound.BLOCK_GRAVEL_BREAK, 2, 0.5f);
                                 EffectUtils.displayParticle(Particle.EXPLOSION, targetLocation, 2, 1, 1, 1, 0.01F);
                             }
-                        }.runTaskLater(masterInt("ruptureDelayTicks"));
+                        }.runTaskLater(masterRuptureDelayTicks.getRoundedValue());
                     }
                     playSpikeImpactEffects(wp, targetLocation);
                 })
@@ -173,7 +207,7 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
                 return;
             }
             if (finalEvent.isDead()) {
-                float healing = finalEvent.getValue() * master2Value("damageHealPercent") / 100;
+                float healing = finalEvent.getValue() * master2DamageHealPercent.getCalculatedValue() / 100;
                 caster.addInstance(InstanceBuilder
                         .healing()
                         .cause("Earthen Verdancy")
@@ -185,7 +219,7 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
         });
         if (pveMasterUpgrade2) {
             target.getCooldownManager().removeCooldownByName("Earthen Verdancy");
-            CripplingStrike.cripple(caster, target, "Earthen Verdancy", master2Int("crippleDurationTicks"));
+            CripplingStrike.cripple(caster, target, "Earthen Verdancy", master2CrippleDurationTicks.getRoundedValue());
         }
     }
 
@@ -231,7 +265,7 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
     // recursive spike chaining
     private void chainNextSpike(WarlordsEntity caster, WarlordsEntity lastTarget, List<WarlordsEntity> spiked, float radius) {
         int spikeHits = spiked.size(); // number of spike hits
-        if (spikeHits >= master2Int("maxTargets")) {
+        if (spikeHits >= master2MaxTargets.getRoundedValue()) {
             return;
         }
         Optional<WarlordsEntity> nextTarget = PlayerFilter // find next closest target that hasn't been spiked yet
@@ -280,6 +314,34 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
 
     public void setSpikeHitbox(double spikeHitbox) {
         this.spikeHitbox = spikeHitbox;
+    }
+
+    public FloatModifiable getMasterRuptureDelayTicks() {
+        return masterRuptureDelayTicks;
+    }
+
+    public FloatModifiable getMasterRuptureRadius() {
+        return masterRuptureRadius;
+    }
+
+    public FloatModifiable getMasterSlowPercent() {
+        return masterSlowPercent;
+    }
+
+    public FloatModifiable getMasterSlowDurationTicks() {
+        return masterSlowDurationTicks;
+    }
+
+    public FloatModifiable getMaster2MaxTargets() {
+        return master2MaxTargets;
+    }
+
+    public FloatModifiable getMaster2CrippleDurationTicks() {
+        return master2CrippleDurationTicks;
+    }
+
+    public FloatModifiable getMaster2DamageHealPercent() {
+        return master2DamageHealPercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

@@ -116,7 +116,6 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     // ---------------------------------------------------------------------------------------------
 
     private final Map<String, Supplier<UpgradeSlot>> slots = new LinkedHashMap<>();
-    private final Map<String, Supplier<Object>> variables = new HashMap<>();
     @Nullable
     private Document configEntry;
     private int configVersion = -1;
@@ -184,17 +183,16 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         int masterCost = masterCostDefault == null ? UpgradeTreesConfig.DEFAULT_MASTER_COST : masterCostDefault;
         Document master = entry.get("master", Document.class);
         if (master != null) {
-            masterUpgrade = buildMaster("master", master, masterCost, masterUpgrade);
+            masterUpgrade = buildMaster("master", master, masterCost, masterUpgrade, ability::getMasterDescriptionVariables);
         }
         Document master2 = entry.get("master2", Document.class);
         if (master2 != null) {
-            masterUpgrade2 = buildMaster("master2", master2, masterCost, masterUpgrade2);
+            masterUpgrade2 = buildMaster("master2", master2, masterCost, masterUpgrade2, ability::getMaster2DescriptionVariables);
         }
     }
 
     private void registerAllSlots() {
         slots.clear();
-        variables.clear();
         registerDefaultSlots();
         registerSlots();
     }
@@ -208,53 +206,8 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     }
 
-    /**
-     * @return the values for a config master upgrade's description placeholders, in order
-     */
-    private List<Object> getMasterVariables(String key, Document master) {
-        List<Object> values = new ArrayList<>();
-        for (String name : master.getList("variables", String.class, List.of())) {
-            Object value = getMasterVariable(master, name);
-            if (value == null) {
-                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": unknown variable '" + name + "'");
-                value = "?";
-            }
-            values.add(value);
-        }
-        return values;
-    }
-
-    /**
-     * A name in a master's "variables" is, in order: a number or {min, max} range on the master itself,
-     * the amount of its "stats" entry for that slot, or a {@link #variable} the branch registered.
-     */
-    @Nullable
-    private Object getMasterVariable(Document master, String name) {
-        Object value = UpgradeTreesConfig.getPath(master, name);
-        if (value instanceof Document range && range.get("min") instanceof Number min && range.get("max") instanceof Number max) {
-            return new Value.RangedValue(min.floatValue(), max.floatValue());
-        }
-        if (value instanceof Number) {
-            return value;
-        }
-        for (String operation : STAT_OPERATIONS) {
-            if (UpgradeTreesConfig.getPath(master, "stats." + name + "." + operation) instanceof Number number) {
-                return number;
-            }
-        }
-        Supplier<Object> variable = variables.get(name);
-        return variable == null ? null : variable.get();
-    }
-
     protected final void slot(String key, Supplier<UpgradeSlot> slot) {
         slots.put(key, slot);
-    }
-
-    /**
-     * A description value that isn't in the upgrade tree config, such as one of the ability's own damage ranges.
-     */
-    protected final void variable(String name, Supplier<Object> value) {
-        variables.put(name, value);
     }
 
     protected final void statSlot(String key, Supplier<Float> getter, Consumer<Float> setter) {
@@ -407,23 +360,23 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         return tier -> perTier * tier;
     }
 
-    private Upgrade buildMaster(String key, Document master, int defaultCost, Upgrade javaUpgrade) {
+    private Upgrade buildMaster(String key, Document master, int defaultCost, Upgrade javaUpgrade, Supplier<List<Object>> variables) {
         Runnable javaEffect = javaUpgrade.getOnUpgrade();
-        List<Object> variables = getMasterVariables(key, master);
         String template = Objects.requireNonNullElse(master.getString("description"), "");
         if (template.isEmpty()) {
             ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": missing description");
         }
         int placeholders = DescriptionBuilder.countVariablePlaceholders(template);
-        if (placeholders != variables.size()) {
-            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": " + placeholders + " placeholders, " + variables.size() + " variables");
+        int variableCount = variables.get().size();
+        if (placeholders != variableCount) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": " + placeholders + " placeholders, " + variableCount + " variables");
         }
         Number cost = master.get("cost", Number.class);
         Document stats = getSlotValues(master, "stats", getConfigKey() + "." + key);
         return new Upgrade(
                 Objects.requireNonNullElse(master.getString("name"), "ERROR"),
                 ability.getName() + " - Master Upgrade",
-                () -> DescriptionBuilder.fromTemplate(template, getMasterVariables(key, master)),
+                () -> DescriptionBuilder.fromTemplate(template, variables.get()),
                 cost != null ? cost.intValue() : defaultCost,
                 () -> {
                     applyStats(key + ".stats", stats);
@@ -481,13 +434,6 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
             return value.intValue();
         }
         return null;
-    }
-
-    /**
-     * Reads a number from this branch's config entry by dot path, e.g. "master.burnDurationTicks".
-     */
-    protected final float getConfigFloat(String path) {
-        return ability.getUpgradeValue(path);
     }
 
     protected final List<Float> getConfigFloats(String path) {

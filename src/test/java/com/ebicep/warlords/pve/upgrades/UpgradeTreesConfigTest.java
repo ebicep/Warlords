@@ -1,7 +1,6 @@
 package com.ebicep.warlords.pve.upgrades;
 
 import com.ebicep.warlords.database.repositories.config.UpgradeTreesConfig;
-import com.ebicep.warlords.util.chat.DescriptionBuilder;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
@@ -180,28 +179,6 @@ class UpgradeTreesConfigTest {
         slot.applyTotal(2);
         slot.set(15);
         assertEquals(17f, radius.getCalculatedValue(), 1e-4);
-    }
-
-    @Test
-    void repoConfigMasterDescriptionsMatchTheirVariables() throws IOException {
-        UpgradeTreesConfig config = loadRepoConfig();
-        Document namespace = config.getConfigDocument().get(UpgradeTreesConfig.NAMESPACE, Document.class);
-        for (String key : namespace.keySet()) {
-            if (key.equals(UpgradeTreesConfig.DEFAULTS_KEY)) {
-                continue;
-            }
-            for (String masterKey : List.of("master", "master2")) {
-                Document master = config.getEntry(key).get(masterKey, Document.class);
-                if (master == null || master.getString("description") == null) {
-                    continue;
-                }
-                assertEquals(
-                        DescriptionBuilder.countVariablePlaceholders(master.getString("description")),
-                        master.getList("variables", String.class, List.of()).size(),
-                        key + "." + masterKey
-                );
-            }
-        }
     }
 
     @Test

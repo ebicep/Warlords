@@ -17,6 +17,7 @@ import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.paladin.avenger.AvengerStrikeBranch;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -31,6 +32,15 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
     private final AvengersStrikeStats stats = new AvengersStrikeStats();
     private final DamageValues damageValues = new DamageValues();
     private float energySteal = 10;
+    private FloatModifiable masterAdditionalTargets;
+    private FloatModifiable masterAdditionalTargetRadius;
+    private FloatModifiable masterAdvancedDamagePercent;
+    private FloatModifiable masterEliteMaxHealthPercent;
+    private FloatModifiable master2DamagePercent;
+    private FloatModifiable master2EnemyThreshold;
+    private FloatModifiable master2EnemyRadius;
+    private FloatModifiable master2FewEnemiesDamagePercent;
+    private FloatModifiable master2SpeedPercent;
 
     public AvengersStrike() {
         super(AbstractAbilityBuilder.create("avengersStrike").pvp());
@@ -40,6 +50,15 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.energySteal = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energySteal"), float.class);
+        this.masterAdditionalTargets = loadUpgradeValue("master.additionalTargets");
+        this.masterAdditionalTargetRadius = loadUpgradeValue("master.additionalTargetRadius");
+        this.masterAdvancedDamagePercent = loadUpgradeValue("master.advancedDamagePercent");
+        this.masterEliteMaxHealthPercent = loadUpgradeValue("master.eliteMaxHealthPercent");
+        this.master2DamagePercent = loadUpgradeValue("master2.damagePercent");
+        this.master2EnemyThreshold = loadUpgradeValue("master2.enemyThreshold");
+        this.master2EnemyRadius = loadUpgradeValue("master2.enemyRadius");
+        this.master2FewEnemiesDamagePercent = loadUpgradeValue("master2.fewEnemiesDamagePercent");
+        this.master2SpeedPercent = loadUpgradeValue("master2.speedPercent");
     }
 
     @Override
@@ -56,18 +75,18 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
             if (pveMasterUpgrade) {
                 AbstractMob mob = warlordsNPC.getMob();
                 if (mob.getInternalLevel() <= 3) {
-                    multiplier += masterValue("advancedDamagePercent") / 100;
+                    multiplier += masterAdvancedDamagePercent.getCalculatedValue() / 100;
                 }
             } else if (pveMasterUpgrade2) {
                 int enemiesNearby = Math.toIntExact(PlayerFilter
-                        .entitiesAround(wp, master2Value("enemyRadius"))
+                        .entitiesAround(wp, master2EnemyRadius.getCalculatedValue())
                         .aliveEnemiesOf(wp)
                         .stream().count()
                 );
-                if (enemiesNearby >= master2Value("enemyThreshold")) {
-                    multiplier += master2Value("damagePercent") / 100;
+                if (enemiesNearby >= master2EnemyThreshold.getCalculatedValue()) {
+                    multiplier += master2DamagePercent.getCalculatedValue() / 100;
                 } else {
-                    multiplier += (master2Value("damagePercent") + master2Value("fewEnemiesDamagePercent")) / 100;
+                    multiplier += (master2DamagePercent.getCalculatedValue() + master2FewEnemiesDamagePercent.getCalculatedValue()) / 100;
                 }
             }
         }
@@ -82,11 +101,11 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
         ).ifPresent(finalEvent -> {
             if (pveMasterUpgrade) {
                 for (WarlordsEntity we : PlayerFilter
-                        .entitiesAround(nearPlayer, masterValue("additionalTargetRadius"))
+                        .entitiesAround(nearPlayer, masterAdditionalTargetRadius.getCalculatedValue())
                         .aliveEnemiesOf(wp)
                         .closestFirst(nearPlayer)
                         .excluding(nearPlayer)
-                        .limit(masterInt("additionalTargets"))
+                        .limit(masterAdditionalTargets.getRoundedValue())
                 ) {
                     we.addInstance(InstanceBuilder
                             .damage()
@@ -119,6 +138,30 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("energy"),
+                masterStat("hitbox"),
+                masterAdditionalTargets,
+                masterAdvancedDamagePercent,
+                masterEliteMaxHealthPercent
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("hitbox"),
+                master2DamagePercent,
+                master2Stat("strikeCritChance"),
+                master2EnemyThreshold,
+                master2EnemyRadius,
+                master2FewEnemiesDamagePercent,
+                master2SpeedPercent
+        );
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new AvengerStrikeBranch(abilityTree, this);
     }
@@ -129,6 +172,42 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
 
     public void setEnergySteal(float energySteal) {
         this.energySteal = energySteal;
+    }
+
+    public FloatModifiable getMasterAdditionalTargets() {
+        return masterAdditionalTargets;
+    }
+
+    public FloatModifiable getMasterAdditionalTargetRadius() {
+        return masterAdditionalTargetRadius;
+    }
+
+    public FloatModifiable getMasterAdvancedDamagePercent() {
+        return masterAdvancedDamagePercent;
+    }
+
+    public FloatModifiable getMasterEliteMaxHealthPercent() {
+        return masterEliteMaxHealthPercent;
+    }
+
+    public FloatModifiable getMaster2DamagePercent() {
+        return master2DamagePercent;
+    }
+
+    public FloatModifiable getMaster2EnemyThreshold() {
+        return master2EnemyThreshold;
+    }
+
+    public FloatModifiable getMaster2EnemyRadius() {
+        return master2EnemyRadius;
+    }
+
+    public FloatModifiable getMaster2FewEnemiesDamagePercent() {
+        return master2FewEnemiesDamagePercent;
+    }
+
+    public FloatModifiable getMaster2SpeedPercent() {
+        return master2SpeedPercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

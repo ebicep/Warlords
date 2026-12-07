@@ -38,6 +38,11 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
     private int maxHits = 1;
     private int guaranteedHits = 1;
     private float radius = 6;
+    private FloatModifiable masterStunDurationTicks;
+    private FloatModifiable masterShockwaveRadius;
+    private FloatModifiable masterMissingHealthPercent;
+    private FloatModifiable masterHealEnergyPercent;
+    private FloatModifiable master2EnergyPerHit;
 
     public EarthlivingWeapon() {
         super(AbstractAbilityBuilder.create("earthlivingWeapon").pvp());
@@ -56,6 +61,11 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
         this.weaponDamage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("weaponDamage"), int.class);
         this.maxHits = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxHits"), int.class);
         this.guaranteedHits = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("guaranteedHits"), int.class);
+        this.masterStunDurationTicks = loadUpgradeValue("master.stunDurationTicks");
+        this.masterShockwaveRadius = loadUpgradeValue("master.shockwaveRadius");
+        this.masterMissingHealthPercent = loadUpgradeValue("master.missingHealthPercent");
+        this.masterHealEnergyPercent = loadUpgradeValue("master.healEnergyPercent");
+        this.master2EnergyPerHit = loadUpgradeValue("master2.energyPerHit");
     }
 
     @Override
@@ -89,7 +99,7 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
         );
         if (pveMasterUpgrade2) {
             earthlivingCooldown.addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                            name, master2Value("energyPerHit")
+                            name, master2EnergyPerHit.getCalculatedValue()
                     )
             );
         }
@@ -100,6 +110,16 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(procChance, maxAllies, weaponDamage, tickDuration);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStunDurationTicks.getRoundedValue(), masterMissingHealthPercent, masterHealEnergyPercent);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("duration"), master2EnergyPerHit);
     }
 
     @Override
@@ -179,15 +199,15 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
         target.getCooldownManager().addRegularCooldown("Earthliving PvE", "", EarthlivingWeapon.class, null, giver, CooldownTypes.LOW_LEVEL_DEBUFF, cooldownManager -> {
                     Utils.playGlobalSound(target.getLocation(), "shaman.earthlivingweapon.impact", 2, 1.2f);
             FallingBlockWaveEffect.create(target.getLocation(), 6, 6, Material.BIRCH_SAPLING);
-                    for (WarlordsEntity ally : PlayerFilter.entitiesAround(target, masterValue("shockwaveRadius")).aliveTeammatesOf(giver).closestFirst(target)) {
-                        float missingHealth = (ally.getMaxHealth() - ally.getCurrentHealth()) * masterValue("missingHealthPercent") / 100;
+                    for (WarlordsEntity ally : PlayerFilter.entitiesAround(target, masterShockwaveRadius.getCalculatedValue()).aliveTeammatesOf(giver).closestFirst(target)) {
+                        float missingHealth = (ally.getMaxHealth() - ally.getCurrentHealth()) * masterMissingHealthPercent.getCalculatedValue() / 100;
                         if (missingHealth <= 0) {
                             continue;
                         }
                         ally.addInstance(InstanceBuilder.healing().cause("Loamliving Weapon").source(giver).value(missingHealth));
-                        ally.addEnergy(giver, "Loamliving Weapon", missingHealth * masterValue("healEnergyPercent") / 100);
+                        ally.addEnergy(giver, "Loamliving Weapon", missingHealth * masterHealEnergyPercent.getCalculatedValue() / 100);
                     }
-                }, masterInt("stunDurationTicks"), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+                }, masterStunDurationTicks.getRoundedValue(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
             target.setStunTicks(2);
                     if (ticksElapsed % 5 == 0) {
                         EffectUtils.playCylinderAnimation(target.getLocation(), 1.05, Particle.HAPPY_VILLAGER, 1);
@@ -258,6 +278,26 @@ public class EarthlivingWeapon extends AbstractAbility implements PurpleAbilityI
 
     public void setMaxHits(int maxHits) {
         this.maxHits = maxHits;
+    }
+
+    public FloatModifiable getMasterStunDurationTicks() {
+        return masterStunDurationTicks;
+    }
+
+    public FloatModifiable getMasterShockwaveRadius() {
+        return masterShockwaveRadius;
+    }
+
+    public FloatModifiable getMasterMissingHealthPercent() {
+        return masterMissingHealthPercent;
+    }
+
+    public FloatModifiable getMasterHealEnergyPercent() {
+        return masterHealEnergyPercent;
+    }
+
+    public FloatModifiable getMaster2EnergyPerHit() {
+        return master2EnergyPerHit;
     }
 
     public static class EarthlivingData {

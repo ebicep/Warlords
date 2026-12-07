@@ -39,6 +39,10 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
     private FloatModifiable radius = new FloatModifiable(8);
     private int slowness = 25;
     private float slownessDurationSeconds = 3f;
+    private FloatModifiable masterEnemyDamageReductionPercent;
+    private FloatModifiable masterExplosionMaxHealthPercent;
+    private FloatModifiable masterExplosionRadius;
+    private FloatModifiable master2MaxHealthHealPercent;
 
     public DrainingMiasma() {
         super(AbstractAbilityBuilder.create("drainingMiasma").pvp());
@@ -53,6 +57,10 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
         this.slownessDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slownessDurationSeconds"), float.class);
+        this.masterEnemyDamageReductionPercent = loadUpgradeValue("master.enemyDamageReductionPercent");
+        this.masterExplosionMaxHealthPercent = loadUpgradeValue("master.explosionMaxHealthPercent");
+        this.masterExplosionRadius = loadUpgradeValue("master.explosionRadius");
+        this.master2MaxHealthHealPercent = loadUpgradeValue("master2.maxHealthHealPercent");
     }
 
     @Override
@@ -127,10 +135,10 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                             cooldownManager -> {
                                 FallingBlockWaveEffect.create(miasmaTarget.getLocation(), 3, 6, Material.BIRCH_SAPLING);
                                 for (WarlordsEntity target : PlayerFilter
-                                        .entitiesAround(miasmaTarget, masterValue("explosionRadius"))
+                                        .entitiesAround(miasmaTarget, masterExplosionRadius.getCalculatedValue())
                                         .aliveEnemiesOf(wp)
                                 ) {
-                                    float healthDamage = miasmaTarget.getMaxHealth() * masterValue("explosionMaxHealthPercent") / 100;
+                                    float healthDamage = miasmaTarget.getMaxHealth() * masterExplosionMaxHealthPercent.getCalculatedValue() / 100;
                                     healthDamage = DamageCheck.clamp(healthDamage);
                                     target.addInstance(InstanceBuilder
                                             .damage()
@@ -143,7 +151,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                             },
                             true
                     ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("enemyDamageReductionPercent") / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterEnemyDamageReductionPercent.getCalculatedValue() / 100);
                             }
                     ));
                 }
@@ -171,7 +179,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                                     return;
                                 }
 
-                                float healing = miasmaTarget.getMaxHealth() * master2Value("maxHealthHealPercent") / 100;
+                                float healing = miasmaTarget.getMaxHealth() * master2MaxHealthHealPercent.getCalculatedValue() / 100;
                                 miasmaTarget.addInstance(InstanceBuilder
                                         .healing()
                                         .ability(this)
@@ -203,6 +211,27 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                 slownessDurationSeconds,
                 radius,
                 leechTickDuration
+        );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("miasmaDamage"),
+                masterStat("radius"),
+                masterStat("duration"),
+                masterEnemyDamageReductionPercent,
+                masterExplosionMaxHealthPercent
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("miasmaDamage"),
+                master2Stat("radius"),
+                master2Stat("duration"),
+                master2MaxHealthHealPercent
         );
     }
 
@@ -254,6 +283,22 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
     @Override
     public FloatModifiable getHitBoxRadius() {
         return radius;
+    }
+
+    public FloatModifiable getMasterEnemyDamageReductionPercent() {
+        return masterEnemyDamageReductionPercent;
+    }
+
+    public FloatModifiable getMasterExplosionMaxHealthPercent() {
+        return masterExplosionMaxHealthPercent;
+    }
+
+    public FloatModifiable getMasterExplosionRadius() {
+        return masterExplosionRadius;
+    }
+
+    public FloatModifiable getMaster2MaxHealthHealPercent() {
+        return master2MaxHealthHealPercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

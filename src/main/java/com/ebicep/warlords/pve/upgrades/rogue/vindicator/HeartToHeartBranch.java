@@ -13,9 +13,4 @@ public class HeartToHeartBranch extends AbstractUpgradeBranch<HeartToHeart> {
             ability.setTargetEnemies(true);
         });
     }
-
-    @Override
-    protected void registerSlots() {
-        variable("passThroughDamage", () -> ability.getDamageValues().getHeartOfHeartsDamage());
-    }
 }

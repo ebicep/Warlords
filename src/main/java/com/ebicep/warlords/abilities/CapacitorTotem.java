@@ -31,6 +31,12 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
     private final DamageValues damageValues = new DamageValues();
     private int tickDuration = 160;
     private float radius = 6;
+    private FloatModifiable masterRadiusPerProc;
+    private FloatModifiable masterResistanceReductionPercent;
+    private FloatModifiable master2DurationTicksPerProc;
+    private FloatModifiable master2MaxBonusDurationTicks;
+    private FloatModifiable master2DamageReductionPerHitPercent;
+    private FloatModifiable master2MaxDamageReductionPercent;
 
     public CapacitorTotem() {
         super(AbstractAbilityBuilder.create("capacitorTotem").pvp());
@@ -73,7 +79,7 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
                     if (!pveMasterUpgrade2) {
                         return;
                     }
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - Math.min(master2Value("maxDamageReductionPercent"), data.playersHit * master2Value("damageReductionPerHitPercent")) / 100);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - Math.min(master2MaxDamageReductionPercent.getCalculatedValue(), data.playersHit * master2DamageReductionPerHitPercent.getCalculatedValue()) / 100);
                 }
         );
         data.pulseDamage = () -> {
@@ -89,14 +95,14 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
                 });
                 if (pveMasterUpgrade) {
                     float damageResistance = warlordsPlayer.getSpec().getDamageResistance();
-                    warlordsPlayer.setDamageResistance(damageResistance - masterValue("resistanceReductionPercent"));
+                    warlordsPlayer.setDamageResistance(damageResistance - masterResistanceReductionPercent.getCalculatedValue());
                 }
             });
             if (pveMasterUpgrade) {
-                data.radius += masterValue("radiusPerProc");
-            } else if (pveMasterUpgrade2 && data.timesTotemIncreased * master2Value("durationTicksPerProc") < master2Value("maxBonusDurationTicks")) {
+                data.radius += masterRadiusPerProc.getCalculatedValue();
+            } else if (pveMasterUpgrade2 && data.timesTotemIncreased * master2DurationTicksPerProc.getCalculatedValue() < master2MaxBonusDurationTicks.getCalculatedValue()) {
                 data.timesTotemIncreased++;
-                totemCooldown.setTicksLeft(totemCooldown.getTicksLeft() + master2Int("durationTicksPerProc"));
+                totemCooldown.setTicksLeft(totemCooldown.getTicksLeft() + master2DurationTicksPerProc.getRoundedValue());
             }
             FallingBlockWaveEffect.create(totemStand.getLocation().add(0, .75, 0), totemRadius, 5, Material.OAK_SAPLING);
         };
@@ -108,11 +114,32 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
         super.init(builder);
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class);
+        this.masterRadiusPerProc = loadUpgradeValue("master.radiusPerProc");
+        this.masterResistanceReductionPercent = loadUpgradeValue("master.resistanceReductionPercent");
+        this.master2DurationTicksPerProc = loadUpgradeValue("master2.durationTicksPerProc");
+        this.master2MaxBonusDurationTicks = loadUpgradeValue("master2.maxBonusDurationTicks");
+        this.master2DamageReductionPerHitPercent = loadUpgradeValue("master2.damageReductionPerHitPercent");
+        this.master2MaxDamageReductionPercent = loadUpgradeValue("master2.maxDamageReductionPercent");
     }
 
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.totemDamage, radius, tickDuration);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("totemDamage"), masterRadiusPerProc, masterResistanceReductionPercent);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2DurationTicksPerProc.getRoundedValue(),
+                master2MaxBonusDurationTicks.getRoundedValue(),
+                master2DamageReductionPerHitPercent,
+                master2MaxDamageReductionPercent
+        );
     }
 
     @Override
@@ -146,6 +173,30 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
 
     public void setRadius(float radius) {
         this.radius = radius;
+    }
+
+    public FloatModifiable getMasterRadiusPerProc() {
+        return masterRadiusPerProc;
+    }
+
+    public FloatModifiable getMasterResistanceReductionPercent() {
+        return masterResistanceReductionPercent;
+    }
+
+    public FloatModifiable getMaster2DurationTicksPerProc() {
+        return master2DurationTicksPerProc;
+    }
+
+    public FloatModifiable getMaster2MaxBonusDurationTicks() {
+        return master2MaxBonusDurationTicks;
+    }
+
+    public FloatModifiable getMaster2DamageReductionPerHitPercent() {
+        return master2DamageReductionPerHitPercent;
+    }
+
+    public FloatModifiable getMaster2MaxDamageReductionPercent() {
+        return master2MaxDamageReductionPercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

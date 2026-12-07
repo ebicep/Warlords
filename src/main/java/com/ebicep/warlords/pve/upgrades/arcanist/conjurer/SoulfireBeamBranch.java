@@ -10,7 +10,7 @@ public class SoulfireBeamBranch extends AbstractUpgradeBranch<SoulfireBeam> {
         super(abilityTree, ability);
 
         masterUpgrade = masterEffect(() -> {
-            float multiplier = getConfigFloat("master.hexDamageMultiplier");
+            float multiplier = ability.getMasterHexDamageMultiplier().getCalculatedValue();
             ability.getDamageValues().getDamageMultipliers().replaceAll(damageMultiplier -> (damageMultiplier - 1) * multiplier + 1);
         });
     }

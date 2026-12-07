@@ -29,6 +29,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ConsecrateProtector extends AbstractConsecrate implements CanReduceCooldowns, Damages<ConsecrateProtector.DamageValues> {
 
     private final DamageValues damageValues = new DamageValues();
+    private FloatModifiable master2PulseIntervalTicks;
+    private FloatModifiable master2CooldownReductionSeconds;
+    private FloatModifiable master2MaxReductionsPerPulse;
 
     public ConsecrateProtector() {
         super(AbstractAbilityBuilder.create("consecrateProtector").descriptionFallback("consecrate").pvp());
@@ -37,6 +40,19 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+        this.master2PulseIntervalTicks = loadUpgradeValue("master2.pulseIntervalTicks");
+        this.master2CooldownReductionSeconds = loadUpgradeValue("master2.cooldownReductionSeconds");
+        this.master2MaxReductionsPerPulse = loadUpgradeValue("master2.maxReductionsPerPulse");
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2PulseIntervalTicks.getRoundedValue(),
+                master2Stat("hitbox"),
+                master2MaxReductionsPerPulse,
+                master2CooldownReductionSeconds
+        );
     }
 
     @Override
@@ -63,7 +79,7 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
             if (ticksElapsed % 5 == 0) {
                 circleEffect.playEffects();
             }
-            if (ticksElapsed % Math.max(1, master2Int("pulseIntervalTicks")) == 0) {
+            if (ticksElapsed % Math.max(1, master2PulseIntervalTicks.getRoundedValue()) == 0) {
                 timesReduced.set(0);
                 PlayerFilter.entitiesAround(updatedLocation, radius, 6, radius)
                         .aliveEnemiesOf(wp)
@@ -76,9 +92,9 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
                                     .value(damageValues.consecrateDamage)
                                     .flags(InstanceFlags.DOT))
                                     .ifPresent(finalEvent -> {
-                                        if (timesReduced.get() < master2Value("maxReductionsPerPulse")) {
+                                        if (timesReduced.get() < master2MaxReductionsPerPulse.getCalculatedValue()) {
                                             timesReduced.getAndIncrement();
-                                            wp.getAbilitiesMatching(HammerOfLight.class).forEach(holy -> holy.subtractCurrentCooldown(master2Value("cooldownReductionSeconds")));
+                                            wp.getAbilitiesMatching(HammerOfLight.class).forEach(holy -> holy.subtractCurrentCooldown(master2CooldownReductionSeconds.getCalculatedValue()));
                                         }
                                     });
                 });
@@ -119,6 +135,18 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
     @Override
     public DamageValues getDamageValues() {
         return damageValues;
+    }
+
+    public FloatModifiable getMaster2PulseIntervalTicks() {
+        return master2PulseIntervalTicks;
+    }
+
+    public FloatModifiable getMaster2CooldownReductionSeconds() {
+        return master2CooldownReductionSeconds;
+    }
+
+    public FloatModifiable getMaster2MaxReductionsPerPulse() {
+        return master2MaxReductionsPerPulse;
     }
 
     public static class DamageValues implements Value.ValueHolder {

@@ -12,7 +12,7 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
         super(abilityTree, ability);
 
         masterUpgrade = masterEffect(() -> {
-            float multiplier = 1 + getConfigFloat("master.shieldHealthPercent") / 100;
+            float multiplier = 1 + ability.getMasterShieldHealthPercent().getCalculatedValue() / 100;
             ability.getShieldValues().replaceAll(shield -> (int) (shield * multiplier));
         });
     }
@@ -28,6 +28,5 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
         damageSlot("beamDamage", ability.getDamageValues().getBeamDamage());
         slot("maxDistance", () -> UpgradeSlot.modifier(UpgradeCategory.HITBOX, "+{v} Block Range", ability.getMaxDistance(), FloatModifiable.ModifierType.ADDITIVE, 1));
         statSlot("runeTimerIncrease", ability::getRuneTimerIncrease, ability::setRuneTimerIncrease);
-        variable("cooldownReduction", () -> ability.getRuneTimerIncrease());
     }
 }

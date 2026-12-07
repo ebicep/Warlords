@@ -24,6 +24,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -37,9 +38,9 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public abstract class AbstractAbility implements AbilityIcon {
@@ -113,9 +114,8 @@ public abstract class AbstractAbility implements AbilityIcon {
     private boolean updateItem = true;
     private boolean initialized = false;
     private boolean initializedGame = false;
-    private static final Map<Class<?>, String> DEFAULT_FIELD_NAMES = new HashMap<>();
-    private final Map<String, Float> upgradeValues = new HashMap<>();
-    private int upgradeValuesVersion = -1;
+    private static final Map<Class<?>, String> DEFAULT_FIELD_NAMES = new ConcurrentHashMap<>();
+    private final List<FloatModifiable> upgradeValues = new ArrayList<>();
 
     public AbstractAbility(AbstractAbilityBuilder builder) {
         this.builder = builder;
@@ -130,6 +130,7 @@ public abstract class AbstractAbility implements AbilityIcon {
     }
 
     public void init(AbstractAbilityBuilder builder) {
+        upgradeValues.clear();
         List<String> namespaces = builder.getNamespaces();
         this.name = ConfigManager.getAbilityConfigValue(namespaces, builder.getAppendedFieldName("name"), String.class);
         Float cooldownValue = builder.getCooldown() != null ?
@@ -271,61 +272,71 @@ public abstract class AbstractAbility implements AbilityIcon {
     }
 
     /**
-     * Reads a number from this ability's UPGRADE_TREES config entry by dot path, e.g. "master2.damage.min".
-     * Works whether or not the upgrade was bought.
+     * Loads a number from this ability's UPGRADE_TREES config entry by dot path, e.g. "master.radius". Called in {@link #init}.
+     *
+     * @return the starting value, which can then be changed for this player only
      */
-    public float getUpgradeValue(String path) {
-        int version = ConfigManager.UPGRADE_TREES_CONFIG.getVersion();
-        if (version != upgradeValuesVersion) {
-            upgradeValues.clear();
-            upgradeValuesVersion = version;
+    protected final FloatModifiable loadUpgradeValue(String path) {
+        FloatModifiable upgradeValue = new FloatModifiable(getUpgradeConfigNumber(path).floatValue());
+        upgradeValues.add(upgradeValue);
+        return upgradeValue;
+    }
+
+    /**
+     * Like {@link #loadUpgradeValue} for a {"min": 1, "max": 2} range.
+     */
+    protected final Value.RangedValue loadUpgradeRange(String path) {
+        return new Value.RangedValue(loadUpgradeValue(path + ".min"), loadUpgradeValue(path + ".max"));
+    }
+
+    /**
+     * @return the amount of the first master upgrade's "stats" entry for the slot
+     */
+    protected final Number masterStat(String slot) {
+        return getUpgradeStat("master", slot);
+    }
+
+    /**
+     * @return the amount of the second master upgrade's "stats" entry for the slot
+     */
+    protected final Number master2Stat(String slot) {
+        return getUpgradeStat("master2", slot);
+    }
+
+    private Number getUpgradeStat(String master, String slot) {
+        String path = master + ".stats." + slot;
+        if (UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getUpgradeTreeKey()), path) instanceof Document stat) {
+            for (Object amount : stat.values()) {
+                if (amount instanceof Number number) {
+                    return number;
+                }
+            }
         }
-        Float cached = upgradeValues.get(path);
-        if (cached != null) {
-            return cached;
-        }
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getUpgradeTreeKey() + "." + path + ": expected an operation such as {\"add\": 5}");
+        return 0;
+    }
+
+    private Number getUpgradeConfigNumber(String path) {
         String key = getUpgradeTreeKey();
-        float result = 0;
         if (UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(key), path) instanceof Number number) {
-            result = number.floatValue();
-        } else {
-            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": expected a number");
+            return number;
         }
-        upgradeValues.put(path, result);
-        return result;
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": expected a number");
+        return 0;
     }
 
     /**
-     * @return a number from the first master upgrade's config
+     * @return the values for the first master upgrade's description placeholders, in order
      */
-    public float masterValue(String name) {
-        return getUpgradeValue("master." + name);
-    }
-
-    public int masterInt(String name) {
-        return Math.round(masterValue(name));
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of();
     }
 
     /**
-     * @return a number from the second master upgrade's config
+     * @return the values for the second master upgrade's description placeholders, in order
      */
-    public float master2Value(String name) {
-        return getUpgradeValue("master2." + name);
-    }
-
-    public int master2Int(String name) {
-        return Math.round(master2Value(name));
-    }
-
-    /**
-     * @return a number both master upgrades have, from the one that is active
-     */
-    public float activeMasterValue(String name) {
-        return pveMasterUpgrade ? masterValue(name) : master2Value(name);
-    }
-
-    public int activeMasterInt(String name) {
-        return Math.round(activeMasterValue(name));
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of();
     }
 
     public void boostSkill(SkillBoosts skillBoost, WarlordsEntity warlordsEntity) {
@@ -404,6 +415,7 @@ public abstract class AbstractAbility implements AbilityIcon {
         Value.applyDamageHealing(this, value -> value.forEachAllValues(FloatModifiable::tick));
         cooldown.tick();
         energyCost.tick();
+        upgradeValues.forEach(FloatModifiable::tick);
         if (this instanceof HitBox hitBox) {
             hitBox.getHitBoxRadius().tick();
         }

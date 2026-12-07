@@ -10,7 +10,7 @@ public class MirrorBlossomBranch extends AbstractUpgradeBranch<MirrorBlossom> {
         super(abilityTree, ability);
 
         masterUpgrade2 = masterEffect(() -> {
-            abilityTree.getWarlordsPlayer().getSpeed().addBaseModifier(getConfigFloat("master2.speedPercent"));
+            abilityTree.getWarlordsPlayer().getSpeed().addBaseModifier(ability.getMaster2SpeedPercent().getCalculatedValue());
         });
     }
 }

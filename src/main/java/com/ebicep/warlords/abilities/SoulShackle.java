@@ -48,6 +48,10 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
     private int maxSilenceDurationInTicks = 70;
     private int speedBuff = 40;
     private float speedDuration = 1.5f;
+    private FloatModifiable masterMaxTargets;
+    private FloatModifiable master2MaxTargets;
+    private FloatModifiable master2DamageTakenPercent;
+    private FloatModifiable master2DamageTakenTicks;
 
     public SoulShackle() {
         super(AbstractAbilityBuilder.create("soulShackle").pvp());
@@ -64,6 +68,10 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
         this.maxSilenceDurationInTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxSilenceDurationInTicks"), int.class);
         this.speedBuff = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBuff"), int.class);
         this.speedDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedDurationSeconds"), float.class);
+        this.masterMaxTargets = loadUpgradeValue("master.maxTargets");
+        this.master2MaxTargets = loadUpgradeValue("master2.maxTargets");
+        this.master2DamageTakenPercent = loadUpgradeValue("master2.damageTakenPercent");
+        this.master2DamageTakenTicks = loadUpgradeValue("master2.damageTakenTicks");
     }
 
     @Override
@@ -80,7 +88,7 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
                     .aliveEnemiesOf(wp)
                     .requireLineOfSightIntervene(wp, false)
                     .lookingAtFirst(wp)
-                    .limit(activeMasterInt("maxTargets"))
+                    .limit((pveMasterUpgrade ? masterMaxTargets : master2MaxTargets).getRoundedValue())
             ) {
                 Vector direction = shackleTarget.getLocation().subtract(playerEyeLoc).toVector().normalize();
                 if (viewDirection.dot(direction) > .6) {
@@ -124,6 +132,16 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("silenceDuration"), masterMaxTargets);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2MaxTargets, master2DamageTakenPercent, master2DamageTakenTicks.getRoundedValue());
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new SoulShackleBranch(abilityTree, this);
     }
@@ -157,9 +175,9 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
                     CooldownTypes.MASTERY,
                     cooldownManager -> {
                     },
-                    master2Int("damageTakenTicks")
+                    master2DamageTakenTicks.getRoundedValue()
             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Oppressive Chains", 1 + master2Value("damageTakenPercent") / 100);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Oppressive Chains", 1 + master2DamageTakenPercent.getCalculatedValue() / 100);
                     }
             ));
         }
@@ -255,6 +273,22 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
 
     public void setSilenceDurationInTicks(int maxSilenceDurationInTicks) {
         this.maxSilenceDurationInTicks = maxSilenceDurationInTicks;
+    }
+
+    public FloatModifiable getMasterMaxTargets() {
+        return masterMaxTargets;
+    }
+
+    public FloatModifiable getMaster2MaxTargets() {
+        return master2MaxTargets;
+    }
+
+    public FloatModifiable getMaster2DamageTakenPercent() {
+        return master2DamageTakenPercent;
+    }
+
+    public FloatModifiable getMaster2DamageTakenTicks() {
+        return master2DamageTakenTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

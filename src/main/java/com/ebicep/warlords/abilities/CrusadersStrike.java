@@ -17,6 +17,7 @@ import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -38,6 +39,14 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
     private int allySpeedBoostDurationInTicks = 20;
     private boolean blockedByArcaneShield = true;
     private boolean grantEnergyToLinkedAllyRegardlessOfRange = false;
+    private FloatModifiable masterAdditionalTargets;
+    private FloatModifiable masterSpeedAllies;
+    private FloatModifiable masterSpeedPercent;
+    private FloatModifiable masterSpeedDurationTicks;
+    private FloatModifiable master2CritEnergy;
+    private FloatModifiable master2SpeedAllies;
+    private FloatModifiable master2SpeedPercent;
+    private FloatModifiable master2SpeedDurationTicks;
 
     public CrusadersStrike() {
         super(AbstractAbilityBuilder.create("crusadersStrike").pvp());
@@ -52,6 +61,14 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
         this.allySpeedBoost = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allySpeedBoost"), int.class);
         this.allySpeedBoostDurationInTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allySpeedBoostDurationInTicks"), int.class);
         this.blockedByArcaneShield = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("blockedByArcaneShield"), boolean.class);
+        this.masterAdditionalTargets = loadUpgradeValue("master.additionalTargets");
+        this.masterSpeedAllies = loadUpgradeValue("master.speedAllies");
+        this.masterSpeedPercent = loadUpgradeValue("master.speedPercent");
+        this.masterSpeedDurationTicks = loadUpgradeValue("master.speedDurationTicks");
+        this.master2CritEnergy = loadUpgradeValue("master2.critEnergy");
+        this.master2SpeedAllies = loadUpgradeValue("master2.speedAllies");
+        this.master2SpeedPercent = loadUpgradeValue("master2.speedPercent");
+        this.master2SpeedDurationTicks = loadUpgradeValue("master2.speedDurationTicks");
     }
 
     @Override
@@ -67,7 +84,7 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
         }
         if (pveMasterUpgrade) {
             additionalHit(
-                    masterInt("additionalTargets"),
+                    masterAdditionalTargets.getRoundedValue(),
                     wp,
                     nearPlayer,
                     warlordsEntity -> {
@@ -80,15 +97,15 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
                     }
             );
             PlayerFilter.entitiesAround(wp, energyRadius, energyRadius, energyRadius)
-                    .aliveTeammatesOfExcludingSelf(wp).limit(masterInt("speedAllies"))
+                    .aliveTeammatesOfExcludingSelf(wp).limit(masterSpeedAllies.getRoundedValue())
                     .forEach(teammate -> {
-                        teammate.addSpeedModifier(wp, "Crusading Strike", masterValue("speedPercent"), masterInt("speedDurationTicks"));
+                        teammate.addSpeedModifier(wp, "Crusading Strike", masterSpeedPercent.getCalculatedValue(), masterSpeedDurationTicks.getRoundedValue());
                     });
         } else if (pveMasterUpgrade2) {
             PlayerFilter.entitiesAround(wp, energyRadius, energyRadius, energyRadius)
-                    .aliveTeammatesOfExcludingSelf(wp).limit(master2Int("speedAllies"))
+                    .aliveTeammatesOfExcludingSelf(wp).limit(master2SpeedAllies.getRoundedValue())
                     .forEach(teammate -> {
-                        teammate.addSpeedModifier(wp, "Crusading Strike", master2Value("speedPercent"), master2Int("speedDurationTicks"));
+                        teammate.addSpeedModifier(wp, "Crusading Strike", master2SpeedPercent.getCalculatedValue(), master2SpeedDurationTicks.getRoundedValue());
                     });
         }
         if (finalEvent.isPresent()) {
@@ -127,7 +144,7 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
                     // 20 ticks
                     energyTarget.addSpeedModifier(wp, "CRUSADER MARK", allySpeedBoost, allySpeedBoostDurationInTicks);
                 }
-                stats.totalEnergyGiven += energyTarget.addEnergy(wp, name, energyGiven + (pveMasterUpgrade2 && crit ? master2Int("critEnergy") : 0));
+                stats.totalEnergyGiven += energyTarget.addEnergy(wp, name, energyGiven + (pveMasterUpgrade2 && crit ? master2CritEnergy.getRoundedValue() : 0));
             }
             new CooldownFilter<>(wp, RegularCooldown.class)
                     .filterCooldownFrom(wp)
@@ -174,6 +191,28 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
                 energyRadius,
                 allySpeedBoost,
                 allySpeedBoostDurationInTicks
+        );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("strikeDamage"),
+                masterStat("energyGiven"),
+                masterStat("energyRadius"),
+                masterStat("energyMaxAllies"),
+                masterAdditionalTargets
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("energy"),
+                master2Stat("strikeCritChance"),
+                master2CritEnergy,
+                master2SpeedPercent,
+                master2SpeedDurationTicks.getRoundedValue()
         );
     }
 
@@ -242,6 +281,38 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
                         .thenComparing(LocationUtils.sortClosestBy(WarlordsEntity::getLocation, wp.getLocation())))
                 .limit(energyMaxAllies)
                 .toList();
+    }
+
+    public FloatModifiable getMasterAdditionalTargets() {
+        return masterAdditionalTargets;
+    }
+
+    public FloatModifiable getMasterSpeedAllies() {
+        return masterSpeedAllies;
+    }
+
+    public FloatModifiable getMasterSpeedPercent() {
+        return masterSpeedPercent;
+    }
+
+    public FloatModifiable getMasterSpeedDurationTicks() {
+        return masterSpeedDurationTicks;
+    }
+
+    public FloatModifiable getMaster2CritEnergy() {
+        return master2CritEnergy;
+    }
+
+    public FloatModifiable getMaster2SpeedAllies() {
+        return master2SpeedAllies;
+    }
+
+    public FloatModifiable getMaster2SpeedPercent() {
+        return master2SpeedPercent;
+    }
+
+    public FloatModifiable getMaster2SpeedDurationTicks() {
+        return master2SpeedDurationTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

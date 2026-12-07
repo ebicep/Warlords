@@ -35,6 +35,7 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
     private double boulderSpeed = 0.290;
     private FloatModifiable splash = new FloatModifiable(5.5f);
     private double velocity = 1.15;
+    private FloatModifiable master2EarthquakeRadius;
 
     public Boulder() {
         super(AbstractAbilityBuilder.create("boulder").pvp());
@@ -50,6 +51,7 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
         this.boulderSpeed = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("boulderSpeed"), float.class);
         this.splash = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitbox"), float.class));
         this.velocity = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("velocity"), float.class);
+        this.master2EarthquakeRadius = loadUpgradeValue("master2.earthquakeRadius");
     }
 
     @Override
@@ -119,7 +121,7 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
                         Utils.playGlobalSound(impactLocation, "arcanist.beacon.impact", 2, .1f);
                         Utils.playGlobalSound(impactLocation, "arcanist.beacon.impact", 2, .1f);
                         Utils.playGlobalSound(impactLocation, "arcanist.beacon.impact", 2, .1f);
-                        for (WarlordsEntity enemy : PlayerFilter.entitiesAround(impactLocation, master2Value("earthquakeRadius")).aliveEnemiesOf(wp)) {
+                        for (WarlordsEntity enemy : PlayerFilter.entitiesAround(impactLocation, master2EarthquakeRadius.getCalculatedValue()).aliveEnemiesOf(wp)) {
                             enemy.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.earthquakeDamage));
                         }
                     }
@@ -131,6 +133,16 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.boulderDamage);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("boulderDamage"), masterStat("splash"), masterStat("cooldown"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("boulderDamage"), master2EarthquakeRadius, damageValues.earthquakeDamage);
     }
 
     @Override
@@ -177,6 +189,10 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
     @Override
     public FloatModifiable getSplashRadius() {
         return splash;
+    }
+
+    public FloatModifiable getMaster2EarthquakeRadius() {
+        return master2EarthquakeRadius;
     }
 
     public static class DamageValues implements Value.ValueHolder {

@@ -32,6 +32,7 @@ import java.util.List;
 public class ConsecrateAvenger extends AbstractConsecrate implements Damages<ConsecrateAvenger.DamageValues> {
 
     private final DamageValues damageValues = new DamageValues();
+    private FloatModifiable master2PulseIntervalTicks;
 
     public ConsecrateAvenger() {
         super(AbstractAbilityBuilder.create("consecrateAvenger").descriptionFallback("consecrate").pvp());
@@ -40,6 +41,12 @@ public class ConsecrateAvenger extends AbstractConsecrate implements Damages<Con
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+        this.master2PulseIntervalTicks = loadUpgradeValue("master2.pulseIntervalTicks");
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2PulseIntervalTicks.getRoundedValue(), master2Stat("strikeDamageBoost"));
     }
 
     @Override
@@ -79,7 +86,7 @@ public class ConsecrateAvenger extends AbstractConsecrate implements Damages<Con
                     if (ticksElapsed % 5 == 0) {
                         circleEffect.playEffects();
                     }
-                    if (ticksElapsed % Math.max(1, master2Int("pulseIntervalTicks")) == 0) {
+                    if (ticksElapsed % Math.max(1, master2PulseIntervalTicks.getRoundedValue()) == 0) {
                         PlayerFilter.entitiesAround(updatedLocation, radius, 6, radius).aliveEnemiesOf(wp).forEach(enemy -> {
                             hit.add(enemy);
                             getAbilityStats().addPlayersHit();
@@ -126,6 +133,10 @@ public class ConsecrateAvenger extends AbstractConsecrate implements Damages<Con
     @Override
     public DamageValues getDamageValues() {
         return damageValues;
+    }
+
+    public FloatModifiable getMaster2PulseIntervalTicks() {
+        return master2PulseIntervalTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

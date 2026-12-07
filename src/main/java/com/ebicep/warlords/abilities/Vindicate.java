@@ -38,6 +38,10 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
     private int damageReductionTickDuration = 160;
     private float vindicateDamageReduction = 30;
     private int knockbackResistance = 35;
+    private FloatModifiable masterReflectPercent;
+    private FloatModifiable masterDamageReductionPercent;
+    private FloatModifiable master2DamageReductionPercent;
+    private FloatModifiable master2SilenceTicks;
 
     public Vindicate() {
         super(AbstractAbilityBuilder.create("vindicate").pvp());
@@ -51,6 +55,10 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
         this.damageReductionTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionTickDuration"), int.class);
         this.vindicateDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("vindicateDamageReductionPercent"), float.class);
         this.knockbackResistance = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("knockbackResistance"), int.class);
+        this.masterReflectPercent = loadUpgradeValue("master.reflectPercent");
+        this.masterDamageReductionPercent = loadUpgradeValue("master.damageReductionPercent");
+        this.master2DamageReductionPercent = loadUpgradeValue("master2.damageReductionPercent");
+        this.master2SilenceTicks = loadUpgradeValue("master2.silenceTicks");
     }
 
     @Override
@@ -99,10 +107,10 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
                                 .damage()
                                 .cause(name)
                                 .source(hit)
-                                .value(currentDamageValue.getCalculatedValue() * masterValue("reflectPercent") / 100)
+                                .value(currentDamageValue.getCalculatedValue() * masterReflectPercent.getCalculatedValue() / 100)
                                 .flags(InstanceFlags.IGNORE_SELF_RES, InstanceFlags.RECURSIVE, InstanceFlags.REFLECTIVE_DAMAGE)
                         );
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterDamageReductionPercent.getCalculatedValue() / 100);
                     } else {
                         currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, getCalculatedVindicateDamageReduction());
                     }
@@ -110,7 +118,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
         ));
         if (pveMasterUpgrade2) {
             for (WarlordsEntity vindicateTarget : PlayerFilter.entitiesAround(wp, radius, radius, radius).aliveEnemiesOf(wp)) {
-                SoulShackle.shacklePlayer(wp, vindicateTarget, master2Int("silenceTicks"));
+                SoulShackle.shacklePlayer(wp, vindicateTarget, master2SilenceTicks.getRoundedValue());
             }
         }
         return true;
@@ -120,7 +128,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
         // remove other instances of vindicate buff to override
         target.getCooldownManager().removeCooldownByName("Vindicate");
         boolean vindPveMaster2 = cooldownClass.equals(Vindicate.class) && from.getAbilitiesMatching(Vindicate.class).stream().anyMatch(t -> t.pveMasterUpgrade2);
-        float masterDamageReduction = vindPveMaster2 ? from.getAbilitiesMatching(Vindicate.class).getFirst().master2Value("damageReductionPercent") : 0;
+        float masterDamageReduction = vindPveMaster2 ? from.getAbilitiesMatching(Vindicate.class).getFirst().getMaster2DamageReductionPercent().getCalculatedValue() : 0;
         RegularCooldown<T> vindiateCooldown = new RegularCooldown<>(
                 "Vindicate", "VIND",
                 cooldownClass,
@@ -185,6 +193,16 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterReflectPercent, masterDamageReductionPercent);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("vindDuration"), master2DamageReductionPercent, master2SilenceTicks.getRoundedValue());
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new VindicateBranch(abilityTree, this);
     }
@@ -232,6 +250,22 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
 
     public void setVindTickDuration(int vindTickDuration) {
         this.vindTickDuration = vindTickDuration;
+    }
+
+    public FloatModifiable getMasterReflectPercent() {
+        return masterReflectPercent;
+    }
+
+    public FloatModifiable getMasterDamageReductionPercent() {
+        return masterDamageReductionPercent;
+    }
+
+    public FloatModifiable getMaster2DamageReductionPercent() {
+        return master2DamageReductionPercent;
+    }
+
+    public FloatModifiable getMaster2SilenceTicks() {
+        return master2SilenceTicks;
     }
 
     public static class VindicateStats extends AbstractAbilityStats<Vindicate, VindicateStats> {

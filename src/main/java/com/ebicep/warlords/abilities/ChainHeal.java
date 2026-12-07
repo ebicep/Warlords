@@ -33,6 +33,12 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
     private final ChainHealStats stats = new ChainHealStats();
     private final HealingValues healingValues = new HealingValues();
     private float cooldownReductionInSeconds = 2.5f;
+    private FloatModifiable masterCritChance;
+    private FloatModifiable masterCritMultiplier;
+    private FloatModifiable masterDurationTicks;
+    private FloatModifiable master2DurationTicks;
+    private FloatModifiable master2EnergyPerSecond;
+    private FloatModifiable master2MaxHealthHealPercent;
 
     public ChainHeal() {
         super(AbstractAbilityBuilder.create("chainHeal").pvp());
@@ -42,6 +48,12 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.cooldownReductionInSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("cooldownReductionInSeconds"), float.class);
+        this.masterCritChance = loadUpgradeValue("master.critChance");
+        this.masterCritMultiplier = loadUpgradeValue("master.critMultiplier");
+        this.masterDurationTicks = loadUpgradeValue("master.durationTicks");
+        this.master2DurationTicks = loadUpgradeValue("master2.durationTicks");
+        this.master2EnergyPerSecond = loadUpgradeValue("master2.energyPerSecond");
+        this.master2MaxHealthHealPercent = loadUpgradeValue("master2.maxHealthHealPercent");
     }
 
     @Override
@@ -80,18 +92,18 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
                         CooldownTypes.BUFF,
                         cooldownManager -> {
                         },
-                        master2Int("durationTicks"),
+                        master2DurationTicks.getRoundedValue(),
                         Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                             if (ticksLeft % 20 != 0) {
                                 return;
                             }
-                            float healing = wp.getMaxHealth() * master2Value("maxHealthHealPercent") / 100;
+                            float healing = wp.getMaxHealth() * master2MaxHealthHealPercent.getCalculatedValue() / 100;
                             warlordsEntity.addInstance(InstanceBuilder.healing().ability(this).source(wp).value(healing));
                             EffectUtils.playParticleLinkAnimation(warlordsEntity.getLocation(), wp.getLocation(), Particle.HAPPY_VILLAGER, 1, 1.25, -1);
                             EffectUtils.displayParticle(Particle.HAPPY_VILLAGER, warlordsEntity.getLocation().add(0, 1.2, 0), 4, 0.5, 0.3, 0.5, 0.01);
                         })
                 ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                                "Chains of Blessings", master2Value("energyPerSecond") / 20
+                                "Chains of Blessings", master2EnergyPerSecond.getCalculatedValue() / 20
                         )
                 ));
             }
@@ -120,6 +132,28 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(healingValues.chainHealing, additionalBounces, bounceRange, cooldownReductionInSeconds, radius);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("range"),
+                masterStat("additionalBounces"),
+                masterCritChance,
+                masterCritMultiplier,
+                masterDurationTicks.getRoundedValue()
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("range"),
+                master2Stat("additionalBounces"),
+                master2DurationTicks.getRoundedValue(),
+                master2EnergyPerSecond,
+                master2MaxHealthHealPercent
+        );
     }
 
     @Override
@@ -169,7 +203,7 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
                 CooldownTypes.BUFF,
                 cooldownManager -> {
                 },
-                masterInt("durationTicks"),
+                masterDurationTicks.getRoundedValue(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % 6 == 0) {
                         EffectUtils.displayParticle(Particle.HAPPY_VILLAGER, we.getLocation().add(0, 1.2, 0), 1, 0.5, 0.3, 0.5, 0.01);
@@ -179,13 +213,13 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
                     if (event.getCause().isEmpty() || event.getCause().equals("Time Warp")) {
                         return;
                     }
-            currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("critChance"));
+            currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterCritChance.getCalculatedValue());
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_CRIT_MULTIPLIER, (event, currentCritMultiplier) -> {
                     if (event.getCause().isEmpty() || event.getCause().equals("Time Warp")) {
                         return;
                     }
-            currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("critMultiplier"));
+            currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterCritMultiplier.getCalculatedValue());
                 }
         ));
     }
@@ -196,6 +230,30 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
 
     public void setCooldownReductionInSeconds(float cooldownReductionInSeconds) {
         this.cooldownReductionInSeconds = cooldownReductionInSeconds;
+    }
+
+    public FloatModifiable getMasterCritChance() {
+        return masterCritChance;
+    }
+
+    public FloatModifiable getMasterCritMultiplier() {
+        return masterCritMultiplier;
+    }
+
+    public FloatModifiable getMasterDurationTicks() {
+        return masterDurationTicks;
+    }
+
+    public FloatModifiable getMaster2DurationTicks() {
+        return master2DurationTicks;
+    }
+
+    public FloatModifiable getMaster2EnergyPerSecond() {
+        return master2EnergyPerSecond;
+    }
+
+    public FloatModifiable getMaster2MaxHealthHealPercent() {
+        return master2MaxHealthHealPercent;
     }
 
     public static class HealingValues implements Value.ValueHolder {

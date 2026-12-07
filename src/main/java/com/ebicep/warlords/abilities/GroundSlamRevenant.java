@@ -20,6 +20,9 @@ import java.util.Set;
 public class GroundSlamRevenant extends AbstractGroundSlam implements Damages<GroundSlamRevenant.DamageValues> {
 
     private final DamageValues damageValues = new DamageValues();
+    private FloatModifiable master2PercentPerEnemy;
+    private FloatModifiable master2MaxPercent;
+    private FloatModifiable master2DurationTicks;
 
     public GroundSlamRevenant() {
         super(AbstractAbilityBuilder.create("groundSlamRevenant").descriptionFallback("groundSlam").pvp());
@@ -28,6 +31,14 @@ public class GroundSlamRevenant extends AbstractGroundSlam implements Damages<Gr
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+        this.master2PercentPerEnemy = loadUpgradeValue("master2.percentPerEnemy");
+        this.master2MaxPercent = loadUpgradeValue("master2.maxPercent");
+        this.master2DurationTicks = loadUpgradeValue("master2.durationTicks");
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2PercentPerEnemy, master2DurationTicks.getRoundedValue(), master2MaxPercent);
     }
 
     @Override
@@ -38,7 +49,7 @@ public class GroundSlamRevenant extends AbstractGroundSlam implements Damages<Gr
     @Override
     protected void onSecondSlamHit(WarlordsEntity wp, Set<WarlordsEntity> playersHit) {
         if (pveMasterUpgrade2) {
-            float healingBoost = 1 + Math.min(master2Value("maxPercent"), playersHit.size() * master2Value("percentPerEnemy")) / 100;
+            float healingBoost = 1 + Math.min(master2MaxPercent.getCalculatedValue(), playersHit.size() * master2PercentPerEnemy.getCalculatedValue()) / 100;
             wp.getCooldownManager().addCooldown(new RegularCooldown<>(
                     "Reverberation",
                     "REVERB",
@@ -48,7 +59,7 @@ public class GroundSlamRevenant extends AbstractGroundSlam implements Damages<Gr
                     CooldownTypes.BUFF,
                     cooldownManager -> {
                     },
-                    master2Int("durationTicks")
+                    master2DurationTicks.getRoundedValue()
             ).addModifier(Modifier.MODIFY_OUTGOING_HEALING, (event, currentHealValue) -> {
                 currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, healingBoost);
                     }
@@ -64,6 +75,18 @@ public class GroundSlamRevenant extends AbstractGroundSlam implements Damages<Gr
     @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new GroundSlamBranchRevenant(abilityTree, this);
+    }
+
+    public FloatModifiable getMaster2PercentPerEnemy() {
+        return master2PercentPerEnemy;
+    }
+
+    public FloatModifiable getMaster2MaxPercent() {
+        return master2MaxPercent;
+    }
+
+    public FloatModifiable getMaster2DurationTicks() {
+        return master2DurationTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

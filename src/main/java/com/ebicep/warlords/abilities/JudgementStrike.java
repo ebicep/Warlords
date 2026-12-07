@@ -8,6 +8,7 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.rogue.assassin.JudgementStrikeBranch;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 
 import javax.annotation.Nonnull;
@@ -26,6 +27,8 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
     private int damageIncrease;
     private int damageIncreaseHealthThreshold;
     private float orderCooldownReduction;
+    private FloatModifiable masterMaxHealthDamagePercent;
+    private FloatModifiable master2SecondStrikeDamagePercent;
 
     public JudgementStrike() {
         super(AbstractAbilityBuilder.create("judgementStrike").pvp());
@@ -40,6 +43,8 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
         this.damageIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncrease"), int.class);
         this.damageIncreaseHealthThreshold = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageIncreaseHealthThreshold"), int.class);
         this.orderCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("orderCooldownReduction"), float.class);
+        this.masterMaxHealthDamagePercent = loadUpgradeValue("master.maxHealthDamagePercent");
+        this.master2SecondStrikeDamagePercent = loadUpgradeValue("master2.secondStrikeDamagePercent");
     }
 
     @Override
@@ -81,8 +86,8 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
                         .damage()
                         .ability(this)
                         .source(wp)
-                        .min((damageValues.strikeDamage.getMinValue() * damageMultiplier) * master2Value("secondStrikeDamagePercent") / 100)
-                        .max((damageValues.strikeDamage.getMaxValue() * damageMultiplier) * master2Value("secondStrikeDamagePercent") / 100)
+                        .min((damageValues.strikeDamage.getMinValue() * damageMultiplier) * master2SecondStrikeDamagePercent.getCalculatedValue() / 100)
+                        .max((damageValues.strikeDamage.getMaxValue() * damageMultiplier) * master2SecondStrikeDamagePercent.getCalculatedValue() / 100)
                         .critChance(damageValues.strikeDamage.getCritChanceValue())
                         .critMultiplier(damageValues.strikeDamage.getCritMultiplierValue())
                 );
@@ -145,6 +150,22 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("strikeDamage"),
+                masterStat("strikeHealing"),
+                masterStat("energy"),
+                masterMaxHealthDamagePercent,
+                masterStat("strikeCritInterval")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("strikeCritMultiplier"), master2SecondStrikeDamagePercent);
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new JudgementStrikeBranch(abilityTree, this);
     }
@@ -179,6 +200,14 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
 
     public void setDamageIncreaseHealthThreshold(int damageIncreaseHealthThreshold) {
         this.damageIncreaseHealthThreshold = damageIncreaseHealthThreshold;
+    }
+
+    public FloatModifiable getMasterMaxHealthDamagePercent() {
+        return masterMaxHealthDamagePercent;
+    }
+
+    public FloatModifiable getMaster2SecondStrikeDamagePercent() {
+        return master2SecondStrikeDamagePercent;
     }
 
     public static class DamageValues implements Value.ValueHolder {

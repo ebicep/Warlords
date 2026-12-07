@@ -14,6 +14,5 @@ public class BoulderBranch extends AbstractUpgradeBranch<Boulder> {
     protected void registerSlots() {
         damageSlot("boulderDamage", ability.getDamageValues().getBoulderDamage());
         statSlot("boulderSpeed", () -> (float) ability.getBoulderSpeed(), value -> ability.setBoulderSpeed(value));
-        variable("earthquakeDamage", () -> ability.getDamageValues().getEarthquakeDamage());
     }
 }

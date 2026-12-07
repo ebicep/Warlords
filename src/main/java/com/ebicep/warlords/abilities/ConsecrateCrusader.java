@@ -32,6 +32,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ConsecrateCrusader extends AbstractConsecrate implements Damages<ConsecrateCrusader.DamageValues> {
 
     private final DamageValues damageValues = new DamageValues();
+    private FloatModifiable master2PulseIntervalTicks;
+    private FloatModifiable master2EnergyPerEnemy;
+    private FloatModifiable master2MaxEnergyPerPulse;
 
     public ConsecrateCrusader() {
         super(AbstractAbilityBuilder.create("consecrateCrusader").descriptionFallback("consecrate").pvp());
@@ -40,6 +43,19 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+        this.master2PulseIntervalTicks = loadUpgradeValue("master2.pulseIntervalTicks");
+        this.master2EnergyPerEnemy = loadUpgradeValue("master2.energyPerEnemy");
+        this.master2MaxEnergyPerPulse = loadUpgradeValue("master2.maxEnergyPerPulse");
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2PulseIntervalTicks.getRoundedValue(),
+                master2Stat("hitbox"),
+                master2EnergyPerEnemy,
+                master2MaxEnergyPerPulse
+        );
     }
 
     @Override
@@ -74,7 +90,7 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
                     if (ticksElapsed % 5 == 0) {
                         circleEffect.playEffects();
                     }
-                    if (ticksElapsed % Math.max(1, master2Int("pulseIntervalTicks")) == 0) {
+                    if (ticksElapsed % Math.max(1, master2PulseIntervalTicks.getRoundedValue()) == 0) {
                         AtomicInteger energyGiven = new AtomicInteger();
                         PlayerFilter.entitiesAround(updatedLocation, radius, 6, radius).aliveEnemiesOf(wp).forEach(enemy -> {
                             getAbilityStats().addPlayersHit();
@@ -85,9 +101,9 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
                                     .value(damageValues.consecrateDamage)
                                     .flags(InstanceFlags.DOT)
                             );
-                            if (energyGiven.get() < master2Value("maxEnergyPerPulse")) {
-                                energyGiven.addAndGet(master2Int("energyPerEnemy"));
-                                wp.addEnergy(wp, "Sanctifying Ring", master2Value("energyPerEnemy"));
+                            if (energyGiven.get() < master2MaxEnergyPerPulse.getCalculatedValue()) {
+                                energyGiven.addAndGet(master2EnergyPerEnemy.getRoundedValue());
+                                wp.addEnergy(wp, "Sanctifying Ring", master2EnergyPerEnemy.getCalculatedValue());
                             }
                         });
                     }
@@ -122,6 +138,18 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
     @Override
     public DamageValues getDamageValues() {
         return damageValues;
+    }
+
+    public FloatModifiable getMaster2PulseIntervalTicks() {
+        return master2PulseIntervalTicks;
+    }
+
+    public FloatModifiable getMaster2EnergyPerEnemy() {
+        return master2EnergyPerEnemy;
+    }
+
+    public FloatModifiable getMaster2MaxEnergyPerPulse() {
+        return master2MaxEnergyPerPulse;
     }
 
     public static class DamageValues implements Value.ValueHolder {

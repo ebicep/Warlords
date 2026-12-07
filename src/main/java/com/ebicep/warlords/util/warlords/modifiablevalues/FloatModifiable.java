@@ -324,6 +324,13 @@ public class FloatModifiable implements Modifiable {
         return filters.get("Base").getCachedValue();
     }
 
+    /**
+     * @return the calculated value as a whole number, e.g. for ticks and counts
+     */
+    public int getRoundedValue() {
+        return Math.round(getCalculatedValue());
+    }
+
     @Override
     public void refresh() {
         if (!overridingModifiers.isEmpty()) {

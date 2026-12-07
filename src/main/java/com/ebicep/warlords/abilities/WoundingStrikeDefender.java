@@ -35,6 +35,13 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
     private final DamageValues damageValues = new DamageValues();
     private FloatModifiable wounding = new FloatModifiable(25);
     private int woundingTickDuration = 60;
+    private FloatModifiable masterDamageReductionPercent;
+    private FloatModifiable masterDamageReductionTicks;
+    private FloatModifiable masterAllyRadius;
+    private FloatModifiable master2AdditionalTargets;
+    private FloatModifiable master2EnemyDamageReductionPercent;
+    private FloatModifiable master2EnemyDamageReductionTicks;
+    private FloatModifiable master2LastStandTicks;
 
     public WoundingStrikeDefender() {
         super(AbstractAbilityBuilder.create("woundingStrikeDefender").pvp());
@@ -45,6 +52,13 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
         super.init(builder);
         this.wounding = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("wounding"), float.class));
         this.woundingTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("woundingDurationInTicks"), int.class);
+        this.masterDamageReductionPercent = loadUpgradeValue("master.damageReductionPercent");
+        this.masterDamageReductionTicks = loadUpgradeValue("master.damageReductionTicks");
+        this.masterAllyRadius = loadUpgradeValue("master.allyRadius");
+        this.master2AdditionalTargets = loadUpgradeValue("master2.additionalTargets");
+        this.master2EnemyDamageReductionPercent = loadUpgradeValue("master2.enemyDamageReductionPercent");
+        this.master2EnemyDamageReductionTicks = loadUpgradeValue("master2.enemyDamageReductionTicks");
+        this.master2LastStandTicks = loadUpgradeValue("master2.lastStandTicks");
     }
 
     @Override
@@ -62,7 +76,7 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
                                               .flag(InstanceFlags.PIERCE, nearPlayer instanceof WarlordsNPC warlordsNPC && !(warlordsNPC.getMob() instanceof BossLike)))
                   .ifPresent(event -> onFinalEvent(wp, nearPlayer, event));
         if (pveMasterUpgrade2) {
-            additionalHit(master2Int("additionalTargets"), wp, nearPlayer, warlordsEntity -> {
+            additionalHit(master2AdditionalTargets.getRoundedValue(), wp, nearPlayer, warlordsEntity -> {
                         warlordsEntity.addInstance(InstanceBuilder
                                 .damage()
                                 .ability(this)
@@ -87,13 +101,13 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
                     cooldownManager -> {
 
                     },
-                    master2Int("enemyDamageReductionTicks")
+                    master2EnemyDamageReductionTicks.getRoundedValue()
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("enemyDamageReductionPercent") / 100);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2EnemyDamageReductionPercent.getCalculatedValue() / 100);
             }));
             new CooldownFilter<>(wp, RegularCooldown.class)
                     .filter(cd -> cd.getCooldownClass().equals(LastStand.LastStandData.class))
-                    .forEach(cd -> cd.setTicksLeft(cd.getTicksLeft() + master2Int("lastStandTicks")));
+                    .forEach(cd -> cd.setTicksLeft(cd.getTicksLeft() + master2LastStandTicks.getRoundedValue()));
         }
         return true;
     }
@@ -115,7 +129,7 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
     }
 
     private void damageReductionOnCrit(WarlordsEntity we, WarlordsEntity nearPlayer) {
-        Set<WarlordsEntity> teammates = PlayerFilter.entitiesAround(nearPlayer, masterValue("allyRadius")).aliveTeammatesOfExcludingSelf(we).stream().collect(Collectors.toSet());
+        Set<WarlordsEntity> teammates = PlayerFilter.entitiesAround(nearPlayer, masterAllyRadius.getCalculatedValue()).aliveTeammatesOfExcludingSelf(we).stream().collect(Collectors.toSet());
         LinkedCooldown<?> linkedCooldown = new LinkedCooldown<>(name + " Resistance",
                 "STRIKE RES",
                 WoundingStrikeDefender.class,
@@ -126,12 +140,12 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
                 },
                 cooldownManager -> {
                 },
-                masterInt("damageReductionTicks"),
+                masterDamageReductionTicks.getRoundedValue(),
                 Collections.emptyList(),
                 teammates
         );
         linkedCooldown.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterDamageReductionPercent.getCalculatedValue() / 100);
                 }
         );
         we.getCooldownManager().removeCooldownByName(name + " Resistance");
@@ -145,6 +159,28 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.strikeDamage, woundingTickDuration, wounding);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("strikeCritChance"),
+                masterStat("strikeCritMultiplier"),
+                masterDamageReductionPercent,
+                masterDamageReductionTicks.getRoundedValue()
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("energy"),
+                master2Stat("maxHealth"),
+                master2AdditionalTargets,
+                master2EnemyDamageReductionPercent,
+                master2EnemyDamageReductionTicks.getRoundedValue(),
+                master2LastStandTicks.getRoundedValue()
+        );
     }
 
     @Override
@@ -178,6 +214,34 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
 
     public void setWoundingTickDuration(int woundingTickDuration) {
         this.woundingTickDuration = woundingTickDuration;
+    }
+
+    public FloatModifiable getMasterDamageReductionPercent() {
+        return masterDamageReductionPercent;
+    }
+
+    public FloatModifiable getMasterDamageReductionTicks() {
+        return masterDamageReductionTicks;
+    }
+
+    public FloatModifiable getMasterAllyRadius() {
+        return masterAllyRadius;
+    }
+
+    public FloatModifiable getMaster2AdditionalTargets() {
+        return master2AdditionalTargets;
+    }
+
+    public FloatModifiable getMaster2EnemyDamageReductionPercent() {
+        return master2EnemyDamageReductionPercent;
+    }
+
+    public FloatModifiable getMaster2EnemyDamageReductionTicks() {
+        return master2EnemyDamageReductionTicks;
+    }
+
+    public FloatModifiable getMaster2LastStandTicks() {
+        return master2LastStandTicks;
     }
 
     public static class DamageValues implements Value.ValueHolder {

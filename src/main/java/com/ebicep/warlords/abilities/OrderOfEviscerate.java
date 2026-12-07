@@ -46,6 +46,12 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
     private int speedBuff = 40;
     private float orderKillCooldownReduction;
     private float orderAssistCooldownReduction;
+    private FloatModifiable masterKillCooldownReductionSeconds;
+    private FloatModifiable masterAssistCooldownReductionSeconds;
+    private FloatModifiable masterBackstabDamagePercent;
+    private FloatModifiable master2DamagePerStackPercent;
+    private FloatModifiable master2DurationTicks;
+    private FloatModifiable master2MaxStacks;
 
     public OrderOfEviscerate() {
         super(AbstractAbilityBuilder.create("orderOfEviscerate").pvp());
@@ -60,6 +66,12 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
         this.speedBuff = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBuff"), int.class);
         this.orderKillCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("orderKillCooldownReduction"), float.class);
         this.orderAssistCooldownReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("orderAssistCooldownReduction"), float.class);
+        this.masterKillCooldownReductionSeconds = loadUpgradeValue("master.killCooldownReductionSeconds");
+        this.masterAssistCooldownReductionSeconds = loadUpgradeValue("master.assistCooldownReductionSeconds");
+        this.masterBackstabDamagePercent = loadUpgradeValue("master.backstabDamagePercent");
+        this.master2DamagePerStackPercent = loadUpgradeValue("master2.damagePerStackPercent");
+        this.master2DurationTicks = loadUpgradeValue("master2.durationTicks");
+        this.master2MaxStacks = loadUpgradeValue("master2.maxStacks");
     }
 
     @Override
@@ -118,7 +130,7 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                     float damageBonus = vulnerableDamageBonus;
                     if (pveMasterUpgrade && !LocationUtils.isLineOfSightAssassin(event.getWarlordsEntity(), event.getSource())) {
                         stats.numberOfBackstabs++;
-                        damageBonus += masterValue("backstabDamagePercent");
+                        damageBonus += masterBackstabDamagePercent.getCalculatedValue();
                     }
                     currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + damageBonus / 100f);
         });
@@ -158,10 +170,10 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                             @Override
                             public void run() {
                                 if (inPve) {
-                                    if (stacks.get() < master2Int("maxStacks")) {
+                                    if (stacks.get() < master2MaxStacks.getRoundedValue()) {
                                         stacks.getAndIncrement();
                                     }
-                                    int reduction = 6 + (pveMasterUpgrade ? masterInt("killCooldownReductionSeconds") : 0);
+                                    int reduction = 6 + (pveMasterUpgrade ? masterKillCooldownReductionSeconds.getRoundedValue() : 0);
                                     wp.sendMessage(WarlordsEntity.GIVE_ARROW_GREEN
                                             .append(Component.text(" You killed your mark,", NamedTextColor.GRAY))
                                             .append(Component.text(" your ultimate cooldown has been reduced by " + reduction + " seconds",
@@ -189,18 +201,18 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                                                         cooldown.set(null);
                                                         stacks.set(0);
                                                     },
-                                                    master2Int("durationTicks")
+                                                    master2DurationTicks.getRoundedValue()
                                             );
                                             regularCooldown.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                                                 currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                                        "Cloaked Engagement", 1 + master2Value("damagePerStackPercent") / 100 * stacks.get()
+                                                        "Cloaked Engagement", 1 + master2DamagePerStackPercent.getCalculatedValue() / 100 * stacks.get()
                                                 );
                                                     }
                                             );
                                             cooldown.set(regularCooldown);
                                             wp.getCooldownManager().addCooldown(regularCooldown);
                                         } else {
-                                            cooldown.get().setTicksLeft(master2Int("durationTicks"));
+                                            cooldown.get().setTicksLeft(master2DurationTicks.getRoundedValue());
                                             cooldown.get().setName("Cloaked Engagement " + stacks);
                                             cooldown.get().setNameAbbreviation("ENGAGE " + stacks);
                                         }
@@ -233,7 +245,7 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                             @Override
                             public void run() {
                                 if (inPve) {
-                                    int reduction = 3 + (pveMasterUpgrade ? masterInt("assistCooldownReductionSeconds") : 0);
+                                    int reduction = 3 + (pveMasterUpgrade ? masterAssistCooldownReductionSeconds.getRoundedValue() : 0);
                                     wp.sendMessage(WarlordsEntity.GIVE_ARROW_GREEN
                                             .append(Component.text(" You assisted in killing your mark,", NamedTextColor.GRAY))
                                             .append(Component.text(" your ultimate cooldown has been reduced by " + reduction + " seconds",
@@ -275,8 +287,8 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
     @Override
     public List<Object> getDescriptionVariables() {
         if (inPve) {
-            int killReduction = 6 + (pveMasterUpgrade ? masterInt("killCooldownReductionSeconds") : 0);
-            int assistReduction = 3 + (pveMasterUpgrade ? masterInt("assistCooldownReductionSeconds") : 0);
+            int killReduction = 6 + (pveMasterUpgrade ? masterKillCooldownReductionSeconds.getRoundedValue() : 0);
+            int assistReduction = 3 + (pveMasterUpgrade ? masterAssistCooldownReductionSeconds.getRoundedValue() : 0);
             return List.of(
                     tickDuration,
                     speedBuff,
@@ -294,6 +306,16 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                 orderKillCooldownReduction,
                 orderAssistCooldownReduction
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("duration"), masterKillCooldownReductionSeconds, masterBackstabDamagePercent);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2DamagePerStackPercent, master2DurationTicks.getRoundedValue(), master2MaxStacks);
     }
 
     @Override
@@ -381,6 +403,30 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
 
     public void setVulnerableDamageBonus(float vulnerableDamageBonus) {
         this.vulnerableDamageBonus = vulnerableDamageBonus;
+    }
+
+    public FloatModifiable getMasterKillCooldownReductionSeconds() {
+        return masterKillCooldownReductionSeconds;
+    }
+
+    public FloatModifiable getMasterAssistCooldownReductionSeconds() {
+        return masterAssistCooldownReductionSeconds;
+    }
+
+    public FloatModifiable getMasterBackstabDamagePercent() {
+        return masterBackstabDamagePercent;
+    }
+
+    public FloatModifiable getMaster2DamagePerStackPercent() {
+        return master2DamagePerStackPercent;
+    }
+
+    public FloatModifiable getMaster2DurationTicks() {
+        return master2DurationTicks;
+    }
+
+    public FloatModifiable getMaster2MaxStacks() {
+        return master2MaxStacks;
     }
 
     public static class OrderOfEviscerateData {

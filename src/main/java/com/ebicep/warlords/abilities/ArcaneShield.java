@@ -32,6 +32,10 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
     private int maxShieldHealth;
     private float shieldPercentage = 50;
     private int tickDuration = 120;
+    private FloatModifiable masterStunTicks;
+    private FloatModifiable masterRadius;
+    private FloatModifiable master2ArcDurationTicks;
+    private FloatModifiable master2EnergyReductionPercent;
 
     public ArcaneShield() {
         super(AbstractAbilityBuilder.create("arcaneShield").pvp());
@@ -52,6 +56,10 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
         super.init(builder);
         this.shieldPercentage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("shieldPercentage"), float.class);
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.masterStunTicks = loadUpgradeValue("master.stunTicks");
+        this.masterRadius = loadUpgradeValue("master.radius");
+        this.master2ArcDurationTicks = loadUpgradeValue("master2.arcDurationTicks");
+        this.master2EnergyReductionPercent = loadUpgradeValue("master2.energyReductionPercent");
     }
 
     @Override
@@ -74,15 +82,15 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
                         Utils.playGlobalSound(wp.getLocation(), "mage.arcaneshield.activation", 2, 0.5f);
                         EffectUtils.strikeLightning(wp.getLocation(), false);
                         for (WarlordsEntity we : PlayerFilter
-                                .entitiesAround(wp, masterValue("radius"))
+                                .entitiesAround(wp, masterRadius.getCalculatedValue())
                                 .aliveEnemiesOf(wp)
                                 .closestFirst(wp)
                         ) {
-                            we.setStunTicks(masterInt("stunTicks"));
+                            we.setStunTicks(masterStunTicks.getRoundedValue());
                         }
                         AbstractAbility rightClick = abilities.getFirst();
                         FloatModifiable.FloatModifier modifier = rightClick.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                                "Arcane Energy", -master2Value("energyReductionPercent") / 100
+                                "Arcane Energy", -master2EnergyReductionPercent.getCalculatedValue() / 100
                         );
                         wp.updateItem(rightClick);
                         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -96,7 +104,7 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
                                     modifier.forceEnd();
                                     wp.updateItem(rightClick);
                                 },
-                                master2Int("arcDurationTicks"),
+                                master2ArcDurationTicks.getRoundedValue(),
                                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                                     if (ticksElapsed % 3 == 0) {
                                         EffectUtils.displayParticle(Particle.ELECTRIC_SPARK, wp.getLocation().add(0, 1, 0), 10, .4, .4, .4, 0);
@@ -138,6 +146,16 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStunTicks.getRoundedValue(), masterRadius);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2ArcDurationTicks.getRoundedValue(), master2EnergyReductionPercent);
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new ArcaneShieldBranch(abilityTree, this);
     }
@@ -166,6 +184,22 @@ public class ArcaneShield extends AbstractAbility implements BlueAbilityIcon, Du
     @Override
     public ArcaneShieldStats getAbilityStats() {
         return stats;
+    }
+
+    public FloatModifiable getMasterStunTicks() {
+        return masterStunTicks;
+    }
+
+    public FloatModifiable getMasterRadius() {
+        return masterRadius;
+    }
+
+    public FloatModifiable getMaster2ArcDurationTicks() {
+        return master2ArcDurationTicks;
+    }
+
+    public FloatModifiable getMaster2EnergyReductionPercent() {
+        return master2EnergyReductionPercent;
     }
 
     public static class ArcaneShieldStats extends AbstractAbilityStats<ArcaneShield, ArcaneShieldStats> {

@@ -19,6 +19,5 @@ public class FireballBranch extends AbstractUpgradeBranch<Fireball> {
         projectileSpeedSlot(ability.getProjectileSpeed());
         statSlot("directHitMultiplier", ability::getDirectHitMultiplier, ability::setDirectHitMultiplier);
         intStatSlot("shotsFired", ability::getShotsFiredAtATime, ability::setShotsFiredAtATime);
-        variable("igniteDamage", () -> ability.getDamageValues().getIgniteDamage());
     }
 }

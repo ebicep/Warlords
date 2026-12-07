@@ -13,6 +13,5 @@ public class DivineBlessingBranch extends AbstractUpgradeBranch<DivineBlessing> 
     @Override
     protected void registerSlots() {
         intStatSlot("hexHealingBonus", ability::getHexHealingBonus, ability::setHexHealingBonus);
-        variable("postHeal", () -> ability.getHealValues().getPostHeal());
     }
 }

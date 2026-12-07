@@ -34,6 +34,10 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
     private int tickDuration = 300;
     private int damageConvertPercent = 65;
     private float healReductionPercent = 10;
+    private FloatModifiable masterCooldownReductionSeconds;
+    private FloatModifiable masterMissingHealthPercent;
+    private FloatModifiable master2ExtraStrikeDamagePercent;
+    private FloatModifiable master2BleedDamagePercent;
 
     public BloodLust() {
         super(AbstractAbilityBuilder.create("bloodLust").pvp());
@@ -49,6 +53,10 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
         this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
         this.damageConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageConvertPercent"), int.class);
         this.healReductionPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healReductionPercent"), float.class);
+        this.masterCooldownReductionSeconds = loadUpgradeValue("master.cooldownReductionSeconds");
+        this.masterMissingHealthPercent = loadUpgradeValue("master.missingHealthPercent");
+        this.master2ExtraStrikeDamagePercent = loadUpgradeValue("master2.extraStrikeDamagePercent");
+        this.master2BleedDamagePercent = loadUpgradeValue("master2.bleedDamagePercent");
     }
 
     @Override
@@ -70,7 +78,7 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
                                 .healing()
                                 .cause("Lust Healing")
                                 .source(wp)
-                                .value(missingHealth * masterValue("missingHealthPercent") / 100)
+                                .value(missingHealth * masterMissingHealthPercent.getCalculatedValue() / 100)
                         );
                     }
                 },
@@ -114,7 +122,7 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
                                     .damage()
                                     .cause("Blood Thirsty")
                                     .source(wp)
-                                    .value(value * master2Value("extraStrikeDamagePercent") / 100)
+                                    .value(value * master2ExtraStrikeDamagePercent.getCalculatedValue() / 100)
                                     .showAsCrit(event.isCrit())
                                     .flags(InstanceFlags.RECURSIVE, InstanceFlags.NO_LUST_HEALING, InstanceFlags.IGNORE_SOURCE_DAMAGE_BOOST, InstanceFlags.IGNORE_TARGET_DAMAGE_BOOST)
                                     .customFlags(new CustomInstanceFlags.FinalEventInstanceFlag(event))
@@ -155,11 +163,11 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
                             if (ability instanceof Berserk) {
                                 continue;
                             }
-                            ability.subtractCurrentCooldown(masterValue("cooldownReductionSeconds"));
+                            ability.subtractCurrentCooldown(masterCooldownReductionSeconds.getCalculatedValue());
                         }
                     } else if (pveMasterUpgrade2) {
                         if (cooldownManager.hasCooldownFromName("Bleed")) {
-                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Blood Thirsty", 1 + master2Value("bleedDamagePercent") / 100);
+                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Blood Thirsty", 1 + master2BleedDamagePercent.getCalculatedValue() / 100);
                         }
                     }
                 }
@@ -173,6 +181,16 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
             return List.of(damageConvertPercent, healReductionPercent, tickDuration);
         }
         return List.of(damageConvertPercent, tickDuration);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("duration"), masterCooldownReductionSeconds, masterMissingHealthPercent);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2ExtraStrikeDamagePercent, master2BleedDamagePercent);
     }
 
     @Override
@@ -209,6 +227,22 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
 
     public void setHealReductionPercent(float healReductionPercent) {
         this.healReductionPercent = healReductionPercent;
+    }
+
+    public FloatModifiable getMasterCooldownReductionSeconds() {
+        return masterCooldownReductionSeconds;
+    }
+
+    public FloatModifiable getMasterMissingHealthPercent() {
+        return masterMissingHealthPercent;
+    }
+
+    public FloatModifiable getMaster2ExtraStrikeDamagePercent() {
+        return master2ExtraStrikeDamagePercent;
+    }
+
+    public FloatModifiable getMaster2BleedDamagePercent() {
+        return master2BleedDamagePercent;
     }
 
     public static class BloodLustData {

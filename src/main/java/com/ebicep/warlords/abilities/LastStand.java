@@ -39,6 +39,9 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
     private int allyTickDuration = 120;
     private int selfDamageReductionPercent = 35;
     private int teammateDamageReductionPercent = 35;
+    private FloatModifiable masterKnockbackReductionPercent;
+    private FloatModifiable master2AbilityCooldownReductionPercent;
+    private FloatModifiable master2SeismicWaveEnergyCost;
 
     public LastStand() {
         super(AbstractAbilityBuilder.create("lastStand").pvp());
@@ -59,6 +62,9 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
                 builder.getAppendedFieldName("teammateDamageReductionPercent"),
                 int.class
         );
+        this.masterKnockbackReductionPercent = loadUpgradeValue("master.knockbackReductionPercent");
+        this.master2AbilityCooldownReductionPercent = loadUpgradeValue("master2.abilityCooldownReductionPercent");
+        this.master2SeismicWaveEnergyCost = loadUpgradeValue("master2.seismicWaveEnergyCost");
     }
 
     public static void playActivationSound(WarlordsEntity wp) {
@@ -111,11 +117,11 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
         List<FloatModifiable.FloatModifier> modifiers = new ArrayList<>();
         if (pveMasterUpgrade2) {
             for (SeismicWaveDefender ability : wp.getAbilitiesMatching(SeismicWaveDefender.class)) {
-                modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Enduring Defense", 1 - master2Value("abilityCooldownReductionPercent") / 100));
-                modifiers.add(ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.OVERRIDING, "Enduring Defense", master2Value("seismicWaveEnergyCost")));
+                modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Enduring Defense", 1 - master2AbilityCooldownReductionPercent.getCalculatedValue() / 100));
+                modifiers.add(ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.OVERRIDING, "Enduring Defense", master2SeismicWaveEnergyCost.getCalculatedValue()));
             }
             for (GroundSlamDefender ability : wp.getAbilitiesMatching(GroundSlamDefender.class)) {
-                modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Enduring Defense", 1 - master2Value("abilityCooldownReductionPercent") / 100));
+                modifiers.add(ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Enduring Defense", 1 - master2AbilityCooldownReductionPercent.getCalculatedValue() / 100));
             }
         }
         RegularCooldown<LastStandData> lastStandCooldown = new RegularCooldown<>(
@@ -158,7 +164,7 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
                 }
         );
         if (pveMasterUpgrade) {
-            wp.addKnockbackModifier(wp, name, -masterValue("knockbackReductionPercent"), lastStandCooldown);
+            wp.addKnockbackModifier(wp, name, -masterKnockbackReductionPercent.getCalculatedValue(), lastStandCooldown);
         }
         wp.getCooldownManager().addCooldown(lastStandCooldown);
         for (WarlordsEntity standTarget : PlayerFilter.entitiesAround(wp, radius, radius, radius).aliveTeammatesOf(wp).excluding(wp)) {
@@ -227,6 +233,27 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("cooldown"),
+                masterStat("selfDamageReduction"),
+                masterStat("radius"),
+                masterKnockbackReductionPercent
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("cooldown"),
+                master2Stat("teammateDamageReduction"),
+                master2Stat("radius"),
+                master2AbilityCooldownReductionPercent,
+                master2SeismicWaveEnergyCost
+        );
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new LastStandBranch(abilityTree, this);
     }
@@ -274,6 +301,18 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
 
     public void setRadius(int radius) {
         this.radius = radius;
+    }
+
+    public FloatModifiable getMasterKnockbackReductionPercent() {
+        return masterKnockbackReductionPercent;
+    }
+
+    public FloatModifiable getMaster2AbilityCooldownReductionPercent() {
+        return master2AbilityCooldownReductionPercent;
+    }
+
+    public FloatModifiable getMaster2SeismicWaveEnergyCost() {
+        return master2SeismicWaveEnergyCost;
     }
 
     public static class LastStandData {

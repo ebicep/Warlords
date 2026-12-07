@@ -11,6 +11,7 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.luminary.EnergySeerBranchLuminary;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Particle;
 
 import javax.annotation.Nonnull;
@@ -21,6 +22,7 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
 
     private int healingIncrease = 20;
     private int hexPierceIncrease;
+    private FloatModifiable master2HexRadius;
 
     public EnergySeerLuminary() {
         super(AbstractAbilityBuilder.create("energySeerLuminary").pvp());
@@ -31,6 +33,7 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
         super.init(builder);
         this.healingIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingIncrease"), int.class);
         this.hexPierceIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexPierceIncrease"), int.class);
+        this.master2HexRadius = loadUpgradeValue("master2.hexRadius");
     }
 
     @Override
@@ -59,6 +62,16 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("healingIncrease"), masterStat("energyRestore"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("duration"), master2Stat("cooldown"));
+    }
+
+    @Override
     public EnergySeerData getDataObject() {
         return new EnergySeerData();
     }
@@ -72,7 +85,7 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
     protected void onEnd(WarlordsEntity wp, EnergySeerData data) {
         super.onEnd(wp, data);
         if (pveMasterUpgrade2) {
-            PlayerFilter.entitiesAround(wp, master2Value("hexRadius")).aliveTeammatesOfExcludingSelf(wp).forEach(warlordsEntity -> {
+            PlayerFilter.entitiesAround(wp, master2HexRadius.getCalculatedValue()).aliveTeammatesOfExcludingSelf(wp).forEach(warlordsEntity -> {
                 MercifulHex.giveMercifulHex(wp, warlordsEntity);
                 EffectUtils.playParticleLinkAnimation(warlordsEntity.getLocation(), wp.getLocation(), Particle.HAPPY_VILLAGER, 1, 1.25, -1);
             });
@@ -100,4 +113,7 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
         this.healingIncrease = healingIncrease;
     }
 
+    public FloatModifiable getMaster2HexRadius() {
+        return master2HexRadius;
+    }
 }

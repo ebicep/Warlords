@@ -35,6 +35,12 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
     private float damageReductionPercent = 50;
     private float slownessOnMeleeHit = 20;
     private float slowDurationSeconds = 2f;
+    private FloatModifiable masterKnockbackReductionPercent;
+    private FloatModifiable masterRadius;
+    private FloatModifiable masterSlowPercent;
+    private FloatModifiable masterResistanceReductionPercent;
+    private FloatModifiable master2SlowPercent;
+    private FloatModifiable master2DamageTakenPercent;
 
     public IceBarrier() {
         super(AbstractAbilityBuilder.create("iceBarrier").pvp());
@@ -47,6 +53,12 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
         this.damageReductionPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPercent"), float.class);
         this.slownessOnMeleeHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slownessOnMeleeHit"), int.class);
         this.slowDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationSeconds"), float.class);
+        this.masterKnockbackReductionPercent = loadUpgradeValue("master.knockbackReductionPercent");
+        this.masterRadius = loadUpgradeValue("master.radius");
+        this.masterSlowPercent = loadUpgradeValue("master.slowPercent");
+        this.masterResistanceReductionPercent = loadUpgradeValue("master.resistanceReductionPercent");
+        this.master2SlowPercent = loadUpgradeValue("master2.slowPercent");
+        this.master2DamageTakenPercent = loadUpgradeValue("master2.damageTakenPercent");
     }
 
     @Override
@@ -76,7 +88,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                                         .aliveEnemiesOf(wp)
                                         .filter(enemy -> !enemy.getCooldownManager().hasCooldownFromName("Ice Wall"))
                                         .forEach(enemy -> {
-                                            enemy.addSpeedModifier(wp, "Ice Wall", -master2Value("slowPercent"), ticksLeft);
+                                            enemy.addSpeedModifier(wp, "Ice Wall", -master2SlowPercent.getCalculatedValue(), ticksLeft);
                                             enemy.getCooldownManager().addCooldown(new RegularCooldown<>(
                                                     "Ice Wall",
                                                     "WALL",
@@ -89,7 +101,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                                                     ticksLeft
                                             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                                                 currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                                        "Ice Wall", 1 + master2Value("damageTakenPercent") / 100
+                                                        "Ice Wall", 1 + master2DamageTakenPercent.getCalculatedValue() / 100
                                                 );
                                                     }
                                             ));
@@ -103,12 +115,12 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                             Utils.playGlobalSound(particleLoc, Sound.BLOCK_GLASS_BREAK, 1, 1.35f);
                             EffectUtils.playHelixAnimation(particleLoc.add(0, -1.25, 0), 6, Particle.FIREWORK, 1, 8);
                             for (WarlordsEntity we : PlayerFilter
-                                    .entitiesAround(wp, masterValue("radius"))
+                                    .entitiesAround(wp, masterRadius.getCalculatedValue())
                                     .aliveEnemiesOf(wp)
                                     .closestFirst(wp)
                             ) {
-                                we.setDamageResistance(we.getSpec().getDamageResistance() - masterValue("resistanceReductionPercent"));
-                                we.addSpeedModifier(wp, "Ice Barrier Slowness", -masterValue("slowPercent"), 20);
+                                we.setDamageResistance(we.getSpec().getDamageResistance() - masterResistanceReductionPercent.getCalculatedValue());
+                                we.addSpeedModifier(wp, "Ice Barrier Slowness", -masterSlowPercent.getCalculatedValue(), 20);
                             }
                         }
                     }
@@ -142,7 +154,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
         );
         wp.getCooldownManager().addCooldown(iceBarrierCooldown);
         if (pveMasterUpgrade) {
-            wp.addKnockbackModifier(wp, name, -masterValue("knockbackReductionPercent"), iceBarrierCooldown);
+            wp.addKnockbackModifier(wp, name, -masterKnockbackReductionPercent.getCalculatedValue(), iceBarrierCooldown);
         }
         return true;
     }
@@ -150,6 +162,16 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageReductionPercent, slownessOnMeleeHit, slowDurationSeconds, tickDuration);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterKnockbackReductionPercent, masterSlowPercent, masterResistanceReductionPercent);
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2SlowPercent, master2DamageTakenPercent);
     }
 
     @Override
@@ -190,6 +212,30 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
 
     public void setSlownessOnMeleeHit(float slownessOnMeleeHit) {
         this.slownessOnMeleeHit = slownessOnMeleeHit;
+    }
+
+    public FloatModifiable getMasterKnockbackReductionPercent() {
+        return masterKnockbackReductionPercent;
+    }
+
+    public FloatModifiable getMasterRadius() {
+        return masterRadius;
+    }
+
+    public FloatModifiable getMasterSlowPercent() {
+        return masterSlowPercent;
+    }
+
+    public FloatModifiable getMasterResistanceReductionPercent() {
+        return masterResistanceReductionPercent;
+    }
+
+    public FloatModifiable getMaster2SlowPercent() {
+        return master2SlowPercent;
+    }
+
+    public FloatModifiable getMaster2DamageTakenPercent() {
+        return master2DamageTakenPercent;
     }
 
     public static class IceBarrierData {

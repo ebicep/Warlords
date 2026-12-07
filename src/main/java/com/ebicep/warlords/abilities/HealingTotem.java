@@ -45,6 +45,13 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
     private float crippleDurationSeconds = 6f;
     private float healingIncrement = 25;
     private int healingPeriod;
+    private FloatModifiable masterSlowPercent;
+    private FloatModifiable masterDamageReductionPercent;
+    private FloatModifiable masterResistanceReductionPercent;
+    private FloatModifiable master2DamageRadius;
+    private Value.RangedValue master2Damage;
+    private FloatModifiable master2ResistanceReductionPercent;
+    private Value.RangedValue master2ExplosionDamage;
 
     public HealingTotem() {
         super(AbstractAbilityBuilder.create("healingTotem").pvp());
@@ -105,15 +112,15 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
                                 .aliveEnemiesOf(wp)
                         ) {
                             if (enemy instanceof WarlordsNPC npc) {
-                                npc.setDamageResistance(npc.getSpec().getDamageResistance() - master2Value("resistanceReductionPercent"));
+                                npc.setDamageResistance(npc.getSpec().getDamageResistance() - master2ResistanceReductionPercent.getCalculatedValue());
                             }
                             Utils.playGlobalSound(totemStand.getLocation(), Sound.ENTITY_WITHER_DEATH, 0.5f, 1.2f);
                             enemy.addInstance(InstanceBuilder
                                     .damage()
                                     .cause("Void Totem")
                                     .source(wp)
-                                    .min(master2Value("explosionDamage.min"))
-                                    .max(master2Value("explosionDamage.max"))
+                                    .min(master2ExplosionDamage.getMinValue())
+                                    .max(master2ExplosionDamage.getMaxValue())
                             );
                         }
                     }
@@ -157,9 +164,9 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
 
                         if (pveMasterUpgrade) {
                             PlayerFilter.entitiesAround(totemStand, rad, rad, rad).aliveEnemiesOf(wp).forEach(enemy -> {
-                                enemy.addSpeedModifier(wp, "Totem Slowness", -masterValue("slowPercent"), 20);
+                                enemy.addSpeedModifier(wp, "Totem Slowness", -masterSlowPercent.getCalculatedValue(), 20);
                                 if (enemy instanceof WarlordsNPC npc) {
-                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - masterValue("resistanceReductionPercent"));
+                                    npc.setDamageResistance(npc.getSpec().getDamageResistance() - masterResistanceReductionPercent.getCalculatedValue());
                                 }
                                 EffectUtils.playParticleLinkAnimation(enemy.getLocation(), totemStand.getLocation(), 255, 255, 255, 1);
                                 enemy.getCooldownManager()
@@ -172,7 +179,7 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
                                              cooldownManager -> {
                                              }, 20
                                      ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                                         currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
+                                         currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterDamageReductionPercent.getCalculatedValue() / 100);
                                      }));
                             });
                         }
@@ -196,14 +203,14 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
                             }
 
                             for (WarlordsEntity enemy : PlayerFilter
-                                    .entitiesAround(totemStand, master2Value("damageRadius"))
+                                    .entitiesAround(totemStand, master2DamageRadius.getCalculatedValue())
                                     .aliveEnemiesOf(wp)
                             ) {
                                 enemy.addInstance(InstanceBuilder
                                         .damage()
                                         .cause("Void Totem")
-                                        .min(master2Value("damage.min"))
-                                        .max(master2Value("damage.max"))
+                                        .min(master2Damage.getMinValue())
+                                        .max(master2Damage.getMaxValue())
                                         .source(wp)
                                 );
                             }
@@ -242,6 +249,13 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
         this.crippleDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("crippleDurationSeconds"), float.class);
         this.healingIncrement = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingIncrement"), float.class);
         this.healingPeriod = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingPeriodTicks"), int.class);
+        this.masterSlowPercent = loadUpgradeValue("master.slowPercent");
+        this.masterDamageReductionPercent = loadUpgradeValue("master.damageReductionPercent");
+        this.masterResistanceReductionPercent = loadUpgradeValue("master.resistanceReductionPercent");
+        this.master2DamageRadius = loadUpgradeValue("master2.damageRadius");
+        this.master2Damage = loadUpgradeRange("master2.damage");
+        this.master2ResistanceReductionPercent = loadUpgradeValue("master2.resistanceReductionPercent");
+        this.master2ExplosionDamage = loadUpgradeRange("master2.explosionDamage");
     }
 
     @Override
@@ -250,6 +264,22 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
             return List.of(radius, healingValues.totemHealing, healingIncrement, tickDuration, crippleDurationSeconds);
         }
         return List.of(radius, healingValues.totemHealing, healingIncrement, tickDuration);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("duration"),
+                masterStat("healingIncrement"),
+                masterSlowPercent,
+                masterDamageReductionPercent,
+                masterResistanceReductionPercent
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2DamageRadius, master2Damage, master2ResistanceReductionPercent, master2ExplosionDamage);
     }
 
     @Override
@@ -302,6 +332,34 @@ public class HealingTotem extends AbstractTotem implements Duration, HitBox, Hea
 
     public void setHealingIncrement(float healingIncrement) {
         this.healingIncrement = healingIncrement;
+    }
+
+    public FloatModifiable getMasterSlowPercent() {
+        return masterSlowPercent;
+    }
+
+    public FloatModifiable getMasterDamageReductionPercent() {
+        return masterDamageReductionPercent;
+    }
+
+    public FloatModifiable getMasterResistanceReductionPercent() {
+        return masterResistanceReductionPercent;
+    }
+
+    public FloatModifiable getMaster2DamageRadius() {
+        return master2DamageRadius;
+    }
+
+    public Value.RangedValue getMaster2Damage() {
+        return master2Damage;
+    }
+
+    public FloatModifiable getMaster2ResistanceReductionPercent() {
+        return master2ResistanceReductionPercent;
+    }
+
+    public Value.RangedValue getMaster2ExplosionDamage() {
+        return master2ExplosionDamage;
     }
 
     public static class HealingValues implements Value.ValueHolder {

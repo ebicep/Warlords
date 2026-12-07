@@ -42,6 +42,10 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
     private int stacksGranted = 2;
     private int infectedPlayers = 2;
     private boolean reactivateAbility = true;
+    private FloatModifiable masterEnergyPerSecond;
+    private FloatModifiable masterDurationTicks;
+    private FloatModifiable master2ShieldMultiplier;
+    private FloatModifiable master2KnockbackReductionPercent;
 
     public ContagiousFacade() {
         super(AbstractAbilityBuilder.create("contagiousFacade").pvp());
@@ -58,6 +62,10 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
         this.speedIncreaseDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedIncreaseDurationTicks"), int.class);
         this.stacksGranted = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("stacksGranted"), int.class);
         this.infectedPlayers = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("infectedPlayers"), int.class);
+        this.masterEnergyPerSecond = loadUpgradeValue("master.energyPerSecond");
+        this.masterDurationTicks = loadUpgradeValue("master.durationTicks");
+        this.master2ShieldMultiplier = loadUpgradeValue("master2.shieldMultiplier");
+        this.master2KnockbackReductionPercent = loadUpgradeValue("master2.knockbackReductionPercent");
     }
 
     @Override
@@ -79,7 +87,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                     Utils.playGlobalSound(wp.getLocation(), "mage.arcaneshield.activation", 2, 0.4f);
                     Utils.playGlobalSound(wp.getLocation(), Sound.ENTITY_EVOKER_PREPARE_ATTACK, 2, 2);
                     float shieldHealth = (float) totalAbsorbed.get();
-                    shieldHealth *= pveMasterUpgrade2 ? master2Value("shieldMultiplier") : 1;
+                    shieldHealth *= pveMasterUpgrade2 ? master2ShieldMultiplier.getCalculatedValue() : 1;
                     stats.totalShieldGained += shieldHealth;
                     Shield shield = new Shield(name, shieldHealth);
                     wp.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -131,7 +139,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                 }
         );
         if (pveMasterUpgrade2) {
-            wp.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), protectiveLayerCooldown);
+            wp.addKnockbackModifier(wp, name, -master2KnockbackReductionPercent.getCalculatedValue(), protectiveLayerCooldown);
         }
         wp.getCooldownManager().addCooldown(protectiveLayerCooldown);
         if (reactivateAbility) {
@@ -162,6 +170,16 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                 poisonRadius,
                 shieldTickDuration
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("cooldown"), masterEnergyPerSecond, masterDurationTicks.getRoundedValue());
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("cooldown"), master2Stat("damageAbsorption"), master2ShieldMultiplier);
     }
 
     @Override
@@ -211,8 +229,8 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                     CooldownTypes.ABILITY,
                     cooldownManager -> {
                     },
-                    masterInt("durationTicks")
-            ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("energyPerSecond") / 20)));
+                    masterDurationTicks.getRoundedValue()
+            ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterEnergyPerSecond.getCalculatedValue() / 20)));
         }
         stats.timesReactivated++;
     }
@@ -262,6 +280,22 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
 
     public void setInfectedPlayers(int infectedPlayers) {
         this.infectedPlayers = infectedPlayers;
+    }
+
+    public FloatModifiable getMasterEnergyPerSecond() {
+        return masterEnergyPerSecond;
+    }
+
+    public FloatModifiable getMasterDurationTicks() {
+        return masterDurationTicks;
+    }
+
+    public FloatModifiable getMaster2ShieldMultiplier() {
+        return master2ShieldMultiplier;
+    }
+
+    public FloatModifiable getMaster2KnockbackReductionPercent() {
+        return master2KnockbackReductionPercent;
     }
 
     public static class ContagiousFacadeStats extends AbstractAbilityStats<ContagiousFacade, ContagiousFacadeStats> {
