@@ -246,7 +246,7 @@ class UpgradeTreesSchemaTest {
                       ]
                     },
                     "tier": {
-                      "description": "A number is the amount per tier: 5 gives 5, 10, 15, 20. A list is the total at each tier. {\\"tier4\\": 20} only changes tier 4. For energy and cooldown it's the reduction. Durations are in seconds.",
+                      "description": "A number is the amount per tier: 5 gives 5, 10, 15, 20. A list is the total at each tier. {\\"tier4\\": 20} only changes tier 4. Negative lowers: -5 cooldown is 5%% less cooldown. Durations are in seconds.",
                       "anyOf": [
                         { "type": "number" },
                         { "$ref": "#/definitions/totals" },
@@ -261,7 +261,7 @@ class UpgradeTreesSchemaTest {
                             "tier3": { "$ref": "#/definitions/tierTotal" },
                             "tier4": { "$ref": "#/definitions/tierTotal" },
                             "flat": { "description": "The part upgrade effectiveness bonuses don't scale: true for all of it, or an amount.", "type": ["boolean", "number"] },
-                            "line": { "description": "Replaces the tier's text, {v} is the total. null hides it.", "type": ["string", "null"] }
+                            "line": { "description": "Replaces the tier's text, {v} is the total, {+v} shows its sign and {-v} the opposite sign. null hides it.", "type": ["string", "null"] }
                           }
                         }
                       ]
@@ -273,7 +273,7 @@ class UpgradeTreesSchemaTest {
                       "maxProperties": 1,
                       "additionalProperties": false,
                       "properties": {
-                        "add": { "description": "Adds like a tier does: 5 is 5 less energy, 5%% less cooldown or 5 more seconds of duration.", "type": "number" },
+                        "add": { "description": "Adds like a tier does, negative lowers: -5 is 5 less energy cost or 5%% less cooldown, 5 is 5 more seconds of duration.", "type": "number" },
                         "multiply": { "description": "Multiplies the value: 2 doubles it.", "type": "number" },
                         "increase": { "description": "Increases the value by this percent.", "type": "number" },
                         "reduce": { "description": "Reduces the value by this percent.", "type": "number" },

@@ -272,17 +272,17 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     private void registerDefaultSlots() {
         slot("cooldown", () -> UpgradeSlot.modifier(
                 UpgradeCategory.COOLDOWN,
-                "+{v}% Cooldown Reduction",
+                "{-v}% Cooldown Reduction",
                 ability.getCooldown(),
                 FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                -.01f
+                .01f
         ));
         slot("energy", () -> UpgradeSlot.modifier(
                 UpgradeCategory.ENERGY,
-                "-{v} Energy Cost",
+                "{+v} Energy Cost",
                 ability.getEnergyCost(),
                 FloatModifiable.ModifierType.ADDITIVE,
-                -1
+                1
         ));
         if (ability instanceof Splash splash) {
             slot("splash", () -> UpgradeSlot.modifier(

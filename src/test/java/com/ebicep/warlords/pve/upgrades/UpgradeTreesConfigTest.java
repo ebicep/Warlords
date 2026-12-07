@@ -96,25 +96,25 @@ class UpgradeTreesConfigTest {
     @Test
     void modifierSlotReplacesRatherThanStacks() {
         FloatModifiable cooldown = new FloatModifiable(10);
-        UpgradeSlot slot = UpgradeSlot.modifier(UpgradeCategory.COOLDOWN, "+{v}%", cooldown, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, -.01f);
+        UpgradeSlot slot = UpgradeSlot.modifier(UpgradeCategory.COOLDOWN, "+{v}%", cooldown, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
         slot.bindTo("treeB.cooldown");
 
-        slot.applyTotal(5);
+        slot.applyTotal(-5);
         assertEquals(9.5f, cooldown.getCalculatedValue(), 1e-4);
-        slot.applyTotal(10);
+        slot.applyTotal(-10);
         assertEquals(9f, cooldown.getCalculatedValue(), 1e-4);
     }
 
     @Test
     void slotsWithDifferentIdsDoNotOverwriteEachOther() {
         FloatModifiable energy = new FloatModifiable(70);
-        UpgradeSlot a = UpgradeSlot.modifier(UpgradeCategory.ENERGY, "-{v}", energy, FloatModifiable.ModifierType.ADDITIVE, -1);
-        UpgradeSlot b = UpgradeSlot.modifier(UpgradeCategory.ENERGY, "-{v}", energy, FloatModifiable.ModifierType.ADDITIVE, -1);
+        UpgradeSlot a = UpgradeSlot.modifier(UpgradeCategory.ENERGY, "{+v}", energy, FloatModifiable.ModifierType.ADDITIVE, 1);
+        UpgradeSlot b = UpgradeSlot.modifier(UpgradeCategory.ENERGY, "{+v}", energy, FloatModifiable.ModifierType.ADDITIVE, 1);
         a.bindTo("treeA.energy");
         b.bindTo("treeB.energy");
 
-        a.applyTotal(5);
-        b.applyTotal(10);
+        a.applyTotal(-5);
+        b.applyTotal(-10);
         assertEquals(55f, energy.getCalculatedValue(), 1e-4);
     }
 
@@ -140,7 +140,7 @@ class UpgradeTreesConfigTest {
         assertEquals(16f, field[0]);
 
         FloatModifiable cooldown = new FloatModifiable(40);
-        UpgradeSlot cooldownSlot = UpgradeSlot.modifier(UpgradeCategory.COOLDOWN, "+{v}%", cooldown, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, -.01f);
+        UpgradeSlot cooldownSlot = UpgradeSlot.modifier(UpgradeCategory.COOLDOWN, "+{v}%", cooldown, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
         cooldownSlot.bindTo("master.stats[0].cooldown");
         cooldownSlot.multiply(.75f);
         assertEquals(30f, cooldown.getCalculatedValue(), 1e-4);
@@ -151,6 +151,9 @@ class UpgradeTreesConfigTest {
         UpgradeSlot slot = UpgradeSlot.stat(UpgradeCategory.LUCK, "+{v}% Proc Chance", () -> 0f, v -> {});
         assertEquals("+16% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, slot.line(), 16).getDescription());
         assertEquals("+7.5% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, slot.line(), 7.5f).getDescription());
+        assertEquals("-2.5 Energy Cost", new UpgradeTreeBuilder.TierEntry(slot, "{+v} Energy Cost", -2.5f).getDescription());
+        assertEquals("+5 Energy Cost", new UpgradeTreeBuilder.TierEntry(slot, "{+v} Energy Cost", 5).getDescription());
+        assertEquals("+5% Cooldown Reduction", new UpgradeTreeBuilder.TierEntry(slot, "{-v}% Cooldown Reduction", -5).getDescription());
         assertNull(new UpgradeTreeBuilder.TierEntry(slot, null, 16).getDescription());
     }
 

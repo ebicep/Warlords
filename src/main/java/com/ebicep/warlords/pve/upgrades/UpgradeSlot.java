@@ -26,10 +26,10 @@ public interface UpgradeSlot {
 
     /**
      * @param category    tier name
-     * @param line        default tier description, {v} is replaced with the tier total
+     * @param line        default tier description, {v} is replaced with the tier total, {+v} with its sign and {-v} with the opposite sign
      * @param targets     values the modifier is added to
      * @param type        how the modifier applies
-     * @param scale       total * scale is the modifier value, e.g. 1/100 for percents, -1 for reductions
+     * @param scale       total * scale is the modifier value, e.g. 1/100 for percents
      */
     static UpgradeSlot modifier(UpgradeCategory category, String line, List<FloatModifiable> targets, FloatModifiable.ModifierType type, float scale) {
         return new ModifierSlot(category, line, targets, type, scale);

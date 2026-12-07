@@ -14,6 +14,5 @@ public class LightningBoltBranch extends AbstractUpgradeBranch<LightningBolt> {
         damageSlot("boltDamage", ability.getDamageValues().getBoltDamage());
         projectileSpeedSlot(ability.getProjectileSpeed());
         intStatSlot("shotsFired", ability::getShotsFiredAtATime, ability::setShotsFiredAtATime);
-        addSlot("energyCost", ability.getEnergyCost());
     }
 }

@@ -13,7 +13,7 @@
       },
       "arcaneShield": {
         "treeA": { "shieldPercentage": 5 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master2": {
           "name": "Arcane Energy",
           "description": "When arcane shield ends or breaks, gain the ARC status for {{ticks}}, reducing the energy cost of Right-Click attacks by {{energy;%}}.",
@@ -57,7 +57,7 @@
         }
       },
       "astralPlague": {
-        "treeA": { "cooldown": 5 },
+        "treeA": { "cooldown": -5 },
         "treeB": { "duration": { "value": 1.5, "flat": true } },
         "master": {
           "name": "Virulent State",
@@ -78,14 +78,14 @@
           "energySteal": 7.5
         },
         "treeB": {
-          "energy": 2.5,
+          "energy": -2.5,
           "hitbox": 0.25
         },
         "master": {
           "name": "Avenger's Slash",
-          "description": "-{{upgrade}} Additional energy cost.\n+{{upgrade}} Block Radius.\n\nAvenger's Strike hits {{blue}} additional enemies.\n\nDeal {{damage;%}} more damage against ADVANCED or lower enemies and deal {{damage;%}} max health damage against ELITE or higher enemies.",
+          "description": "{{upgrade}} Additional energy cost.\n+{{upgrade}} Block Radius.\n\nAvenger's Strike hits {{blue}} additional enemies.\n\nDeal {{damage;%}} more damage against ADVANCED or lower enemies and deal {{damage;%}} max health damage against ELITE or higher enemies.",
           "stats": {
-            "energy": { "add": 5 },
+            "energy": { "add": -5 },
             "hitbox": { "add": 1 }
           },
           "additionalTargets": 2,
@@ -150,7 +150,7 @@
       },
       "bloodLust": {
         "treeA": { "healReduction": 3.75 },
-        "treeB": { "cooldown": 3.75 },
+        "treeB": { "cooldown": -3.75 },
         "master": {
           "name": "Sanguineous",
           "description": "+{{upgrade;s}} Duration\n\nWhile Blood Lust is active, each hit against enemies affected by bleed or wounding reduces the cooldown of your non-ultimate skills by {{seconds}}. When Blood Lust ends heal yourself for {{heal;%}} of your missing health.",
@@ -167,7 +167,7 @@
       },
       "boulder": {
         "treeA": { "boulderDamage": 10 },
-        "treeB": { "energy": 5 },
+        "treeB": { "energy": -5 },
         "master": {
           "name": "Terrestrial Meteor",
           "description": "+{{upgrade;%}} Damage\n{{upgrade;x}} Splash Radius\n{{damage;x}} Cooldown\n\nBoulder throws upwards, with reduced knockback.",
@@ -189,7 +189,7 @@
         "treeA": { "totemDamage": 12.5 },
         "treeB": {
           "duration": { "value": 1, "flat": true },
-          "cooldown": 5
+          "cooldown": -5
         },
         "master": {
           "name": "Incapacitating Totem",
@@ -210,8 +210,8 @@
       "chainHeal": {
         "treeA": { "chainHealing": 10 },
         "treeB": {
-          "energy": 5,
-          "cooldown": { "tier3": 5, "tier4": 10 }
+          "energy": -5,
+          "cooldown": { "tier3": -5, "tier4": -10 }
         },
         "master": {
           "name": "Chain of Eradication",
@@ -242,7 +242,7 @@
           "range": 2
         },
         "treeB": {
-          "energy": 2.5,
+          "energy": -2.5,
           "additionalBounces": { "tier4": 1 }
         },
         "master": {
@@ -264,7 +264,7 @@
       "consecrate": {
         "treeA": {
           "consecrateDamage": 10,
-          "cooldown": { "tier4": 15 }
+          "cooldown": { "tier4": -15 }
         },
         "treeB": {
           "hitbox": 0.25,
@@ -272,10 +272,10 @@
         },
         "master": {
           "name": "Sanctify",
-          "description": "+{{upgrade;%}} Damage\n-{{upgrade}} Energy cost\n+{{upgrade}} Additional blocks hit radius\n+{{upgrade;%}} Cooldown reduction",
+          "description": "+{{upgrade;%}} Damage\n{{upgrade}} Energy cost\n+{{upgrade}} Additional blocks hit radius\n+{{upgrade;%}} Cooldown reduction",
           "stats": {
             "consecrateDamage": { "add": 150 },
-            "energy": { "add": 30 },
+            "energy": { "add": -30 },
             "hitbox": { "add": 2 },
             "cooldown": { "reduce": 20 }
           }
@@ -315,7 +315,7 @@
       "contagiousFacade": {
         "runOnce": { "stacksGranted": { "set": 3 } },
         "treeA": {
-          "cooldown": 5,
+          "cooldown": -5,
           "shieldDuration": { "tier4": 2.5, "flat": true }
         },
         "treeB": { "damageAbsorption": 2.5 },
@@ -340,20 +340,20 @@
       "cripplingStrike": {
         "runOnce": { "strikeDamage": { "add": 30 } },
         "treeA": { "strikeDamage": 7.5 },
-        "treeB": { "energy": 5 },
+        "treeB": { "energy": -5 },
         "master": {
           "name": "Crippling Slash",
-          "description": "-{{upgrade}} Energy cost\n\nCrippling Strike deals damage to {{blue}} additional targets, the cripple status now reduces enemy damage dealt by {{damageReduction;%}}.",
+          "description": "{{upgrade}} Energy cost\n\nCrippling Strike deals damage to {{blue}} additional targets, the cripple status now reduces enemy damage dealt by {{damageReduction;%}}.",
           "stats": {
-            "energy": { "add": 10 },
+            "energy": { "add": -10 },
             "cripple": { "set": 40 }
           },
           "additionalTargets": 4
         },
         "master2": {
           "name": "Productive Strike",
-          "description": "-{{upgrade}} Energy cost\n\nCrippling Strikes deals damage to {{blue}} additional targets, Strike kills will reduce the cooldown of Orbs of Life by {{seconds}}.",
-          "stats": { "energy": { "add": 20 } },
+          "description": "{{upgrade}} Energy cost\n\nCrippling Strikes deals damage to {{blue}} additional targets, Strike kills will reduce the cooldown of Orbs of Life by {{seconds}}.",
+          "stats": { "energy": { "add": -20 } },
           "additionalTargets": 3,
           "cooldownReductionSeconds": 0.25
         }
@@ -362,7 +362,7 @@
         "runOnce": { "strikeDamage": { "add": 30 } },
         "treeA": { "strikeDamage": 7.5 },
         "treeB": {
-          "energy": 2.5,
+          "energy": -2.5,
           "energyGiven": 1
         },
         "master": {
@@ -381,9 +381,9 @@
         },
         "master2": {
           "name": "Crusading Strike",
-          "description": "-{{upgrade}} Energy cost\n\nStrike crit chance is increased by {{damage;%}}. Crit hits grant an additional {{energy}} energy from strike while also providing a {{speed;%}} speed increase to nearby allies for {{ticks}}.",
+          "description": "{{upgrade}} Energy cost\n\nStrike crit chance is increased by {{damage;%}}. Crit hits grant an additional {{energy}} energy from strike while also providing a {{speed;%}} speed increase to nearby allies for {{ticks}}.",
           "stats": {
-            "energy": { "add": 10 },
+            "energy": { "add": -10 },
             "strikeCritChance": { "add": 5 }
           },
           "critEnergy": 5,
@@ -395,7 +395,7 @@
       "deathsDebt": {
         "runOnce": { "delayedDamageTaken": { "set": 50 } },
         "treeA": { "radius": { "values": [4, 6, 8, 10], "flat": 2 } },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Rite of the Unpaid",
           "description": "Death's Debt summons an infernal ritual. Death's Debt no longer deals damage but you only take {{damageReduction;%}} of the delayed damage.\n\nFor every {{damage}} damage you take while Spirit's Respite is active, the totem releases a ritual wave, reducing nearby allies' cooldowns by {{seconds}} and lowering the delay between their melee attacks to {{ticks}} for {{ticks}}.",
@@ -423,7 +423,7 @@
         }
       },
       "divineBlessing": {
-        "treeA": { "cooldown": 5 },
+        "treeA": { "cooldown": -5 },
         "treeB": { "duration": { "value": 0.5, "flat": true } },
         "master": {
           "name": "Graceful Ascent",
@@ -442,7 +442,7 @@
       },
       "drainingMiasma": {
         "treeA": { "duration": { "value": 0.5, "flat": true } },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Liquidizing Miasma",
           "description": "{{damage;%}} Damage\n{{upgrade;x}} Range\n{{upgrade;x}} Duration\n\nAfflicted enemies will permanently have their damage reduced by {{damageReduction;%}} and will explode on death, dealing {{damage;%}} max health damage to all nearby enemies.",
@@ -476,7 +476,7 @@
           "hitbox": { "tier4": 5 }
         },
         "treeB": {
-          "energy": 5,
+          "energy": -5,
           "spikeSpeed": { "tier4": 50 }
         },
         "master": {
@@ -501,7 +501,7 @@
         "runOnce": { "radius": { "set": 8 } },
         "treeA": {
           "weaponDamage": 15,
-          "cooldown": 5
+          "cooldown": -5
         },
         "treeB": {
           "procChance": 4,
@@ -524,7 +524,7 @@
       },
       "energySeerConjurer": {
         "treeA": { "duration": { "value": 0.5, "flat": true } },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Energizing Oracle",
           "description": "Remove energy loss.\n+{{upgrade;%}} damage bonus.\n+{{upgrade}} Energy.",
@@ -547,7 +547,7 @@
       },
       "energySeerLuminary": {
         "treeA": { "duration": { "value": 0.5, "flat": true } },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Energizing Oracle",
           "description": "Remove energy loss.\n\nAdd an additional {{heal;%}} healing bonus and {{upgrade;x}} energy restored.",
@@ -593,7 +593,7 @@
       "fallenSouls": {
         "runOnce": { "maxHealth": { "add": 300 } },
         "treeA": { "fallenSoulDamage": 15 },
-        "treeB": { "energy": 2.5 },
+        "treeB": { "energy": -2.5 },
         "master": {
           "name": "Grave Compass",
           "description": "Fallen Souls bends toward enemies targeting your allies within a {{blocks; block}} radius.\n\nEnemies hit by Fallen Souls are forced to target you.",
@@ -613,7 +613,7 @@
         },
         "treeB": {
           "splash": 0.5,
-          "energy": 5
+          "energy": -5
         },
         "master": {
           "name": "Fiery Fusillade",
@@ -634,7 +634,7 @@
       "flameBurst": {
         "treeA": {
           "flameBurstDamage": 7.5,
-          "cooldown": 5
+          "cooldown": -5
         },
         "treeB": {
           "splash": 0.5,
@@ -671,14 +671,14 @@
           "projectileSpeed": { "tier4": 50 }
         },
         "treeB": {
-          "energy": 2.5,
+          "energy": -2.5,
           "hitbox": 0.5
         },
         "master": {
           "name": "Bolstering Hex",
-          "description": "-{{upgrade}} Energy cost.\n\nFortifying Hex can now pierce through infinite targets. Additionally, increase the damage reduction of Fortifying Hex by {{damageReduction;%}}.",
+          "description": "{{upgrade}} Energy cost.\n\nFortifying Hex can now pierce through infinite targets. Additionally, increase the damage reduction of Fortifying Hex by {{damageReduction;%}}.",
           "stats": {
-            "energy": { "add": 10 },
+            "energy": { "add": -10 },
             "damageReduction": { "add": 3 },
             "maxEnemiesHit": { "set": 200 },
             "maxAlliesHit": { "set": 200 }
@@ -696,7 +696,7 @@
       "freezingBreath": {
         "treeA": { "freezingBreathDamage": 7.5 },
         "treeB": {
-          "cooldown": 5,
+          "cooldown": -5,
           "slowness": { "values": [4, 6, 8, 10], "flat": 2 }
         },
         "master": {
@@ -733,7 +733,7 @@
           "projectileSpeed": { "tier4": 50 }
         },
         "treeB": {
-          "energy": 3.75,
+          "energy": -3.75,
           "splash": 0.5
         },
         "master": {
@@ -802,7 +802,7 @@
         ],
         "treeA": { "beamDamage": 5 },
         "treeB": {
-          "cooldown": 5,
+          "cooldown": -5,
           "maxDistance": 4
         },
         "master": {
@@ -825,7 +825,7 @@
           "hammerHealing": 7.5
         },
         "treeB": {
-          "cooldown": 5,
+          "cooldown": -5,
           "duration": { "tier4": 2 }
         },
         "master": {
@@ -873,7 +873,7 @@
           "hitbox": 2,
           "totemHealing": { "tier4": 20 }
         },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Healing Obelisk",
           "description": "{{upgrade;x}} Duration\n{{upgrade;%}} Decremental healing\n\nAll enemies within the radius of Healing Totem are perpetually slowed and crippled, reducing their movement speed by {{speed;%}} and damage dealt by {{damageReduction;%}}. Additionally, reduce their passive damage resistance by {{damageReduction;%}} for each second they are in range of your Healing Totem.",
@@ -902,7 +902,7 @@
       },
       "heartToHeart": {
         "treeA": { "hitbox": 2 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Heart of Hearts",
           "description": "Heart To Heart no longer targets allies and now deals {{damage}} damage to all enemies you pass through. Enemies hit are stunned for {{ticks}}. Deal an additional {{damage}} damage to your initial target.",
@@ -920,7 +920,7 @@
       },
       "holyRadianceAvenger": {
         "treeA": {
-          "cooldown": 10,
+          "cooldown": -10,
           "hitbox": { "tier4": 1 }
         },
         "treeB": {
@@ -943,7 +943,7 @@
       },
       "holyRadianceCrusader": {
         "treeA": { "radianceHealing": 7.5 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Edifying Radiance",
           "description": "Crusader's Holy Mark provides {{energy;x}} the energy per second and {{speed;x}} the speed.",
@@ -962,11 +962,11 @@
       "holyRadianceProtector": {
         "treeA": {
           "radianceHealing": 10,
-          "energy": { "tier4": 30 }
+          "energy": { "tier4": -30 }
         },
         "treeB": {
           "markHealing": 5,
-          "cooldown": { "tier4": 5 }
+          "cooldown": { "tier4": -5 }
         },
         "master": {
           "name": "Edifying Radiance",
@@ -984,7 +984,7 @@
       "iceBarrier": {
         "treeA": {
           "damageReduction": 3.75,
-          "cooldown": { "tier4": 10 }
+          "cooldown": { "tier4": -10 }
         },
         "treeB": {
           "duration": { "value": 1, "flat": true },
@@ -1012,20 +1012,20 @@
         },
         "treeA": { "strikeDamage": 7.5 },
         "treeB": {
-          "energy": 2.5,
+          "energy": -2.5,
           "leechAmount": 1.5
         },
         "master": {
           "name": "Impaling Slash",
-          "description": "-{{upgrade}} Energy cost\n\nYour Impaling strikes now hit {{blue}} additional targets and deal {{damage;x}} the damage to enemies afflicted by LEECH.",
-          "stats": { "energy": { "add": 10 } },
+          "description": "{{upgrade}} Energy cost\n\nYour Impaling strikes now hit {{blue}} additional targets and deal {{damage;x}} the damage to enemies afflicted by LEECH.",
+          "stats": { "energy": { "add": -10 } },
           "additionalTargets": 2,
           "leechDamageMultiplier": 2
         },
         "master2": {
           "name": "Impaling Assault",
-          "description": "-{{upgrade}} Energy cost\n\nImpaling Strike now hits {{blue}} additional targets.",
-          "stats": { "energy": { "add": 20 } },
+          "description": "{{upgrade}} Energy cost\n\nImpaling Strike now hits {{blue}} additional targets.",
+          "stats": { "energy": { "add": -20 } },
           "additionalTargets": 5
         }
       },
@@ -1037,7 +1037,7 @@
         },
         "treeA": { "curseDamage": 7.5 },
         "treeB": {
-          "cooldown": 5,
+          "cooldown": -5,
           "hitbox": 0.5
         },
         "master": {
@@ -1105,7 +1105,7 @@
       },
       "intervene": {
         "runOnce": { "maxTargets": { "set": 2 } },
-        "treeA": { "cooldown": 5 },
+        "treeA": { "cooldown": -5 },
         "treeB": { "duration": { "value": 0.5, "flat": true } },
         "master": {
           "name": "Intersection",
@@ -1139,15 +1139,15 @@
         "treeA": { "strikeDamage": 15 },
         "treeB": {
           "strikeHealing": 100,
-          "energy": 5
+          "energy": -5
         },
         "master": {
           "name": "Death Strike",
-          "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Healing on Strike Kill\n-{{upgrade}} Energy cost\n\nEach strike deals {{damage;%}} of the target's max health as bonus damage. Additionally, strikes guaranteed crit occurs every {{blue}} hits.",
+          "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Healing on Strike Kill\n{{upgrade}} Energy cost\n\nEach strike deals {{damage;%}} of the target's max health as bonus damage. Additionally, strikes guaranteed crit occurs every {{blue}} hits.",
           "stats": {
             "strikeDamage": { "add": 15 },
             "strikeHealing": { "add": 100 },
-            "energy": { "add": 10 },
+            "energy": { "add": -10 },
             "strikeCritInterval": { "set": 2 }
           },
           "maxHealthDamagePercent": 1
@@ -1188,7 +1188,7 @@
       "lightInfusionAvenger": {
         "treeA": { "energyGiven": 10 },
         "treeB": {
-          "cooldown": 7.5,
+          "cooldown": -7.5,
           "speedBuff": { "tier4": 20, "flat": true }
         },
         "master": {
@@ -1209,7 +1209,7 @@
           "energyGiven": 5,
           "speedBuff": 5
         },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Holy Imbusion",
           "description": "+{{upgrade;s}} Duration\n\nCasting Light Infusion near other allies will give them Light Infusion. ({{energy;%}} of the energy given.)",
@@ -1229,7 +1229,7 @@
       "lightInfusionProtector": {
         "treeA": { "energyGiven": 15 },
         "treeB": {
-          "cooldown": 5,
+          "cooldown": -5,
           "speedBuff": { "tier4": 20 }
         },
         "master": {
@@ -1258,21 +1258,21 @@
           "projectileSpeed": 20
         },
         "treeB": {
-          "energy": 2.5,
+          "energy": -2.5,
           "hitbox": 0.25
         },
         "master": {
           "name": "Lightning Volley",
-          "description": "-{{upgrade}} Energy cost\n\nLightning Bolt shoots {{blue}} projectiles.",
+          "description": "{{upgrade}} Energy cost\n\nLightning Bolt shoots {{blue}} projectiles.",
           "stats": {
-            "energy": { "add": 10 },
+            "energy": { "add": -10 },
             "shotsFired": { "set": 3 }
           }
         },
         "master2": {
           "name": "Electric Bolt",
           "description": "+{{damage}} Energy cost\n\nThe first target hit takes {{damage;%}} more damage, each subsequent enemy hit increases damage by an additional {{damage;%}}.",
-          "stats": { "energyCost": { "add": 10 } },
+          "stats": { "energy": { "add": 10 } },
           "firstHitDamagePercent": 40,
           "damagePerHitPercent": 10
         }
@@ -1280,7 +1280,7 @@
       "lightningRod": {
         "treeA": {
           "energyRestore": 10,
-          "cooldown": 5
+          "cooldown": -5
         },
         "treeB": { "healthRestore": 6 },
         "master": {
@@ -1313,31 +1313,31 @@
           "hitbox": { "tier3": 1, "tier4": 2 }
         },
         "treeB": {
-          "energy": 2.5,
+          "energy": -2.5,
           "hexDamage": { "tier3": 15, "tier4": 30 }
         },
         "master": {
           "name": "Benevolent Hex",
-          "description": "+{{upgrade;%}} Projectile speed\n-{{upgrade}} Energy cost\n+{{upgrade}} Healing (excluding HoT)\n\nAll allies hit receive {{blue}} extra stack of Merciful Hex.",
+          "description": "+{{upgrade;%}} Projectile speed\n{{upgrade}} Energy cost\n+{{upgrade}} Healing (excluding HoT)\n\nAll allies hit receive {{blue}} extra stack of Merciful Hex.",
           "stats": {
             "projectileSpeed": { "add": 200 },
-            "energy": { "add": 5 },
+            "energy": { "add": -5 },
             "hexHealingFlat": { "add": 100 },
             "hexStacks": { "add": 1 }
           }
         },
         "master2": {
           "name": "Rainbow Hex",
-          "description": "-{{upgrade}} Energy cost\n\nMerciful Hex healing occurs every {{ticks}}.",
+          "description": "{{upgrade}} Energy cost\n\nMerciful Hex healing occurs every {{ticks}}.",
           "stats": {
-            "energy": { "add": 15 },
+            "energy": { "add": -15 },
             "ticksBetweenDot": { "set": 10 }
           }
         }
       },
       "mirrorBlossom": {
         "treeA": { "hitbox": 0.5 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Marked for Blossom",
           "description": "Duration is {{upgrade;x}} as long and the damage ticks {{upgrade;x}} as fast. Additionally, each subsequent hit causes your Judgement Strike to deal {{damage;%}} (max {{damage;%}}) more damage per hit they took from Mirror Blossom.",
@@ -1357,7 +1357,7 @@
         }
       },
       "mysticalBarrier": {
-        "treeA": { "cooldown": 5 },
+        "treeA": { "cooldown": -5 },
         "treeB": { "duration": { "value": 0.5, "flat": true } },
         "master": {
           "name": "Transcendent Barrier",
@@ -1379,7 +1379,7 @@
       },
       "orbsOfLife": {
         "treeA": { "orbHealing": 15 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Orbs of Time",
           "description": "+{{upgrade;%}} Healing\n{{upgrade;x}} Orb Duration\n{{upgrade;x}} Orb healing increase over time\n\nOrbs of Life can now Overheal. Upon reactivation, orbs will now retain its healing increase.",
@@ -1403,7 +1403,7 @@
       "orderOfEviscerate": {
         "runOnce": { "vulnerableDamageBonus": { "add": 20 } },
         "treeA": { "duration": { "value": 2, "flat": true } },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Killing Order",
           "description": "+{{upgrade;s}} Duration\n\nKills while Order of Eviscerate is active reduce the cooldown by an additional {{seconds}}. Additionally, attacks from behind deal {{damage;%}} more damage.",
@@ -1427,7 +1427,7 @@
         },
         "treeA": { "hexDamage": 7.5 },
         "treeB": {
-          "energy": 3.75,
+          "energy": -3.75,
           "projectileSpeed": { "tier4": 50 }
         },
         "master": {
@@ -1484,7 +1484,7 @@
           "strikeDamage": 7.5,
           "hitbox": { "tier4": 1 }
         },
-        "treeB": { "energy": 2.5 },
+        "treeB": { "energy": -2.5 },
         "master": {
           "name": "Alleviating Strike",
           "description": "{{upgrade;x}} Healing range\n+{{upgrade}} Ally limit\n\nIncrease the healing of Protector's Strike on the lowest health allies and you by {{heal;%}}.",
@@ -1508,7 +1508,7 @@
       "rayOfLight": {
         "runOnce": { "rayHealing": { "add": 30 } },
         "treeA": {
-          "cooldown": 5,
+          "cooldown": -5,
           "hitbox": { "tier4": 2 }
         },
         "treeB": { "rayHealing": 10 },
@@ -1522,7 +1522,7 @@
         "master2": {
           "name": "Radiant Orb",
           "description": "+{{damage;%}} Cooldown\n\nCasting Ray of Light summons a floating orb above you for {{ticks}}. Every {{ticks}}, the orb fires {{blue}} Ray of Light beams towards the nearest players.",
-          "stats": { "cooldownIncrease": { "add": 30 } },
+          "stats": { "cooldown": { "add": 30 } },
           "orbDurationTicks": 240,
           "beamIntervalTicks": 60,
           "beamCount": 2
@@ -1532,7 +1532,7 @@
         "treeA": { "chargeDamage": 10 },
         "treeB": {
           "immobilizeDuration": 0.25,
-          "energy": { "tier3": 15, "tier4": 30 }
+          "energy": { "tier3": -15, "tier4": -30 }
         },
         "master": {
           "name": "Reckless Rampage",
@@ -1560,7 +1560,7 @@
       "remedicChains": {
         "runOnce": { "bonusDamage": { "add": 80 } },
         "treeA": { "chainHealing": 12.5 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Crystallizing Chains",
           "description": "+{{upgrade}} Block link break radius\n\nIncrease bonus damage dealt by an additional {{damage}} and temporarily increase all linked allies' max health by {{heal;%}}.",
@@ -1599,7 +1599,7 @@
       "righteousStrike": {
         "runOnce": { "strikeDamage": { "add": 30 } },
         "treeA": { "strikeDamage": 7.5 },
-        "treeB": { "energy": 2.5 },
+        "treeB": { "energy": -2.5 },
         "master": {
           "name": "Righteous Slash",
           "description": "Righteous Strike hits {{blue}} additional enemies. Additionally, your initial strike target will be silenced for {{ticks}} when struck, additional targets will be silenced for {{ticks}} instead.",
@@ -1610,8 +1610,8 @@
         },
         "master2": {
           "name": "Righteous Assault",
-          "description": "-{{upgrade}} Energy Cost\n\nRighteous Strike hits {{blue}} additional enemies. Every enemy hit, refund yourself 2.5 energy. Every {{blue}} enemies, will reduce the cooldown of Soul Shackle by {{seconds}}.",
-          "stats": { "energy": { "add": 10 } },
+          "description": "{{upgrade}} Energy Cost\n\nRighteous Strike hits {{blue}} additional enemies. Every enemy hit, refund yourself 2.5 energy. Every {{blue}} enemies, will reduce the cooldown of Soul Shackle by {{seconds}}.",
+          "stats": { "energy": { "add": -10 } },
           "additionalTargets": 4,
           "additionalTargetRadius": 4,
           "hitsPerReduction": 5,
@@ -1619,7 +1619,7 @@
         }
       },
       "sanctifiedBeacon": {
-        "treeA": { "cooldown": 5 },
+        "treeA": { "cooldown": -5 },
         "treeB": { "hitbox": 0.5 },
         "master": {
           "name": "Beacon of Nine",
@@ -1647,7 +1647,7 @@
         }
       },
       "sanctuary": {
-        "treeA": { "cooldown": 5 },
+        "treeA": { "cooldown": -5 },
         "treeB": { "hexDuration": 0.5 },
         "master": {
           "name": "Oasis",
@@ -1666,7 +1666,7 @@
       },
       "seismicWave": {
         "treeA": { "waveDamage": 7.5 },
-        "treeB": { "cooldown": 5 }
+        "treeB": { "cooldown": -5 }
       },
       "seismicWaveBerserker": {
         "extends": "seismicWave",
@@ -1712,7 +1712,7 @@
       },
       "shadowStep": {
         "treeA": { "shadowStepDamage": 7.5 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Shadow Stagger",
           "description": "Gain {{speed;%}} speed and {{upgrade;%}} knockback resistance upon landing for {{ticks}}. Shadow Step can now hit the same enemy on leap and land and will do an additional hit after a small delay.",
@@ -1760,7 +1760,7 @@
       },
       "soulShackle": {
         "treeA": { "shackleDamage": 10 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Conscience Crush",
           "description": "+{{upgrade;s}} Silence Duration\n\nSoul Shackle now hits up to {{blue}} enemies in a cone.",
@@ -1781,7 +1781,7 @@
           "energy": { "set": 30 }
         },
         "treeA": {
-          "cooldown": 10,
+          "cooldown": -10,
           "invisibility": { "tier4": 2 }
         },
         "treeB": {
@@ -1815,7 +1815,7 @@
       },
       "soulbinding": {
         "runOnce": { "allyCooldownReduction": { "set": 0.5 } },
-        "treeA": { "cooldown": 5 },
+        "treeA": { "cooldown": -5 },
         "treeB": { "bindDuration": 0.5 },
         "master": {
           "name": "Curse Binding",
@@ -1847,7 +1847,7 @@
           3,
           4
         ],
-        "treeA": { "cooldown": 5 },
+        "treeA": { "cooldown": -5 },
         "treeB": { "beamDamage": 7.5 },
         "master": {
           "name": "Eradicating Beam",
@@ -1856,18 +1856,18 @@
         },
         "master2": {
           "name": "Volatile Beam",
-          "description": "+{{upgrade}} Additional Block Radius\n+{{upgrade}} Block range\n-{{upgrade}} Energy Cost\n\nSoulfire Beam fires {{blue}} beams and hit targets receive a stack of PHEX.",
+          "description": "+{{upgrade}} Additional Block Radius\n+{{upgrade}} Block range\n{{upgrade}} Energy Cost\n\nSoulfire Beam fires {{blue}} beams and hit targets receive a stack of PHEX.",
           "stats": {
             "hitbox": { "add": 1 },
             "maxDistance": { "add": 15 },
-            "energy": { "add": 20 },
+            "energy": { "add": -20 },
             "shotsFired": { "set": 3 }
           }
         }
       },
       "spiritLink": {
         "runOnce": { "linkDamage": { "add": 20 } },
-        "treeA": { "energy": 5 },
+        "treeA": { "energy": -5 },
         "treeB": { "bounceRange": { "values": [4, 6, 8, 10], "flat": 2 } },
         "master": {
           "name": "Court of Spirits",
@@ -1893,7 +1893,7 @@
       },
       "timeWarpAquamancer": {
         "treeA": { "warpHealing": 5 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Monsoon Leap",
           "description": "{{upgrade;x}} Duration\n\nTime Warp can now be re-activated to teleport you back early. Additionally, leave a water altar that grants allies immunity to debuffs and slowness effects while near it. The altar is removed upon warping back.",
@@ -1910,7 +1910,7 @@
       },
       "timeWarpCryomancer": {
         "treeA": { "warpHealing": 5 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Frostbite Leap",
           "description": "{{upgrade;x}} Duration\n\nTime Warp can now be re-activated to teleport you back early. Additionally, summon a cryopod that draws nearby enemies and shatters nearby enemies if destroyed, slowing them by {{speed;%}} for {{ticks}}. Upon warping back, you're granted {{damageReduction;%}} damage reduction for {{ticks}}.",
@@ -1932,7 +1932,7 @@
       },
       "timeWarpPyromancer": {
         "treeA": { "warpHealing": 5 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Infernal Leap",
           "description": "Time Warp can now be re-activated to teleport you back early.\n\nAdditionally, gain {{damage;%}} damage for each block travelled, when Time Warp ends gain the accumulated damage buff for {{ticks}}. The buff keeps growing as you move.",
@@ -1950,7 +1950,7 @@
       },
       "undyingArmy": {
         "treeA": { "flatHealing": 50 },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Relentless Army",
           "description": "{{upgrade;x}} Range\n\nUndying Army healing occurs every {{ticks}}.\n\nAdditionally, reduce the Cooldown of Reckless Charge and Ground Slam by {{upgrade;%}} for the duration of Undying Army.",
@@ -1995,7 +1995,7 @@
       "vitalityConcoction": {
         "runOnce": { "duration": { "multiply": 1.5 } },
         "treeA": { "duration": { "value": 0.1, "flat": true } },
-        "treeB": { "cooldown": 5 },
+        "treeB": { "cooldown": -5 },
         "master": {
           "name": "Concoction Zone",
           "description": "Vitality Concoction now grants allies the buff at {{upgrade;%}} effect but for {{upgrade;x}} the duration. Additionally, heal allies for {{heal}} health in a {{blocks; block}} radius.",
@@ -2016,7 +2016,7 @@
       "vitalityLiquor": {
         "treeA": { "waveHealing": 10 },
         "treeB": {
-          "cooldown": 5,
+          "cooldown": -5,
           "energyPerSecond": 1
         },
         "master": {
@@ -2042,7 +2042,7 @@
           "boltDamage": { "tier3": 15, "tier4": 30 }
         },
         "treeB": {
-          "energy": 5,
+          "energy": -5,
           "splash": 0.5
         },
         "master": {
@@ -2095,7 +2095,7 @@
       "windfuryWeapon": {
         "treeA": {
           "weaponDamage": [25, 50, 100, 150],
-          "cooldown": { "tier4": 20 }
+          "cooldown": { "tier4": -20 }
         },
         "treeB": {
           "procChance": [2, 4, 6, 16],
@@ -2121,14 +2121,14 @@
         "runOnce": { "strikeDamage": { "add": 50 } },
         "treeA": { "strikeDamage": 12.5 },
         "treeB": {
-          "energy": 5,
+          "energy": -5,
           "wounding": 2
         },
         "master": {
           "name": "Lacerating Strike",
-          "description": "-{{upgrade}} Energy cost\n+{{upgrade;%}} Damage\n\nWounding Strike now applies {{red:BLEED}} instead of wounding.\n\n{{red:BLEED}}: Enemies afflicted take {{damage;%}} more damage from Wounding Strike while Blood Lust is active. Bleeding enemies have their healing reduced by {{heal;%}} and lose {{damage;%}} of their max health per second.",
+          "description": "{{upgrade}} Energy cost\n+{{upgrade;%}} Damage\n\nWounding Strike now applies {{red:BLEED}} instead of wounding.\n\n{{red:BLEED}}: Enemies afflicted take {{damage;%}} more damage from Wounding Strike while Blood Lust is active. Bleeding enemies have their healing reduced by {{heal;%}} and lose {{damage;%}} of their max health per second.",
           "stats": {
-            "energy": { "add": 5 },
+            "energy": { "add": -5 },
             "strikeDamage": { "add": 50 }
           },
           "bloodLustDamagePercent": 100,
@@ -2137,8 +2137,8 @@
         },
         "master2": {
           "name": "Lustful Strike",
-          "description": "-{{upgrade}} Energy cost\n\nWounding Strike now hits {{blue}} additional enemies. Strikes deal {{damage;%}} more damage while Blood Lust is active, additionally Blood lust healing is reduced by {{heal;%}}.",
-          "stats": { "energy": { "add": 10 } },
+          "description": "{{upgrade}} Energy cost\n\nWounding Strike now hits {{blue}} additional enemies. Strikes deal {{damage;%}} more damage while Blood Lust is active, additionally Blood lust healing is reduced by {{heal;%}}.",
+          "stats": { "energy": { "add": -10 } },
           "additionalTargets": 2,
           "bloodLustDamagePercent": 25,
           "bloodLustHealingReduction": 25
@@ -2147,7 +2147,7 @@
       "woundingStrikeDefender": {
         "runOnce": { "strikeDamage": { "add": 30 } },
         "treeA": { "strikeDamage": 7.5 },
-        "treeB": { "energy": 5 },
+        "treeB": { "energy": -5 },
         "master": {
           "name": "Lacerating Strike",
           "description": "+{{upgrade;%}} Crit chance\n+{{upgrade;%}} Crit multiplier\n\nCritical Strikes grant you and nearby allies {{damageReduction;%}} damage reduction for {{ticks}}.",
@@ -2161,9 +2161,9 @@
         },
         "master2": {
           "name": "Shredding Strike",
-          "description": "-{{upgrade}} Energy cost\n+{{upgrade}} Max health\n\nWounding Strike now hits {{blue}} additional enemies. Striking an enemy draws their aggro towards yourself and they will deal {{damageReduction;%}} less damage for {{ticks}}. Additionally, if Last Stand is active, each Strike will increase the duration by {{ticks}} (max 2.5s).",
+          "description": "{{upgrade}} Energy cost\n+{{upgrade}} Max health\n\nWounding Strike now hits {{blue}} additional enemies. Striking an enemy draws their aggro towards yourself and they will deal {{damageReduction;%}} less damage for {{ticks}}. Additionally, if Last Stand is active, each Strike will increase the duration by {{ticks}} (max 2.5s).",
           "stats": {
-            "energy": { "add": 10 },
+            "energy": { "add": -10 },
             "maxHealth": { "add": 800 }
           },
           "additionalTargets": 2,

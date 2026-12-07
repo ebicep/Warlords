@@ -201,7 +201,7 @@ public class LightningBolt extends AbstractPiercingProjectile<LightningBolt, Lig
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energyCost"), master2Value("firstHitDamagePercent"), master2Value("damagePerHitPercent"));
+        return List.of(master2Stat("energy"), master2Value("firstHitDamagePercent"), master2Value("damagePerHitPercent"));
     }
 
     @Override
