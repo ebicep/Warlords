@@ -12,6 +12,8 @@ import java.util.Set;
  * <p>
  * Entries live under the "pve" namespace keyed by the ability's config field name (e.g. "fireball").
  * An entry may set "extends" to another entry's key to inherit every field it does not set itself.
+ * "treeA" and "treeB" map slot names to tier values: {"cooldown": 5}, see {@link com.ebicep.warlords.pve.upgrades.UpgradeTierValues}.
+ * "runOnce" and a master's "stats" map slot names to an operation: {"duration": {"add": 5}}.
  * "defaults" holds fallbacks for tierCost, masterCost, maxUpgrades and upgradesRequiredForMaster.
  */
 public class UpgradeTreesConfig implements ConfigManager.Config {

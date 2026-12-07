@@ -15,6 +15,13 @@ public final class UpgradeTierValues {
     }
 
     /**
+     * A bare number is short for {"value": number}.
+     */
+    public static Document toTier(Object value) {
+        return value instanceof Document tier ? tier : new Document("value", value);
+    }
+
+    /**
      * "value": 5                  -> 5, 10, 15, 20 on tiers 1-4
      * "value": 50, "levels": [4]  -> 50 on tier 4 (scaled from the first listed level)
      * "values": [25, 50, 100, 150] -> explicit total per tier

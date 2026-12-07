@@ -108,7 +108,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         if (slots.isEmpty()) {
             registerAllSlots();
         }
-        applyStats(UpgradeSlot.RUN_ONCE, entry.getList("runOnce", Document.class, List.of()));
+        applyStats(UpgradeSlot.RUN_ONCE, getSlotValues(entry, "runOnce", getConfigKey()));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -237,13 +237,9 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         if (value instanceof Number) {
             return value;
         }
-        for (Document stat : master.getList("stats", Document.class, List.of())) {
-            if (name.equals(stat.getString("slot"))) {
-                for (String operation : STAT_OPERATIONS) {
-                    if (stat.get(operation) instanceof Number number) {
-                        return number;
-                    }
-                }
+        for (String operation : STAT_OPERATIONS) {
+            if (UpgradeTreesConfig.getPath(master, "stats." + name + "." + operation) instanceof Number number) {
+                return number;
             }
         }
         Supplier<Object> variable = variables.get(name);
@@ -385,21 +381,19 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     private void buildTree(Document entry, String treeKey, List<Upgrade> tree, IntUnaryOperator tierCost) {
         UpgradeTreeBuilder builder = UpgradeTreeBuilder.create(abilityTree, this);
-        List<Document> tiers = entry.getList(treeKey, Document.class, List.of());
-        for (int i = 0; i < tiers.size(); i++) {
-            Document tier = tiers.get(i);
-            String key = tier.getString("slot");
-            UpgradeSlot slot = resolveSlot(treeKey + "[" + i + "]." + key, key);
+        getSlotValues(entry, treeKey, getConfigKey()).forEach((key, value) -> {
+            UpgradeSlot slot = resolveSlot(treeKey + "." + key, key);
             if (slot == null) {
-                continue;
+                return;
             }
+            Document tier = UpgradeTierValues.toTier(value);
             String line = tier.containsKey("line") ? tier.getString("line") : slot.line();
             SortedMap<Integer, Float> totals = UpgradeTierValues.getTierTotals(tier);
             if (totals.isEmpty()) {
-                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + treeKey + "[" + i + "]: needs \"value\" or \"values\"");
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + treeKey + "." + key + ": needs a number, \"value\" or \"values\"");
             }
             totals.forEach((level, total) -> builder.addTierUpgrade(slot, line, total, UpgradeTierValues.getFlat(tier, total), level));
-        }
+        });
         builder.addTo(tree, tierCost);
     }
 
@@ -424,12 +418,11 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         if (placeholders != variables.size()) {
             ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": " + placeholders + " placeholders, " + variables.size() + " variables");
         }
-        String subName = master.getString("subName");
         Number cost = master.get("cost", Number.class);
-        List<Document> stats = master.getList("stats", Document.class, List.of());
+        Document stats = getSlotValues(master, "stats", getConfigKey() + "." + key);
         return new Upgrade(
                 Objects.requireNonNullElse(master.getString("name"), "ERROR"),
-                subName != null ? subName : ability.getName() + " - Master Upgrade",
+                ability.getName() + " - Master Upgrade",
                 () -> DescriptionBuilder.fromTemplate(template, getMasterVariables(key, master)),
                 cost != null ? cost.intValue() : defaultCost,
                 () -> {
@@ -439,13 +432,29 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         );
     }
 
-    private void applyStats(String location, List<Document> stats) {
-        for (int i = 0; i < stats.size(); i++) {
-            Document stat = stats.get(i);
-            String slotKey = stat.getString("slot");
-            UpgradeSlot slot = resolveSlot(location + "[" + i + "]." + slotKey, slotKey);
+    /**
+     * @return the slot name -> value map at the key, empty if it's missing or not a map
+     */
+    private static Document getSlotValues(Document parent, String key, String location) {
+        Object value = parent.get(key);
+        if (value instanceof Document slotValues) {
+            return slotValues;
+        }
+        if (value != null) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + location + "." + key + ": expected {\"slot\": value}");
+        }
+        return new Document();
+    }
+
+    private void applyStats(String location, Document stats) {
+        stats.forEach((slotKey, value) -> {
+            if (!(value instanceof Document stat)) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + location + "." + slotKey + ": expected an operation such as {\"add\": 5}");
+                return;
+            }
+            UpgradeSlot slot = resolveSlot(location + "." + slotKey, slotKey);
             if (slot == null) {
-                continue;
+                return;
             }
             for (String operation : STAT_OPERATIONS) {
                 if (!(stat.get(operation) instanceof Number number)) {
@@ -460,7 +469,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                     case "set" -> slot.set(amount);
                 }
             }
-        }
+        });
     }
 
     @Nullable

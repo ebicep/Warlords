@@ -42,7 +42,7 @@ class UpgradeTreesConfigTest {
         UpgradeTreesConfig config = new UpgradeTreesConfig();
         config.load(Document.parse("""
                 {"pve": {
-                  "base": {"treeA": [{"slot": "cooldown", "value": 5}], "masterCost": 1},
+                  "base": {"treeA": {"cooldown": 5}, "masterCost": 1},
                   "child": {"extends": "base", "masterCost": 2}
                 }}
                 """));
@@ -69,6 +69,11 @@ class UpgradeTreesConfigTest {
     }
 
     @Test
+    void bareNumberIsValueShorthand() {
+        assertEquals(totals("{\"value\": 7.5}"), UpgradeTierValues.getTierTotals(UpgradeTierValues.toTier(7.5)));
+    }
+
+    @Test
     void valueWithLevelsScalesFromFirstLevel() {
         assertEquals(Map.of(4, 50f), totals("{\"value\": 50, \"levels\": [4]}"));
         assertEquals(Map.of(3, 2f, 4, 4f), totals("{\"value\": 2, \"levels\": [3, 4]}"));
@@ -90,7 +95,7 @@ class UpgradeTreesConfigTest {
 
     @Test
     void missingValueGivesNoTiers() {
-        assertTrue(totals("{\"slot\": \"cooldown\"}").isEmpty());
+        assertTrue(totals("{\"flat\": true}").isEmpty());
     }
 
     @Test
@@ -209,12 +214,22 @@ class UpgradeTreesConfigTest {
             }
             Document entry = config.getEntry(key);
             for (String tree : List.of("treeA", "treeB")) {
-                for (Document tier : entry.getList(tree, Document.class, List.of())) {
-                    assertNotNull(tier.getString("slot"), key + "." + tree);
-                    assertFalse(UpgradeTierValues.getTierTotals(tier).isEmpty(), key + "." + tree + " " + tier.toJson());
-                }
+                entry.get(tree, new Document()).forEach((slot, value) ->
+                        assertFalse(UpgradeTierValues.getTierTotals(UpgradeTierValues.toTier(value)).isEmpty(), key + "." + tree + "." + slot));
+            }
+            assertStatsHaveOneOperation(key + ".runOnce", entry.get("runOnce", new Document()));
+            for (String masterKey : List.of("master", "master2")) {
+                assertStatsHaveOneOperation(key + "." + masterKey, entry.get(masterKey, new Document()).get("stats", new Document()));
             }
         }
+    }
+
+    private static void assertStatsHaveOneOperation(String location, Document stats) {
+        stats.forEach((slot, value) -> {
+            Document stat = assertInstanceOf(Document.class, value, location + "." + slot);
+            assertEquals(1, stat.size(), location + "." + slot);
+            assertTrue(List.of("add", "multiply", "increase", "reduce", "set").containsAll(stat.keySet()), location + "." + slot);
+        });
     }
 
     private static SortedMap<Integer, Float> totals(String json) {

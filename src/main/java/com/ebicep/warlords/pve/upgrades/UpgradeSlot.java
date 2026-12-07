@@ -182,7 +182,7 @@ public interface UpgradeSlot {
     void set(float value);
 
     /**
-     * Called once with the slot's config location (e.g. "treeA[0].cooldown") before it is applied,
+     * Called once with the slot's config location (e.g. "treeA.cooldown") before it is applied,
      * so slots on the same value from different entries don't overwrite each other's modifiers.
      */
     default void bindTo(String id) {
