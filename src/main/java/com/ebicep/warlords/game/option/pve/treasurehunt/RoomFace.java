@@ -2,16 +2,10 @@ package com.ebicep.warlords.game.option.pve.treasurehunt;
 
 public enum RoomFace {
 
-    NORTH_ODD_PARITY(0, -1),
-    NORTH_EVEN_PARITY(1, -1),
-    WEST_ODD_PARITY(-1, 0),
-    WEST_EVEN_PARITY(-1, 1),
-    EAST_ODD_PARITY(1, 0),
-    EAST_EVEN_PARITY(1, -1),
-    SOUTH_ODD_PARITY(0, 1),
-    SOUTH_EVEN_PARITY(-1, 1)
-
-    ;
+    NORTH(0, -1),
+    EAST(1, 0),
+    SOUTH(0, 1),
+    WEST(-1, 0);
 
     private final int x;
     private final int z;
@@ -21,15 +15,24 @@ public enum RoomFace {
         this.z = z;
     }
 
-    public boolean isOpposite(RoomFace roomFace) {
-        return roomFace.getX() == -x && roomFace.getZ() == -z;
+    public RoomFace opposite() {
+        return switch (this) {
+            case NORTH -> SOUTH;
+            case EAST -> WEST;
+            case SOUTH -> NORTH;
+            case WEST -> EAST;
+        };
     }
 
-    public int getZ() {
-        return z;
+    public boolean isOpposite(RoomFace roomFace) {
+        return roomFace == opposite();
     }
 
     public int getX() {
         return x;
+    }
+
+    public int getZ() {
+        return z;
     }
 }

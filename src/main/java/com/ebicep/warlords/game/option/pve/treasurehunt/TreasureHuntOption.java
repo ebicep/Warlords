@@ -41,7 +41,7 @@ public class TreasureHuntOption implements PveOption {
     @Override
     public void register(@Nonnull Game game) {
         this.game = game;
-        this.game.registerGameMarker(CanStartGameMarker.class, () -> this.floor.isValidPattern());
+        this.game.registerGameMarker(CanStartGameMarker.class, () -> this.floor != null && this.floor.isValidPattern());
         this.random = new Random();
 
         BoundingBoxOption boundingBoxOption = (BoundingBoxOption) game.getOptions().stream()

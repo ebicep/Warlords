@@ -6,9 +6,10 @@
   "data": {
     "pve": {
       "starter": {
-        "meleeDamageMin": 76,
-        "meleeDamageMax": 103,
-        "healthBonus": 160
+        "meleeDamageMin": 100,
+        "meleeDamageMax": 115,
+        "healthBonus": 250,
+        "speedBonus": 6
       },
       "common": {
         "meleeDamageMin": 80,
@@ -53,11 +54,11 @@
         "upgradeCost": {
           "1": {
             "COIN": 10000,
-            "SYNTHETIC_SHARD": 1000
+            "SYNTHETIC_SHARD": 500
           },
           "2": {
             "COIN": 25000,
-            "SYNTHETIC_SHARD": 2000
+            "SYNTHETIC_SHARD": 1000
           }
         }
       },

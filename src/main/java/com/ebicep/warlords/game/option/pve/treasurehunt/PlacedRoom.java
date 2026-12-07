@@ -14,59 +14,62 @@ public class PlacedRoom {
         this.room = room;
     }
 
-    boolean contains(int x, int z) {
-        return isBetween(this.getX(), this.getRoom().getWidth(), x) &&
-                isBetween(this.getZ(), this.getRoom().getLength(), z);
-    }
-
-    private boolean hasValidConnections(PlacedRoom other) {
-        return other.getRoomConnections().stream().anyMatch(existingRoomCon ->
-                other.contains(
-                        existingRoomCon.getX() + existingRoomCon.getRotation().getX() + other.getX(),
-                        existingRoomCon.getZ() + existingRoomCon.getRotation().getZ() + other.getZ()
-                ) &&
-                this.getRoomConnections().stream().noneMatch(candidateRoomCon ->
-                        candidateRoomCon.getX() + this.getX() ==
-                        existingRoomCon.getX() + existingRoomCon.getRotation().getX() + other.getX() &&
-                        candidateRoomCon.getZ() + this.getZ() ==
-                        existingRoomCon.getZ() + existingRoomCon.getRotation().getZ() + other.getZ()
-                )
+    public static PlacedRoom attachedTo(PlacedRoom anchor, RoomConnection anchorConnection, Room room, RoomConnection roomConnection) {
+        return new PlacedRoom(
+                anchor.doorX(anchorConnection) - roomConnection.getX(),
+                anchor.doorZ(anchorConnection) - roomConnection.getZ(),
+                room
         );
     }
 
-    /**
-     * @param other Checks the overlap between doors and walls, makes sure a door cannot be connected to a wall.
-     * @return true if the other room has valid connections.
-     */
-    boolean checkHasValidConnections(PlacedRoom other) {
-        return this.hasValidConnections(other) && other.hasValidConnections(this);
+    public int doorX(RoomConnection connection) {
+        return x + connection.getX() + connection.getRotation().getX();
     }
 
-    /**
-     * @param other The placed room to check the overlap with.
-     * @return true if the other room of this room overlaps.
-     */
-    boolean overlaps(PlacedRoom other) {
-        return this.getX() < other.getX() + other.getWidth() &&
-                other.getX() < this.getX() + this.getWidth() &&
-                this.getZ() < other.getZ() + other.getLength() &&
-                other.getZ() < this.getZ() + this.getLength();
+    public int doorZ(RoomConnection connection) {
+        return z + connection.getZ() + connection.getRotation().getZ();
     }
 
-    private static boolean isBetween(int rangeStart, int rangeLength, int point) {
-        return point >= rangeStart && point < rangeStart + rangeLength;
+    public boolean hasConnectorAt(int worldX, int worldZ, RoomFace face) {
+        return room.getRoomConnections().stream().anyMatch(connection ->
+                connection.getRotation() == face &&
+                        x + connection.getX() == worldX &&
+                        z + connection.getZ() == worldZ
+        );
+    }
+
+    public boolean isMatched(RoomConnection connection, List<PlacedRoom> others) {
+        int doorX = doorX(connection);
+        int doorZ = doorZ(connection);
+        RoomFace facing = connection.getRotation().opposite();
+        return others.stream().anyMatch(other -> other != this && other.hasConnectorAt(doorX, doorZ, facing));
+    }
+
+    public boolean contains(int worldX, int worldZ) {
+        return worldX >= x && worldX < x + getWidth() && worldZ >= z && worldZ < z + getLength();
+    }
+
+    public boolean overlaps(PlacedRoom other) {
+        return x < other.x + other.getWidth() &&
+                other.x < x + getWidth() &&
+                z < other.z + other.getLength() &&
+                other.z < z + getLength();
+    }
+
+    public double centerX() {
+        return x + getWidth() / 2.0;
+    }
+
+    public double centerZ() {
+        return z + getLength() / 2.0;
     }
 
     public int getX() {
         return x;
     }
 
-    public RoomType getRoomType() {
-        return room.getRoomType();
-    }
-
-    public List<RoomConnection> getRoomConnections() {
-        return room.getRoomConnections();
+    public int getZ() {
+        return z;
     }
 
     public int getWidth() {
@@ -77,8 +80,12 @@ public class PlacedRoom {
         return room.getLength();
     }
 
-    public int getZ() {
-        return z;
+    public RoomType getRoomType() {
+        return room.getRoomType();
+    }
+
+    public List<RoomConnection> getRoomConnections() {
+        return room.getRoomConnections();
     }
 
     public Room getRoom() {

@@ -10,32 +10,35 @@ import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.function.operation.ForwardExtentCopy;
 import com.sk89q.worldedit.function.operation.Operations;
+import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.world.block.BlockTypes;
-import org.bukkit.Location;
 import org.bukkit.World;
 
 public interface DungeonRoomMarker extends GameMarker {
 
-    Room getRoom();
-
-    void renderInWorld(int x, int y, int z);
-
     static DungeonRoomMarker create(
             World world,
-            int minX,
-            int minY,
-            int minZ,
-            int maxX,
-            int maxY,
-            int maxZ,
+            int x1,
+            int y1,
+            int z1,
+            int x2,
+            int y2,
+            int z2,
             RoomType type,
             boolean north,
             boolean east,
             boolean south,
             boolean west
     ) {
-        var room = Room.makeSimpleRoom(maxX - minX + 1, maxZ - minZ + 1, type, north, east, south, west);
+        int dx = Math.abs(x2 - x1);
+        int dy = Math.abs(y2 - y1);
+        int dz = Math.abs(z2 - z1);
+        BlockVector3 min = BlockVector3.at(Math.min(x1, x2), Math.min(y1, y2), Math.min(z1, z2));
+        BlockVector3 max = min.add(dx, dy, dz);
+        Room room = Room.makeSimpleRoom(dx + 1, dz + 1, type, north, east, south, west);
+        var weWorld = BukkitAdapter.adapt(world);
+
         return new DungeonRoomMarker() {
             @Override
             public Room getRoom() {
@@ -44,22 +47,9 @@ public interface DungeonRoomMarker extends GameMarker {
 
             @Override
             public void renderInWorld(int x, int y, int z) {
-                CuboidRegion region = new CuboidRegion(
-                        BukkitAdapter.asBlockVector(new Location(world, minX, minY, minZ)),
-                        BukkitAdapter.asBlockVector(new Location(world, maxX, maxY, maxZ))
-                );
-                EditSession editSession = WorldEdit.getInstance().getEditSessionFactory().getEditSession(BukkitAdapter.adapt(world), -1);
-                ForwardExtentCopy forwardExtentCopy = new ForwardExtentCopy(
-                        BukkitAdapter.adapt(world),
-                        region,
-                        BukkitAdapter.asBlockVector(new Location(world, minX, minY, minZ)),
-                        editSession,
-                        BukkitAdapter.asBlockVector(new Location(world, x, y, z))
-                );
-
-                try {
-                    Operations.complete(forwardExtentCopy);
-                    editSession.close();
+                try (EditSession editSession = WorldEdit.getInstance().newEditSession(weWorld)) {
+                    ForwardExtentCopy copy = new ForwardExtentCopy(weWorld, new CuboidRegion(min, max), min, editSession, BlockVector3.at(x, y, z));
+                    Operations.complete(copy);
                 } catch (WorldEditException e) {
                     throw new RuntimeException(e);
                 }
@@ -67,38 +57,9 @@ public interface DungeonRoomMarker extends GameMarker {
 
             @Override
             public void clearInWorld(int x, int y, int z) {
-                // destination region has same size as the template box
-                var dx = maxX - minX;  // inclusive sizes -> use dx, dy, dz as offsets
-                var dy = maxY - minY;
-                var dz = maxZ - minZ;
-
-                var weWorld = BukkitAdapter.adapt(world);
-                try (EditSession edit = WorldEdit.getInstance()
-                        .getEditSessionFactory()
-                        .getEditSession(weWorld, -1)) {
-
-                    var dstMin = BukkitAdapter.asBlockVector(new Location(world, x, y, z));
-                    var dstMax = BukkitAdapter.asBlockVector(new Location(world, x + dx, y + dy, z + dz));
-                    var target = new CuboidRegion(dstMin, dstMax);
-
-                    edit.setBlocks(target, BlockTypes.AIR.getDefaultState());
-                } catch (MaxChangedBlocksException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-
-            static void clearArea(World world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-                var weWorld = BukkitAdapter.adapt(world);
-                try (EditSession edit = WorldEdit.getInstance()
-                        .getEditSessionFactory()
-                        .getEditSession(weWorld, -1)) {
-
-                    var region = new CuboidRegion(
-                            BukkitAdapter.asBlockVector(new Location(world, minX, minY, minZ)),
-                            BukkitAdapter.asBlockVector(new Location(world, maxX, maxY, maxZ))
-                    );
-
-                    edit.setBlocks(region, com.sk89q.worldedit.world.block.BlockTypes.AIR.getDefaultState());
+                BlockVector3 destination = BlockVector3.at(x, y, z);
+                try (EditSession editSession = WorldEdit.getInstance().newEditSession(weWorld)) {
+                    editSession.setBlocks(new CuboidRegion(destination, destination.add(dx, dy, dz)), BlockTypes.AIR.getDefaultState());
                 } catch (MaxChangedBlocksException e) {
                     throw new RuntimeException(e);
                 }
@@ -106,9 +67,13 @@ public interface DungeonRoomMarker extends GameMarker {
         };
     }
 
+    Room getRoom();
+
+    void renderInWorld(int x, int y, int z);
+
+    void clearInWorld(int x, int y, int z);
+
     default Option asOption() {
         return new MarkerOption(this);
     }
-
-    void clearInWorld(int x, int y, int z);
 }

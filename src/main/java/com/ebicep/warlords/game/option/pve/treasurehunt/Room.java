@@ -9,31 +9,41 @@ public class Room {
     private final int length;
     private final RoomType roomType;
     private final List<RoomConnection> roomConnections;
-    private final RoomSize size;
-    private final boolean treasure;
-    private final boolean boss;
-    private final boolean intermission;
 
-    public Room(int width, int length, RoomType roomType, List<RoomConnection> roomConnections, RoomSize size, boolean treasure, boolean boss, boolean intermission) {
+    public Room(int width, int length, RoomType roomType, List<RoomConnection> roomConnections) {
         this.width = width;
         this.length = length;
         this.roomType = roomType;
-        this.roomConnections = roomConnections;
-        this.size = size;
-        this.treasure = treasure;
-        this.boss = boss;
-        this.intermission = intermission;
+        this.roomConnections = List.copyOf(roomConnections);
     }
 
-    public static Room makeSimpleRoom(int x, int z, RoomType type, boolean north, boolean east, boolean south, boolean west) {
+    public static Room makeSimpleRoom(int width, int length, RoomType type, boolean north, boolean east, boolean south, boolean west) {
         var connections = new ArrayList<RoomConnection>();
+        if (north) {
+            connections.add(new RoomConnection(width / 2, 0, RoomFace.NORTH));
+        }
+        if (east) {
+            connections.add(new RoomConnection(width - 1, length / 2, RoomFace.EAST));
+        }
+        if (south) {
+            connections.add(new RoomConnection(width / 2, length - 1, RoomFace.SOUTH));
+        }
+        if (west) {
+            connections.add(new RoomConnection(0, length / 2, RoomFace.WEST));
+        }
+        return new Room(width, length, type, connections);
+    }
 
-        if (north) connections.add(new RoomConnection((x - 1) / 2, 0, x % 2 == 1 ? RoomFace.NORTH_ODD_PARITY : RoomFace.NORTH_EVEN_PARITY));
-        if (east) connections.add(new RoomConnection(x - 1, z / 2, z % 2 == 1 ? RoomFace.EAST_ODD_PARITY : RoomFace.EAST_EVEN_PARITY));
-        if (south) connections.add(new RoomConnection(x / 2, z - 1, x % 2 == 1 ? RoomFace.SOUTH_ODD_PARITY : RoomFace.SOUTH_EVEN_PARITY));
-        if (west) connections.add(new RoomConnection(0, (z - 1) / 2, z % 2 == 1 ? RoomFace.WEST_ODD_PARITY : RoomFace.WEST_EVEN_PARITY));
+    public boolean isStraight() {
+        return roomConnections.size() == 2 && roomConnections.get(0).getRotation().isOpposite(roomConnections.get(1).getRotation());
+    }
 
-        return new Room(x, z, type, connections, RoomSize.S_16X16X16, false, false, false);
+    public boolean isCorner() {
+        return roomConnections.size() == 2 && !isStraight();
+    }
+
+    public boolean isJunction() {
+        return roomConnections.size() >= 3;
     }
 
     public int getWidth() {
@@ -51,12 +61,4 @@ public class Room {
     public RoomType getRoomType() {
         return roomType;
     }
-
-    public RoomSize getSize() { return size; }
-
-    public boolean isTreasure() { return treasure; }
-
-    public boolean isBoss() { return boss; }
-
-    public boolean isIntermission() { return intermission; }
 }
