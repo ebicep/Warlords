@@ -233,6 +233,16 @@ paperPluginYaml {
                 required = true
                 load = PaperPluginYaml.Load.BEFORE
             }
+            register("WorldEdit") {
+                joinClasspath = true
+                required = false
+                load = PaperPluginYaml.Load.BEFORE
+            }
+            register("FastAsyncWorldEdit") {
+                joinClasspath = true
+                required = false
+                load = PaperPluginYaml.Load.BEFORE
+            }
         }
     }
 }
