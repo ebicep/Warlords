@@ -11,38 +11,43 @@ import java.util.TreeMap;
  */
 public final class UpgradeTierValues {
 
+    private static final int TIERS = 4;
+
     private UpgradeTierValues() {
     }
 
     /**
-     * A bare number is short for {"value": number}.
+     * A bare number is short for {"value": number} and a bare list for {"values": list}.
      */
     public static Document toTier(Object value) {
-        return value instanceof Document tier ? tier : new Document("value", value);
+        if (value instanceof Document tier) {
+            return tier;
+        }
+        return new Document(value instanceof List<?> ? "values" : "value", value);
     }
 
     /**
      * "value": 5                  -> 5, 10, 15, 20 on tiers 1-4
-     * "value": 50, "levels": [4]  -> 50 on tier 4 (scaled from the first listed level)
      * "values": [25, 50, 100, 150] -> explicit total per tier
-     * "values": {"4": 2}          -> explicit totals on the listed tiers only
+     * "tier3": 5, "tier4": 10     -> explicit totals on the listed tiers only
      */
     public static SortedMap<Integer, Float> getTierTotals(Document tier) {
         SortedMap<Integer, Float> totals = new TreeMap<>();
-        Object values = tier.get("values");
-        if (values instanceof List<?> list) {
+        if (tier.get("values") instanceof List<?> list) {
             for (int i = 0; i < list.size(); i++) {
                 if (list.get(i) instanceof Number total) {
                     totals.put(i + 1, total.floatValue());
                 }
             }
-        } else if (values instanceof Document map) {
-            map.forEach((level, total) -> totals.put(Integer.parseInt(level), ((Number) total).floatValue()));
         } else if (tier.get("value") instanceof Number value) {
-            List<Integer> levels = tier.getList("levels", Number.class, List.of(1, 2, 3, 4)).stream().map(Number::intValue).toList();
-            int first = levels.stream().min(Integer::compareTo).orElse(1);
-            for (int level : levels) {
-                totals.put(level, value.floatValue() * (level - first + 1));
+            for (int level = 1; level <= TIERS; level++) {
+                totals.put(level, value.floatValue() * level);
+            }
+        } else {
+            for (int level = 1; level <= TIERS; level++) {
+                if (tier.get("tier" + level) instanceof Number total) {
+                    totals.put(level, total.floatValue());
+                }
             }
         }
         return totals;

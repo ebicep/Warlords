@@ -211,7 +211,7 @@
         "treeA": { "chainHealing": 10 },
         "treeB": {
           "energy": 5,
-          "cooldown": { "value": 5, "levels": [3, 4] }
+          "cooldown": { "tier3": 5, "tier4": 10 }
         },
         "master": {
           "name": "Chain of Eradication",
@@ -243,7 +243,7 @@
         },
         "treeB": {
           "energy": 2.5,
-          "additionalBounces": { "values": { "4": 1 } }
+          "additionalBounces": { "tier4": 1 }
         },
         "master": {
           "name": "Electrifying Chains",
@@ -264,11 +264,11 @@
       "consecrate": {
         "treeA": {
           "consecrateDamage": 10,
-          "cooldown": { "values": { "4": 15 } }
+          "cooldown": { "tier4": 15 }
         },
         "treeB": {
           "hitbox": 0.25,
-          "duration": { "values": { "4": 1 }, "flat": true }
+          "duration": { "tier4": 1, "flat": true }
         },
         "master": {
           "name": "Sanctify",
@@ -316,7 +316,7 @@
         "runOnce": { "stacksGranted": { "set": 3 } },
         "treeA": {
           "cooldown": 5,
-          "shieldDuration": { "values": { "4": 2.5 }, "flat": true }
+          "shieldDuration": { "tier4": 2.5, "flat": true }
         },
         "treeB": { "damageAbsorption": 2.5 },
         "master": {
@@ -473,11 +473,11 @@
       "earthenSpike": {
         "treeA": {
           "spikeDamage": 10,
-          "hitbox": { "values": { "4": 5 } }
+          "hitbox": { "tier4": 5 }
         },
         "treeB": {
           "energy": 5,
-          "spikeSpeed": { "values": { "4": 50 } }
+          "spikeSpeed": { "tier4": 50 }
         },
         "master": {
           "name": "Earthen Rupture",
@@ -505,7 +505,7 @@
         },
         "treeB": {
           "procChance": 4,
-          "maxHits": { "values": { "4": 1 } }
+          "maxHits": { "tier4": 1 }
         },
         "master2": {
           "name": "Gaianic Gift",
@@ -609,7 +609,7 @@
       "fireball": {
         "treeA": {
           "fireballDamage": 15,
-          "projectileSpeed": { "values": { "4": 50 } }
+          "projectileSpeed": { "tier4": 50 }
         },
         "treeB": {
           "splash": 0.5,
@@ -638,7 +638,7 @@
         },
         "treeB": {
           "splash": 0.5,
-          "critMultiplier": { "values": { "4": 15 } }
+          "critMultiplier": { "tier4": 15 }
         },
         "master": {
           "name": "Flame Awakening",
@@ -668,7 +668,7 @@
         },
         "treeA": {
           "hexDamage": 5,
-          "projectileSpeed": { "values": { "4": 50 } }
+          "projectileSpeed": { "tier4": 50 }
         },
         "treeB": {
           "energy": 2.5,
@@ -730,7 +730,7 @@
       "frostBolt": {
         "treeA": {
           "boltDamage": 7.5,
-          "projectileSpeed": { "values": { "4": 50 } }
+          "projectileSpeed": { "tier4": 50 }
         },
         "treeB": {
           "energy": 3.75,
@@ -826,7 +826,7 @@
         },
         "treeB": {
           "cooldown": 5,
-          "duration": { "values": { "4": 2 } }
+          "duration": { "tier4": 2 }
         },
         "master": {
           "name": "Hammer of Illusion",
@@ -850,7 +850,7 @@
         "treeA": { "rainHealing": 15 },
         "treeB": {
           "hitbox": 1,
-          "duration": { "values": { "4": 4 }, "flat": true }
+          "duration": { "tier4": 4, "flat": true }
         },
         "master2": {
           "name": "Nimbus",
@@ -871,7 +871,7 @@
       "healingTotem": {
         "treeA": {
           "hitbox": 2,
-          "totemHealing": { "values": { "4": 20 } }
+          "totemHealing": { "tier4": 20 }
         },
         "treeB": { "cooldown": 5 },
         "master": {
@@ -921,11 +921,11 @@
       "holyRadianceAvenger": {
         "treeA": {
           "cooldown": 10,
-          "hitbox": { "values": { "4": 1 } }
+          "hitbox": { "tier4": 1 }
         },
         "treeB": {
           "radianceHealing": 10,
-          "hitbox": { "values": { "4": 1 } }
+          "hitbox": { "tier4": 1 }
         },
         "master": {
           "name": "Edifying Radiance",
@@ -962,11 +962,11 @@
       "holyRadianceProtector": {
         "treeA": {
           "radianceHealing": 10,
-          "energy": { "values": { "4": 30 } }
+          "energy": { "tier4": 30 }
         },
         "treeB": {
           "markHealing": 5,
-          "cooldown": { "values": { "4": 5 } }
+          "cooldown": { "tier4": 5 }
         },
         "master": {
           "name": "Edifying Radiance",
@@ -984,11 +984,11 @@
       "iceBarrier": {
         "treeA": {
           "damageReduction": 3.75,
-          "cooldown": { "values": { "4": 10 } }
+          "cooldown": { "tier4": 10 }
         },
         "treeB": {
           "duration": { "value": 1, "flat": true },
-          "slownessOnMeleeHit": { "values": { "4": 20 } }
+          "slownessOnMeleeHit": { "tier4": 20 }
         },
         "master": {
           "name": "Aggravating Hailstorm",
@@ -1189,7 +1189,7 @@
         "treeA": { "energyGiven": 10 },
         "treeB": {
           "cooldown": 7.5,
-          "speedBuff": { "values": { "4": 20 }, "flat": true }
+          "speedBuff": { "tier4": 20, "flat": true }
         },
         "master": {
           "name": "Holy Imbusion",
@@ -1230,7 +1230,7 @@
         "treeA": { "energyGiven": 15 },
         "treeB": {
           "cooldown": 5,
-          "speedBuff": { "values": { "4": 20 } }
+          "speedBuff": { "tier4": 20 }
         },
         "master": {
           "name": "Ornament of Light",
@@ -1310,11 +1310,11 @@
         },
         "treeA": {
           "healValues": 15,
-          "hitbox": { "value": 1, "levels": [3, 4] }
+          "hitbox": { "tier3": 1, "tier4": 2 }
         },
         "treeB": {
           "energy": 2.5,
-          "hexDamage": { "value": 15, "levels": [3, 4] }
+          "hexDamage": { "tier3": 15, "tier4": 30 }
         },
         "master": {
           "name": "Benevolent Hex",
@@ -1428,7 +1428,7 @@
         "treeA": { "hexDamage": 7.5 },
         "treeB": {
           "energy": 3.75,
-          "projectileSpeed": { "values": { "4": 50 } }
+          "projectileSpeed": { "tier4": 50 }
         },
         "master": {
           "name": "Intrusive Hex",
@@ -1482,7 +1482,7 @@
         "runOnce": { "strikeDamage": { "add": 30 } },
         "treeA": {
           "strikeDamage": 7.5,
-          "hitbox": { "values": { "4": 1 } }
+          "hitbox": { "tier4": 1 }
         },
         "treeB": { "energy": 2.5 },
         "master": {
@@ -1509,7 +1509,7 @@
         "runOnce": { "rayHealing": { "add": 30 } },
         "treeA": {
           "cooldown": 5,
-          "hitbox": { "values": { "4": 2 } }
+          "hitbox": { "tier4": 2 }
         },
         "treeB": { "rayHealing": 10 },
         "master": {
@@ -1532,7 +1532,7 @@
         "treeA": { "chargeDamage": 10 },
         "treeB": {
           "immobilizeDuration": 0.25,
-          "energy": { "value": 15, "levels": [3, 4] }
+          "energy": { "tier3": 15, "tier4": 30 }
         },
         "master": {
           "name": "Reckless Rampage",
@@ -1741,7 +1741,7 @@
         "treeA": { "elixirHealing": 7.5 },
         "treeB": {
           "hitbox": 1.5,
-          "duration": { "values": { "4": 2 }, "flat": true }
+          "duration": { "tier4": 2, "flat": true }
         },
         "master2": {
           "name": "Healing Elixir",
@@ -1782,11 +1782,11 @@
         },
         "treeA": {
           "cooldown": 10,
-          "invisibility": { "values": { "4": 2 } }
+          "invisibility": { "tier4": 2 }
         },
         "treeB": {
           "switchHealing": 5,
-          "hitbox": { "values": { "4": 7 } }
+          "hitbox": { "tier4": 7 }
         },
         "master": {
           "name": "Tricky Switch",
@@ -2039,7 +2039,7 @@
       "waterBolt": {
         "treeA": {
           "boltHealing": 15,
-          "boltDamage": { "value": 15, "levels": [3, 4] }
+          "boltDamage": { "tier3": 15, "tier4": 30 }
         },
         "treeB": {
           "energy": 5,
@@ -2094,12 +2094,12 @@
       },
       "windfuryWeapon": {
         "treeA": {
-          "weaponDamage": { "values": [25, 50, 100, 150] },
-          "cooldown": { "values": { "4": 20 } }
+          "weaponDamage": [25, 50, 100, 150],
+          "cooldown": { "tier4": 20 }
         },
         "treeB": {
-          "procChance": { "values": [2, 4, 6, 16] },
-          "maxHits": { "values": { "4": 1 } }
+          "procChance": [2, 4, 6, 16],
+          "maxHits": { "tier4": 1 }
         },
         "master": {
           "name": "Shredding Fury",

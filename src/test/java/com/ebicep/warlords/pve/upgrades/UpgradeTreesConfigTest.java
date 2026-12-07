@@ -73,15 +73,11 @@ class UpgradeTreesConfigTest {
     }
 
     @Test
-    void valueWithLevelsScalesFromFirstLevel() {
-        assertEquals(Map.of(4, 50f), totals("{\"value\": 50, \"levels\": [4]}"));
-        assertEquals(Map.of(3, 2f, 4, 4f), totals("{\"value\": 2, \"levels\": [3, 4]}"));
-    }
-
-    @Test
-    void explicitValuesListAndMap() {
+    void explicitTotalsAsListOrTiers() {
         assertEquals(Map.of(1, 25f, 2, 50f, 3, 100f, 4, 150f), totals("{\"values\": [25, 50, 100, 150]}"));
-        assertEquals(Map.of(4, 2f), totals("{\"values\": {\"4\": 2}}"));
+        assertEquals(totals("{\"values\": [2, 4, 6, 16]}"), UpgradeTierValues.getTierTotals(UpgradeTierValues.toTier(List.of(2, 4, 6, 16))));
+        assertEquals(Map.of(4, 2f), totals("{\"tier4\": 2, \"flat\": true}"));
+        assertEquals(Map.of(3, 5f, 4, 10f), totals("{\"tier3\": 5, \"tier4\": 10}"));
         assertEquals(Map.of(1, 0.5f), totals("{\"values\": [0.5]}"));
     }
 

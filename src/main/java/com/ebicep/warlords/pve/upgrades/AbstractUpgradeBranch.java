@@ -343,7 +343,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
             String line = tier.containsKey("line") ? tier.getString("line") : slot.line();
             SortedMap<Integer, Float> totals = UpgradeTierValues.getTierTotals(tier);
             if (totals.isEmpty()) {
-                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + treeKey + "." + key + ": needs a number, \"value\" or \"values\"");
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + treeKey + "." + key + ": needs a number, a list, \"value\", \"values\" or \"tier1\" to \"tier4\"");
             }
             totals.forEach((level, total) -> builder.addTierUpgrade(slot, line, total, UpgradeTierValues.getFlat(tier, total), level));
         });

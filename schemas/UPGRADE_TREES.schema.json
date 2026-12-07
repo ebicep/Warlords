@@ -133,6 +133,8 @@
     "upgradesRequiredForMaster": { "description": "Tiers a player needs before buying a master upgrade.", "type": "integer" },
     "freeUpgrades": { "description": "First tiers a player gets for free.", "type": "integer" },
     "numbers": { "type": "array", "items": { "type": "number" } },
+    "totals": { "description": "Total at each tier, such as [25, 50, 100, 150].", "type": "array", "maxItems": 4, "items": { "type": "number" } },
+    "tierTotal": { "description": "Total at this tier. Tiers left out don't change this slot.", "type": "number" },
     "name": { "description": "Master upgrade name.", "type": "string" },
     "description": { "description": "{{ }} placeholders are filled in order from getMasterDescriptionVariables() or getMaster2DescriptionVariables() in the ability class.", "type": "string" },
     "masterNumber": {
@@ -148,22 +150,20 @@
       ]
     },
     "tier": {
-      "description": "A number is the amount per tier: 5 gives 5, 10, 15, 20. For energy and cooldown it's the reduction. Durations are in seconds.",
+      "description": "A number is the amount per tier: 5 gives 5, 10, 15, 20. A list is the total at each tier. {\"tier4\": 20} only changes tier 4. For energy and cooldown it's the reduction. Durations are in seconds.",
       "anyOf": [
         { "type": "number" },
+        { "$ref": "#/definitions/totals" },
         {
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "value": { "description": "Amount per tier: 5 gives 5, 10, 15, 20.", "type": "number" },
-            "levels": { "description": "Only these tiers get value: 5 with [3, 4] gives 5 at tier 3 and 10 at tier 4.", "type": "array", "items": { "enum": [1, 2, 3, 4] } },
-            "values": {
-              "description": "Total at each tier, as [25, 50, 100, 150] or only some tiers as {\"4\": 20}.",
-              "anyOf": [
-                { "$ref": "#/definitions/numbers" },
-                { "type": "object", "additionalProperties": false, "patternProperties": { "^[1-4]$": { "type": "number" } } }
-              ]
-            },
+            "values": { "$ref": "#/definitions/totals" },
+            "tier1": { "$ref": "#/definitions/tierTotal" },
+            "tier2": { "$ref": "#/definitions/tierTotal" },
+            "tier3": { "$ref": "#/definitions/tierTotal" },
+            "tier4": { "$ref": "#/definitions/tierTotal" },
             "flat": { "description": "The part upgrade effectiveness bonuses don't scale: true for all of it, or an amount.", "type": ["boolean", "number"] },
             "line": { "description": "Replaces the tier's text, {v} is the total. null hides it.", "type": ["string", "null"] }
           }
