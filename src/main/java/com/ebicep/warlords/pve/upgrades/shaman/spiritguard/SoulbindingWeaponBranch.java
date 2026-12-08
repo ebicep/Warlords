@@ -11,7 +11,7 @@ public class SoulbindingWeaponBranch extends AbstractUpgradeBranch<Soulbinding> 
 
     @Override
     protected void registerSlots() {
-        tickDurationSlot("bindDuration", UpgradeCategory.DURATION, "+{v}s Bind Duration", ability::getBindDuration, ability::setBindDuration);
+        tickDurationSlot("bindDuration", UpgradeCategory.DURATION, "{v}s Bind Duration", ability::getBindDuration, ability::setBindDuration);
         statSlot("allyCooldownReduction", ability::getAllyCooldownReduction, ability::setAllyCooldownReduction);
         intStatSlot("maxAlliesHit", ability::getMaxAlliesHit, ability::setMaxAlliesHit);
     }

@@ -13,7 +13,7 @@ public class OrbsOfLifeBranch extends AbstractUpgradeBranch<OrbsOfLife> {
     @Override
     protected void registerSlots() {
         healingSlot("orbHealing", ability.getHealValues().getOrbHealing());
-        intStatSlot("orbDuration", ability::getOrbTickDuration, ability::setOrbTickDuration);
+        intStatSlot("orbDurationTicks", ability::getOrbTickDuration, ability::setOrbTickDuration);
         intStatSlot("healingIncrease", ability::getHealingIncrease, ability::setHealingIncrease);
     }
 }

@@ -12,7 +12,7 @@ public class RecklessChargeBranch extends AbstractUpgradeBranch<RecklessCharge> 
     @Override
     protected void registerSlots() {
         damageSlot("chargeDamage", ability.getDamageValues().getChargeDamage());
-        tickDurationSlot("immobilizeDuration", UpgradeCategory.DISARM, "+{v}s Immobilize Duration", ability::getStunTimeInTicks, ability::setStunTimeInTicks);
+        tickDurationSlot("immobilizeDuration", UpgradeCategory.DISARM, "{v}s Immobilize Duration", ability::getStunTimeInTicks, ability::setStunTimeInTicks);
         statSlot("additionalBlocks", ability::getAdditionalBlocks, ability::setAdditionalBlocks);
     }
 }

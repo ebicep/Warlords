@@ -192,7 +192,7 @@ public class CrusadersStrike extends AbstractStrike<CrusadersStrike, CrusadersSt
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Stat("energy"),
+                master2Stat("energyCost"),
                 master2Stat("strikeCritChance"),
                 master2Value("critEnergy"),
                 master2Value("speedPercent"),

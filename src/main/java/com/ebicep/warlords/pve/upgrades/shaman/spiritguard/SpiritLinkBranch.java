@@ -11,7 +11,7 @@ public class SpiritLinkBranch extends AbstractUpgradeBranch<SpiritLink> {
 
     @Override
     protected void registerSlots() {
-        slot("bounceRange", UpgradeCategory.HITBOX, "+{v} Bounce Block Radius", () -> UpgradeSlot.intStat(ability::getBounceRange, ability::setBounceRange));
+        slot("bounceRange", UpgradeCategory.HITBOX, "{v} Bounce Block Radius", () -> UpgradeSlot.intStat(ability::getBounceRange, ability::setBounceRange));
         damageSlot("linkDamage", ability.getDamageValues().getLinkDamage());
         intStatSlot("additionalBounces", ability::getAdditionalBounces, ability::setAdditionalBounces);
         statSlot("damageReductionDuration", ability::getDamageReductionDuration, ability::setDamageReductionDuration);

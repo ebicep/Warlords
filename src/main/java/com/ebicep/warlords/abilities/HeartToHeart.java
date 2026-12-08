@@ -121,7 +121,7 @@ public class HeartToHeart extends AbstractAbility implements PurpleAbilityIcon, 
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("hitbox"), master2Value("damageReductionPerBlockPercent"), master2Int("durationTicks"));
+        return List.of(master2Stat("hitboxRadius"), master2Value("damageReductionPerBlockPercent"), master2Int("durationTicks"));
     }
 
     @Override

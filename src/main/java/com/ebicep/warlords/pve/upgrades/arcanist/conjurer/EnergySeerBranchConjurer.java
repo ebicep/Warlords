@@ -12,7 +12,7 @@ public class EnergySeerBranchConjurer extends AbstractUpgradeBranch<EnergySeerCo
 
     @Override
     protected void registerSlots() {
-        intStatSlot("epsDecrease", ability::getEpsDecrease, ability::setEpsDecrease);
+        intStatSlot("energyPerSecondDecrease", ability::getEpsDecrease, ability::setEpsDecrease);
         intStatSlot("energyRestore", ability::getEnergyRestore, ability::setEnergyRestore);
         intStatSlot("damageIncrease", ability::getDamageIncrease, ability::setDamageIncrease);
     }

@@ -46,7 +46,7 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
                 master2Int("pulseIntervalTicks"),
-                master2Stat("hitbox"),
+                master2Stat("hitboxRadius"),
                 master2Value("energyPerEnemy"),
                 master2Value("maxEnergyPerPulse")
         );

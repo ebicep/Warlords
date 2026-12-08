@@ -244,7 +244,7 @@ public class FlameBurst extends AbstractPiercingProjectile<FlameBurst, FlameBurs
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("flameBurstDamage"), masterStat("splash"), masterStat("projectileSpeed"));
+        return List.of(masterStat("flameBurstDamage"), masterStat("splashRadius"), masterStat("projectileSpeed"));
     }
 
     @Override

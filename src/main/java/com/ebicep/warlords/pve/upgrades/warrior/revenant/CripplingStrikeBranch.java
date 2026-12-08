@@ -13,6 +13,6 @@ public class CripplingStrikeBranch extends AbstractUpgradeBranch<CripplingStrike
     @Override
     protected void registerSlots() {
         damageSlot("strikeDamage", ability.getDamageValues().getStrikeDamage());
-        intStatSlot("cripple", ability::getCripple, ability::setCripple);
+        intStatSlot("crippleDamageReduction", ability::getCripple, ability::setCripple);
     }
 }

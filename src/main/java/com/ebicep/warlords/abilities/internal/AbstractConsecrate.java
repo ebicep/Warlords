@@ -112,7 +112,7 @@ public abstract class AbstractConsecrate extends AbstractAbility implements RedA
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("consecrateDamage"), masterStat("energy"), masterStat("hitbox"), masterStat("cooldown"));
+        return List.of(masterStat("consecrateDamage"), masterStat("energyCost"), masterStat("hitboxRadius"), masterCooldownReduction());
     }
 
     public abstract Value.RangedValueCritable getConsecrateDamage();

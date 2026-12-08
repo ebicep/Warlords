@@ -11,6 +11,6 @@ public class SanctuaryBranch extends AbstractUpgradeBranch<Sanctuary> {
 
     @Override
     protected void registerSlots() {
-        tickDurationSlot("hexDuration", UpgradeCategory.DURATION, "+{v}s Hex Duration", ability::getHexTickDurationIncrease, ability::setHexTickDurationIncrease);
+        tickDurationSlot("hexDuration", UpgradeCategory.DURATION, "{v}s Hex Duration", ability::getHexTickDurationIncrease, ability::setHexTickDurationIncrease);
     }
 }

@@ -95,18 +95,18 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterStat("hitbox"),
+                masterStat("hitboxRadius"),
                 masterValue("projectileCount"),
                 masterValue("projectileHealing"),
                 masterValue("projectileDamage"),
-                masterStat("hexInterval")
+                masterStat("hexIntervalTicks")
         );
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Stat("hitbox"),
+                master2Stat("hitboxRadius"),
                 master2Value("critMultiplier"),
                 master2Value("knockbackReductionPercent"),
                 master2Stat("damageReductionPve"),

@@ -149,7 +149,7 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
         return List.of(
                 masterStat("strikeDamage"),
                 masterStat("strikeHealing"),
-                masterStat("energy"),
+                masterStat("energyCost"),
                 masterValue("maxHealthDamagePercent"),
                 masterStat("strikeCritInterval")
         );

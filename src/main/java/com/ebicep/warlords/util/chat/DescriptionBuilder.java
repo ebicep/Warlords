@@ -25,7 +25,7 @@ public final class DescriptionBuilder {
      * Builds a description from a config template, e.g. "Deal {{damage}} damage within {{blocks}}."
      * <p>
      * Placeholder syntax: {{type;suffix}} takes the next variable, {{type:literal;suffix}} uses the literal instead.
-     * A "+" or "-" directly before a placeholder is moved into the formatted value.
+     * A "+" or "-" directly before a placeholder is moved into the formatted value. A negative value flips it, so "+{{upgrade}}" shows "+5" or "-5".
      * An {@link Upgrade} variable is formatted twice, as "from > to".
      */
     public static TextComponent fromTemplate(String template, List<Object> variables) {
@@ -147,9 +147,16 @@ public final class DescriptionBuilder {
                                                            .append(Component.text(" - ", NamedTextColor.GRAY))
                                                            .append(Component.text(NumberFormat.formatOptionalTenths(rangedValue.getMaxValue()), color));
             case Value.SetValue setValue -> Component.text(NumberFormat.formatOptionalTenths(setValue.getValue()), color);
-            case Number number -> Component.text(sign + NumberFormat.formatOptionalHundredths(number.floatValue()) + suffix, color);
+            case Number number -> Component.text(applySign(sign, NumberFormat.formatOptionalHundredths(number.floatValue())) + suffix, color);
             default -> Component.text(sign + value + suffix, color);
         };
+    }
+
+    private static String applySign(String sign, String number) {
+        if (sign.isEmpty() || !number.startsWith("-")) {
+            return sign + number;
+        }
+        return sign.equals("+") ? number : "+" + number.substring(1);
     }
 
     /**
@@ -157,14 +164,14 @@ public final class DescriptionBuilder {
      */
     private static Component formatWithUnit(String sign, String number, String suffix, TextColor color, String unit) {
         if (suffix.isEmpty()) {
-            return Component.text().append(Component.text(sign + number, color)).append(Component.text(unit)).build();
+            return Component.text().append(Component.text(applySign(sign, number), color)).append(Component.text(unit)).build();
         }
-        return Component.text(sign + number + suffix, color);
+        return Component.text(applySign(sign, number) + suffix, color);
     }
 
     private static Component formatNumber(Object value, String suffix, String sign, TextColor color) {
         if (value instanceof Number number) {
-            return Component.text(sign + NumberFormat.formatOptionalTenths(number.floatValue()) + suffix, color);
+            return Component.text(applySign(sign, NumberFormat.formatOptionalTenths(number.floatValue())) + suffix, color);
         }
         return Component.text(sign + value + suffix, color);
     }

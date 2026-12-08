@@ -99,7 +99,7 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("curseDamage"), master2Stat("hitbox"), master2Value("energyPerEnemy"), master2Value("maxEnergy"));
+        return List.of(master2Stat("curseDamage"), master2Stat("hitboxRadius"), master2Value("energyPerEnemy"), master2Value("maxEnergy"));
     }
 
     @Override

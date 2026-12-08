@@ -12,11 +12,11 @@ public class ChainLightningBranch extends AbstractUpgradeBranch<ChainLightning> 
     @Override
     protected void registerSlots() {
         damageSlot("chainDamage", ability.getDamageValues().getChainDamage());
-        slot("range", UpgradeCategory.HITBOX, "+{v} Blocks Cast and Bounce Range", () -> UpgradeSlot.all(
+        slot("castAndBounceRange", UpgradeCategory.HITBOX, "{v} Blocks Cast and Bounce Range", () -> UpgradeSlot.all(
                 UpgradeSlot.intStat(ability::getRadius, ability::setRadius),
                 UpgradeSlot.intStat(ability::getBounceRange, ability::setBounceRange)
         ));
-        slot("additionalBounces", UpgradeCategory.LUCK, "+{v} Chain Bounce", () -> UpgradeSlot.intStat(ability::getAdditionalBounces, ability::setAdditionalBounces));
+        slot("additionalBounces", UpgradeCategory.LUCK, "{v} Chain Bounce", () -> UpgradeSlot.intStat(ability::getAdditionalBounces, ability::setAdditionalBounces));
         addSlot("damageDecreasePerBounce", ability.getDamageDecreasePerBounce());
     }
 }

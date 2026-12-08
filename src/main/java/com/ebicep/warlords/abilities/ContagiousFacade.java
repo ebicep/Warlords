@@ -166,12 +166,12 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("cooldown"), masterValue("energyPerSecond"), masterInt("durationTicks"));
+        return List.of(masterCooldownReduction(), masterValue("energyPerSecond"), masterInt("durationTicks"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("cooldown"), master2Stat("damageAbsorption"), master2Value("shieldMultiplier"));
+        return List.of(master2CooldownReduction(), master2Stat("damageAbsorption"), master2Value("shieldMultiplier"));
     }
 
     @Override

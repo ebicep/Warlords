@@ -115,7 +115,7 @@ public class MercifulHex extends AbstractPiercingProjectile<MercifulHex, Mercifu
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
                 masterStat("projectileSpeed"),
-                masterStat("energy"),
+                masterStat("energyCost"),
                 masterStat("hexHealingFlat"),
                 masterStat("hexStacks")
         );
@@ -123,7 +123,7 @@ public class MercifulHex extends AbstractPiercingProjectile<MercifulHex, Mercifu
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energy"), master2Stat("ticksBetweenDot"));
+        return List.of(master2Stat("energyCost"), master2Stat("ticksBetweenDot"));
     }
 
     @Override

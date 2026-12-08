@@ -11,7 +11,7 @@ public class RepentanceBranch extends AbstractUpgradeBranch<Repentance> {
 
     @Override
     protected void registerSlots() {
-        slot("damageConversion", UpgradeCategory.DAMAGE, "+{v}% Damage Conversion", () -> UpgradeSlot.stat(ability::getDamageConvertPercent, ability::setDamageConvertPercent));
+        slot("damageConversion", UpgradeCategory.DAMAGE, "{v}% Damage Conversion", () -> UpgradeSlot.stat(ability::getDamageConvertPercent, ability::setDamageConvertPercent));
         intStatSlot("poolDecay", ability::getPoolDecay, ability::setPoolDecay);
         statSlot("energyConvertPercent", ability::getEnergyConvertPercent, ability::setEnergyConvertPercent);
     }

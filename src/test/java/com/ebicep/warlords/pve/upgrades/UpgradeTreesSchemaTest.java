@@ -93,8 +93,8 @@ class UpgradeTreesSchemaTest {
     }
 
     private static Names readNames(List<String> abilityTypes, List<String> branchTypes, Map<String, Set<String>> sharedNumbers) {
-        Set<String> slots = new TreeSet<>(List.of("cooldown", "energy"));
-        Map.of("Splash", "splash", "HitBox", "hitbox", "Duration", "duration").forEach((type, slot) -> {
+        Set<String> slots = new TreeSet<>(List.of("cooldown", "cooldownReduction", "energyCost"));
+        Map.of("Splash", "splashRadius", "HitBox", "hitboxRadius", "Duration", "duration").forEach((type, slot) -> {
             if (abilityTypes.contains(type)) {
                 slots.add(slot);
             }
@@ -115,6 +115,20 @@ class UpgradeTreesSchemaTest {
             }
         }
         return new Names(slots, masterNumbers);
+    }
+
+    private static Set<String> treeSlots(Names names) {
+        return without(names.slots, "cooldown");
+    }
+
+    private static Set<String> statSlots(Names names) {
+        return without(names.slots, "cooldownReduction");
+    }
+
+    private static Set<String> without(Set<String> slots, String excluded) {
+        Set<String> result = new TreeSet<>(slots);
+        result.remove(excluded);
+        return result;
     }
 
     private static Map<String, Set<String>> newMasterNumbers() {
@@ -157,12 +171,13 @@ class UpgradeTreesSchemaTest {
         List<String> unknown = new ArrayList<>();
         NAMES.forEach((key, names) -> {
             Document entry = config.get(key, new Document());
-            for (String field : List.of("treeA", "treeB", "runOnce")) {
-                addUnknown(key + "." + field, entry.get(field, new Document()), names.slots, unknown);
+            for (String tree : List.of("treeA", "treeB")) {
+                addUnknown(key + "." + tree, entry.get(tree, new Document()), treeSlots(names), unknown);
             }
+            addUnknown(key + ".runOnce", entry.get("runOnce", new Document()), statSlots(names), unknown);
             for (String masterKey : MASTERS) {
                 Document master = new Document(entry.get(masterKey, new Document()));
-                addUnknown(key + "." + masterKey + ".stats", master.get("stats", new Document()), names.slots, unknown);
+                addUnknown(key + "." + masterKey + ".stats", master.get("stats", new Document()), statSlots(names), unknown);
                 master.keySet().removeAll(List.of("name", "description", "stats"));
                 addUnknown(key + "." + masterKey, master, names.masterNumbers.get(masterKey), unknown);
             }
@@ -190,8 +205,8 @@ class UpgradeTreesSchemaTest {
                               .map(entry -> "            \"" + entry.getKey() + "\": " + buildEntry(entry.getKey(), entry.getValue()).toJson())
                               .collect(Collectors.joining(",\n"));
         String slotDefinitions = NAMES.entrySet().stream()
-                                      .map(entry -> "    \"" + entry.getKey() + "Tree\": " + object(entry.getValue().slots, "tier").toJson() + ",\n"
-                                              + "    \"" + entry.getKey() + "Stats\": " + object(entry.getValue().slots, "stat").toJson())
+                                      .map(entry -> "    \"" + entry.getKey() + "Tree\": " + object(treeSlots(entry.getValue()), "tier").toJson() + ",\n"
+                                              + "    \"" + entry.getKey() + "Stats\": " + object(statSlots(entry.getValue()), "stat").toJson())
                                       .collect(Collectors.joining(",\n"));
         String keys = NAMES.keySet().stream().map(key -> "\"" + key + "\"").collect(Collectors.joining(", "));
         return """
@@ -250,7 +265,7 @@ class UpgradeTreesSchemaTest {
                       ]
                     },
                     "tier": {
-                      "description": "A number is the amount per tier: 5 gives 5, 10, 15, 20. A list is the total at each tier. {\\"tier4\\": 20} only changes tier 4. Negative lowers: -5 cooldown is 5%% less cooldown. Durations are in seconds.",
+                      "description": "A number is the amount per tier: 5 gives 5, 10, 15, 20. A list is the total at each tier. {\\"tier4\\": 20} only changes tier 4. Negative lowers: -5 energyCost is 5 less energy cost, 5 cooldownReduction is 5%% less cooldown. Durations are in seconds.",
                       "anyOf": [
                         { "type": "number" },
                         { "$ref": "#/definitions/totals" },
@@ -265,7 +280,7 @@ class UpgradeTreesSchemaTest {
                             "tier3": { "$ref": "#/definitions/tierTotal" },
                             "tier4": { "$ref": "#/definitions/tierTotal" },
                             "flat": { "description": "The part upgrade effectiveness bonuses don't scale: true for all of it, or an amount.", "type": ["boolean", "number"] },
-                            "line": { "description": "Replaces the tier's text, {v} is the total, {+v} shows its sign and {-v} the opposite sign. null hides it.", "type": ["string", "null"] }
+                            "line": { "description": "Replaces the tier's text, {v} is the total with its sign, such as +5. null hides it.", "type": ["string", "null"] }
                           }
                         }
                       ]

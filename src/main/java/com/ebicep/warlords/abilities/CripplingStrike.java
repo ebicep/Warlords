@@ -189,12 +189,12 @@ public class CripplingStrike extends AbstractStrike<CripplingStrike, CripplingSt
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("energy"), masterValue("additionalTargets"), masterStat("cripple"));
+        return List.of(masterStat("energyCost"), masterValue("additionalTargets"), masterStat("crippleDamageReduction"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energy"), master2Value("additionalTargets"), master2Value("cooldownReductionSeconds"));
+        return List.of(master2Stat("energyCost"), master2Value("additionalTargets"), master2Value("cooldownReductionSeconds"));
     }
 
     @Override

@@ -138,7 +138,7 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Stat("energy"),
+                master2Stat("energyCost"),
                 master2Value("additionalTargets"),
                 master2Value("hitsPerReduction"),
                 master2Value("cooldownReductionSeconds")

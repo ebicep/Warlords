@@ -95,7 +95,7 @@ public class EarthenSpike extends AbstractAbility implements WeaponAbilityIcon, 
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterStat("spikeHitbox"),
+                masterStat("spikeHitboxRadius"),
                 damageValues.spikeDamage,
                 masterValue("slowPercent"),
                 masterInt("slowDurationTicks")

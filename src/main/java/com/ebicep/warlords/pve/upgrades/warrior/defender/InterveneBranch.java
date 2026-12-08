@@ -13,7 +13,8 @@ public class InterveneBranch extends AbstractUpgradeBranch<Intervene> {
     @Override
     protected void registerSlots() {
         intStatSlot("maxTargets", ability::getMaxTargets, ability::setMaxTargets);
-        intStatSlot("damageReduction", ability::getDamageReduction, ability::setDamageReduction);
+        // the ability stores the percent of damage that is still taken
+        intStatSlot("damageTaken", ability::getDamageReduction, ability::setDamageReduction);
         statSlot("maxDamagePrevented", ability::getMaxDamagePrevented, ability::setMaxDamagePrevented);
         statSlot("radius", ability::getRadius, ability::setRadius);
         statSlot("breakRadius", ability::getBreakRadius, ability::setBreakRadius);

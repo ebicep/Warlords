@@ -12,7 +12,7 @@ public class EnergySeerBranchLuminary extends AbstractUpgradeBranch<EnergySeerLu
 
     @Override
     protected void registerSlots() {
-        intStatSlot("epsDecrease", ability::getEpsDecrease, ability::setEpsDecrease);
+        intStatSlot("energyPerSecondDecrease", ability::getEpsDecrease, ability::setEpsDecrease);
         intStatSlot("energyRestore", ability::getEnergyRestore, ability::setEnergyRestore);
         intStatSlot("healingIncrease", ability::getHealingIncrease, ability::setHealingIncrease);
     }

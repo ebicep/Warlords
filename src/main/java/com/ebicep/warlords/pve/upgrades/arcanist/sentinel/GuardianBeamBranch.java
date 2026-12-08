@@ -26,7 +26,7 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
     @Override
     protected void registerSlots() {
         damageSlot("beamDamage", ability.getDamageValues().getBeamDamage());
-        slot("maxDistance", UpgradeCategory.HITBOX, "+{v} Block Range", () -> UpgradeSlot.modifier(ability.getMaxDistance(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot("maxDistance", UpgradeCategory.HITBOX, "{v} Block Range", () -> UpgradeSlot.modifier(ability.getMaxDistance(), FloatModifiable.ModifierType.ADDITIVE, 1));
         statSlot("runeTimerIncrease", ability::getRuneTimerIncrease, ability::setRuneTimerIncrease);
     }
 }

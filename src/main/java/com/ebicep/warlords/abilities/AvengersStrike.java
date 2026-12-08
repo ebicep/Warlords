@@ -121,8 +121,8 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterStat("energy"),
-                masterStat("hitbox"),
+                masterStat("energyCost"),
+                masterStat("hitboxRadius"),
                 masterValue("additionalTargets"),
                 masterValue("advancedDamagePercent"),
                 masterValue("eliteMaxHealthPercent")
@@ -132,7 +132,7 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Stat("hitbox"),
+                master2Stat("hitboxRadius"),
                 master2Value("damagePercent"),
                 master2Stat("strikeCritChance"),
                 master2Value("enemyThreshold"),

@@ -18,7 +18,7 @@ public class FlameburstBranch extends AbstractUpgradeBranch<FlameBurst> {
     @Override
     protected void registerSlots() {
         damageSlot("flameBurstDamage", ability.getDamageValues().getFlameBurstDamage());
-        slot("critMultiplier", UpgradeCategory.DAMAGE, "+{v}% Crit Multiplier", () -> UpgradeSlot.modifier(ability.getDamageValues().getFlameBurstDamage().critMultiplier(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot("critMultiplier", UpgradeCategory.DAMAGE, "{v}% Crit Multiplier", () -> UpgradeSlot.modifier(ability.getDamageValues().getFlameBurstDamage().critMultiplier(), FloatModifiable.ModifierType.ADDITIVE, 1));
         projectileSpeedSlot(ability.getProjectileSpeed());
         addSlot("maxDistance", ability.getMaxDistance());
         statSlot("projectileWidth", () -> (float) ability.getProjectileWidth(), value -> ability.setProjectileWidth(value));

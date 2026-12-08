@@ -12,7 +12,7 @@ public class BerserkBranch extends AbstractUpgradeBranch<Berserk> {
 
     @Override
     protected void registerSlots() {
-        slot("damageIncrease", UpgradeCategory.DAMAGE, "+{v}% Damage Increase", () -> UpgradeSlot.modifier(ability.getDamageIncreasePercent(), FloatModifiable.ModifierType.ADDITIVE, 1));
-        slot("speedBuff", UpgradeCategory.SPEED, "+{v}% Speed", () -> UpgradeSlot.intStat(ability::getSpeedBuff, ability::setSpeedBuff));
+        slot("damageIncrease", UpgradeCategory.DAMAGE, "{v}% Damage Increase", () -> UpgradeSlot.modifier(ability.getDamageIncreasePercent(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot("speedBuff", UpgradeCategory.SPEED, "{v}% Speed", () -> UpgradeSlot.intStat(ability::getSpeedBuff, ability::setSpeedBuff));
     }
 }

@@ -28,12 +28,12 @@ public class SeismicWaveDefender extends AbstractSeismicWave implements CanReduc
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("size"), masterValue("maxDamageMultiplier"), masterValue("maxDamageBlocks"));
+        return List.of(masterStat("waveSize"), masterValue("maxDamageMultiplier"), masterValue("maxDamageBlocks"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("size"), master2Value("cooldownReductionSeconds"), master2Value("maxCooldownReductionSeconds"));
+        return List.of(master2Stat("waveSize"), master2Value("cooldownReductionSeconds"), master2Value("maxCooldownReductionSeconds"));
     }
 
     @Override

@@ -14,7 +14,7 @@ public class ChainHealBranch extends AbstractUpgradeBranch<ChainHeal> {
     @Override
     protected void registerSlots() {
         healingSlot("chainHealing", ability.getHealValues().getChainHealing());
-        slot("range", () -> UpgradeSlot.all(
+        slot("castAndBounceRange", () -> UpgradeSlot.all(
                 UpgradeSlot.intStat(ability::getBounceRange, ability::setBounceRange),
                 UpgradeSlot.intStat(ability::getRadius, ability::setRadius)
         ));

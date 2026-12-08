@@ -122,7 +122,7 @@ public class VitalityLiquor extends AbstractAbility implements PurpleAbilityIcon
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
                 masterStat("vitalityRange"),
-                masterStat("energyDuration"),
+                masterStat("energyDurationTicks"),
                 masterValue("slowPercent"),
                 masterInt("slowTicks")
         );
@@ -130,7 +130,7 @@ public class VitalityLiquor extends AbstractAbility implements PurpleAbilityIcon
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energyDuration"), master2Value("speedPercent"));
+        return List.of(master2Stat("energyDurationTicks"), master2Value("speedPercent"));
     }
 
     @Override

@@ -20,6 +20,6 @@ public class WoundingStrikeBranchBerserker extends AbstractUpgradeBranch<Woundin
     @Override
     protected void registerSlots() {
         damageSlot("strikeDamage", ability.getDamageValues().getStrikeDamage());
-        slot("wounding", UpgradeCategory.HEALING, "+{v}% Wounding", () -> UpgradeSlot.modifier(ability.getWounding(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot("woundingPercent", UpgradeCategory.HEALING, "{v}% Wounding", () -> UpgradeSlot.modifier(ability.getWounding(), FloatModifiable.ModifierType.ADDITIVE, 1));
     }
 }

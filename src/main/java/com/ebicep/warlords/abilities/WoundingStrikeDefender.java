@@ -160,7 +160,7 @@ public class WoundingStrikeDefender extends AbstractStrike<WoundingStrikeDefende
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Stat("energy"),
+                master2Stat("energyCost"),
                 master2Stat("maxHealth"),
                 master2Value("additionalTargets"),
                 master2Value("enemyDamageReductionPercent"),

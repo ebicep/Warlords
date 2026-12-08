@@ -31,7 +31,7 @@ public class UpgradeTreeBuilder {
 
     /**
      * @param category tier name, null to take it from the next slot in the same tier
-     * @param line     tier description with {v}, {+v} or {-v} for the total, null to hide it
+     * @param line     tier description with {v} for the total and its sign, null to hide it
      * @param total    the total for that tier, so it is never scaled by level
      * @param flat     part of the total that upgrade effectiveness bonuses don't scale
      */
@@ -76,13 +76,7 @@ public class UpgradeTreeBuilder {
     record TierEntry(UpgradeSlot slot, @Nullable UpgradeCategory category, @Nullable String line, float total) {
         @Nullable
         String getDescription() {
-            return line == null ? null : line.replace("{v}", NumberFormat.formatOptionalHundredths(total))
-                                             .replace("{+v}", formatSigned(total))
-                                             .replace("{-v}", formatSigned(-total));
-        }
-
-        private static String formatSigned(float value) {
-            return (value > 0 ? "+" : "") + NumberFormat.formatOptionalHundredths(value);
+            return line == null ? null : line.replace("{v}", (total > 0 ? "+" : "") + NumberFormat.formatOptionalHundredths(total));
         }
     }
 }

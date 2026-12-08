@@ -377,7 +377,7 @@ public class UndyingArmy extends AbstractAbility implements OrangeAbilityIcon, D
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("radius"), masterStat("healPeriod"), masterValue("cooldownReductionPercent"));
+        return List.of(masterStat("radius"), masterStat("healIntervalTicks"), masterValue("cooldownReductionPercent"));
     }
 
     @Override

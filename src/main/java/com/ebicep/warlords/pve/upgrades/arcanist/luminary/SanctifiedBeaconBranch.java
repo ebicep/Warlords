@@ -12,7 +12,7 @@ public class SanctifiedBeaconBranch extends AbstractUpgradeBranch<SanctifiedBeac
 
     @Override
     protected void registerSlots() {
-        intStatSlot("hexInterval", ability::getHexIntervalTicks, ability::setHexIntervalTicks);
+        intStatSlot("hexIntervalTicks", ability::getHexIntervalTicks, ability::setHexIntervalTicks);
         statSlot("damageReductionPve", ability::getDamageReductionPve, ability::setDamageReductionPve);
     }
 }

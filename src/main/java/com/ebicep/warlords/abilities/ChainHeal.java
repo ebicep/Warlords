@@ -125,7 +125,7 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterStat("range"),
+                masterStat("castAndBounceRange"),
                 masterStat("additionalBounces"),
                 masterValue("critChance"),
                 masterValue("critMultiplier"),
@@ -136,7 +136,7 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Stat("range"),
+                master2Stat("castAndBounceRange"),
                 master2Stat("additionalBounces"),
                 master2Int("durationTicks"),
                 master2Value("energyPerSecond"),

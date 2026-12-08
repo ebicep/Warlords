@@ -14,10 +14,10 @@ public abstract class AbstractSeismicWaveBranch extends AbstractUpgradeBranch<Ab
     @Override
     protected void registerSlots() {
         damageSlot("waveDamage", ability.getWaveDamage());
-        slot("size", () -> UpgradeSlot.all(
+        slot("waveSize", () -> UpgradeSlot.all(
                 UpgradeSlot.intStat(ability::getWaveLength, ability::setWaveLength),
                 UpgradeSlot.intStat(ability::getWaveWidth, ability::setWaveWidth)
         ));
-        statSlot("velocity", ability::getVelocity, ability::setVelocity);
+        statSlot("waveKnockback", ability::getVelocity, ability::setVelocity);
     }
 }

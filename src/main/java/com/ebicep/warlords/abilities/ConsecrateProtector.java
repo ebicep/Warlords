@@ -43,7 +43,7 @@ public class ConsecrateProtector extends AbstractConsecrate implements CanReduce
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
                 master2Int("pulseIntervalTicks"),
-                master2Stat("hitbox"),
+                master2Stat("hitboxRadius"),
                 master2Value("maxReductionsPerPulse"),
                 master2Value("cooldownReductionSeconds")
         );

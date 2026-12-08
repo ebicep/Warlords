@@ -177,7 +177,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("maxTargets"), masterStat("damageReduction"));
+        return List.of(masterStat("maxTargets"), masterStat("damageTaken"));
     }
 
     @Override

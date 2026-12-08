@@ -11,7 +11,7 @@ public class IceBarrierBranch extends AbstractUpgradeBranch<IceBarrier> {
 
     @Override
     protected void registerSlots() {
-        slot("damageReduction", UpgradeCategory.SHIELD, "+{v}% Damage Reduction", () -> UpgradeSlot.stat(ability::getDamageReductionPercent, ability::setDamageReductionPercent));
-        slot("slownessOnMeleeHit", UpgradeCategory.SPEED, "+{v}% Movement Speed Reduction", () -> UpgradeSlot.stat(ability::getSlownessOnMeleeHit, ability::setSlownessOnMeleeHit));
+        slot("damageReduction", UpgradeCategory.SHIELD, "{v}% Damage Reduction", () -> UpgradeSlot.stat(ability::getDamageReductionPercent, ability::setDamageReductionPercent));
+        slot("slownessOnMeleeHit", UpgradeCategory.SPEED, "{v}% Movement Speed Reduction", () -> UpgradeSlot.stat(ability::getSlownessOnMeleeHit, ability::setSlownessOnMeleeHit));
     }
 }

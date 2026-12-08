@@ -11,7 +11,7 @@ public class ArcaneShieldBranch extends AbstractUpgradeBranch<ArcaneShield> {
 
     @Override
     protected void registerSlots() {
-        slot("shieldPercentage", UpgradeCategory.SHIELD, "+{v}% Shield Health", () -> UpgradeSlot.stat(
+        slot("shieldPercentage", UpgradeCategory.SHIELD, "{v}% Shield Health", () -> UpgradeSlot.stat(
                 ability::getShieldPercentage,
                 value -> {
                     ability.setShieldPercentage(value);

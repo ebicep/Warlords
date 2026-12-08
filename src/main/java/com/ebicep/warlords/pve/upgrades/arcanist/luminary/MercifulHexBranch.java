@@ -13,7 +13,7 @@ public class MercifulHexBranch extends AbstractUpgradeBranch<MercifulHex> {
 
     @Override
     protected void registerSlots() {
-        healingSlot("healValues", ability.getHealValues());
+        healingSlot("allHealing", ability.getHealValues());
         damageSlot("hexDamage", ability.getDamageValues().getHexDamage());
         damageSlot("allDamage", ability.getDamageValues());
         addSlot("hexHealingFlat", ability.getHealValues().getHexHealing().min(), ability.getHealValues().getHexHealing().max());

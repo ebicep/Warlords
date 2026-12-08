@@ -12,7 +12,7 @@ public class SoulSwitchBranch extends AbstractUpgradeBranch<SoulSwitch> {
     @Override
     protected void registerSlots() {
         healingSlot("switchHealing", ability.getHealValues().getSwitchHealing());
-        tickDurationSlot("invisibility", UpgradeCategory.DURATION, "+{v}s Invisibility", ability::getInvisTicks, ability::setInvisTicks);
+        tickDurationSlot("invisibilityDuration", UpgradeCategory.DURATION, "{v}s Invisibility", ability::getInvisTicks, ability::setInvisTicks);
         intStatSlot("blindnessTicks", ability::getBlindnessTicks, ability::setBlindnessTicks);
         intStatSlot("decoyTicks", ability::getDecoyMaxTicksLived, ability::setDecoyMaxTicksLived);
     }

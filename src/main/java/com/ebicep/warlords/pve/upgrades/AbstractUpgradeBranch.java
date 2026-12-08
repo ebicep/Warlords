@@ -178,7 +178,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     /**
-     * Register slots that config can reference beyond the defaults (cooldown, energy, splash, hitbox, duration).
+     * Register slots that config can reference beyond the defaults (cooldownReduction, cooldown, energyCost, splashRadius, hitboxRadius, duration).
      * Use {@link #damageSlot}, {@link #healingSlot} and {@link #slot} with {@link UpgradeSlot#stat} for plain fields.
      * Values only "stats" and "runOnce" change use {@link #statSlot}, {@link #intStatSlot} and {@link #addSlot}, which have no tier name or line.
      */
@@ -188,7 +188,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     /**
      * @param category tier name, or null to take the name from the next slot in the same tier
-     * @param line     default tier description, {v} is replaced with the tier total, {+v} with its sign and {-v} with the opposite sign
+     * @param line     default tier description, {v} is replaced with the tier total and its sign, e.g. "+5" or "-5"
      */
     protected final void slot(String key, @Nullable UpgradeCategory category, @Nullable String line, Supplier<UpgradeSlot> slot) {
         slots.put(key, new SlotDefinition(category, line, slot));
@@ -217,22 +217,22 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     protected final void damageSlot(String key, Value value) {
-        slot(key, UpgradeCategory.DAMAGE, "+{v}% Damage", () -> UpgradeSlot.modifier(values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.DAMAGE, "{v}% Damage", () -> UpgradeSlot.modifier(values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
 
     protected final void damageSlot(String key, Value.ValueHolder values) {
-        slot(key, UpgradeCategory.DAMAGE, "+{v}% Damage", () -> UpgradeSlot.modifier(values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.DAMAGE, "{v}% Damage", () -> UpgradeSlot.modifier(values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
 
     protected final void healingSlot(String key, Value.ValueHolder values) {
-        slot(key, UpgradeCategory.HEALING, "+{v}% Healing", () -> UpgradeSlot.modifier(values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.HEALING, "{v}% Healing", () -> UpgradeSlot.modifier(values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
 
     /**
      * Registers "projectileSpeed": +X% projectile speed.
      */
     protected final void projectileSpeedSlot(FloatModifiable projectileSpeed) {
-        slot("projectileSpeed", UpgradeCategory.SPEED, "+{v}% Projectile Speed", () -> UpgradeSlot.modifier(
+        slot("projectileSpeed", UpgradeCategory.SPEED, "{v}% Projectile Speed", () -> UpgradeSlot.modifier(
                 projectileSpeed,
                 FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
                 .01f
@@ -259,7 +259,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     protected final void healingSlot(String key, Value value) {
-        slot(key, UpgradeCategory.HEALING, "+{v}% Healing", () -> UpgradeSlot.modifier(values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.HEALING, "{v}% Healing", () -> UpgradeSlot.modifier(values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
 
     private static List<FloatModifiable> values(Value.ValueHolder holder) {
@@ -275,25 +275,32 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     private void registerDefaultSlots() {
-        slot("cooldown", UpgradeCategory.COOLDOWN, "{-v}% Cooldown Reduction", () -> UpgradeSlot.modifier(
+        // only for tiers, where positive means less cooldown
+        slot("cooldownReduction", UpgradeCategory.COOLDOWN, "{v}% Cooldown Reduction", () -> UpgradeSlot.modifier(
+                ability.getCooldown(),
+                FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
+                -.01f
+        ));
+        // only for "stats" and "runOnce", which change the cooldown itself
+        slot("cooldown", () -> UpgradeSlot.modifier(
                 ability.getCooldown(),
                 FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
                 .01f
         ));
-        slot("energy", UpgradeCategory.ENERGY, "{+v} Energy Cost", () -> UpgradeSlot.modifier(
+        slot("energyCost", UpgradeCategory.ENERGY, "{v} Energy Cost", () -> UpgradeSlot.modifier(
                 ability.getEnergyCost(),
                 FloatModifiable.ModifierType.ADDITIVE,
                 1
         ));
         if (ability instanceof Splash splash) {
-            slot("splash", UpgradeCategory.SPLASH, "+{v} Splash Radius", () -> UpgradeSlot.modifier(
+            slot("splashRadius", UpgradeCategory.SPLASH, "{v} Splash Radius", () -> UpgradeSlot.modifier(
                     splash.getSplashRadius(),
                     FloatModifiable.ModifierType.ADDITIVE,
                     1
             ));
         }
         if (ability instanceof HitBox hitBox) {
-            slot("hitbox", UpgradeCategory.HITBOX, "+{v} Block Radius", () -> UpgradeSlot.modifier(
+            slot("hitboxRadius", UpgradeCategory.HITBOX, "{v} Block Radius", () -> UpgradeSlot.modifier(
                     hitBox.getHitBoxRadius(),
                     FloatModifiable.ModifierType.ADDITIVE,
                     1
@@ -301,7 +308,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         }
         if (ability instanceof Duration duration) {
             // config values are seconds
-            slot("duration", UpgradeCategory.DURATION, "+{v}s Duration", () -> UpgradeSlot.modifier(
+            slot("duration", UpgradeCategory.DURATION, "{v}s Duration", () -> UpgradeSlot.modifier(
                     duration.getTickDuration(),
                     FloatModifiable.ModifierType.ADDITIVE,
                     20

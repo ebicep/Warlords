@@ -64,7 +64,7 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("hitbox"), master2Stat("maxDistance"), master2Stat("energy"), master2Stat("shotsFired"));
+        return List.of(master2Stat("hitboxRadius"), master2Stat("maxDistance"), master2Stat("energyCost"), master2Stat("shotsFired"));
     }
 
     private String formatPhexDamageBonuses() {

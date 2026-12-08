@@ -92,12 +92,12 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("energy"), masterValue("additionalTargets"), masterValue("leechDamageMultiplier"));
+        return List.of(masterStat("energyCost"), masterValue("additionalTargets"), masterValue("leechDamageMultiplier"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("energy"), master2Value("additionalTargets"));
+        return List.of(master2Stat("energyCost"), master2Value("additionalTargets"));
     }
 
     @Override

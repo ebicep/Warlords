@@ -12,8 +12,8 @@ public class ContagiousFacadeBranch extends AbstractUpgradeBranch<ContagiousFaca
 
     @Override
     protected void registerSlots() {
-        tickDurationSlot("shieldDuration", UpgradeCategory.DURATION, "+{v}s Shield Duration", ability::getShieldTickDuration, ability::setShieldTickDuration);
-        slot("damageAbsorption", UpgradeCategory.DAMAGE, "+{v}% Absorb Damage", () -> UpgradeSlot.modifier(ability.getDamageAbsorption(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        tickDurationSlot("shieldDuration", UpgradeCategory.DURATION, "{v}s Shield Duration", ability::getShieldTickDuration, ability::setShieldTickDuration);
+        slot("damageAbsorption", UpgradeCategory.DAMAGE, "{v}% Absorb Damage", () -> UpgradeSlot.modifier(ability.getDamageAbsorption(), FloatModifiable.ModifierType.ADDITIVE, 1));
         intStatSlot("stacksGranted", ability::getStacksGranted, ability::setStacksGranted);
     }
 }

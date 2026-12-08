@@ -149,11 +149,12 @@ class UpgradeTreesConfigTest {
     @Test
     void tierLineDescribesTotalsAndCanBeHidden() {
         UpgradeSlot slot = UpgradeSlot.stat(() -> 0f, v -> {});
-        assertEquals("+16% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, null, "+{v}% Proc Chance", 16).getDescription());
-        assertEquals("+7.5% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, null, "+{v}% Proc Chance", 7.5f).getDescription());
-        assertEquals("-2.5 Energy Cost", new UpgradeTreeBuilder.TierEntry(slot, null, "{+v} Energy Cost", -2.5f).getDescription());
-        assertEquals("+5 Energy Cost", new UpgradeTreeBuilder.TierEntry(slot, null, "{+v} Energy Cost", 5).getDescription());
-        assertEquals("+5% Cooldown Reduction", new UpgradeTreeBuilder.TierEntry(slot, null, "{-v}% Cooldown Reduction", -5).getDescription());
+        assertEquals("+16% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, null, "{v}% Proc Chance", 16).getDescription());
+        assertEquals("+7.5% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, null, "{v}% Proc Chance", 7.5f).getDescription());
+        assertEquals("-2.5 Energy Cost", new UpgradeTreeBuilder.TierEntry(slot, null, "{v} Energy Cost", -2.5f).getDescription());
+        assertEquals("+5 Energy Cost", new UpgradeTreeBuilder.TierEntry(slot, null, "{v} Energy Cost", 5).getDescription());
+        assertEquals("+5% Cooldown Reduction", new UpgradeTreeBuilder.TierEntry(slot, null, "{v}% Cooldown Reduction", 5).getDescription());
+        assertEquals("-5% Cooldown Reduction", new UpgradeTreeBuilder.TierEntry(slot, null, "{v}% Cooldown Reduction", -5).getDescription());
         assertNull(new UpgradeTreeBuilder.TierEntry(slot, null, null, 16).getDescription());
     }
 

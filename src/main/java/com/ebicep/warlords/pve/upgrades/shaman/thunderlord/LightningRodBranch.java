@@ -12,7 +12,7 @@ public class LightningRodBranch extends AbstractUpgradeBranch<LightningRod> {
 
     @Override
     protected void registerSlots() {
-        slot("energyRestore", null, "+{v} Energy Given", () -> UpgradeSlot.intStat(ability::getEnergyRestore, ability::setEnergyRestore));
-        slot("healthRestore", UpgradeCategory.HEALING, "+{v}% Healing", () -> UpgradeSlot.modifier(ability.getHealValues().getHealthRestore().value(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot("energyRestore", null, "{v} Energy Given", () -> UpgradeSlot.intStat(ability::getEnergyRestore, ability::setEnergyRestore));
+        slot("healthRestore", UpgradeCategory.HEALING, "{v}% Healing", () -> UpgradeSlot.modifier(ability.getHealValues().getHealthRestore().value(), FloatModifiable.ModifierType.ADDITIVE, 1));
     }
 }

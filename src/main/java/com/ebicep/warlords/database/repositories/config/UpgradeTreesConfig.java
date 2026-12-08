@@ -14,9 +14,9 @@ import java.util.Set;
  * <p>
  * Entries live under the "pve" namespace keyed by the ability's config field name (e.g. "fireball").
  * An entry may set "extends" to another entry's key to inherit every field it does not set itself.
- * "treeA" and "treeB" map slot names to tier values: {"cooldown": -5}, see {@link com.ebicep.warlords.pve.upgrades.UpgradeTierValues}.
+ * "treeA" and "treeB" map slot names to tier values: {"cooldownReduction": 5}, see {@link com.ebicep.warlords.pve.upgrades.UpgradeTierValues}.
  * "runOnce" and a master's "stats" map slot names to an operation: {"duration": {"add": 5}}.
- * Positive numbers raise a value and negative ones lower it, so less cooldown or energy cost is negative.
+ * Positive numbers raise a value and negative ones lower it, so a cheaper energy cost is negative and more cooldown reduction is positive.
  * "defaults" holds the tierCost, masterCost, maxUpgrades and upgradesRequiredForMaster every ability uses.
  */
 public class UpgradeTreesConfig implements ConfigManager.Config {

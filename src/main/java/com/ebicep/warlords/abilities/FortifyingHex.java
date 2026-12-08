@@ -135,7 +135,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("energy"), masterStat("damageReduction"));
+        return List.of(masterStat("energyCost"), masterStat("damageReduction"));
     }
 
     @Override

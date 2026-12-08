@@ -14,7 +14,7 @@ public class DrainingMiasmaBranch extends AbstractUpgradeBranch<DrainingMiasma> 
     protected void registerSlots() {
         damageSlot("miasmaDamage", ability.getDamageValues().getMiasmaDamage());
         intStatSlot("maxHealthDamage", () -> (int) ability.getMaxHealthDamage(), ability::setMaxHealthDamage);
-        intStatSlot("leechDuration", ability::getLeechTickDuration, ability::setLeechTickDuration);
+        intStatSlot("leechDurationTicks", ability::getLeechTickDuration, ability::setLeechTickDuration);
         addSlot("radius", ability.getRadius());
     }
 }
