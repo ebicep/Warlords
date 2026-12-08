@@ -82,7 +82,7 @@ public class WoundingStrikeBerserker extends AbstractStrike<WoundingStrikeBerser
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
                 masterStat("energyCost"),
-                masterPercent("strikeDamage"),
+                masterStat("strikeDamage"),
                 masterValue("bloodLustDamagePercent"),
                 masterValue("healingReductionPercent"),
                 masterValue("bleedMaxHealthPercent")

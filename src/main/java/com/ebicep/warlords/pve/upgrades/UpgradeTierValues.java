@@ -2,6 +2,7 @@ package com.ebicep.warlords.pve.upgrades;
 
 import org.bson.Document;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -11,46 +12,49 @@ import java.util.TreeMap;
  */
 public final class UpgradeTierValues {
 
+    public static final String ADD = "add";
+    public static final String ADD_PERCENT = "addPercent";
     private static final int TIERS = 4;
 
     private UpgradeTierValues() {
     }
 
     /**
-     * A bare number is short for {"value": number} and a bare list for {"values": list}.
+     * @return the tier's operation, "add" or "addPercent", or null if it has neither or both
      */
-    public static Document toTier(Object value) {
-        if (value instanceof Document tier) {
-            return tier;
+    @Nullable
+    public static String getOperation(Document tier) {
+        if (tier.containsKey(ADD) == tier.containsKey(ADD_PERCENT)) {
+            return null;
         }
-        return new Document(value instanceof List<?> ? "values" : "value", value);
+        return tier.containsKey(ADD) ? ADD : ADD_PERCENT;
     }
 
     /**
-     * "value": 5                  -> 5, 10, 15, 20 on tiers 1-4
-     * "values": [25, 50, 100, 150] -> explicit total per tier
-     * "tier3": 5, "tier4": 10     -> explicit totals on the listed tiers only
+     * 5                         -> 5, 10, 15, 20 on tiers 1-4
+     * [25, 50, 100, 150]        -> explicit total per tier
+     * {"tier3": 5, "tier4": 10} -> explicit totals on the listed tiers only
+     *
+     * @param amount the operation's value
      */
-    public static SortedMap<Integer, Float> getTierTotals(Document tier) {
+    public static SortedMap<Integer, Float> getTierTotals(@Nullable Object amount) {
         SortedMap<Integer, Float> totals = new TreeMap<>();
-        if (tier.get("values") instanceof List<?> list) {
-            for (int i = 0; i < list.size(); i++) {
-                if (list.get(i) instanceof Number total) {
-                    totals.put(i + 1, total.floatValue());
-                }
-            }
-        } else if (tier.get("value") instanceof Number value) {
-            for (int level = 1; level <= TIERS; level++) {
-                totals.put(level, value.floatValue() * level);
-            }
-        } else {
-            for (int level = 1; level <= TIERS; level++) {
-                if (tier.get("tier" + level) instanceof Number total) {
-                    totals.put(level, total.floatValue());
-                }
+        for (int level = 1; level <= TIERS; level++) {
+            if (getTierTotal(amount, level) instanceof Number total) {
+                totals.put(level, total.floatValue());
             }
         }
         return totals;
+    }
+
+    @Nullable
+    private static Object getTierTotal(@Nullable Object amount, int level) {
+        return switch (amount) {
+            case Number perTier -> perTier.floatValue() * level;
+            case List<?> list when level <= list.size() -> list.get(level - 1);
+            case Document tiers -> tiers.get("tier" + level);
+            case null, default -> null;
+        };
     }
 
     /**

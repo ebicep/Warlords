@@ -217,7 +217,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
                 masterValue("castDamageReductionPercent"),
-                masterPercent("chargeDamage"),
+                masterStat("chargeDamage"),
                 masterInt("immobilizeTicks"),
                 masterValue("strikeDamageTakenPercent")
         );

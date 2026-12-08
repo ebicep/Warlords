@@ -118,7 +118,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
                 masterStat("duration"),
-                -masterPercent("cooldown"),
+                masterStat("cooldown"),
                 masterStat("shieldMaxHealth"),
                 masterStat("shieldIncrease")
         );

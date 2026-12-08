@@ -29,13 +29,20 @@ class UpgradeTreesSchemaTest {
     private static final Pattern CLASS_HEADER = Pattern.compile("^public (?:\\w+ )*(?:class|interface) (\\w+)([^{]*)\\{", Pattern.MULTILINE);
     private static final Pattern ABILITY_KEY = Pattern.compile("AbstractAbilityBuilder\\.create\\(\"(\\w+)\"\\)");
     private static final Pattern BRANCH = Pattern.compile("return new (\\w+)\\(abilityTree, this\\)");
-    private static final Pattern SLOT = Pattern.compile("\\b(?:slot|\\w+Slot)\\(\\s*\"(\\w+)\"");
+    private static final Pattern SLOT = Pattern.compile("\\b(slot|\\w+Slot)\\(\\s*\"(\\w+)\"(?:[^;]*?UpgradeSlot\\.(\\w+)\\()?");
     private static final Pattern MASTER_NUMBER = Pattern.compile("(\\.)?\\b(master2?|activeMaster)(?:Value|Int|Range)\\(\"(\\w+)(?:\\.\\w+)?\"\\)");
+
+    /**
+     * Which operations a slot supports: plain fields can't use "addPercent" in "stats", and custom slots are percents only tiers can use
+     */
+    private enum SlotType {
+        MODIFIER, PLAIN, CUSTOM_PERCENT
+    }
 
     /**
      * What config can set for one ability
      */
-    private record Names(Set<String> slots, Map<String, Set<String>> masterNumbers) {
+    private record Names(Map<String, SlotType> slots, Map<String, Set<String>> masterNumbers) {
     }
 
     private static final Map<String, String> SOURCES = new HashMap<>();
@@ -82,10 +89,10 @@ class UpgradeTreesSchemaTest {
                                          .filter(Objects::nonNull)
                                          .toList();
             assertFalse(children.isEmpty(), key + " is not an ability and no ability extends it");
-            Names names = new Names(new TreeSet<>(children.getFirst().slots), newMasterNumbers());
+            Names names = new Names(new TreeMap<>(children.getFirst().slots), newMasterNumbers());
             MASTERS.forEach(master -> names.masterNumbers.get(master).addAll(children.getFirst().masterNumbers.get(master)));
             for (Names child : children) {
-                names.slots.retainAll(child.slots);
+                names.slots.entrySet().retainAll(child.slots.entrySet());
                 MASTERS.forEach(master -> names.masterNumbers.get(master).retainAll(child.masterNumbers.get(master)));
             }
             NAMES.put(key, names);
@@ -93,10 +100,11 @@ class UpgradeTreesSchemaTest {
     }
 
     private static Names readNames(List<String> abilityTypes, List<String> branchTypes, Map<String, Set<String>> sharedNumbers) {
-        Set<String> slots = new TreeSet<>(List.of("cooldown", "cooldownReduction", "energyCost"));
+        Map<String, SlotType> slots = new TreeMap<>();
+        List.of("cooldown", "cooldownReduction", "energyCost").forEach(slot -> slots.put(slot, SlotType.MODIFIER));
         Map.of("Splash", "splashRadius", "HitBox", "hitboxRadius", "Duration", "duration").forEach((type, slot) -> {
             if (abilityTypes.contains(type)) {
-                slots.add(slot);
+                slots.put(slot, SlotType.MODIFIER);
             }
         });
         Map<String, Set<String>> masterNumbers = newMasterNumbers();
@@ -109,25 +117,48 @@ class UpgradeTreesSchemaTest {
             }
             String source = SOURCES.get(type);
             addMasterNumbers(source, false, masterNumbers);
-            SLOT.matcher(source).results().forEach(match -> slots.add(match.group(1)));
+            SLOT.matcher(source).results().forEach(match -> slots.put(match.group(2), getSlotType(match.group(1), match.group(3))));
             if (source.contains(" projectileSpeedSlot(")) {
-                slots.add("projectileSpeed");
+                slots.put("projectileSpeed", SlotType.MODIFIER);
             }
         }
         return new Names(slots, masterNumbers);
     }
 
-    private static Set<String> treeSlots(Names names) {
-        return without(names.slots, "cooldown");
+    /**
+     * @param method  the branch method registering the slot
+     * @param factory the {@link UpgradeSlot} method creating it, if it's registered with "slot"
+     */
+    private static SlotType getSlotType(String method, String factory) {
+        return switch (method.equals("slot") ? factory : method) {
+            case "addSlot", "damageSlot", "healingSlot", "modifier" -> SlotType.MODIFIER;
+            case "statSlot", "intStatSlot", "tickDurationSlot", "stat", "intStat", "all" -> SlotType.PLAIN;
+            case "customPercent" -> SlotType.CUSTOM_PERCENT;
+            default -> throw new IllegalArgumentException("Unknown slot type " + method + " " + factory);
+        };
     }
 
-    private static Set<String> statSlots(Names names) {
-        return without(names.slots, "cooldownReduction");
+    /**
+     * @return the schema definition of each slot tiers can use
+     */
+    private static Map<String, String> treeSlots(Names names) {
+        Map<String, String> result = new TreeMap<>();
+        names.slots.forEach((slot, type) -> result.put(slot, type == SlotType.CUSTOM_PERCENT ? "percentTier" : "tier"));
+        result.remove("cooldown");
+        return result;
     }
 
-    private static Set<String> without(Set<String> slots, String excluded) {
-        Set<String> result = new TreeSet<>(slots);
-        result.remove(excluded);
+    /**
+     * @return the schema definition of each slot "stats" and "runOnce" can use
+     */
+    private static Map<String, String> statSlots(Names names) {
+        Map<String, String> result = new TreeMap<>();
+        names.slots.forEach((slot, type) -> {
+            if (type != SlotType.CUSTOM_PERCENT) {
+                result.put(slot, type == SlotType.PLAIN ? "plainStat" : "stat");
+            }
+        });
+        result.remove("cooldownReduction");
         return result;
     }
 
@@ -190,6 +221,20 @@ class UpgradeTreesSchemaTest {
         assertEquals(List.of(), unknown);
     }
 
+    private static void addUnknown(String location, Document document, Map<String, String> known, List<String> unknown) {
+        addUnknown(location, document, known.keySet(), unknown);
+        document.forEach((name, value) -> {
+            String unsupported = switch (known.getOrDefault(name, "")) {
+                case "plainStat" -> "addPercent";
+                case "percentTier" -> "add";
+                default -> null;
+            };
+            if (unsupported != null && value instanceof Document operations && operations.containsKey(unsupported)) {
+                unknown.add(location + "." + name + "." + unsupported);
+            }
+        });
+    }
+
     private static void addUnknown(String location, Document document, Set<String> known, List<String> unknown) {
         document.keySet().stream().filter(name -> !known.contains(name)).forEach(name -> unknown.add(location + "." + name));
     }
@@ -210,8 +255,8 @@ class UpgradeTreesSchemaTest {
                               .map(entry -> "            \"" + entry.getKey() + "\": " + buildEntry(entry.getKey(), entry.getValue()).toJson())
                               .collect(Collectors.joining(",\n"));
         String slotDefinitions = NAMES.entrySet().stream()
-                                      .map(entry -> "    \"" + entry.getKey() + "Tree\": " + object(treeSlots(entry.getValue()), "tier").toJson() + ",\n"
-                                              + "    \"" + entry.getKey() + "Stats\": " + object(statSlots(entry.getValue()), "stat").toJson())
+                                      .map(entry -> "    \"" + entry.getKey() + "Tree\": " + object(treeSlots(entry.getValue())).toJson() + ",\n"
+                                              + "    \"" + entry.getKey() + "Stats\": " + object(statSlots(entry.getValue())).toJson())
                                       .collect(Collectors.joining(",\n"));
         String keys = NAMES.keySet().stream().map(key -> "\"" + key + "\"").collect(Collectors.joining(", "));
         return """
@@ -269,27 +314,52 @@ class UpgradeTreesSchemaTest {
                         }
                       ]
                     },
-                    "tier": {
-                      "description": "A number is the amount per tier: 5 gives 5, 10, 15, 20. A list is the total at each tier. {\\"tier4\\": 20} only changes tier 4. Negative lowers: -5 energyCost is 5 less energy cost, 5 cooldownReduction is 5%% less cooldown. Durations are in seconds.",
+                    "tierAmount": {
+                      "description": "A number is the amount per tier: 5 gives 5, 10, 15, 20. A list is the total at each tier. {\\"tier4\\": 20} only changes tier 4.",
                       "anyOf": [
                         { "type": "number" },
                         { "$ref": "#/definitions/totals" },
                         {
                           "type": "object",
+                          "minProperties": 1,
                           "additionalProperties": false,
                           "properties": {
-                            "value": { "description": "Amount per tier: 5 gives 5, 10, 15, 20.", "type": "number" },
-                            "values": { "$ref": "#/definitions/totals" },
                             "tier1": { "$ref": "#/definitions/tierTotal" },
                             "tier2": { "$ref": "#/definitions/tierTotal" },
                             "tier3": { "$ref": "#/definitions/tierTotal" },
-                            "tier4": { "$ref": "#/definitions/tierTotal" },
-                            "flat": { "description": "The part upgrade effectiveness bonuses don't scale: true for all of it, or an amount.", "type": ["boolean", "number"] },
-                            "line": { "description": "Replaces the tier's text, {v} is the total with its sign, such as +5. null hides it.", "type": ["string", "null"] }
+                            "tier4": { "$ref": "#/definitions/tierTotal" }
                           }
                         }
                       ]
                     },
+                    "flat": { "description": "The part upgrade effectiveness bonuses don't scale: true for all of it, or an amount.", "type": ["boolean", "number"] },
+                    "line": { "description": "Replaces the tier's text, {v} is the total with its sign, such as +5 or +5%%. null hides it.", "type": ["string", "null"] },
+                    "tier": {
+                      "description": "add is flat: -5 energyCost is 5 less energy cost, durations are in seconds, and 5 procChance turns 20%% into 25%%. addPercent sums with every other percent: 5 boulderDamage is 5%% more damage, 5 cooldownReduction is 5%% less cooldown.",
+                      "type": "object",
+                      "additionalProperties": false,
+                      "oneOf": [{ "required": ["add"] }, { "required": ["addPercent"] }],
+                      "properties": {
+                        "add": { "$ref": "#/definitions/tierAmount" },
+                        "addPercent": { "$ref": "#/definitions/tierAmount" },
+                        "flat": { "$ref": "#/definitions/flat" },
+                        "line": { "$ref": "#/definitions/line" }
+                      }
+                    },
+                    "percentTier": {
+                      "description": "Only supports addPercent.",
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["addPercent"],
+                      "properties": {
+                        "addPercent": { "$ref": "#/definitions/tierAmount" },
+                        "flat": { "$ref": "#/definitions/flat" },
+                        "line": { "$ref": "#/definitions/line" }
+                      }
+                    },
+                    "add": { "description": "Adds a flat amount, negative lowers: -5 is 5 less energy cost or 5 seconds less cooldown. Shown as +5.", "type": "number" },
+                    "multiply": { "description": "Multiplies everything, including tiers: 2 doubles it, 0.8 is 20%% less. In runOnce it multiplies the base value. Shown as 2x.", "type": "number" },
+                    "set": { "description": "Replaces the value.", "type": "number" },
                     "stat": {
                       "description": "One operation, such as {\\"add\\": 5}.",
                       "type": "object",
@@ -297,9 +367,22 @@ class UpgradeTreesSchemaTest {
                       "maxProperties": 1,
                       "additionalProperties": false,
                       "properties": {
-                        "add": { "description": "Adds a flat amount, negative lowers: -5 is 5 less energy cost or 5 seconds less cooldown. Use multiply for percents.", "type": "number" },
-                        "multiply": { "description": "Multiplies the value: 2 doubles it, 0.8 is 20%% less.", "type": "number" },
-                        "set": { "description": "Replaces the value.", "type": "number" }
+                        "add": { "$ref": "#/definitions/add" },
+                        "addPercent": { "description": "Sums with the tiers' and every other percent: 30 with a 20%% tier is 1.5x. Shown as +30%%.", "type": "number" },
+                        "multiply": { "$ref": "#/definitions/multiply" },
+                        "set": { "$ref": "#/definitions/set" }
+                      }
+                    },
+                    "plainStat": {
+                      "description": "One operation, such as {\\"add\\": 5}. This value doesn't support addPercent.",
+                      "type": "object",
+                      "minProperties": 1,
+                      "maxProperties": 1,
+                      "additionalProperties": false,
+                      "properties": {
+                        "add": { "$ref": "#/definitions/add" },
+                        "multiply": { "$ref": "#/definitions/multiply" },
+                        "set": { "$ref": "#/definitions/set" }
                       }
                     },
                 %s
@@ -325,16 +408,25 @@ class UpgradeTreesSchemaTest {
                   .append("stats", stats);
             properties.append(masterKey, master.append("required", List.of("name", "description")));
         }
-        return object(properties);
+        return objectOf(properties);
     }
 
     private static Document object(Collection<String> names, String definition) {
         Document properties = new Document();
         names.forEach(name -> properties.append(name, ref(definition)));
-        return object(properties);
+        return objectOf(properties);
     }
 
-    private static Document object(Document properties) {
+    /**
+     * @param definitions property name -> definition
+     */
+    private static Document object(Map<String, String> definitions) {
+        Document properties = new Document();
+        definitions.forEach((name, definition) -> properties.append(name, ref(definition)));
+        return objectOf(properties);
+    }
+
+    private static Document objectOf(Document properties) {
         return new Document("type", "object").append("additionalProperties", false).append("properties", properties);
     }
 

@@ -229,7 +229,7 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                -masterPercent("cooldown"),
+                masterStat("cooldown"),
                 masterStat("selfDamageReduction"),
                 masterStat("radius"),
                 masterValue("knockbackReductionPercent")
@@ -239,7 +239,7 @@ public class LastStand extends AbstractAbility implements OrangeAbilityIcon, Dur
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                -master2Percent("cooldown"),
+                master2Stat("cooldown"),
                 master2Stat("teammateDamageReduction"),
                 master2Stat("radius"),
                 master2Value("abilityCooldownReductionPercent"),

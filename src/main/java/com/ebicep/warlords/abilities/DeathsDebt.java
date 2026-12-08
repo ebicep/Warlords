@@ -322,7 +322,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
                 master2Stat("delayedDamageTaken"),
-                master2Percent("damagePercent"),
+                master2Stat("damagePercent"),
                 master2Value("maxEnemies"),
                 master2Value("damageReductionPerEnemyPercent"),
                 master2Int("durationTicks")

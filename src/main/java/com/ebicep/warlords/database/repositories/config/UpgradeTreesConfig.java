@@ -14,8 +14,15 @@ import java.util.Set;
  * <p>
  * Entries live under the "pve" namespace keyed by the ability's config field name (e.g. "fireball").
  * An entry may set "extends" to another entry's key to inherit every field it does not set itself.
- * "treeA" and "treeB" map slot names to tier values: {"cooldownReduction": 5}, see {@link com.ebicep.warlords.pve.upgrades.UpgradeTierValues}.
- * "runOnce" and a master's "stats" map slot names to an operation: {"duration": {"add": 5}}.
+ * "treeA", "treeB", "runOnce" and a master's "stats" map slot names to an operation, which also decides how lore shows it:
+ * <pre>
+ * {"add": 5}          +5   flat, before percents
+ * {"addPercent": 5}   +5%  sums with every other percent
+ * {"multiply": 2}     2x   multiplies everything, not for tiers
+ * {"set": 5}               replaces the value, not for tiers
+ * </pre>
+ * Values that are percents themselves, like a proc chance, use "add" to go from 20% to 25%.
+ * Tier amounts can differ per tier, see {@link com.ebicep.warlords.pve.upgrades.UpgradeTierValues}.
  * Positive numbers raise a value and negative ones lower it, so a cheaper energy cost is negative and more cooldown reduction is positive.
  * "defaults" holds the tierCost, masterCost, maxUpgrades and upgradesRequiredForMaster every ability uses.
  */

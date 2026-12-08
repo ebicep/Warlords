@@ -102,7 +102,7 @@ public class ShadowStep extends AbstractAbility implements
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                -master2Percent("cooldown"),
+                master2Stat("cooldown"),
                 master2Stat("maxCharges"),
                 master2Value("damageReductionPercent"),
                 master2Value("dashDistance"),

@@ -209,7 +209,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterPercent("miasmaDamage"),
+                masterStat("miasmaDamage"),
                 masterStat("radius"),
                 masterStat("duration"),
                 masterValue("enemyDamageReductionPercent"),
@@ -220,7 +220,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Percent("miasmaDamage"),
+                master2Stat("miasmaDamage"),
                 master2Stat("radius"),
                 master2Stat("duration"),
                 master2Value("maxHealthHealPercent")

@@ -128,7 +128,7 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Percent("beamDamage"),
+                master2Stat("beamDamage"),
                 master2Value("slowPercent"),
                 master2Int("slowDurationTicks"),
                 runeTimerIncrease

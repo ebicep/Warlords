@@ -99,7 +99,7 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
                 masterValue("projectileCount"),
                 masterValue("projectileHealing"),
                 masterValue("projectileDamage"),
-                -masterPercent("hexIntervalTicks")
+                masterStat("hexIntervalTicks")
         );
     }
 

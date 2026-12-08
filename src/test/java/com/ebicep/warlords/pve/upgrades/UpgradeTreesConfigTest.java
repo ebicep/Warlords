@@ -41,13 +41,13 @@ class UpgradeTreesConfigTest {
         UpgradeTreesConfig config = new UpgradeTreesConfig();
         config.load(Document.parse("""
                 {"pve": {
-                  "base": {"treeA": {"cooldown": 5}, "treeB": {"energy": 1}},
-                  "child": {"extends": "base", "treeB": {"energy": 2}}
+                  "base": {"treeA": {"cooldownReduction": {"addPercent": 5}}, "treeB": {"energyCost": {"add": -1}}},
+                  "child": {"extends": "base", "treeB": {"energyCost": {"add": -2}}}
                 }}
                 """));
 
         Document child = config.getEntry("child");
-        assertEquals(new Document("energy", 2), child.get("treeB"));
+        assertEquals(new Document("energyCost", new Document("add", -2)), child.get("treeB"));
         assertNotNull(child.get("treeA"));
         assertNull(config.getEntry("missing"));
     }
@@ -63,58 +63,55 @@ class UpgradeTreesConfigTest {
     }
 
     @Test
-    void valueShorthandScalesPerTier() {
-        assertEquals(Map.of(1, 15f, 2, 30f, 3, 45f, 4, 60f), totals("{\"value\": 15}"));
-    }
-
-    @Test
-    void bareNumberIsValueShorthand() {
-        assertEquals(totals("{\"value\": 7.5}"), UpgradeTierValues.getTierTotals(UpgradeTierValues.toTier(7.5)));
+    void numberScalesPerTier() {
+        assertEquals(Map.of(1, 15f, 2, 30f, 3, 45f, 4, 60f), totals("{\"add\": 15}"));
+        assertEquals(Map.of(1, 7.5f, 2, 15f, 3, 22.5f, 4, 30f), totals("{\"addPercent\": 7.5}"));
     }
 
     @Test
     void explicitTotalsAsListOrTiers() {
-        assertEquals(Map.of(1, 25f, 2, 50f, 3, 100f, 4, 150f), totals("{\"values\": [25, 50, 100, 150]}"));
-        assertEquals(totals("{\"values\": [2, 4, 6, 16]}"), UpgradeTierValues.getTierTotals(UpgradeTierValues.toTier(List.of(2, 4, 6, 16))));
-        assertEquals(Map.of(4, 2f), totals("{\"tier4\": 2, \"flat\": true}"));
-        assertEquals(Map.of(3, 5f, 4, 10f), totals("{\"tier3\": 5, \"tier4\": 10}"));
-        assertEquals(Map.of(1, 0.5f), totals("{\"values\": [0.5]}"));
+        assertEquals(Map.of(1, 25f, 2, 50f, 3, 100f, 4, 150f), totals("{\"add\": [25, 50, 100, 150]}"));
+        assertEquals(Map.of(4, 2f), totals("{\"add\": {\"tier4\": 2}, \"flat\": true}"));
+        assertEquals(Map.of(3, 5f, 4, 10f), totals("{\"addPercent\": {\"tier3\": 5, \"tier4\": 10}}"));
+        assertEquals(Map.of(1, 0.5f), totals("{\"add\": [0.5]}"));
     }
 
     @Test
     void flatIsThePartBonusesDoNotScale() {
-        assertEquals(0, UpgradeTierValues.getFlat(Document.parse("{\"value\": 5}"), 10));
-        assertEquals(2, UpgradeTierValues.getFlat(Document.parse("{\"value\": 5, \"flat\": 2}"), 10));
-        assertEquals(10, UpgradeTierValues.getFlat(Document.parse("{\"value\": 5, \"flat\": true}"), 10));
+        assertEquals(0, UpgradeTierValues.getFlat(Document.parse("{\"add\": 5}"), 10));
+        assertEquals(2, UpgradeTierValues.getFlat(Document.parse("{\"add\": 5, \"flat\": 2}"), 10));
+        assertEquals(10, UpgradeTierValues.getFlat(Document.parse("{\"add\": 5, \"flat\": true}"), 10));
     }
 
     @Test
-    void missingValueGivesNoTiers() {
-        assertTrue(totals("{\"flat\": true}").isEmpty());
+    void tierNeedsOneOperation() {
+        assertNull(UpgradeTierValues.getOperation(Document.parse("{\"flat\": true}")));
+        assertNull(UpgradeTierValues.getOperation(Document.parse("{\"add\": 5, \"addPercent\": 5}")));
+        assertTrue(totals("{\"add\": \"5\"}").isEmpty());
     }
 
     @Test
     void modifierSlotReplacesRatherThanStacks() {
         FloatModifiable cooldown = new FloatModifiable(10);
-        UpgradeSlot slot = UpgradeSlot.modifier(cooldown, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
+        UpgradeSlot slot = UpgradeSlot.modifier(cooldown, 1);
         slot.bindTo("treeB.cooldown");
 
-        slot.applyTotal(-5);
+        slot.applyTotal(-5, true);
         assertEquals(9.5f, cooldown.getCalculatedValue(), 1e-4);
-        slot.applyTotal(-10);
+        slot.applyTotal(-10, true);
         assertEquals(9f, cooldown.getCalculatedValue(), 1e-4);
     }
 
     @Test
     void slotsWithDifferentIdsDoNotOverwriteEachOther() {
         FloatModifiable energy = new FloatModifiable(70);
-        UpgradeSlot a = UpgradeSlot.modifier(energy, FloatModifiable.ModifierType.ADDITIVE, 1);
-        UpgradeSlot b = UpgradeSlot.modifier(energy, FloatModifiable.ModifierType.ADDITIVE, 1);
+        UpgradeSlot a = UpgradeSlot.modifier(energy, 1);
+        UpgradeSlot b = UpgradeSlot.modifier(energy, 1);
         a.bindTo("treeA.energy");
         b.bindTo("treeB.energy");
 
-        a.applyTotal(-5);
-        b.applyTotal(-10);
+        a.applyTotal(-5, false);
+        b.applyTotal(-10, false);
         assertEquals(55f, energy.getCalculatedValue(), 1e-4);
     }
 
@@ -123,11 +120,11 @@ class UpgradeTreesConfigTest {
         float[] field = {35};
         UpgradeSlot slot = UpgradeSlot.intStat(() -> (int) field[0], v -> field[0] = v);
 
-        slot.applyTotal(2.5f);
+        slot.applyTotal(2.5f, false);
         assertEquals(37, field[0]);
-        slot.applyTotal(5f);
+        slot.applyTotal(5f, false);
         assertEquals(40, field[0]);
-        slot.applyTotal(7.5f);
+        slot.applyTotal(7.5f, false);
         assertEquals(42, field[0]);
     }
 
@@ -135,51 +132,56 @@ class UpgradeTreesConfigTest {
     void masterAddAndMultiplyStackOnTiers() {
         float[] field = {7};
         UpgradeSlot slot = UpgradeSlot.stat(() -> field[0], v -> field[0] = v);
-        slot.applyTotal(1);
+        slot.applyTotal(1, false);
         slot.multiply(2);
         assertEquals(16f, field[0]);
 
         FloatModifiable cooldown = new FloatModifiable(40);
-        UpgradeSlot cooldownSlot = UpgradeSlot.modifier(cooldown, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
+        UpgradeSlot cooldownSlot = UpgradeSlot.modifier(cooldown, 1);
         cooldownSlot.bindTo("master.stats[0].cooldown");
         cooldownSlot.multiply(.75f);
         assertEquals(30f, cooldown.getCalculatedValue(), 1e-4);
     }
 
     @Test
-    void tierLineDescribesTotalsAndCanBeHidden() {
-        UpgradeSlot slot = UpgradeSlot.stat(() -> 0f, v -> {});
-        assertEquals("+16% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, null, "{v}% Proc Chance", 16).getDescription());
-        assertEquals("+7.5% Proc Chance", new UpgradeTreeBuilder.TierEntry(slot, null, "{v}% Proc Chance", 7.5f).getDescription());
-        assertEquals("-2.5 Energy Cost", new UpgradeTreeBuilder.TierEntry(slot, null, "{v} Energy Cost", -2.5f).getDescription());
-        assertEquals("+5 Energy Cost", new UpgradeTreeBuilder.TierEntry(slot, null, "{v} Energy Cost", 5).getDescription());
-        assertEquals("+5% Cooldown Reduction", new UpgradeTreeBuilder.TierEntry(slot, null, "{v}% Cooldown Reduction", 5).getDescription());
-        assertEquals("-5% Cooldown Reduction", new UpgradeTreeBuilder.TierEntry(slot, null, "{v}% Cooldown Reduction", -5).getDescription());
-        assertNull(new UpgradeTreeBuilder.TierEntry(slot, null, null, 16).getDescription());
+    void tierLineFollowsTheOperationAndCanBeHidden() {
+        assertEquals("+16% Proc Chance", describe("{v}% Proc Chance", false, 16));
+        assertEquals("-2.5 Energy Cost", describe("{v} Energy Cost", false, -2.5f));
+        assertEquals("+5 Energy Cost", describe("{v} Energy Cost", false, 5));
+        assertEquals("+2s Duration", describe("{v}s Duration", false, 2));
+        assertEquals("+10% Duration", describe("{v}s Duration", true, 10));
+        assertEquals("+7.5% Damage", describe("{v} Damage", true, 7.5f));
+        assertEquals("-5% Cooldown Reduction", describe("{v} Cooldown Reduction", true, -5));
+        assertEquals("+15% Knockback\n+15% Cone range", describe("{v} Knockback\n{v} Cone range", true, 15));
+        assertNull(describe(null, false, 16));
+    }
+
+    private static String describe(String line, boolean percent, float total) {
+        return new UpgradeTreeBuilder.TierEntry(UpgradeSlot.stat(() -> 0f, v -> {}), null, line, percent, total).getDescription();
     }
 
     @Test
     void runOnceAndMasterStatsStack() {
         FloatModifiable damage = new FloatModifiable(100);
-        UpgradeSlot runOnce = UpgradeSlot.modifier(damage, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
-        UpgradeSlot master = UpgradeSlot.modifier(damage, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
+        UpgradeSlot runOnce = UpgradeSlot.modifier(damage, 1);
+        UpgradeSlot master = UpgradeSlot.modifier(damage, 1);
         runOnce.bindTo(UpgradeSlot.RUN_ONCE + "[0].damage");
         master.bindTo("master2.stats[0].damage");
 
-        UpgradeSlot tier = UpgradeSlot.modifier(damage, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
+        UpgradeSlot tier = UpgradeSlot.modifier(damage, 1);
         tier.bindTo("treeA.damage");
 
-        runOnce.multiply(1.3f);
-        tier.applyTotal(30);
+        runOnce.addPercent(30);
+        tier.applyTotal(30, true);
         assertEquals(160f, damage.getCalculatedValue(), 1e-3);
         master.multiply(2);
         assertEquals(320f, damage.getCalculatedValue(), 1e-3);
     }
 
     @Test
-    void addIsFlatOnPercentSlots() {
+    void addIsFlat() {
         FloatModifiable cooldown = new FloatModifiable(40);
-        UpgradeSlot slot = UpgradeSlot.modifier(cooldown, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
+        UpgradeSlot slot = UpgradeSlot.modifier(cooldown, 1);
         slot.bindTo("runOnce.cooldown");
         slot.add(-6);
         assertEquals(34f, cooldown.getCalculatedValue(), 1e-4);
@@ -188,9 +190,9 @@ class UpgradeTreesConfigTest {
     @Test
     void setReplacesTheBaseAndKeepsModifiers() {
         FloatModifiable radius = new FloatModifiable(10);
-        UpgradeSlot slot = UpgradeSlot.modifier(radius, FloatModifiable.ModifierType.ADDITIVE, 1);
+        UpgradeSlot slot = UpgradeSlot.modifier(radius, 1);
         slot.bindTo("treeA[0].radius");
-        slot.applyTotal(2);
+        slot.applyTotal(2, false);
         slot.set(15);
         assertEquals(17f, radius.getCalculatedValue(), 1e-4);
     }
@@ -205,8 +207,13 @@ class UpgradeTreesConfigTest {
             }
             Document entry = config.getEntry(key);
             for (String tree : List.of("treeA", "treeB")) {
-                entry.get(tree, new Document()).forEach((slot, value) ->
-                        assertFalse(UpgradeTierValues.getTierTotals(UpgradeTierValues.toTier(value)).isEmpty(), key + "." + tree + "." + slot));
+                entry.get(tree, new Document()).forEach((slot, value) -> {
+                    String location = key + "." + tree + "." + slot;
+                    Document tier = assertInstanceOf(Document.class, value, location);
+                    String operation = UpgradeTierValues.getOperation(tier);
+                    assertNotNull(operation, location);
+                    assertFalse(UpgradeTierValues.getTierTotals(tier.get(operation)).isEmpty(), location);
+                });
             }
             assertStatsHaveOneOperation(key + ".runOnce", entry.get("runOnce", new Document()));
             for (String masterKey : List.of("master", "master2")) {
@@ -219,12 +226,13 @@ class UpgradeTreesConfigTest {
         stats.forEach((slot, value) -> {
             Document stat = assertInstanceOf(Document.class, value, location + "." + slot);
             assertEquals(1, stat.size(), location + "." + slot);
-            assertTrue(List.of("add", "multiply", "set").containsAll(stat.keySet()), location + "." + slot);
+            assertTrue(List.of("add", "addPercent", "multiply", "set").containsAll(stat.keySet()), location + "." + slot);
         });
     }
 
     private static SortedMap<Integer, Float> totals(String json) {
-        return UpgradeTierValues.getTierTotals(Document.parse(json));
+        Document tier = Document.parse(json);
+        return UpgradeTierValues.getTierTotals(tier.get(UpgradeTierValues.getOperation(tier)));
     }
 
 }

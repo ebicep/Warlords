@@ -219,7 +219,7 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Percent("cooldown"),
+                master2Stat("cooldown"),
                 master2Int("orbDurationTicks"),
                 master2Int("beamIntervalTicks"),
                 master2Value("beamCount")

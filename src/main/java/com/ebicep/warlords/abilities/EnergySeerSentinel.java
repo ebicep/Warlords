@@ -53,7 +53,7 @@ public class EnergySeerSentinel extends AbstractEnergySeer<AbstractEnergySeer.En
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("duration"), -master2Percent("cooldown"));
+        return List.of(master2Stat("duration"), master2Stat("cooldown"));
     }
 
     @Override

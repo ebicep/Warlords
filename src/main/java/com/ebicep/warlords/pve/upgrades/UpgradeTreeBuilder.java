@@ -32,16 +32,17 @@ public class UpgradeTreeBuilder {
     /**
      * @param category tier name, null to take it from the next slot in the same tier
      * @param line     tier description with {v} for the total and its sign, null to hide it
+     * @param percent  whether the total is an "addPercent" or an "add"
      * @param total    the total for that tier, so it is never scaled by level
      * @param flat     part of the total that upgrade effectiveness bonuses don't scale
      */
-    public UpgradeTreeBuilder addTierUpgrade(UpgradeSlot slot, @Nullable UpgradeCategory category, @Nullable String line, float total, float flat, int tier) {
+    public UpgradeTreeBuilder addTierUpgrade(UpgradeSlot slot, @Nullable UpgradeCategory category, @Nullable String line, boolean percent, float total, float flat, int tier) {
         FloatModifiable modifiable = new FloatModifiable(total - flat);
         if (warlordsEntity.getGame() != null) {
             Bukkit.getPluginManager().callEvent(new WarlordsUpgradeTreeBuilderAddUpgradeEvent(warlordsEntity, this, modifiable));
         }
         modifiable.refresh();
-        tiers.computeIfAbsent(tier, k -> new ArrayList<>()).add(new TierEntry(slot, category, line, flat + modifiable.getCalculatedValue()));
+        tiers.computeIfAbsent(tier, k -> new ArrayList<>()).add(new TierEntry(slot, category, line, percent, flat + modifiable.getCalculatedValue()));
         return this;
     }
 
@@ -55,7 +56,7 @@ public class UpgradeTreeBuilder {
                 getTierName(tier, entries),
                 String.join("\n", entries.stream().map(TierEntry::getDescription).filter(Objects::nonNull).toList()),
                 tierCost * tier,
-                () -> entries.forEach(entry -> entry.slot.applyTotal(entry.total))
+                () -> entries.forEach(entry -> entry.slot.applyTotal(entry.total, entry.percent))
         )));
     }
 
@@ -73,10 +74,17 @@ public class UpgradeTreeBuilder {
         return upgradeBranch;
     }
 
-    record TierEntry(UpgradeSlot slot, @Nullable UpgradeCategory category, @Nullable String line, float total) {
+    record TierEntry(UpgradeSlot slot, @Nullable UpgradeCategory category, @Nullable String line, boolean percent, float total) {
+        /**
+         * Percents replace the line's own unit: "{v}s Duration" is "+2s Duration" or "+10% Duration".
+         */
         @Nullable
         String getDescription() {
-            return line == null ? null : line.replace("{v}", (total > 0 ? "+" : "") + NumberFormat.formatOptionalHundredths(total));
+            if (line == null) {
+                return null;
+            }
+            String amount = (total > 0 ? "+" : "") + NumberFormat.formatOptionalHundredths(total);
+            return percent ? line.replaceAll("\\{v}[%s]?", amount + "%") : line.replace("{v}", amount);
         }
     }
 }

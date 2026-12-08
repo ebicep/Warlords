@@ -184,7 +184,7 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Percent("strikeDamage"),
+                master2Stat("strikeDamage"),
                 master2Stat("strikeCritChance"),
                 master2Stat("strikeRadius"),
                 master2Stat("maxAllies")

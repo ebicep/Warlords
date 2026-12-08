@@ -177,7 +177,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     /**
      * @param category tier name, or null to take the name from the next slot in the same tier
-     * @param line     default tier description, {v} is replaced with the tier total and its sign, e.g. "+5" or "-5"
+     * @param line     default tier description, {v} is replaced with the tier total and its sign, e.g. "+5" for "add" and "+5%" for "addPercent"
      */
     protected final void slot(String key, @Nullable UpgradeCategory category, @Nullable String line, Supplier<UpgradeSlot> slot) {
         slots.put(key, new SlotDefinition(category, line, slot));
@@ -199,10 +199,10 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     /**
-     * Tiers and "add" add a flat amount to the value(s).
+     * For modifiable values, which every operation works on.
      */
     protected final void addSlot(String key, @Nullable UpgradeCategory category, @Nullable String line, FloatModifiable... values) {
-        slot(key, category, line, () -> UpgradeSlot.modifier(List.of(values), FloatModifiable.ModifierType.ADDITIVE, 1));
+        slot(key, category, line, () -> UpgradeSlot.modifier(List.of(values), 1));
     }
 
     protected final void addSlot(String key, FloatModifiable... values) {
@@ -210,26 +210,22 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     protected final void damageSlot(String key, Value value) {
-        slot(key, UpgradeCategory.DAMAGE, "{v}% Damage", () -> UpgradeSlot.modifier(values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.DAMAGE, "{v} Damage", () -> UpgradeSlot.modifier(values(value), 1));
     }
 
     protected final void damageSlot(String key, Value.ValueHolder values) {
-        slot(key, UpgradeCategory.DAMAGE, "{v}% Damage", () -> UpgradeSlot.modifier(values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.DAMAGE, "{v} Damage", () -> UpgradeSlot.modifier(values(values), 1));
     }
 
     protected final void healingSlot(String key, Value.ValueHolder values) {
-        slot(key, UpgradeCategory.HEALING, "{v}% Healing", () -> UpgradeSlot.modifier(values(values), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.HEALING, "{v} Healing", () -> UpgradeSlot.modifier(values(values), 1));
     }
 
     /**
-     * Registers "projectileSpeed": +X% projectile speed.
+     * Registers "projectileSpeed".
      */
     protected final void projectileSpeedSlot(FloatModifiable projectileSpeed) {
-        slot("projectileSpeed", UpgradeCategory.SPEED, "{v}% Projectile Speed", () -> UpgradeSlot.modifier(
-                projectileSpeed,
-                FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                .01f
-        ));
+        slot("projectileSpeed", UpgradeCategory.SPEED, "{v} Projectile Speed", () -> UpgradeSlot.modifier(projectileSpeed, 1));
     }
 
     /**
@@ -244,7 +240,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     protected final void healingSlot(String key, Value value) {
-        slot(key, UpgradeCategory.HEALING, "{v}% Healing", () -> UpgradeSlot.modifier(values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
+        slot(key, UpgradeCategory.HEALING, "{v} Healing", () -> UpgradeSlot.modifier(values(value), 1));
     }
 
     private static List<FloatModifiable> values(Value.ValueHolder holder) {
@@ -261,17 +257,9 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     private void registerDefaultSlots() {
         // only for tiers, where positive means less cooldown
-        slot("cooldownReduction", UpgradeCategory.COOLDOWN, "{v}% Cooldown Reduction", () -> UpgradeSlot.modifier(
-                ability.getCooldown(),
-                FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                -.01f
-        ));
+        slot("cooldownReduction", UpgradeCategory.COOLDOWN, "{v} Cooldown Reduction", () -> UpgradeSlot.modifier(ability.getCooldown(), -1));
         // only for "stats" and "runOnce", which change the cooldown itself
-        slot("cooldown", () -> UpgradeSlot.modifier(
-                ability.getCooldown(),
-                FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                .01f
-        ));
+        addSlot("cooldown", ability.getCooldown());
         addSlot("energyCost", UpgradeCategory.ENERGY, "{v} Energy Cost", ability.getEnergyCost());
         if (ability instanceof Splash splash) {
             addSlot("splashRadius", UpgradeCategory.SPLASH, "{v} Splash Radius", splash.getSplashRadius());
@@ -281,11 +269,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         }
         if (ability instanceof Duration duration) {
             // config values are seconds
-            slot("duration", UpgradeCategory.DURATION, "{v}s Duration", () -> UpgradeSlot.modifier(
-                    duration.getTickDuration(),
-                    FloatModifiable.ModifierType.ADDITIVE,
-                    20
-            ));
+            slot("duration", UpgradeCategory.DURATION, "{v}s Duration", () -> UpgradeSlot.modifier(duration.getTickDuration(), 20));
         }
     }
 
@@ -304,18 +288,24 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     private void buildTree(Document entry, String treeKey, List<Upgrade> tree, int tierCost) {
         UpgradeTreeBuilder builder = UpgradeTreeBuilder.create(abilityTree, this);
         getSlotValues(entry, treeKey, getConfigKey()).forEach((key, value) -> {
+            String location = getConfigKey() + "." + treeKey + "." + key;
+            if (!(value instanceof Document tier) || UpgradeTierValues.getOperation(tier) == null) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + location + ": expected {\"add\": 5} or {\"addPercent\": 5}");
+                return;
+            }
             UpgradeSlot slot = resolveSlot(treeKey + "." + key, key);
             if (slot == null) {
                 return;
             }
             SlotDefinition definition = slots.get(key);
-            Document tier = UpgradeTierValues.toTier(value);
+            String operation = UpgradeTierValues.getOperation(tier);
             String line = tier.containsKey("line") ? tier.getString("line") : definition.line;
-            SortedMap<Integer, Float> totals = UpgradeTierValues.getTierTotals(tier);
+            SortedMap<Integer, Float> totals = UpgradeTierValues.getTierTotals(tier.get(operation));
             if (totals.isEmpty()) {
-                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + treeKey + "." + key + ": needs a number, a list, \"value\", \"values\" or \"tier1\" to \"tier4\"");
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + location + "." + operation + ": needs a number, a list or \"tier1\" to \"tier4\"");
             }
-            totals.forEach((level, total) -> builder.addTierUpgrade(slot, definition.category, line, total, UpgradeTierValues.getFlat(tier, total), level));
+            boolean percent = UpgradeTierValues.ADD_PERCENT.equals(operation);
+            totals.forEach((level, total) -> builder.addTierUpgrade(slot, definition.category, line, percent, total, UpgradeTierValues.getFlat(tier, total), level));
         });
         builder.addTo(tree, tierCost);
     }
@@ -365,7 +355,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     /**
-     * "add": 5 adds, -5 subtracts. "multiply": 2 doubles, 0.8 is 20% less. "set": 5 replaces the value.
+     * "add": 5 adds a flat 5. "addPercent": 5 adds 5% to the other percents. "multiply": 2 doubles everything. "set": 5 replaces the value.
      */
     private void applyStats(String location, Document stats) {
         stats.forEach((slotKey, value) -> {
@@ -378,12 +368,17 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                 return;
             }
             stat.forEach((operation, amount) -> {
-                switch (amount instanceof Number ? operation : "") {
-                    case "add" -> slot.add(((Number) amount).floatValue());
-                    case "multiply" -> slot.multiply(((Number) amount).floatValue());
-                    case "set" -> slot.set(((Number) amount).floatValue());
-                    default -> ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + location + "." + slotKey
-                            + ": unknown operation {\"" + operation + "\": " + amount + "}, use a number with add, multiply or set");
+                try {
+                    switch (amount instanceof Number ? operation : "") {
+                        case "add" -> slot.add(((Number) amount).floatValue());
+                        case "addPercent" -> slot.addPercent(((Number) amount).floatValue());
+                        case "multiply" -> slot.multiply(((Number) amount).floatValue());
+                        case "set" -> slot.set(((Number) amount).floatValue());
+                        default -> throw new UnsupportedOperationException("use a number with add, addPercent, multiply or set");
+                    }
+                } catch (UnsupportedOperationException e) {
+                    ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + location + "." + slotKey
+                            + ": can't apply {\"" + operation + "\": " + amount + "}, " + e.getMessage());
                 }
             });
         });

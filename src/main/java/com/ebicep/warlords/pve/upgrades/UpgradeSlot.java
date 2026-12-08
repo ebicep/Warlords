@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 /**
  * Something an upgrade tier or master upgrade can change, referenced from config by key.
  * <p>
- * Tiers call {@link #applyTotal(float)} with the running total for that tier (e.g. 15, 30, 45, 60),
+ * Tiers call {@link #applyTotal(float, boolean)} with the running total for that tier (e.g. 15, 30, 45, 60),
  * so buying tier 2 replaces tier 1's effect rather than stacking on it.
  */
 public interface UpgradeSlot {
@@ -25,20 +25,20 @@ public interface UpgradeSlot {
     String RUN_ONCE_LOG = "PvE (Base)";
 
     /**
-     * @param targets values the modifier is added to
-     * @param type    how the modifier applies
-     * @param scale   total * scale is the modifier value, e.g. 1/100 for percents
+     * @param targets values the modifiers are added to
+     * @param unit    flat amounts are multiplied by this, e.g. 20 for seconds on a value kept in ticks. Negative also flips percents.
      */
-    static UpgradeSlot modifier(List<FloatModifiable> targets, FloatModifiable.ModifierType type, float scale) {
-        return new ModifierSlot(targets, type, scale);
+    static UpgradeSlot modifier(List<FloatModifiable> targets, float unit) {
+        return new ModifierSlot(targets, unit);
     }
 
-    static UpgradeSlot modifier(FloatModifiable target, FloatModifiable.ModifierType type, float scale) {
-        return modifier(List.of(target), type, scale);
+    static UpgradeSlot modifier(FloatModifiable target, float unit) {
+        return modifier(List.of(target), unit);
     }
 
     /**
-     * For plain fields. The base is read when the first tier is bought, then each tier sets base + total.
+     * For plain fields. The base is read when the first tier is bought, then each tier sets base + total or base * (1 + total / 100).
+     * Master "stats" and "runOnce" can't use "addPercent" on it, because a plain field doesn't keep percents apart from its value.
      */
     static UpgradeSlot stat(Supplier<Float> getter, Consumer<Float> setter) {
         return new StatSlot(getter, setter);
@@ -49,27 +49,14 @@ public interface UpgradeSlot {
     }
 
     /**
-     * For plain fields scaled by a percent: the base is read when the first tier is bought, then each tier sets base * (1 + total / 100).
-     */
-    static UpgradeSlot percentStat(Supplier<Float> getter, Consumer<Float> setter) {
-        float[] base = {Float.NaN};
-        return custom(total -> {
-            if (Float.isNaN(base[0])) {
-                base[0] = getter.get();
-            }
-            setter.accept(base[0] * (1 + total / 100));
-        });
-    }
-
-    /**
      * Applies the same total to several slots, e.g. two radii that always grow together.
      */
     static UpgradeSlot all(UpgradeSlot... slots) {
         return new UpgradeSlot() {
             @Override
-            public void applyTotal(float total) {
+            public void applyTotal(float total, boolean percent) {
                 for (UpgradeSlot slot : slots) {
-                    slot.applyTotal(total);
+                    slot.applyTotal(total, percent);
                 }
             }
 
@@ -77,6 +64,13 @@ public interface UpgradeSlot {
             public void add(float amount) {
                 for (UpgradeSlot slot : slots) {
                     slot.add(amount);
+                }
+            }
+
+            @Override
+            public void addPercent(float percent) {
+                for (UpgradeSlot slot : slots) {
+                    slot.addPercent(percent);
                 }
             }
 
@@ -104,50 +98,62 @@ public interface UpgradeSlot {
     }
 
     /**
-     * For effects that don't fit the other slots. The consumer gets the tier total and must not stack with earlier tiers.
-     * Master "stats" can't add to or multiply it.
+     * For percent effects that don't fit the other slots. The consumer gets the tier total and must not stack with earlier tiers.
+     * Only for tiers.
      */
-    static UpgradeSlot custom(Consumer<Float> applyTotal) {
+    static UpgradeSlot customPercent(Consumer<Float> applyTotal) {
         return new UpgradeSlot() {
             @Override
-            public void applyTotal(float total) {
+            public void applyTotal(float total, boolean percent) {
                 applyTotal.accept(total);
             }
 
             @Override
             public void add(float amount) {
-                throw new UnsupportedOperationException("Custom upgrade slots don't support master stats");
+                throw new UnsupportedOperationException("only tiers can use this slot");
+            }
+
+            @Override
+            public void addPercent(float percent) {
+                throw new UnsupportedOperationException("only tiers can use this slot");
             }
 
             @Override
             public void multiply(float factor) {
-                throw new UnsupportedOperationException("Custom upgrade slots don't support master stats");
+                throw new UnsupportedOperationException("only tiers can use this slot");
             }
 
             @Override
             public void set(float value) {
-                throw new UnsupportedOperationException("Custom upgrade slots don't support master stats");
+                throw new UnsupportedOperationException("only tiers can use this slot");
             }
         };
     }
 
     /**
      * Sets this slot's tier effect to the given total.
+     *
+     * @param percent whether the total is an "addPercent" or an "add"
      */
-    void applyTotal(float total);
+    void applyTotal(float total, boolean percent);
 
     /**
-     * Master upgrade: adds a flat amount, never a percent.
+     * Adds a flat amount, before any percents.
      */
     void add(float amount);
 
     /**
-     * Master upgrade: multiplies the current value.
+     * Adds a percent that sums with the tiers' and every other percent: 30 with a 20% tier is 1.5x.
+     */
+    void addPercent(float percent);
+
+    /**
+     * Multiplies everything else: 2 with a 20% tier is 2.4x. In "runOnce" it multiplies the base value, so flat tiers aren't scaled.
      */
     void multiply(float factor);
 
     /**
-     * Master upgrade: replaces the value. For modifier slots this is the base value, so other modifiers still apply on top.
+     * Replaces the value. For modifier slots this is the base value, so other modifiers still apply on top.
      */
     void set(float value);
 
@@ -161,16 +167,14 @@ public interface UpgradeSlot {
     final class ModifierSlot implements UpgradeSlot {
 
         private final List<FloatModifiable> targets;
-        private final FloatModifiable.ModifierType type;
-        private final float scale;
+        private final float unit;
         private final List<FloatModifiable.FloatModifier> tierModifiers = new ArrayList<>();
         private String id = "";
         private String log = MASTER_LOG;
 
-        private ModifierSlot(List<FloatModifiable> targets, FloatModifiable.ModifierType type, float scale) {
+        private ModifierSlot(List<FloatModifiable> targets, float unit) {
             this.targets = targets;
-            this.type = type;
-            this.scale = scale;
+            this.unit = unit;
         }
 
         @Override
@@ -180,31 +184,32 @@ public interface UpgradeSlot {
         }
 
         @Override
-        public void applyTotal(float total) {
+        public void applyTotal(float total, boolean percent) {
             if (tierModifiers.isEmpty()) {
+                FloatModifiable.ModifierType type = percent ? FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER : FloatModifiable.ModifierType.ADDITIVE;
                 for (FloatModifiable target : targets) {
                     tierModifiers.add(target.addModifier(type, TIER_LOG + id, 0, false));
                 }
             }
-            tierModifiers.forEach(modifier -> modifier.setModifier(total * scale));
+            float value = percent ? toMultiplier(total) : total * unit;
+            tierModifiers.forEach(modifier -> modifier.setModifier(value));
             targets.forEach(FloatModifiable::refresh);
         }
 
         @Override
         public void add(float amount) {
-            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.ADDITIVE, log + id, toFlat(amount)));
+            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.ADDITIVE, log + id, amount * unit));
+        }
+
+        @Override
+        public void addPercent(float percent) {
+            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, log + id, toMultiplier(percent)));
         }
 
         @Override
         public void multiply(float factor) {
             if (log.equals(RUN_ONCE_LOG)) {
-                // part of the PvE base value, so it doesn't scale tiers
-                if (type == FloatModifiable.ModifierType.ADDITIVE) {
-                    targets.forEach(target -> target.setBaseValue(target.getBaseValue() * factor));
-                } else {
-                    // percent tiers scale the base value, so this joins them: 1.3 with a 30% tier is 1.6x
-                    targets.forEach(target -> target.addModifier(type, log + id, factor - 1));
-                }
+                targets.forEach(target -> target.setBaseValue(target.getBaseValue() * factor));
                 return;
             }
             targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, log + id, factor));
@@ -212,14 +217,11 @@ public interface UpgradeSlot {
 
         @Override
         public void set(float value) {
-            targets.forEach(target -> target.setBaseValue(toFlat(value)));
+            targets.forEach(target -> target.setBaseValue(value * unit));
         }
 
-        /**
-         * Only additive slots' scale converts config units to the value's, e.g. seconds for durations kept in ticks.
-         */
-        private float toFlat(float amount) {
-            return type == FloatModifiable.ModifierType.ADDITIVE ? amount * scale : amount;
+        private float toMultiplier(float percent) {
+            return percent * Math.signum(unit) / 100;
         }
     }
 
@@ -236,16 +238,21 @@ public interface UpgradeSlot {
         }
 
         @Override
-        public void applyTotal(float total) {
+        public void applyTotal(float total, boolean percent) {
             if (base == null) {
                 base = getter.get();
             }
-            setter.accept(base + total);
+            setter.accept(percent ? base * (1 + total / 100) : base + total);
         }
 
         @Override
         public void add(float amount) {
             setter.accept(getter.get() + amount);
+        }
+
+        @Override
+        public void addPercent(float percent) {
+            throw new UnsupportedOperationException("addPercent only works on modifiable values, use multiply");
         }
 
         @Override

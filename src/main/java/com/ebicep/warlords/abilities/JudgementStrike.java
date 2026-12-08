@@ -147,7 +147,7 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterPercent("strikeDamage"),
+                masterStat("strikeDamage"),
                 masterStat("strikeHealing"),
                 masterStat("energyCost"),
                 masterValue("maxHealthDamagePercent"),
