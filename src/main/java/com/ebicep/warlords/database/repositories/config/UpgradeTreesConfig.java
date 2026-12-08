@@ -4,6 +4,7 @@ import com.ebicep.warlords.util.chat.ChatUtils;
 import org.bson.Document;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -27,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Tier amounts can differ per tier, see {@link com.ebicep.warlords.pve.upgrades.UpgradeTierValues}.
  * Positive numbers raise a value and negative ones lower it, so a cheaper energy cost is negative and more cooldown reduction is positive.
  * "defaults" holds the tierCost, masterCost, maxUpgrades and upgradesRequiredForMaster every ability uses.
+ * Entries, trees, masters and master numbers that are missing are taken from the bundled config.
  */
 public class UpgradeTreesConfig implements ConfigManager.Config {
 
@@ -36,6 +38,13 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
     public static final int DEFAULT_MASTER_COST = 50000;
     private static final Set<String> NON_NUMBER_FIELDS = Set.of("name", "description", "stats");
 
+    private static final List<String> REQUIRED_SECTIONS = List.of("treeA", "treeB", "master", "master2");
+
+    /**
+     * Where missing values come from, or null to leave them missing
+     */
+    @Nullable
+    private final UpgradeTreesConfig bundled;
     private Document upgradeTreesConfig;
     /**
      * Every entry with its "extends" chain merged in, replaced on every load
@@ -49,6 +58,20 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
      * Numbers already reported as missing, so one read every tick doesn't spam
      */
     private final Set<String> reportedNumbers = ConcurrentHashMap.newKeySet();
+
+    public UpgradeTreesConfig() {
+        this(null);
+    }
+
+    private UpgradeTreesConfig(@Nullable UpgradeTreesConfig bundled) {
+        this.bundled = bundled;
+    }
+
+    static UpgradeTreesConfig withBundled() {
+        UpgradeTreesConfig bundled = new UpgradeTreesConfig();
+        bundled.load(BundledConfigs.get(bundled.getName()));
+        return new UpgradeTreesConfig(bundled);
+    }
 
     @Override
     public String getName() {
@@ -66,6 +89,10 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
                     entries.put(key, mergeEntry(namespace, key));
                 }
             });
+        }
+        List<String> missing = bundled == null ? List.of() : addMissing(entries, bundled.entries);
+        if (!missing.isEmpty()) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade trees missing from config, using the bundled ones: " + String.join(", ", missing));
         }
         Map<String, Map<String, Float>> masterNumbers = new HashMap<>();
         entries.forEach((key, entry) -> {
@@ -86,6 +113,26 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
         this.reportedNumbers.clear();
     }
 
+    /**
+     * @return the entries and sections that were missing
+     */
+    static List<String> addMissing(Map<String, Document> entries, Map<String, Document> bundledEntries) {
+        List<String> missing = new ArrayList<>();
+        bundledEntries.forEach((key, bundledEntry) -> {
+            Document entry = entries.putIfAbsent(key, bundledEntry);
+            if (entry == null) {
+                missing.add(key);
+                return;
+            }
+            for (String section : REQUIRED_SECTIONS) {
+                if (bundledEntry.containsKey(section) && entry.putIfAbsent(section, bundledEntry.get(section)) == null) {
+                    missing.add(key + "." + section);
+                }
+            }
+        });
+        return missing;
+    }
+
     private static void addNumbers(String key, String path, @Nullable Object value, Map<String, Float> numbers) {
         switch (value) {
             case Number number -> numbers.put(path, number.floatValue());
@@ -96,17 +143,18 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
 
     /**
      * @param path dot path such as "master2.damage.min"
-     * @return the number, or 0 if it's missing, which is reported once per load
+     * @return the number, or the bundled one if it's missing, which is reported once per load
      */
     public float getMasterNumber(String key, String path) {
         Float number = masterNumbers.getOrDefault(key, Map.of()).get(path);
         if (number != null) {
             return number;
         }
+        float bundledNumber = bundled == null ? 0 : bundled.masterNumbers.getOrDefault(key, Map.of()).getOrDefault(path, 0f);
         if (reportedNumbers.add(key + "." + path)) {
-            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": missing number, using 0");
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": missing number, using " + bundledNumber);
         }
-        return 0;
+        return bundledNumber;
     }
 
     @Override
