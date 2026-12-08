@@ -11,6 +11,7 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.luminary.EnergySeerBranchLuminary;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Particle;
 
 import javax.annotation.Nonnull;
@@ -37,6 +38,15 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         wp.getAbilitiesMatching(MercifulHex.class).forEach(mercifulHex -> {
             mercifulHex.setMaxAlliesHit(mercifulHex.getMaxAlliesHit() + hexPierceIncrease);
+            if (pveMasterUpgrade2) {
+                // the same name replaces the last one, so it doesn't stack
+                mercifulHex.getEnergyCost().addModifier(
+                        FloatModifiable.ModifierType.ADDITIVE,
+                        "Benevolent Gaze",
+                        -master2Value("hexEnergyCostReduction"),
+                        getDurationTicks()
+                );
+            }
             mercifulHex.queueUpdateItem();
         });
         return super.onActivateInternal(wp);
@@ -65,7 +75,7 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("duration"), master2Stat("cooldown"));
+        return List.of(master2Stat("duration"), master2Stat("cooldown"), master2Value("hexEnergyCostReduction"));
     }
 
     @Override
