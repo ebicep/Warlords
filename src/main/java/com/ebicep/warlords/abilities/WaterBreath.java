@@ -19,6 +19,7 @@ import com.ebicep.warlords.pve.upgrades.mage.aquamancer.WaterBreathBranch;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -35,9 +36,9 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
 
     private final WaterBreathStats stats = new WaterBreathStats();
     private final HealingValues healingValues = new HealingValues();
-    private int maxAnimationTime = 12;
+    private FloatModifiable maxAnimationTime = new FloatModifiable(12);
     private int maxAnimationEffects = 4;
-    private float hitbox = 10;
+    private FloatModifiable hitbox = new FloatModifiable(10);
     private double velocity = 1.1;
     private int overhealMaxHealthPercent = 10;
     private int overhealDurationSeconds = 15;
@@ -53,9 +54,9 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.maxAnimationTime = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAnimationTime"), int.class);
+        this.maxAnimationTime = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAnimationTime"), int.class));
         this.maxAnimationEffects = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxAnimationEffects"), int.class);
-        this.hitbox = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitbox"), float.class);
+        this.hitbox = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hitbox"), float.class));
         this.velocity = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("velocity"), float.class);
         this.overhealMaxHealthPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealMaxHealthPercent"), int.class);
         this.overhealDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("overhealDurationSeconds"), int.class);
@@ -67,6 +68,21 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("coneRange"),
+                masterValue("cooldownReductionSeconds"),
+                masterValue("maxHealthHealPercent"),
+                masterInt("healTicks")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2CooldownPercent(), master2Int("blessingTicks"), master2Value("procChance"), master2Range("damage"));
+    }
+
+    @Override
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         Utils.playGlobalSound(wp.getLocation(), "mage.waterbreath.activation", 2, 1);
         EffectUtils.displayParticle(Particle.HEART, wp.getLocation().add(0, 0.7, 0), 2, 0.6, 0.6, 0.6, 1);
@@ -75,7 +91,7 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 wp,
                 playerLoc,
                 maxAnimationEffects,
-                maxAnimationTime,
+                (int) maxAnimationTime.getCalculatedValue(),
                 (center, animationTimer) -> {
                 },
                 Particle.DRIPPING_WATER,
@@ -91,7 +107,7 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
         Location playerEyeLoc = new LocationBuilder(wp.getLocation()).pitch(0).backward(1);
         Vector viewDirection = playerLoc.getDirection();
         for (WarlordsEntity breathTarget : PlayerFilter
-                .entitiesAroundRectangle(playerLoc, hitbox - 2.5, hitbox, hitbox - 2.5)
+                .entitiesAroundRectangle(playerLoc, hitbox.getCalculatedValue() - 2.5, hitbox.getCalculatedValue(), hitbox.getCalculatedValue() - 2.5)
                 .excluding(wp)
                 .isAlive()
         ) {
@@ -135,10 +151,10 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 giver,
                 CooldownTypes.ABILITY,
                 cooldownManager -> {},
-                5 * 20,
+                masterInt("healTicks"),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % 20 == 0) {
-                        float healing = hit.getMaxHealth() * 0.02f;
+                        float healing = hit.getMaxHealth() * masterValue("maxHealthHealPercent") / 100;
                         hit.addInstance(InstanceBuilder
                                 .healing()
                                 .ability(this)
@@ -150,11 +166,11 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 })
         );
         if (!hasPreviousCooldown) {
-            hit.getSpec().decreaseAllCooldownTimersBy(1.5f);
+            hit.getSpec().decreaseAllCooldownTimersBy(masterValue("cooldownReductionSeconds"));
         }
     }
 
-    private static void giveBreathHitBuff(@Nonnull WarlordsEntity wp, WarlordsEntity breathTarget) {
+    private void giveBreathHitBuff(@Nonnull WarlordsEntity wp, WarlordsEntity breathTarget) {
         CooldownManager breathTargetCooldownManager = breathTarget.getCooldownManager();
         breathTargetCooldownManager.removeCooldownByName("Bubble Blessing");
         AbstractCooldown<WaterBreath> cooldown = new RegularCooldown<>(
@@ -166,7 +182,7 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                 CooldownTypes.ABILITY,
                 cooldownManager -> {
                 },
-                4 * 20,
+                master2Int("blessingTicks"),
                 Collections.singletonList((cooldown1, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % 5 == 0) {
                         EffectUtils.displayParticle(Particle.BUBBLE, breathTarget.getLocation().add(0, 1.25, 0), 5, 0.4f, 0.4f, 0.4f, 0);
@@ -181,20 +197,20 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
                     if (event.getFlags().contains(InstanceFlags.DOT)) {
                         return;
                     }
-                    if (ThreadLocalRandom.current().nextDouble() < .5) {
+                    if (ThreadLocalRandom.current().nextDouble() < master2Value("procChance") / 100) {
                         WarlordsEntity enemy = event.getWarlordsEntity();
                         enemy.addInstance(InstanceBuilder
                                 .damage()
                                 .cause("Bubble Blessing")
-                                .min(372)
-                                .max(441)
+                                .min(master2Value("damage.min"))
+                                .max(master2Value("damage.max"))
                                 .source(breathTarget)
                         );
                         Utils.playGlobalSound(enemy.getLocation(), Sound.BLOCK_BUBBLE_COLUMN_BUBBLE_POP, 1, 1);
                     }
                 }
         );
-        breathTarget.addKnockbackModifier(wp, "Water Breath Master", -100, cooldown);
+        breathTarget.addKnockbackModifier(wp, "Water Breath Master", -master2Value("knockbackReductionPercent"), cooldown);
         breathTargetCooldownManager.addCooldown(cooldown);
     }
 
@@ -226,20 +242,16 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
         this.velocity = velocity;
     }
 
-    public int getMaxAnimationTime() {
+    public FloatModifiable getMaxAnimationTime() {
         return maxAnimationTime;
     }
 
-    public void setMaxAnimationTime(int maxAnimationTime) {
-        this.maxAnimationTime = maxAnimationTime;
-    }
-
-    public float getHitbox() {
+    public FloatModifiable getHitbox() {
         return hitbox;
     }
 
-    public void setHitbox(float hitbox) {
-        this.hitbox = hitbox;
+    public int getMaxAnimationEffects() {
+        return maxAnimationEffects;
     }
 
     public void setMaxAnimationEffects(int maxAnimationEffects) {

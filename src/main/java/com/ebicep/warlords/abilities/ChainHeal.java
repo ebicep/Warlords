@@ -80,18 +80,18 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
                         CooldownTypes.BUFF,
                         cooldownManager -> {
                         },
-                        5 * 20,
+                        master2Int("durationTicks"),
                         Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                             if (ticksLeft % 20 != 0) {
                                 return;
                             }
-                            float healing = 0.025f * wp.getMaxHealth();
+                            float healing = wp.getMaxHealth() * master2Value("maxHealthHealPercent") / 100;
                             warlordsEntity.addInstance(InstanceBuilder.healing().ability(this).source(wp).value(healing));
                             EffectUtils.playParticleLinkAnimation(warlordsEntity.getLocation(), wp.getLocation(), Particle.HAPPY_VILLAGER, 1, 1.25, -1);
                             EffectUtils.displayParticle(Particle.HAPPY_VILLAGER, warlordsEntity.getLocation().add(0, 1.2, 0), 4, 0.5, 0.3, 0.5, 0.01);
                         })
                 ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                                "Chains of Blessings", 0.5f
+                                "Chains of Blessings", master2Value("energyPerSecond") / 20
                         )
                 ));
             }
@@ -120,6 +120,28 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(healingValues.chainHealing, additionalBounces, bounceRange, cooldownReductionInSeconds, radius);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("castAndBounceRange"),
+                masterStat("additionalBounces"),
+                masterValue("critChance"),
+                masterValue("critMultiplier"),
+                masterInt("durationTicks")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("castAndBounceRange"),
+                master2Stat("additionalBounces"),
+                master2Int("durationTicks"),
+                master2Value("energyPerSecond"),
+                master2Value("maxHealthHealPercent")
+        );
     }
 
     @Override
@@ -169,7 +191,7 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
                 CooldownTypes.BUFF,
                 cooldownManager -> {
                 },
-                8 * 20,
+                masterInt("durationTicks"),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % 6 == 0) {
                         EffectUtils.displayParticle(Particle.HAPPY_VILLAGER, we.getLocation().add(0, 1.2, 0), 1, 0.5, 0.3, 0.5, 0.01);
@@ -179,13 +201,13 @@ public class ChainHeal extends AbstractChain<ChainHeal, ChainHeal.ChainHealStats
                     if (event.getCause().isEmpty() || event.getCause().equals("Time Warp")) {
                         return;
                     }
-            currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, 10);
+            currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("critChance"));
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_CRIT_MULTIPLIER, (event, currentCritMultiplier) -> {
                     if (event.getCause().isEmpty() || event.getCause().equals("Time Warp")) {
                         return;
                     }
-            currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, 25);
+            currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("critMultiplier"));
                 }
         ));
     }

@@ -380,6 +380,10 @@ public abstract class AbstractPiercingProjectile<T extends AbstractPiercingProje
             @Nonnull Location impactLocation
     );
 
+    public int getShotsFiredAtATime() {
+        return shotsFiredAtATime;
+    }
+
     public void setShotsFiredAtATime(int shotsFiredAtATime) {
         this.shotsFiredAtATime = shotsFiredAtATime;
     }

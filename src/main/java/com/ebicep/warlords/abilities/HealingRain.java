@@ -39,7 +39,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     private final HealingRainStats stats = new HealingRainStats();
     private final DamageValues damageValues = new DamageValues();
     private final HealingValues healingValues = new HealingValues();
-    private int tickDuration = 200;
+    private FloatModifiable tickDuration = new FloatModifiable(200);
     private int castRadius;
 
     private FloatModifiable radius = new FloatModifiable(8);
@@ -58,7 +58,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.castRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("castRadius"), int.class);
         this.healIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healIntervalTicks"), int.class);
@@ -124,7 +124,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                         for (WarlordsEntity enemyInRain : PlayerFilter
                                 .entitiesAround(data.target.getLocation(), radius, radius, radius)
                                 .aliveEnemiesOf(wp)
-                                .limit(10)
+                                .limit(masterInt("maxEnemiesOnEnd"))
                         ) {
                             Utils.playGlobalSound(enemyInRain.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 2, 1.8f);
                             EffectUtils.playFirework(enemyInRain.getLocation(), FireworkEffect.builder()
@@ -137,7 +137,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                     }
                 },
                 false,
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     List<Pair<WarlordsEntity, CircleEffect>> personalCloudList = personalCloud.get();
                     if (pveMasterUpgrade2) {
@@ -168,7 +168,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
 
                         if (pveMasterUpgrade2) {
                             // cloud only give to those in cloud or has been in cloud and is within 40 blocks of player
-                            personalCloudList.removeIf(teammate -> teammate.getA().getLocation().distanceSquared(wp.getLocation()) > 40 * 40);
+                            personalCloudList.removeIf(teammate -> teammate.getA().getLocation().distanceSquared(wp.getLocation()) > Math.pow(master2Value("maxDistance"), 2));
                             for (WarlordsEntity teammateInRain : teammatesInRain) {
                                 if (personalCloudList.stream().noneMatch(pair -> pair.getA() == teammateInRain)) {
                                     personalCloudList.add(new Pair<>(teammateInRain,
@@ -198,7 +198,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                                         },
                                         10
                                 ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                                                "Nimbus", 0.25f
+                                                "Nimbus", master2Value("energyPerSecond") / 20
                                         )
                                 ));
                             }
@@ -208,12 +208,12 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
                             }
                         }
                     }
-                    if (ticksElapsed % 40 == 0) {
+                    if (pveMasterUpgrade && ticksElapsed % Math.max(1, masterInt("strikeIntervalTicks")) == 0) {
                         if (pveMasterUpgrade) {
                             for (WarlordsEntity enemyInRain : PlayerFilter
                                     .entitiesAround(data.target.getLocation(), radius, radius, radius)
                                     .aliveEnemiesOf(wp)
-                                    .limit(8)
+                                    .limit(masterInt("maxEnemies"))
                             ) {
                                 Utils.playGlobalSound(enemyInRain.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 2, 1.8f);
                                 EffectUtils.playFirework(enemyInRain.getLocation(), FireworkEffect.builder()
@@ -279,10 +279,26 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
         return List.of(
                 healingValues.rainHealing,
                 healIntervalTicks,
-                tickDuration,
+                getDurationTicks(),
                 overhealMaxHealthPercent,
                 (float) overhealDurationSeconds
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("duration"),
+                masterValue("maxEnemies"),
+                damageValues.rainStrikeDamage,
+                masterValue("maxHealthPercent"),
+                masterInt("strikeIntervalTicks")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Value("energyPerSecond"), master2Value("maxDistance"));
     }
 
     @Override
@@ -292,7 +308,7 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
 
     private void strikeInRain(WarlordsEntity giver, WarlordsEntity hit) {
         EffectUtils.strikeLightning(hit.getLocation(), true);
-        float healthDamage = hit.getMaxHealth() * 0.01f;
+        float healthDamage = hit.getMaxHealth() * masterValue("maxHealthPercent") / 100;
         healthDamage = DamageCheck.clamp(healthDamage);
         hit.addInstance(InstanceBuilder
                 .damage()
@@ -324,13 +340,8 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override
@@ -363,6 +374,10 @@ public class HealingRain extends AbstractAbility implements OrangeAbilityIcon, D
         private Value.RangedValue rainStrikeDamage = new Value.RangedValue(336, 565);
 
         private List<Value> values = List.of(rainStrikeDamage);
+
+        public Value.RangedValue getRainStrikeDamage() {
+            return rainStrikeDamage;
+        }
 
         @Override
         public List<Value> getValues() {

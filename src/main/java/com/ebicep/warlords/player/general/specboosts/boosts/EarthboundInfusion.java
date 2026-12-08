@@ -80,7 +80,7 @@ public class EarthboundInfusion implements SpecBoostManager.SpecBoost<Earthbound
             warlordsPlayer.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost (Base)", healthIncrease);
             warlordsPlayer.getAbilitiesMatching(EarthlivingWeapon.class).forEach(earthlivingWeapon -> {
                 earthlivingWeapon.getCooldown().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -earthlivingCooldownReductionSeconds);
-                earthlivingWeapon.setTickDuration(earthlivingWeapon.getTickDuration() - earthlivingDurationDecreaseTicks);
+                earthlivingWeapon.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -earthlivingDurationDecreaseTicks);
                 earthlivingWeapon.setGuaranteedHits(earthlivingWeapon.getGuaranteedHits() + earthlivingExtraGuaranteedHits);
             });
             warlordsPlayer.getAbilitiesMatching(ChainHeal.class).forEach(chainHeal -> {

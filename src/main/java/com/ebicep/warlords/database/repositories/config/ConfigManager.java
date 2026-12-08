@@ -2,18 +2,17 @@ package com.ebicep.warlords.database.repositories.config;
 
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.util.chat.ChatUtils;
-import com.mongodb.client.MongoCollection;
-import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoDatabase;
 import org.bson.Document;
 
+import javax.annotation.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class ConfigManager {
@@ -29,54 +28,128 @@ public class ConfigManager {
     public static final NewItemsConfig NEW_ITEMS_CONFIG = new NewItemsConfig();
     public static final FeatureFlagsConfig FEATURE_FLAGS_CONFIG = new FeatureFlagsConfig();
     public static final WeaponsConfig WEAPONS_CONFIG = new WeaponsConfig();
-    public static final Config[] CONFIGS = {ABILITIES_CONFIG, SPEC_BOOST_CONFIG, SPECIALIZATIONS_CONFIG, GAME_CONFIG, MOBS_CONFIG, NEW_ITEMS_CONFIG, FEATURE_FLAGS_CONFIG, WEAPONS_CONFIG};
+    public static final UpgradeTreesConfig UPGRADE_TREES_CONFIG = UpgradeTreesConfig.withBundled();
+    public static final Config[] CONFIGS = {ABILITIES_CONFIG, SPEC_BOOST_CONFIG, SPECIALIZATIONS_CONFIG, GAME_CONFIG, MOBS_CONFIG, NEW_ITEMS_CONFIG, FEATURE_FLAGS_CONFIG, WEAPONS_CONFIG, UPGRADE_TREES_CONFIG};
     public static final String COLLECTION_NAME = "Config";
 
-    public static void loadConfigs(MongoDatabase warlordsDatabase) {
+    /**
+     * @return the files or types of the configs that were rejected, which keep their previous version
+     */
+    public static List<String> loadConfigs(MongoDatabase warlordsDatabase) {
         ChatUtils.MessageType.CONFIG.sendMessage("Loading config from database...");
-        MongoCollection<Document> collection = warlordsDatabase.getCollection(COLLECTION_NAME);
-
-        try (MongoCursor<Document> cursor = collection.find().iterator()) {
-            while (cursor.hasNext()) {
-                Document doc = cursor.next();
-                loadConfig(doc);
+        // read everything first so losing the connection halfway changes nothing
+        List<Document> docs = warlordsDatabase.getCollection(COLLECTION_NAME).find().into(new ArrayList<>());
+        BundledConfigs.clearReported();
+        List<String> rejected = new ArrayList<>();
+        for (Document doc : docs) {
+            if (!loadConfig(doc)) {
+                rejected.add(String.valueOf(doc.get("type")));
             }
         }
+        loadMissingConfigs();
         ChatUtils.MessageType.CONFIG.sendMessage("Finished loading config from database.");
+        return rejected;
     }
 
-    private static void loadConfig(Document doc) {
-        String type = doc.getString("type");
-        for (Config value : CONFIGS) {
-            if (value.getName().equalsIgnoreCase(type)) {
-                value.load(doc.get("data", Document.class));
-                ChatUtils.MessageType.CONFIG.sendMessage("Loaded config: " + type);
-                break;
+    /**
+     * Loads the bundled version of every config that has never been loaded.
+     */
+    private static void loadMissingConfigs() {
+        for (Config config : CONFIGS) {
+            Document bundled = config.getConfigDocument() == null ? BundledConfigs.get(config.getName()) : null;
+            if (bundled != null) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Config " + config.getName() + " was not loaded, using the bundled one");
+                tryLoad(config, bundled);
             }
         }
     }
 
-    public static void loadConfigsFromFolder() {
+    /**
+     * Loads the config if nothing is wrong with it, otherwise the previous version stays.
+     *
+     * @return false if it was rejected
+     */
+    private static boolean loadConfig(Document doc) {
+        Object type = doc.get("type");
+        for (Config config : CONFIGS) {
+            if (type instanceof String name && config.getName().equalsIgnoreCase(name)) {
+                if (!BundledConfigs.hasSameSchema(config.getName(), doc)) {
+                    ChatUtils.MessageType.CONFIG.sendErrorMessage("Rejected config " + config.getName() + ": schemaVersion " + BundledConfigs.getSchemaVersion(doc) + " is for another version of the plugin");
+                    return false;
+                }
+                return loadConfig(config, doc.get("data"));
+            }
+        }
+        ChatUtils.MessageType.CONFIG.sendMessage("Skipped config with unknown type: " + type);
+        return true;
+    }
+
+    private static boolean loadConfig(Config config, @Nullable Object data) {
+        Document bundled = BundledConfigs.get(config.getName());
+        List<String> problems = data instanceof Document document ? ConfigValidator.getProblems(document, bundled) : List.of("\"data\" is missing or not an object");
+        if (!problems.isEmpty()) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Rejected config " + config.getName() + ": " + String.join(", ", problems));
+            return false;
+        }
+        Document previous = config.getConfigDocument();
+        if (tryLoad(config, (Document) data)) {
+            ChatUtils.MessageType.CONFIG.sendMessage("Loaded config: " + config.getName());
+            return true;
+        }
+        Document fallback = previous == null ? bundled : previous;
+        if (fallback != null) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Config " + config.getName() + " failed to load, going back to the " + (previous == null ? "bundled" : "previous") + " one");
+            tryLoad(config, fallback);
+        }
+        return false;
+    }
+
+    private static boolean tryLoad(Config config, Document data) {
+        try {
+            config.load(data);
+            return true;
+        } catch (RuntimeException e) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage(e);
+            return false;
+        }
+    }
+
+    /**
+     * @return the files or types of the configs that were rejected, which keep their previous version
+     */
+    public static List<String> loadConfigsFromFolder() {
+        BundledConfigs.clearReported();
+        List<String> rejected = readConfigFolder();
+        loadMissingConfigs();
+        return rejected;
+    }
+
+    private static List<String> readConfigFolder() {
+        List<String> rejected = new ArrayList<>();
         Path dirPath = Paths.get(Warlords.getInstance().getDataFolder().toString(), "config");
         if (!Files.isDirectory(dirPath)) {
             ChatUtils.MessageType.CONFIG.sendErrorMessage("Config folder does not exist: " + dirPath);
-            return;
+            return rejected;
         }
         try (Stream<Path> paths = Files.list(dirPath)) {
             paths.filter(Files::isRegularFile)
                  .filter(p -> p.toString().toLowerCase().endsWith(".json"))
                  .forEach(path -> {
-                     try (Stream<String> lines = Files.lines(path)) {
-                         String jsonString = lines.collect(Collectors.joining(System.lineSeparator()));
-                         Document bsonDocument = Document.parse(jsonString);
-                         loadConfig(bsonDocument);
-                     } catch (IOException e) {
+                     String fileName = path.getFileName().toString();
+                     try {
+                         if (!loadConfig(Document.parse(Files.readString(path)))) {
+                             rejected.add(fileName);
+                         }
+                     } catch (IOException | RuntimeException e) { // invalid JSON is a RuntimeException
+                         ChatUtils.MessageType.CONFIG.sendErrorMessage("Rejected config file " + fileName);
                          ChatUtils.MessageType.CONFIG.sendErrorMessage(e);
+                         rejected.add(fileName);
                      }
                  });
         } catch (IOException e) {
             ChatUtils.MessageType.CONFIG.sendErrorMessage(e);
         }
+        return rejected;
     }
 
     public static <T> T getAbilityConfigValue(List<String> namespaces, String key, Class<T> fieldType) {
@@ -141,47 +214,60 @@ public class ConfigManager {
 
         void load(Document doc);
 
-        default <T> T getValue(List<String> namespaces, String key, Class<T> fieldType) {
-            return ConfigUtils.getValue(getConfigDocument(), namespaces, key, fieldType);
-        }
-
         Document getConfigDocument();
 
+        default <T> T getValue(List<String> namespaces, String key, Class<T> fieldType) {
+            return getValue(namespaces, key, fieldType, false);
+        }
+
         default <T> T getValue(List<String> namespaces, String key, Class<T> fieldType, T defaultValue) {
-            return ConfigUtils.getValue(getConfigDocument(), namespaces, key, fieldType, defaultValue);
+            return getValue(namespaces, key, fieldType, defaultValue, false);
         }
 
         default <T> T getValue(List<String> namespaces, String key, Class<T> fieldType, boolean optionalField) {
-            return ConfigUtils.getValue(getConfigDocument(), namespaces, key, fieldType, optionalField);
+            return getValue(namespaces, key, fieldType, ConfigUtils.defaultValue(fieldType), optionalField);
         }
 
+        /**
+         * @param optionalField whether the value can be left out of the config, which then gives the default value instead of the bundled one
+         */
         default <T> T getValue(List<String> namespaces, String key, Class<T> fieldType, T defaultValue, boolean optionalField) {
-            return ConfigUtils.getValue(getConfigDocument(), namespaces, key, fieldType, defaultValue, optionalField);
+            Document document = getConfigDocument();
+            T value = document == null ? null : ConfigUtils.getValue(document, namespaces, key, fieldType, null, true);
+            if (value != null) {
+                return value;
+            }
+            if (document != null && optionalField) {
+                return defaultValue;
+            }
+            return ConfigUtils.getValue(BundledConfigs.getForMissing(this, namespaces, key), namespaces, key, fieldType, defaultValue, optionalField);
         }
 
         default <T> List<T> getListValue(List<String> namespaces, String key, Class<T> itemType) {
-            return ConfigUtils.getListValue(getConfigDocument(), namespaces, key, itemType);
+            return getListValue(namespaces, key, itemType, false);
         }
 
         default <T> List<T> getListValue(List<String> namespaces, String key, Class<T> itemType, boolean optionalField) {
-            return ConfigUtils.getListValue(getConfigDocument(), namespaces, key, itemType, optionalField);
+            return ConfigUtils.getListValue(getDocumentWith(namespaces, key, optionalField), namespaces, key, itemType, optionalField);
         }
 
-        default <T> Map<String, T> getMapValue(
-                List<String> namespaces,
-                String key,
-                Class<T> valueType
-        ) {
-            return ConfigUtils.getMapValue(getConfigDocument(), namespaces, key, valueType);
+        default <T> Map<String, T> getMapValue(List<String> namespaces, String key, Class<T> valueType) {
+            return getMapValue(namespaces, key, valueType, false);
         }
 
-        default <T> Map<String, T> getMapValue(
-                List<String> namespaces,
-                String key,
-                Class<T> valueType,
-                boolean optionalField
-        ) {
-            return ConfigUtils.getMapValue(getConfigDocument(), namespaces, key, valueType, optionalField);
+        default <T> Map<String, T> getMapValue(List<String> namespaces, String key, Class<T> valueType, boolean optionalField) {
+            return ConfigUtils.getMapValue(getDocumentWith(namespaces, key, optionalField), namespaces, key, valueType, optionalField);
+        }
+
+        /**
+         * @return the loaded config, or the bundled one if a required list or map is missing. An empty one isn't missing.
+         */
+        private Document getDocumentWith(List<String> namespaces, String key, boolean optionalField) {
+            Document document = getConfigDocument();
+            if (document != null && (optionalField || namespaces.stream().anyMatch(namespace -> UpgradeTreesConfig.getPath(document, namespace + "." + key) != null))) {
+                return document;
+            }
+            return BundledConfigs.getForMissing(this, namespaces, key);
         }
 
     }

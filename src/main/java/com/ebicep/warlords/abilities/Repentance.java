@@ -26,7 +26,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
 
     private final RepentanceStats stats = new RepentanceStats();
     private float pool = 0;
-    private int tickDuration = 240;
+    private FloatModifiable tickDuration = new FloatModifiable(240);
     private int poolDecay = 60;
     private float damageConvertPercent = 10;
     private float energyConvertPercent = 3.5f;
@@ -40,7 +40,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.pool = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("pool"), float.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.poolDecay = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("poolDecay"), int.class);
         this.damageConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageConvertPercent"), float.class);
         this.energyConvertPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyConvertPercent"), float.class);
@@ -63,7 +63,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
                 cooldownManager -> {
                     if (pveMasterUpgrade2) {
                         //TODO message
-                        float energyGain = (float) energyGained.get() / 3.3f / 20;
+                        float energyGain = (float) energyGained.get() * master2Value("energyPerSecondPercent") / 100 / 20;
                         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
                                 "Remembrance",
                                 "REME",
@@ -74,14 +74,14 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
                                 cooldownManager1 -> {
 
                                 },
-                                8 * 20
+                                master2Int("durationTicks")
                         ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
                                         "Remembrance", energyGain
                                 )
                         ));
                     }
                 },
-                tickDuration
+                getDurationTicks()
         ) {
             @Override
             public boolean distinct() {
@@ -110,7 +110,17 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(flatHealOnProc, damageConvertPercent, tickDuration);
+        return List.of(flatHealOnProc, damageConvertPercent, getDurationTicks());
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("poolDecay"), masterStat("energyConvertPercent"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Value("energyPerSecondPercent"), master2Int("durationTicks"));
     }
 
     @Override
@@ -121,19 +131,14 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
     @Override
     public void runEverySecond(@Nullable WarlordsEntity warlordsEntity) {
         if (pool > 0) {
-            float newPool = pool * (pveMasterUpgrade ? .4f : .8f) - poolDecay;
+            float newPool = pool * (pveMasterUpgrade ? masterValue("poolKeptPercent") / 100 : .8f) - poolDecay;
             pool = Math.max(newPool, 0);
         }
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

@@ -59,7 +59,7 @@ public class WitheringPlague implements SpecBoostManager.SpecBoost<WitheringPlag
         public void apply(WarlordsPlayer warlordsPlayer) {
             this.warlordsEntity = warlordsPlayer;
             warlordsPlayer.getAbilitiesMatching(PoisonousHex.class).forEach(poisonousHex -> {
-                poisonousHex.setTickDuration(poisonousHex.getTickDuration() + poisonousHexTicksIncrease);
+                poisonousHex.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", poisonousHexTicksIncrease);
                 poisonousHex.setTickDurationDot(poisonousHex.getTickDurationDot() + poisonousHexTicksIncrease);
             });
         }

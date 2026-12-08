@@ -52,7 +52,7 @@ public class WoundingStrikeBerserker extends AbstractStrike<WoundingStrikeBerser
 
     @Override
     protected boolean onHit(@Nonnull WarlordsEntity wp, @Nonnull WarlordsEntity nearPlayer) {
-        float lustDamageBoost = wp.getCooldownManager().hasCooldown(BloodLust.BloodLustData.class) ? pveMasterUpgrade ? 2 : pveMasterUpgrade2 ? 1.25f : 1 : 1;
+        float lustDamageBoost = wp.getCooldownManager().hasCooldown(BloodLust.BloodLustData.class) ? pveMasterUpgrade || pveMasterUpgrade2 ? 1 + activeMasterValue("bloodLustDamagePercent") / 100 : 1 : 1;
         nearPlayer.addInstance(InstanceBuilder.damage()
                                               .ability(this)
                                               .source(wp)
@@ -60,7 +60,7 @@ public class WoundingStrikeBerserker extends AbstractStrike<WoundingStrikeBerser
                                               .max(damageValues.strikeDamage.getMaxValue() * lustDamageBoost)
                                               .crit(damageValues.strikeDamage)).ifPresent(finalEvent -> onFinalEvent(wp, nearPlayer, finalEvent));
         if (pveMasterUpgrade2) {
-            additionalHit(2, wp, nearPlayer, warlordsEntity -> {
+            additionalHit(master2Int("additionalTargets"), wp, nearPlayer, warlordsEntity -> {
                         warlordsEntity.addInstance(InstanceBuilder.damage()
                                                                   .ability(this)
                                                                   .source(wp)
@@ -76,6 +76,27 @@ public class WoundingStrikeBerserker extends AbstractStrike<WoundingStrikeBerser
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.strikeDamage, woundingTickDuration, wounding);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("energyCost"),
+                masterStat("strikeDamage"),
+                masterValue("bloodLustDamagePercent"),
+                masterValue("healingReductionPercent"),
+                masterValue("bleedMaxHealthPercent")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("energyCost"),
+                master2Value("additionalTargets"),
+                master2Value("bloodLustDamagePercent"),
+                master2Value("bloodLustHealingReduction")
+        );
     }
 
     @Override
@@ -129,7 +150,7 @@ public class WoundingStrikeBerserker extends AbstractStrike<WoundingStrikeBerser
                 woundingTickDuration,
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % 20 == 0) {
-                       float healthDamage = hit.getMaxHealth() * 0.005f;
+                       float healthDamage = hit.getMaxHealth() * masterValue("bleedMaxHealthPercent") / 100;
                        healthDamage = DamageCheck.clamp(healthDamage);
                        hit.addInstance(InstanceBuilder
                                .damage()
@@ -141,7 +162,7 @@ public class WoundingStrikeBerserker extends AbstractStrike<WoundingStrikeBerser
                     }
                 })
         ).addModifier(Modifier.MODIFY_INCOMING_HEALING, (event, currentHealValue) -> {
-            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.2f);
+            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("healingReductionPercent") / 100);
                 }
         ));
     }

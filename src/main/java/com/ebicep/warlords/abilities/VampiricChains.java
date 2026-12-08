@@ -11,6 +11,7 @@ import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.LinkedCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -25,7 +26,7 @@ import java.util.stream.Collectors;
 public class VampiricChains extends AbstractAbility implements BlueAbilityIcon, Duration, AbilityStats<VampiricChains, VampiricChains.VampiricChainsStats> {
 
     private final VampiricChainsStats stats = new VampiricChainsStats();
-    private int tickDuration = 160;
+    private FloatModifiable tickDuration = new FloatModifiable(160);
     private int enemiesAffected = 3;
     private int linkBreakRadius = 18;
     private int castRange = 12;
@@ -40,7 +41,7 @@ public class VampiricChains extends AbstractAbility implements BlueAbilityIcon, 
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.enemiesAffected = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("enemiesAffected"), int.class);
         this.linkBreakRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("linkBreakRadius"), int.class);
         this.castRange = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("castRange"), int.class);
@@ -75,7 +76,7 @@ public class VampiricChains extends AbstractAbility implements BlueAbilityIcon, 
                     .append(Component.text(" " + wp.getName() + "'s", NamedTextColor.GRAY))
                     .append(Component.text(" Vampiric Chains", NamedTextColor.YELLOW))
                     .append(Component.text(" is now draining your health for ", NamedTextColor.GRAY))
-                    .append(Component.text(format(tickDuration / 20f), NamedTextColor.GOLD))
+                    .append(Component.text(format(getDurationTicks() / 20f), NamedTextColor.GOLD))
                     .append(Component.text(" seconds!", NamedTextColor.GRAY)));
         });
         LinkedCooldown<VampiricChainsData> vampiricChainsCooldown = new LinkedCooldown<>(name,
@@ -94,7 +95,7 @@ public class VampiricChains extends AbstractAbility implements BlueAbilityIcon, 
                         healStoredDamage(wp, data);
                     }
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     Set<WarlordsEntity> linkedEntities = cooldown.getLinkedEntities();
                     if (ticksElapsed % 20 == 0) {
@@ -181,7 +182,7 @@ public class VampiricChains extends AbstractAbility implements BlueAbilityIcon, 
         return List.of(
                 enemiesAffected,
                 maxHealthDamage,
-                tickDuration,
+                getDurationTicks(),
                 healRadius,
                 healCap,
                 linkBreakRadius,
@@ -190,13 +191,8 @@ public class VampiricChains extends AbstractAbility implements BlueAbilityIcon, 
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

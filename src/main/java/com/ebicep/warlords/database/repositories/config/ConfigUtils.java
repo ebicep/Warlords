@@ -11,14 +11,6 @@ import java.util.Map;
 
 public class ConfigUtils {
 
-    public static <T> T getValue(Document document, List<String> namespaces, String key, Class<T> fieldType) {
-        return getValue(document, namespaces, key, fieldType, defaultValue(fieldType));
-    }
-
-    public static <T> T getValue(Document document, List<String> namespaces, String key, Class<T> fieldType, T defaultValue) {
-        return getValue(document, namespaces, key, fieldType, defaultValue, false);
-    }
-
     private static boolean isSimpleType(Class<?> type) {
         return type.isPrimitive() ||
                 type.equals(String.class) ||
@@ -29,10 +21,6 @@ public class ConfigUtils {
                 type.equals(Long.class) ||
                 type.equals(Short.class) ||
                 type.equals(Byte.class);
-    }
-
-    public static <T> T getValue(Document document, List<String> namespaces, String key, Class<T> fieldType, boolean optionalField) {
-        return getValue(document, namespaces, key, fieldType, defaultValue(fieldType), optionalField);
     }
 
     /**
@@ -143,15 +131,6 @@ public class ConfigUtils {
         }
     }
 
-    public static <T> Map<String, T> getMapValue(
-            Document document,
-            List<String> namespaces,
-            String key,
-            Class<T> valueType
-    ) {
-        return getMapValue(document, namespaces, key, valueType, false);
-    }
-
     private static float getFloatValue(Object value) {
         if (value instanceof Number) {
             return ((Number) value).floatValue();
@@ -208,10 +187,6 @@ public class ConfigUtils {
         }
 
         return Map.of();
-    }
-
-    public static <T> List<T> getListValue(Document document, List<String> namespaces, String key, Class<T> itemType) {
-        return getListValue(document, namespaces, key, itemType, false);
     }
 
     public static <T> List<T> getListValue(Document document, List<String> namespaces, String key, Class<T> itemType, boolean optionalField) {
@@ -321,7 +296,7 @@ public class ConfigUtils {
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> T defaultValue(Class<T> type) {
+    static <T> T defaultValue(Class<T> type) {
         if (type.equals(boolean.class)) {
             return (T) Boolean.FALSE;
         } else if (type.equals(int.class)) {

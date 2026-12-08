@@ -43,6 +43,16 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
     }
 
     @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Int("pulseIntervalTicks"),
+                master2Stat("hitboxRadius"),
+                master2Value("energyPerEnemy"),
+                master2Value("maxEnergyPerPulse")
+        );
+    }
+
+    @Override
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         if (!pveMasterUpgrade2) {
             return super.onActivateInternal(wp);
@@ -67,14 +77,14 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
                 cooldownManager -> {},
                 cooldownManager -> {},
                 false,
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     Location updatedLocation = wp.getLocation();
                     circleEffect.setCenter(updatedLocation);
                     if (ticksElapsed % 5 == 0) {
                         circleEffect.playEffects();
                     }
-                    if (ticksElapsed % 30 == 0) {
+                    if (ticksElapsed % Math.max(1, master2Int("pulseIntervalTicks")) == 0) {
                         AtomicInteger energyGiven = new AtomicInteger();
                         PlayerFilter.entitiesAround(updatedLocation, radius, 6, radius).aliveEnemiesOf(wp).forEach(enemy -> {
                             getAbilityStats().addPlayersHit();
@@ -85,9 +95,9 @@ public class ConsecrateCrusader extends AbstractConsecrate implements Damages<Co
                                     .value(damageValues.consecrateDamage)
                                     .flags(InstanceFlags.DOT)
                             );
-                            if (energyGiven.get() < 100) {
-                                energyGiven.addAndGet(10);
-                                wp.addEnergy(wp, "Sanctifying Ring", 10);
+                            if (energyGiven.get() < master2Value("maxEnergyPerPulse")) {
+                                energyGiven.addAndGet(master2Int("energyPerEnemy"));
+                                wp.addEnergy(wp, "Sanctifying Ring", master2Value("energyPerEnemy"));
                             }
                         });
                     }

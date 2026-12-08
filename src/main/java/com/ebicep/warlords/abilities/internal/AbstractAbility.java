@@ -3,6 +3,7 @@ package com.ebicep.warlords.abilities.internal;
 import com.ebicep.warlords.abilities.internal.icon.AbilityIcon;
 import com.ebicep.warlords.abilities.internal.icon.WeaponAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
+import com.ebicep.warlords.database.repositories.config.UpgradeTreesConfig;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.events.player.ingame.WarlordsSecondaryAbilityRunEvent;
 import com.ebicep.warlords.game.Game;
@@ -23,6 +24,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -37,6 +39,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public abstract class AbstractAbility implements AbilityIcon {
@@ -110,6 +114,7 @@ public abstract class AbstractAbility implements AbilityIcon {
     private boolean updateItem = true;
     private boolean initialized = false;
     private boolean initializedGame = false;
+    private static final Map<Class<?>, String> DEFAULT_FIELD_NAMES = new ConcurrentHashMap<>();
 
     public AbstractAbility(AbstractAbilityBuilder builder) {
         this.builder = builder;
@@ -233,6 +238,152 @@ public abstract class AbstractAbility implements AbilityIcon {
 
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return null;
+    }
+
+    /**
+     * Mobs and towers use master upgrades too, often with their own field name, so those fall back to the player ability's entry.
+     *
+     * @return this ability's key in the UPGRADE_TREES config
+     */
+    public String getUpgradeTreeKey() {
+        if (ConfigManager.UPGRADE_TREES_CONFIG.getEntry(builder.getFieldName()) != null) {
+            return builder.getFieldName();
+        }
+        String defaultFieldName = DEFAULT_FIELD_NAMES.computeIfAbsent(getClass(), AbstractAbility::getDefaultFieldName);
+        return defaultFieldName == null ? builder.getFieldName() : defaultFieldName;
+    }
+
+    @Nullable
+    private static String getDefaultFieldName(Class<?> clazz) {
+        // anonymous subclasses aren't registered, their superclass is
+        for (Class<?> c = clazz; c != AbstractAbility.class; c = c.getSuperclass()) {
+            Ability<?> ability = Ability.getAbility(c.asSubclass(AbstractAbility.class));
+            if (ability == null) {
+                continue;
+            }
+            String fieldName = ability.create.get().getBuilder().getFieldName();
+            if (ConfigManager.UPGRADE_TREES_CONFIG.getEntry(fieldName) != null) {
+                return fieldName;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Reads a master upgrade's number from this ability's UPGRADE_TREES config entry by dot path, e.g. "master2.damage.min".
+     * Works whether or not the upgrade was bought.
+     * A number that has to change mid-game needs its own {@link FloatModifiable} field in the ability instead.
+     */
+    private float getMasterNumber(String path) {
+        return ConfigManager.UPGRADE_TREES_CONFIG.getMasterNumber(getUpgradeTreeKey(), path);
+    }
+
+    /**
+     * @return a number from the first master upgrade's config
+     */
+    public float masterValue(String name) {
+        return getMasterNumber("master." + name);
+    }
+
+    public int masterInt(String name) {
+        return Math.round(masterValue(name));
+    }
+
+    /**
+     * @return a {"min": 1, "max": 2} range from the first master upgrade's config
+     */
+    public Value.RangedValue masterRange(String name) {
+        return new Value.RangedValue(masterValue(name + ".min"), masterValue(name + ".max"));
+    }
+
+    /**
+     * @return a number from the second master upgrade's config
+     */
+    public float master2Value(String name) {
+        return getMasterNumber("master2." + name);
+    }
+
+    public int master2Int(String name) {
+        return Math.round(master2Value(name));
+    }
+
+    /**
+     * @return a {"min": 1, "max": 2} range from the second master upgrade's config
+     */
+    public Value.RangedValue master2Range(String name) {
+        return new Value.RangedValue(master2Value(name + ".min"), master2Value(name + ".max"));
+    }
+
+    /**
+     * @return a number both master upgrades have, from the one that is active
+     */
+    public float activeMasterValue(String name) {
+        return pveMasterUpgrade ? masterValue(name) : master2Value(name);
+    }
+
+    public int activeMasterInt(String name) {
+        return Math.round(activeMasterValue(name));
+    }
+
+    /**
+     * @return the amount of the first master upgrade's "stats" entry for the slot
+     */
+    protected final Number masterStat(String slot) {
+        return getUpgradeStat("master", slot);
+    }
+
+    /**
+     * @return the amount of the second master upgrade's "stats" entry for the slot
+     */
+    protected final Number master2Stat(String slot) {
+        return getUpgradeStat("master2", slot);
+    }
+
+    /**
+     * @return how much the first master upgrade changes the cooldown in percent, e.g. -20 for {"multiply": 0.8}
+     */
+    protected final float masterCooldownPercent() {
+        return getCooldownPercent("master");
+    }
+
+    /**
+     * @return how much the second master upgrade changes the cooldown in percent, e.g. -20 for {"multiply": 0.8}
+     */
+    protected final float master2CooldownPercent() {
+        return getCooldownPercent("master2");
+    }
+
+    private float getCooldownPercent(String master) {
+        float amount = getUpgradeStat(master, "cooldown").floatValue();
+        boolean multiply = UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getUpgradeTreeKey()), master + ".stats.cooldown.multiply") != null;
+        return multiply ? (amount - 1) * 100 : amount;
+    }
+
+    private Number getUpgradeStat(String master, String slot) {
+        String path = master + ".stats." + slot;
+        if (UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getUpgradeTreeKey()), path) instanceof Document stat) {
+            for (Object amount : stat.values()) {
+                if (amount instanceof Number number) {
+                    return number;
+                }
+            }
+        }
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getUpgradeTreeKey() + "." + path + ": expected an operation such as {\"add\": 5}");
+        return 0;
+    }
+
+    /**
+     * @return the values for the first master upgrade's description placeholders, in order
+     */
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of();
+    }
+
+    /**
+     * @return the values for the second master upgrade's description placeholders, in order
+     */
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of();
     }
 
     public void boostSkill(SkillBoosts skillBoost, WarlordsEntity warlordsEntity) {

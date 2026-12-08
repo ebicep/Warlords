@@ -124,7 +124,7 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
             if (pveMasterUpgrade) {
                 for (WarlordsEntity ally : healedPlayers) {
                     boolean isLeastAlive = ally.getCurrentHealth() < ally.getMaxHealth();
-                    float healing = currentDamageValue * (allyHealingMultiplier + (isLeastAlive ? .5f : 0));
+                    float healing = currentDamageValue * (allyHealingMultiplier + (isLeastAlive ? masterValue("lowHealthHealingPercent") / 100 : 0));
                     ally.addInstance(InstanceBuilder
                             .healing()
                             .ability(this)
@@ -174,6 +174,21 @@ public class ProtectorsStrike extends AbstractStrike<ProtectorsStrike, Protector
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.strikeDamage, maxAllies, allyHealing, selfHealing);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("strikeRadius"), masterStat("maxAllies"), masterValue("lowHealthHealingPercent"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("strikeDamage"),
+                master2Stat("strikeCritChance"),
+                master2Stat("strikeRadius"),
+                master2Stat("maxAllies")
+        );
     }
 
     @Override

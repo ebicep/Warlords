@@ -83,7 +83,7 @@ public class IceBlock implements SpecBoostManager.SpecBoost<IceBlock> {
         public void apply(WarlordsPlayer warlordsPlayer) {
             this.warlordsEntity = warlordsPlayer;
             warlordsPlayer.getAbilitiesMatching(IceBarrier.class).forEach(iceBarrier -> {
-                iceBarrier.setTickDuration(iceBarrier.getTickDuration() + iceBarrierDurationIncreaseTicks);
+                iceBarrier.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", iceBarrierDurationIncreaseTicks);
             });
         }
 

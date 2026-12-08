@@ -35,6 +35,11 @@ public class GroundSlamDefender extends AbstractGroundSlam implements Damages<Gr
     }
 
     @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Value("percentPerEnemy"), master2Int("durationTicks"), master2Value("maxPercent"));
+    }
+
+    @Override
     public Value.RangedValueCritable getSlamDamage() {
         return damageValues.slamDamage;
     }
@@ -42,7 +47,7 @@ public class GroundSlamDefender extends AbstractGroundSlam implements Damages<Gr
     @Override
     protected void onSecondSlamHit(WarlordsEntity wp, Set<WarlordsEntity> playersHit) {
         if (pveMasterUpgrade2) {
-            float damageReduction = 1 - Math.min(5, playersHit.size()) * .05f;
+            float damageReduction = 1 - Math.min(master2Value("maxPercent"), playersHit.size() * master2Value("percentPerEnemy")) / 100;
             wp.getCooldownManager()
               .addCooldown(new RegularCooldown<>(
                       "Reverberation",
@@ -53,7 +58,7 @@ public class GroundSlamDefender extends AbstractGroundSlam implements Damages<Gr
                       CooldownTypes.BUFF,
                       cooldownManager -> {
                       },
-                      5 * 20
+                      master2Int("durationTicks")
               ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                   currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, damageReduction);
                       }

@@ -2,15 +2,26 @@ package com.ebicep.warlords.pve.upgrades;
 
 import com.ebicep.warlords.util.bukkit.WordWrap;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+
+import javax.annotation.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class Upgrade {
 
     private String name;
     private String subName;
     private String description;
+    /**
+     * Builds the colored description from a config template each time it is shown, so its values include bought upgrades.
+     * Used instead of {@link #description} when set
+     */
+    @Nullable
+    private Supplier<TextComponent> descriptionSupplier;
     private int currencyCost;
     private Runnable onUpgrade;
     private boolean isUnlocked = false;
@@ -43,6 +54,14 @@ public class Upgrade {
         this.onUpgrade = onUpgrade;
     }
 
+    /**
+     * @param description builds the description from a config template, keeps its placeholder colors
+     */
+    public Upgrade(String name, String subName, Supplier<TextComponent> description, int currencyCost, Runnable onUpgrade) {
+        this(name, subName, "", currencyCost, onUpgrade);
+        this.descriptionSupplier = description;
+    }
+
     public String getName() {
         return name;
     }
@@ -56,15 +75,19 @@ public class Upgrade {
     }
 
     public List<Component> getDescription(NamedTextColor textColor) {
+        if (descriptionSupplier != null) {
+            return WordWrap.wrap(descriptionSupplier.get().color(textColor), 150);
+        }
         return WordWrap.wrap(Component.text(description, textColor), 150);
     }
 
     public String getDescriptionRaw() {
-        return description;
+        return descriptionSupplier == null ? description : PlainTextComponentSerializer.plainText().serialize(descriptionSupplier.get());
     }
 
     public void setDescription(String description) {
         this.description = description;
+        this.descriptionSupplier = null;
     }
 
     public boolean isUnlocked() {

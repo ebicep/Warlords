@@ -119,7 +119,7 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
                         Utils.playGlobalSound(impactLocation, "arcanist.beacon.impact", 2, .1f);
                         Utils.playGlobalSound(impactLocation, "arcanist.beacon.impact", 2, .1f);
                         Utils.playGlobalSound(impactLocation, "arcanist.beacon.impact", 2, .1f);
-                        for (WarlordsEntity enemy : PlayerFilter.entitiesAround(impactLocation, 5, 5, 5).aliveEnemiesOf(wp)) {
+                        for (WarlordsEntity enemy : PlayerFilter.entitiesAround(impactLocation, master2Value("earthquakeRadius")).aliveEnemiesOf(wp)) {
                             enemy.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.earthquakeDamage));
                         }
                     }
@@ -131,6 +131,16 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.boulderDamage);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("boulderDamage"), masterStat("splashRadius"), masterCooldownPercent());
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("boulderDamage"), master2Value("earthquakeRadius"), damageValues.earthquakeDamage);
     }
 
     @Override
@@ -186,6 +196,10 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
         private Value.RangedValue earthquakeDamage = new Value.RangedValue(450, 630);
 
         private List<Value> values = List.of(boulderDamage, earthquakeDamage);
+
+        public Value.RangedValue getEarthquakeDamage() {
+            return earthquakeDamage;
+        }
 
         @Override
         public List<Value> getValues() {

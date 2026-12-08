@@ -42,7 +42,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     private double speed = 0.220;
     private double gravity = -0.008;
     private FloatModifiable puddleRadius = new FloatModifiable(5);
-    private int puddleTickDuration = 80;
+    private FloatModifiable puddleTickDuration = new FloatModifiable(80);
     private int puddleHealIntervalTicks = 20;
     private int leechStacksApplied;
 
@@ -54,7 +54,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.puddleRadius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleRadius"), float.class));
-        this.puddleTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleTickDuration"), int.class);
+        this.puddleTickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleTickDuration"), int.class));
         this.puddleHealIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleHealIntervalTicks"), int.class);
         this.leechStacksApplied = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechStacksApplied"), int.class);
     }
@@ -121,7 +121,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                                               CooldownTypes.BUFF,
                                               cooldownManager -> {
                                               },
-                                              5 * 20
+                                              master2Int("immunityTicks")
                                       ) {
                                           @Override
                                           protected Listener getListener() {
@@ -132,11 +132,11 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                     }
                     new GameRunnable(wp.getGame()) {
 
-                        int timeLeft = puddleTickDuration;
+                        int timeLeft = getDurationTicks();
 
                         @Override
                         public void run() {
-                            if (timeLeft % (pveMasterUpgrade ? 5 : puddleHealIntervalTicks) == 0) {
+                            if (timeLeft % (pveMasterUpgrade ? Math.max(1, masterInt("puddleHealIntervalTicks")) : puddleHealIntervalTicks) == 0) {
                                 PlayerFilter.entitiesAround(newLoc, radius, radius, radius)
                                         .aliveTeammatesOf(wp)
                                         .forEach(ally -> ally.addInstance(InstanceBuilder
@@ -160,13 +160,13 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                         Leech.giveLeechCooldown(Leech.LeechInstance
                                 .create(wp, nearEntity)
                                 .withImpalingStrike()
-                                .withInitialStacks(pveMasterUpgrade ? 3 : leechStacksApplied)
+                                .withInitialStacks(pveMasterUpgrade ? masterInt("leechStacks") : leechStacksApplied)
                         );
                         nearEntity.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.elixirDamage));
                     }
                     if (pveMasterUpgrade2) {
-                        float healthBoost = (float) (wp.getMaxHealth() * Math.min(.25, (teammatesHit.size() + enemiesHit.size()) * .015f));
-                        wp.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Soothing Elixir", healthBoost, 5 * 20);
+                        float healthBoost = wp.getMaxHealth() * Math.min(master2Value("maxHealthPercent"), (teammatesHit.size() + enemiesHit.size()) * master2Value("maxHealthPerTargetPercent")) / 100;
+                        wp.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Soothing Elixir", healthBoost, master2Int("maxHealthTicks"));
                         wp.setCurrentHealth(wp.getCurrentHealth() + healthBoost);
                     }
                 }
@@ -182,7 +182,22 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
                 damageValues.elixirDamage,
                 healingValues.elixirDOTHealing,
                 puddleHealIntervalTicks,
-                puddleTickDuration
+                getDurationTicks()
+        );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterInt("puddleHealIntervalTicks"), masterValue("leechStacks"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Int("immunityTicks"),
+                master2Value("maxHealthPerTargetPercent"),
+                master2Value("maxHealthPercent"),
+                master2Int("maxHealthTicks")
         );
     }
 
@@ -192,13 +207,8 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return puddleTickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.puddleTickDuration = tickDuration;
     }
 
     @Override
@@ -238,7 +248,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
     }
 
     public int getPuddleTickDuration() {
-        return puddleTickDuration;
+        return getDurationTicks();
     }
 
     public int getLeechStacksApplied() {

@@ -5,6 +5,7 @@ import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import org.bson.Document;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +33,7 @@ public class MobsConfig implements ConfigManager.Config {
     }
 
     private void readMobConfig(Document document) {
-        for (Map.Entry<String, Object> entry : document.get("pve", Document.class).entrySet()) {
+        for (Map.Entry<String, Object> entry : addMissing(document, BundledConfigs.get(getName())).entrySet()) {
             String mobEnumName = entry.getKey();
             Document mobConfig = (Document) entry.getValue();
             try {
@@ -55,6 +56,25 @@ public class MobsConfig implements ConfigManager.Config {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage(e);
             }
         }
+    }
+
+    /**
+     * @return every mob, with the mobs and fields that are missing taken from the bundled config
+     */
+    private static Document addMissing(Document config, @Nullable Document bundled) {
+        Document mobs = new Document(config.get("pve", new Document()));
+        if (bundled != null) {
+            bundled.get("pve", Document.class).forEach((name, bundledMob) -> {
+                Document loadedMob = mobs.get(name, new Document());
+                Document mob = new Document((Document) bundledMob);
+                mob.putAll(loadedMob);
+                if (mob.size() > loadedMob.size()) {
+                    ChatUtils.MessageType.CONFIG.sendErrorMessage("Mob " + name + " is missing values, using the bundled ones");
+                }
+                mobs.put(name, mob);
+            });
+        }
+        return mobs;
     }
 
     public void validateMobConfig() {

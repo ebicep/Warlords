@@ -30,6 +30,22 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("waveSize"),
+                masterValue("maxDamageMultiplier"),
+                masterValue("maxDamageBlocks"),
+                masterValue("woundingPercent"),
+                masterInt("woundingTicks")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("waveSize"), master2Stat("waveKnockback"), master2Range("damage"), master2Int("durationTicks"));
+    }
+
+    @Override
     protected void doWaveDamage(@Nonnull WarlordsEntity wp, List<List<Location>> fallingBlockLocations, UUID abilityUUID) {
         super.doWaveDamage(wp, fallingBlockLocations, abilityUUID);
         if (!pveMasterUpgrade2) {
@@ -57,8 +73,8 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
                                     .damage()
                                     .ability(SeismicWaveBerserker.this)
                                     .source(wp)
-                                    .min(723)
-                                    .max(906)
+                                    .min(master2Value("damage.min"))
+                                    .max(master2Value("damage.max"))
                                     .crit(damageValues.waveDamage)
                                     .uuid(uuid)
                             );
@@ -66,7 +82,7 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
                     }
                 }
                 secondsElapsed++;
-                if (secondsElapsed >= 4) {
+                if (secondsElapsed * 20 >= master2Int("durationTicks")) {
                     this.cancel();
                 }
             }
@@ -77,13 +93,13 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
     protected void onHit(@Nonnull WarlordsEntity wp, UUID abilityUUID, int i, WarlordsEntity waveTarget) {
         float multiplier = 1;
         if (pveMasterUpgrade) {
-            multiplier = (2 / 15f) * Math.min(i + 1, 15) + 1;
+            multiplier = (masterValue("maxDamageMultiplier") - 1) * Math.min(i + 1, masterValue("maxDamageBlocks")) / masterValue("maxDamageBlocks") + 1;
             WoundingCooldown.addWoundingCooldown(
                     waveTarget,
                     name,
                     wp,
-                    50,
-                    4 * 20
+                    masterInt("woundingPercent"),
+                    masterInt("woundingTicks")
             );
         }
         if (pveMasterUpgrade2) {

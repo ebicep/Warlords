@@ -26,7 +26,7 @@ public class BullRush extends AbstractAbility implements PurpleAbilityIcon, HitB
     private final DamageValues damageValues = new DamageValues();
     private final HealingValues healingValues = new HealingValues();
     private int speedBoost;
-    private int tickDuration;
+    private FloatModifiable tickDuration = new FloatModifiable(0);
     private FloatModifiable radius = new FloatModifiable(13);
     private float knockbackMagnitude;
     private float knockbackMagnitudeFlag;
@@ -39,7 +39,7 @@ public class BullRush extends AbstractAbility implements PurpleAbilityIcon, HitB
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.speedBoost = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBoost"), int.class);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.knockbackMagnitude = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("knockbackMagnitude"), float.class);
@@ -69,7 +69,7 @@ public class BullRush extends AbstractAbility implements PurpleAbilityIcon, HitB
                 cooldownManager -> {
                     modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 3 == 0) {
                         float magnitude = wp.hasFlag() ? -knockbackMagnitude : -knockbackMagnitudeFlag;
@@ -115,17 +115,12 @@ public class BullRush extends AbstractAbility implements PurpleAbilityIcon, HitB
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(healingValues.bullRushHealing, speedBoost, tickDuration, radius, damageValues.bullRushDamage);
+        return List.of(healingValues.bullRushHealing, speedBoost, getDurationTicks(), radius, damageValues.bullRushDamage);
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

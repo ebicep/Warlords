@@ -150,7 +150,7 @@ public class Leech {
         }
 
         public LeechInstance withImpalingStrike(ImpalingStrike impalingStrike) {
-            this.leechAmount = impalingStrike.getLeechAmount();
+            this.leechAmount = impalingStrike.getLeechAmount().getCalculatedValue();
             this.leechTickDuration = impalingStrike.getLeechTickDuration();
             return this;
         }
@@ -158,7 +158,7 @@ public class Leech {
         public LeechInstance withImpalingStrike() {
             for (AbstractAbility ability : from.getAbilities()) {
                 if (ability instanceof ImpalingStrike impalingStrike) {
-                    this.leechAmount = impalingStrike.getLeechAmount();
+                    this.leechAmount = impalingStrike.getLeechAmount().getCalculatedValue();
                     this.leechTickDuration = impalingStrike.getLeechTickDuration();
                     return this;
                 }

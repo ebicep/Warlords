@@ -29,7 +29,7 @@ public class SuperBrew extends AbstractAbility implements OrangeAbilityIcon, Hit
 
     private final SuperBrewStats stats = new SuperBrewStats();
     private FloatModifiable radius = new FloatModifiable(7.0f);
-    private int tickDuration;
+    private FloatModifiable tickDuration = new FloatModifiable(0);
     private float energyPerSecondIncrease;
     private int maxEnergyIncrease;
     private int meleeDamageIncreasePercent;
@@ -47,7 +47,7 @@ public class SuperBrew extends AbstractAbility implements OrangeAbilityIcon, Hit
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.energyPerSecondIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyPerSecondIncrease"), float.class);
         this.maxEnergyIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxEnergyIncrease"), int.class);
@@ -87,7 +87,7 @@ public class SuperBrew extends AbstractAbility implements OrangeAbilityIcon, Hit
         EffectUtils.playParticleLinkAnimation(wp.getLocation(), target.getLocation(), Particle.DRAGON_BREATH);
         ThreadLocalRandom random = ThreadLocalRandom.current();
 
-        target.setRegenTickTimer(tickDuration);
+        target.setRegenTickTimer(getDurationTicks());
         List<FloatModifiable.FloatModifier> modifiers = new ArrayList<>();
         modifiers.add(target.getEnergyPerSec().addModifier(FloatModifiable.ModifierType.ADDITIVE, name, energyPerSecondIncrease));
         modifiers.add(target.getEnergy().addModifier(FloatModifiable.ModifierType.ADDITIVE, name, maxEnergyIncrease));
@@ -112,7 +112,7 @@ public class SuperBrew extends AbstractAbility implements OrangeAbilityIcon, Hit
                 cooldownManager -> {
                     modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 7 == 0) {
                         EffectUtils.displayParticle(
@@ -177,7 +177,7 @@ public class SuperBrew extends AbstractAbility implements OrangeAbilityIcon, Hit
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(
-                tickDuration,
+                getDurationTicks(),
                 energyPerSecondIncrease,
                 maxEnergyIncrease,
                 meleeDamageIncreasePercent,
@@ -199,13 +199,8 @@ public class SuperBrew extends AbstractAbility implements OrangeAbilityIcon, Hit
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     public int getTrueDamageLeechIncreasePercent() {

@@ -4,7 +4,7 @@ import org.bson.Document;
 
 public class FeatureFlagsConfig implements ConfigManager.Config {
 
-    private Document featureFlagsConfig = new Document();
+    private Document featureFlagsConfig;
 
     @Override
     public String getName() {

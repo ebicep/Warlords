@@ -34,7 +34,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
 
     private final ContagiousFacadeStats stats = new ContagiousFacadeStats();
     private FloatModifiable damageAbsorption = new FloatModifiable(30);
-    private int tickDuration = 100;
+    private FloatModifiable tickDuration = new FloatModifiable(100);
     private int shieldTickDuration = 100;
     private float poisonRadius = 8;
     private int speedIncrease = 40;
@@ -51,7 +51,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.damageAbsorption = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageAbsorption"), float.class));
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.shieldTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("shieldTickDuration"), int.class);
         this.poisonRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("poisonRadius"), float.class);
         this.speedIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedIncrease"), int.class);
@@ -79,7 +79,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                     Utils.playGlobalSound(wp.getLocation(), "mage.arcaneshield.activation", 2, 0.4f);
                     Utils.playGlobalSound(wp.getLocation(), Sound.ENTITY_EVOKER_PREPARE_ATTACK, 2, 2);
                     float shieldHealth = (float) totalAbsorbed.get();
-                    shieldHealth *= pveMasterUpgrade2 ? 2.5f : 1;
+                    shieldHealth *= pveMasterUpgrade2 ? master2Value("shieldMultiplier") : 1;
                     stats.totalShieldGained += shieldHealth;
                     Shield shield = new Shield(name, shieldHealth);
                     wp.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -114,7 +114,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                                                                   .append(Component.text(name, NamedTextColor.YELLOW))
                                                                   .append(Component.text(" is now shielding you!", NamedTextColor.GRAY)));
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 3 == 0) {
                         EffectUtils.displayParticle(Particle.CRIMSON_SPORE, wp.getLocation(), 1, 0.05, 0.1, 0.05, 0.25);
@@ -131,7 +131,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                 }
         );
         if (pveMasterUpgrade2) {
-            wp.addKnockbackModifier(wp, name, -100, protectiveLayerCooldown);
+            wp.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), protectiveLayerCooldown);
         }
         wp.getCooldownManager().addCooldown(protectiveLayerCooldown);
         if (reactivateAbility) {
@@ -154,7 +154,7 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
     public List<Object> getDescriptionVariables() {
         return List.of(
                 damageAbsorption,
-                tickDuration,
+                getDurationTicks(),
                 speedIncrease,
                 speedIncreaseDuration,
                 stacksGranted,
@@ -162,6 +162,16 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                 poisonRadius,
                 shieldTickDuration
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterCooldownPercent(), masterValue("energyPerSecond"), masterInt("durationTicks"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2CooldownPercent(), master2Stat("damageAbsorption"), master2Value("shieldMultiplier"));
     }
 
     @Override
@@ -211,20 +221,15 @@ public class ContagiousFacade extends AbstractAbility implements BlueAbilityIcon
                     CooldownTypes.ABILITY,
                     cooldownManager -> {
                     },
-                    20 * 8
-            ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, 0.5f)));
+                    masterInt("durationTicks")
+            ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("energyPerSecond") / 20)));
         }
         stats.timesReactivated++;
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

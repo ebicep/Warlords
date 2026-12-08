@@ -25,8 +25,19 @@ import java.util.List;
 
 public class ArcaneShieldAquamancer extends AbstractArcaneShield {
 
+
     public ArcaneShieldAquamancer() {
         super(AbstractAbilityBuilder.create("arcaneShieldAquamancer").descriptionFallback("arcaneShield").pvp());
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterInt("stunTicks"), masterValue("radius"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Int("arcDurationTicks"), master2Value("energyReductionPercent"));
     }
 
     @Override
@@ -45,11 +56,11 @@ public class ArcaneShieldAquamancer extends AbstractArcaneShield {
                         Utils.playGlobalSound(wp.getLocation(), "mage.arcaneshield.activation", 2, 0.5f);
                         EffectUtils.strikeLightning(wp.getLocation(), false);
                         for (WarlordsEntity we : PlayerFilter
-                                .entitiesAround(wp, 6, 6, 6)
+                                .entitiesAround(wp, masterValue("radius"))
                                 .aliveEnemiesOf(wp)
                                 .closestFirst(wp)
                         ) {
-                            we.setStunTicks(6 * 20);
+                            we.setStunTicks(masterInt("stunTicks"));
                         }
                     }
                     if (pveMasterUpgrade2) {
@@ -59,7 +70,7 @@ public class ArcaneShieldAquamancer extends AbstractArcaneShield {
                         }
                         AbstractAbility rightClick = abilities.getFirst();
                         FloatModifiable.FloatModifier modifier = rightClick.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                                "Arcane Energy", -.25f
+                                "Arcane Energy", -master2Value("energyReductionPercent") / 100
                         );
                         wp.updateItem(rightClick);
                         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
@@ -73,7 +84,7 @@ public class ArcaneShieldAquamancer extends AbstractArcaneShield {
                                     modifier.forceEnd();
                                     wp.updateItem(rightClick);
                                 },
-                                6 * 20,
+                                master2Int("arcDurationTicks"),
                                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                                     if (ticksElapsed % 3 == 0) {
                                         EffectUtils.displayParticle(Particle.ELECTRIC_SPARK, wp.getLocation().add(0, 1, 0), 10, .4, .4, .4, 0);
@@ -89,7 +100,7 @@ public class ArcaneShieldAquamancer extends AbstractArcaneShield {
                     }
                     getAbilityStats().totalAbsorbed += shield.getMaxShieldHealth() - Math.max(0, shield.getShieldHealth());
                 },
-                getTickDuration(),
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 3 == 0) {
                         Location location = wp.getLocation();
@@ -113,4 +124,5 @@ public class ArcaneShieldAquamancer extends AbstractArcaneShield {
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new ArcaneShieldBranchAquamancer(abilityTree, this);
     }
+
 }

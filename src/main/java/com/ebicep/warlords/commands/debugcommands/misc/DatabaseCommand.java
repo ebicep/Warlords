@@ -19,6 +19,7 @@ import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.ConfigUtil;
 import org.bukkit.entity.Player;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -53,12 +54,13 @@ public class DatabaseCommand extends BaseCommand {
     @Subcommand("reloadconfig")
     public void reloadConfig(CommandIssuer issuer) {
         try {
-            if (DatabaseManager.enabled) {
-                ConfigManager.loadConfigs(DatabaseManager.warlordsDatabase);
-            } else {
-                ConfigManager.loadConfigsFromFolder();
-            }
+            List<String> rejected = DatabaseManager.enabled ?
+                                    ConfigManager.loadConfigs(DatabaseManager.warlordsDatabase) :
+                                    ConfigManager.loadConfigsFromFolder();
             ChatChannels.sendDebugMessage(issuer, "Reloaded database config");
+            if (!rejected.isEmpty()) {
+                ChatChannels.sendDebugMessage(issuer, "Kept the previous version of " + String.join(", ", rejected) + ", see console for what is wrong");
+            }
         } catch (Exception e) {
             ChatChannels.sendDebugMessage(issuer, "Failed to reload database config: " + e.getMessage());
             ChatUtils.MessageType.CONFIG.sendErrorMessage(e);

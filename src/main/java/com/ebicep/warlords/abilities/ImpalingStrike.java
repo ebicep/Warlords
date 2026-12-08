@@ -8,6 +8,7 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.rogue.apothecary.ImpalingStrikeBranch;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Location;
 
 import javax.annotation.Nonnull;
@@ -19,7 +20,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
     private final ImpalingStrikeStats stats = new ImpalingStrikeStats();
     private final DamageValues damageValues = new DamageValues();
     private int leechTickDuration = 120;
-    private float leechAmount = 8;
+    private FloatModifiable leechAmount = new FloatModifiable(8);
 
     public ImpalingStrike() {
         super(AbstractAbilityBuilder.create("impalingStrike").pvp());
@@ -32,7 +33,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.leechTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechTickDuration"), int.class);
-        this.leechAmount = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechAmount"), float.class);
+        this.leechAmount = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechAmount"), float.class));
     }
 
     @Override
@@ -44,7 +45,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
 
     @Override
     protected boolean onHit(@Nonnull WarlordsEntity wp, @Nonnull WarlordsEntity nearPlayer) {
-        int multiplier = pveMasterUpgrade && nearPlayer.getCooldownManager().hasCooldownFromName("Leech Debuff") ? 2 : 1;
+        float multiplier = pveMasterUpgrade && nearPlayer.getCooldownManager().hasCooldownFromName("Leech Debuff") ? masterValue("leechDamageMultiplier") : 1;
         Leech.giveLeechCooldown(Leech.LeechInstance.create(wp, nearPlayer).withImpalingStrike(this));
         nearPlayer.addInstance(InstanceBuilder
                 .damage()
@@ -56,7 +57,7 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
         );
         if (pveMasterUpgrade || pveMasterUpgrade2) {
             additionalHit(
-                    pveMasterUpgrade ? 2 : 5,
+                    activeMasterInt("additionalTargets"),
                     wp,
                     nearPlayer,
                     warlordsEntity -> {
@@ -86,7 +87,17 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageValues.strikeDamage, leechTickDuration, leechAmount);
+        return List.of(damageValues.strikeDamage, leechTickDuration, leechAmount.getCalculatedValue());
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("energyCost"), masterValue("additionalTargets"), masterValue("leechDamageMultiplier"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("energyCost"), master2Value("additionalTargets"));
     }
 
     @Override
@@ -102,12 +113,8 @@ public class ImpalingStrike extends AbstractStrike<ImpalingStrike, ImpalingStrik
         this.leechTickDuration = leechTickDuration;
     }
 
-    public float getLeechAmount() {
+    public FloatModifiable getLeechAmount() {
         return leechAmount;
-    }
-
-    public void setLeechAmount(float leechAmount) {
-        this.leechAmount = leechAmount;
     }
 
     public static class DamageValues implements Value.ValueHolder {

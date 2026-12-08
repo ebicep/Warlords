@@ -110,7 +110,17 @@ public abstract class AbstractStrike<T extends AbstractStrike<T, R>, R extends A
             WarlordsEntity initialTarget,
             Consumer<WarlordsEntity> onHit
     ) {
-        PlayerFilter.entitiesAround(initialTarget, 4, 4, 4)
+        additionalHit(additionalHitAmount, 4, giver, initialTarget, onHit);
+    }
+
+    public void additionalHit(
+            int additionalHitAmount,
+            float radius,
+            WarlordsEntity giver,
+            WarlordsEntity initialTarget,
+            Consumer<WarlordsEntity> onHit
+    ) {
+        PlayerFilter.entitiesAround(initialTarget, radius, radius, radius)
                     .aliveEnemiesOf(giver)
                     .closestFirst(initialTarget)
                     .excluding(initialTarget)

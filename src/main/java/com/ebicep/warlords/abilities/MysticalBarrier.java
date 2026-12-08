@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon, Duration, AbilityStats<MysticalBarrier, MysticalBarrier.MysticalBarrierStats> {
 
     private final MysticalBarrierStats stats = new MysticalBarrierStats();
-    private int tickDuration = 100;
+    private FloatModifiable tickDuration = new FloatModifiable(100);
     private float meleeDamageReduction = 80;
     private int radius = 12;
     private int shieldBase = 400;
@@ -59,7 +59,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.meleeDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("meleeDamageReductionPercent"), float.class);
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), int.class);
         this.shieldBase = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("shieldBase"), int.class);
@@ -80,7 +80,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
             for (WarlordsEntity target : PlayerFilter
                     .entitiesAround(wp, radius, radius, radius)
                     .aliveTeammatesOfExcludingSelf(wp)
-                    .limit(5)
+                    .limit(master2Int("maxAllies"))
             ) {
                 giveBarrier(wp, target);
             }
@@ -105,13 +105,28 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
         return List.of(
                 stacksGranted,
                 meleeDamageReduction,
-                tickDuration,
+                getDurationTicks(),
                 shieldBase,
                 shieldIncrease,
                 shieldMaxHealth,
                 reactivateTickDuration,
                 NumberFormat.formatOptionalHundredths(guardianBeamShieldMultiplier)
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("duration"),
+                masterCooldownPercent(),
+                masterStat("shieldMaxHealth"),
+                masterStat("shieldIncrease")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Value("maxAllies"), master2Stat("guardianBeamShieldMultiplier"));
     }
 
     @Override
@@ -138,7 +153,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
                     .append(Component.text(" " + wp.getName() + "'s ", NamedTextColor.GRAY))
                     .append(Component.text("Mystical Barrier", NamedTextColor.YELLOW))
                     .append(Component.text(" is now protecting you for ", NamedTextColor.GRAY))
-                    .append(Component.text(format(tickDuration / 20f), NamedTextColor.GOLD))
+                    .append(Component.text(format(getDurationTicks() / 20f), NamedTextColor.GOLD))
                     .append(Component.text(" seconds!", NamedTextColor.GRAY)));
         }
         for (int i = 0; i < stacksGranted; i++) {
@@ -159,14 +174,14 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
                     int shieldHealth = Math.min(shieldMaxHealth, shieldBase + shieldIncrease * damageInstances.get());
                     giveShield(wp, target, shieldHealth);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 2 != 0) {
                         return;
                     }
                     if (isSelf && pveMasterUpgrade && ticksElapsed % 5 == 0) {
                         for (WarlordsEntity npc : PlayerFilter
-                                .entitiesAround(wp, 15, 15, 15)
+                                .entitiesAround(wp, masterValue("aggroRadius"))
                         ) {
                             if (npc instanceof WarlordsNPC) {
                                 ((WarlordsNPC) npc).getMob().setTarget(wp);
@@ -230,7 +245,7 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
                 },
                 cooldownManager -> {
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 2 != 0) {
                         return;
@@ -247,13 +262,8 @@ public class MysticalBarrier extends AbstractAbility implements BlueAbilityIcon,
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override
