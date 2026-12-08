@@ -3,7 +3,7 @@
     "$oid": "5af71ee6f1f233e7a4f7fe87"
   },
   "type": "UPGRADE_TREES",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "data": {
     "pve": {
       "defaults": {
@@ -314,7 +314,6 @@
         }
       },
       "contagiousFacade": {
-        "runOnce": { "stacksGranted": { "set": 3 } },
         "treeA": {
           "cooldownReduction": { "addPercent": 5 },
           "shieldDuration": { "add": { "tier4": 2.5 }, "unscaled": true }
@@ -394,7 +393,6 @@
         }
       },
       "deathsDebt": {
-        "runOnce": { "delayedDamageTaken": { "set": 50 } },
         "treeA": { "radius": { "add": [4, 6, 8, 10], "unscaled": 2 } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
@@ -663,11 +661,7 @@
         }
       },
       "fortifyingHex": {
-        "runOnce": {
-          "hexDamage": { "addPercent": 15 },
-          "maxEnemiesHit": { "set": 2 },
-          "maxAlliesHit": { "set": 3 }
-        },
+        "runOnce": { "hexDamage": { "addPercent": 15 } },
         "treeA": {
           "hexDamage": { "addPercent": 5 },
           "projectileSpeed": { "addPercent": { "tier4": 50 } }
@@ -799,11 +793,6 @@
       },
       "guardianBeam": {
         "runOnce": { "beamDamage": { "addPercent": 30 } },
-        "pveShieldValues": [
-          600,
-          1200,
-          2400
-        ],
         "treeA": { "beamDamage": { "addPercent": 5 } },
         "treeB": {
           "cooldownReduction": { "addPercent": 5 },
@@ -1013,10 +1002,7 @@
         }
       },
       "impalingStrike": {
-        "runOnce": {
-          "strikeDamage": { "addPercent": 30 },
-          "leechAmount": { "set": 14 }
-        },
+        "runOnce": { "strikeDamage": { "addPercent": 30 } },
         "treeA": { "strikeDamage": { "addPercent": 7.5 } },
         "treeB": {
           "energyCost": { "add": -2.5 },
@@ -1037,11 +1023,7 @@
         }
       },
       "incendiaryCurse": {
-        "runOnce": {
-          "curseDamage": { "addPercent": 30 },
-          "energyCost": { "set": 40 },
-          "blindDurationTicks": { "set": 30 }
-        },
+        "runOnce": { "curseDamage": { "addPercent": 30 } },
         "treeA": { "curseDamage": { "addPercent": 7.5 } },
         "treeB": {
           "cooldownReduction": { "addPercent": 5 },
@@ -1111,7 +1093,6 @@
         }
       },
       "intervene": {
-        "runOnce": { "maxTargets": { "set": 2 } },
         "treeA": { "cooldownReduction": { "addPercent": 5 } },
         "treeB": { "duration": { "add": 0.5, "unscaled": true } },
         "master": {
@@ -1167,7 +1148,6 @@
         }
       },
       "lastStand": {
-        "runOnce": { "teammateDamageReduction": { "set": 40 } },
         "treeA": { "selfDamageReduction": { "add": 2.5 } },
         "treeB": { "duration": { "add": 1, "unscaled": true } },
         "master": {
@@ -1311,9 +1291,7 @@
       "mercifulHex": {
         "runOnce": {
           "allDamage": { "addPercent": 15 },
-          "allHealing": { "addPercent": 15 },
-          "maxAlliesHit": { "set": 3 },
-          "maxEnemiesHit": { "set": 3 }
+          "allHealing": { "addPercent": 15 }
         },
         "treeA": {
           "allHealing": { "addPercent": 15 },
@@ -1430,10 +1408,7 @@
         }
       },
       "poisonousHex": {
-        "runOnce": {
-          "hexDamage": { "addPercent": 20 },
-          "maxEnemiesHit": { "set": 4 }
-        },
+        "runOnce": { "hexDamage": { "addPercent": 20 } },
         "treeA": { "hexDamage": { "addPercent": 7.5 } },
         "treeB": {
           "energyCost": { "add": -3.75 },
@@ -1458,11 +1433,7 @@
         }
       },
       "prismGuard": {
-        "runOnce": {
-          "duration": { "set": 6 },
-          "projectileDamageReduction": { "set": 75 },
-          "maxHealing": { "multiply": 6 }
-        },
+        "runOnce": { "maxHealing": { "multiply": 6 } },
         "treeA": {
           "bubbleBaseHealing": { "add": 100 },
           "bubbleMissingHealthHealing": { "add": 1 }
@@ -1787,10 +1758,6 @@
         }
       },
       "soulSwitch": {
-        "runOnce": {
-          "cooldown": { "set": 22 },
-          "energyCost": { "set": 30 }
-        },
         "treeA": {
           "cooldownReduction": { "addPercent": 10 },
           "invisibilityDuration": { "add": { "tier4": 2 } }
@@ -1825,7 +1792,6 @@
         }
       },
       "soulbinding": {
-        "runOnce": { "allyCooldownReduction": { "set": 0.5 } },
         "treeA": { "cooldownReduction": { "addPercent": 5 } },
         "treeB": { "bindDuration": { "add": 0.5 } },
         "master": {
@@ -1850,14 +1816,6 @@
       },
       "soulfireBeam": {
         "runOnce": { "beamDamage": { "addPercent": 15 } },
-        "pveDamageMultipliers": [
-          1,
-          1.25,
-          1.5,
-          2,
-          3,
-          4
-        ],
         "treeA": { "cooldownReduction": { "addPercent": 5 } },
         "treeB": { "beamDamage": { "addPercent": 7.5 } },
         "master": {

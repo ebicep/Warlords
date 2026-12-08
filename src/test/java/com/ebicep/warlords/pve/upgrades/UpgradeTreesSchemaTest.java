@@ -302,7 +302,6 @@ class UpgradeTreesSchemaTest {
                     "masterCost": { "description": "Insignia cost of a master upgrade.", "type": "integer" },
                     "maxUpgrades": { "description": "Tiers a player can buy across both trees.", "type": "integer" },
                     "upgradesRequiredForMaster": { "description": "Tiers a player needs before buying a master upgrade.", "type": "integer" },
-                    "numbers": { "type": "array", "items": { "type": "number" } },
                     "totals": { "description": "Total at each tier, such as [25, 50, 100, 150].", "type": "array", "maxItems": 4, "items": { "type": "number" } },
                     "tierTotal": { "description": "Total at this tier. Tiers left out don't change this slot.", "type": "number" },
                     "name": { "description": "Master upgrade name.", "type": "string" },
@@ -388,9 +387,6 @@ class UpgradeTreesSchemaTest {
     private static Document buildEntry(String key, Names names) {
         Document properties = new Document();
         properties.append("extends", ref("extends"));
-        for (String field : List.of("pveDamageMultipliers", "pveShieldValues")) {
-            properties.append(field, ref("numbers"));
-        }
         Document tree = ref(key + "Tree");
         Document stats = ref(key + "Stats");
         properties.append("treeA", tree).append("treeB", tree).append("runOnce", stats);

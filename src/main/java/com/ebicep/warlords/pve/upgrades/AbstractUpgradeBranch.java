@@ -383,17 +383,6 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         return document.get(key) instanceof Number value ? value.intValue() : defaultValue;
     }
 
-    /**
-     * Passes the list of numbers at the path to the setter. If it's missing the ability keeps its own values.
-     */
-    protected final void setConfigFloats(String path, Consumer<List<Float>> setter) {
-        if (UpgradeTreesConfig.getPath(getConfigEntry(), path) instanceof List<?> list) {
-            setter.accept(new ArrayList<>(list.stream().map(value -> ((Number) value).floatValue()).toList()));
-            return;
-        }
-        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + path + ": expected a list of numbers");
-    }
-
     public void openUpgradeBranchMenu() {
         WarlordsPlayer warlordsPlayer = abilityTree.getWarlordsPlayer();
         if (!(warlordsPlayer.getEntity() instanceof Player player)) {

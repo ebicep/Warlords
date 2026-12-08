@@ -197,10 +197,6 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
             return damageMultipliers;
         }
 
-        public void setDamageMultipliers(List<Float> damageMultipliers) {
-            this.damageMultipliers = damageMultipliers;
-        }
-
         public Value.RangedValueCritable getBeamDamage() {
             return beamDamage;
         }

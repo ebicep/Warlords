@@ -3,7 +3,7 @@
     "$oid": "6822a41ad59313d3e3cdee81"
   },
   "type": "ABILITIES",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "data": {
     "pvp": {
       "arcaneShield": {
@@ -1972,6 +1972,62 @@
       }
     },
     "pve": {
+      "contagiousFacade": {
+        "stacksGranted": 3
+      },
+      "deathsDebt": {
+        "delayedDamageTaken": 50
+      },
+      "fortifyingHex": {
+        "maxEnemiesHit": 2,
+        "maxAlliesHit": 3
+      },
+      "guardianBeam": {
+        "shieldValues": [
+          600,
+          1200,
+          2400
+        ]
+      },
+      "impalingStrike": {
+        "leechAmount": 14
+      },
+      "incendiaryCurse": {
+        "energyCost": 40,
+        "blindDurationInTicks": 30
+      },
+      "intervene": {
+        "maxTargets": 2
+      },
+      "mercifulHex": {
+        "maxAlliesHit": 3,
+        "maxEnemiesHit": 3
+      },
+      "poisonousHex": {
+        "maxEnemiesHit": 4
+      },
+      "prismGuard": {
+        "tickDuration": 120,
+        "projectileDamageReduction": 75
+      },
+      "soulSwitch": {
+        "cooldown": 22
+      },
+      "soulbinding": {
+        "allyCooldownReduction": 0.5
+      },
+      "soulfireBeam": {
+        "damageValues": {
+          "damageMultipliers": [
+            1.0,
+            1.25,
+            1.5,
+            2.0,
+            3.0,
+            4.0
+          ]
+        }
+      },
       "acolyteOfNarmerRemoveTarget": {
         "name": "Remove Target",
         "cooldown": 10,
