@@ -128,7 +128,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     /**
-     * @return this branch's config entry with "extends" merged in, or null if the branch is not in config yet
+     * @return this branch's config entry with "extends" merged in, or null if it is missing
      */
     @Nullable
     public Document getConfigEntry() {
@@ -136,12 +136,13 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     /**
-     * Builds the trees and master upgrades from config. Does nothing for branches without a config entry,
-     * which keep whatever their constructor built. Called once after construction so subclass fields are set.
+     * Builds the trees and master upgrades from config. Without a config entry the branch has no upgrades
+     * and the ability keeps its own values. Called once after construction so subclass fields are set.
      */
     public final void loadConfig() {
         Document entry = getConfigEntry();
         if (entry == null) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + ": missing from the UPGRADE_TREES config, " + ability.getName() + " has no upgrades");
             return;
         }
         Document defaults = ConfigManager.UPGRADE_TREES_CONFIG.getDefaults();
@@ -415,12 +416,15 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         return document.get(key) instanceof Number value ? value.intValue() : defaultValue;
     }
 
-    protected final List<Float> getConfigFloats(String path) {
-        if (getConfigEntry() != null && UpgradeTreesConfig.getPath(getConfigEntry(), path) instanceof List<?> list) {
-            return new ArrayList<>(list.stream().map(value -> ((Number) value).floatValue()).toList());
+    /**
+     * Passes the list of numbers at the path to the setter. If it's missing the ability keeps its own values.
+     */
+    protected final void setConfigFloats(String path, Consumer<List<Float>> setter) {
+        if (UpgradeTreesConfig.getPath(getConfigEntry(), path) instanceof List<?> list) {
+            setter.accept(new ArrayList<>(list.stream().map(value -> ((Number) value).floatValue()).toList()));
+            return;
         }
         ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + path + ": expected a list of numbers");
-        return new ArrayList<>();
     }
 
     public void openUpgradeBranchMenu() {

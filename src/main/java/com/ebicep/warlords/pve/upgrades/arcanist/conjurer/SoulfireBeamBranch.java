@@ -18,7 +18,7 @@ public class SoulfireBeamBranch extends AbstractUpgradeBranch<SoulfireBeam> {
     @Override
     public void runOnce() {
         super.runOnce();
-        ability.getDamageValues().setDamageMultipliers(getConfigFloats("pveDamageMultipliers"));
+        setConfigFloats("pveDamageMultipliers", ability.getDamageValues()::setDamageMultipliers);
     }
 
     @Override

@@ -167,6 +167,11 @@ class UpgradeTreesSchemaTest {
     }
 
     @Test
+    void everyAbilityWithABranchIsInConfig() {
+        assertEquals(List.of(), NAMES.keySet().stream().filter(key -> !config.containsKey(key)).toList());
+    }
+
+    @Test
     void repoConfigOnlyUsesKnownNames() {
         List<String> unknown = new ArrayList<>();
         NAMES.forEach((key, names) -> {

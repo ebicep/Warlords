@@ -20,7 +20,7 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
     @Override
     public void runOnce() {
         super.runOnce();
-        ability.setShieldValues(new ArrayList<>(getConfigFloats("pveShieldValues").stream().map(Float::intValue).toList()));
+        setConfigFloats("pveShieldValues", values -> ability.setShieldValues(new ArrayList<>(values.stream().map(Float::intValue).toList())));
     }
 
     @Override
