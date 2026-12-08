@@ -41,8 +41,10 @@ class UpgradeTreesSchemaTest {
 
     /**
      * What config can set for one ability
+     *
+     * @param requiredNumbers the master numbers its own code reads
      */
-    private record Names(Map<String, SlotType> slots, Map<String, Set<String>> masterNumbers) {
+    private record Names(Map<String, SlotType> slots, Map<String, Set<String>> masterNumbers, Map<String, Set<String>> requiredNumbers) {
     }
 
     private static final Map<String, String> SOURCES = new HashMap<>();
@@ -89,7 +91,7 @@ class UpgradeTreesSchemaTest {
                                          .filter(Objects::nonNull)
                                          .toList();
             assertFalse(children.isEmpty(), key + " is not an ability and no ability extends it");
-            Names names = new Names(new TreeMap<>(children.getFirst().slots), newMasterNumbers());
+            Names names = new Names(new TreeMap<>(children.getFirst().slots), newMasterNumbers(), newMasterNumbers());
             MASTERS.forEach(master -> names.masterNumbers.get(master).addAll(children.getFirst().masterNumbers.get(master)));
             for (Names child : children) {
                 names.slots.entrySet().retainAll(child.slots.entrySet());
@@ -108,21 +110,25 @@ class UpgradeTreesSchemaTest {
             }
         });
         Map<String, Set<String>> masterNumbers = newMasterNumbers();
-        MASTERS.forEach(master -> masterNumbers.get(master).addAll(sharedNumbers.get(master)));
-        abilityTypes.forEach(type -> addMasterNumbers(SOURCES.get(type), false, masterNumbers));
+        Map<String, Set<String>> requiredNumbers = newMasterNumbers();
+        abilityTypes.forEach(type -> addMasterNumbers(SOURCES.get(type), false, requiredNumbers));
         for (String type : branchTypes) {
             // its default slots depend on the ability
             if (type.equals("AbstractUpgradeBranch")) {
                 continue;
             }
             String source = SOURCES.get(type);
-            addMasterNumbers(source, false, masterNumbers);
+            addMasterNumbers(source, false, requiredNumbers);
             SLOT.matcher(source).results().forEach(match -> slots.put(match.group(2), getSlotType(match.group(1), match.group(3))));
             if (source.contains(" projectileSpeedSlot(")) {
                 slots.put("projectileSpeed", SlotType.MODIFIER);
             }
         }
-        return new Names(slots, masterNumbers);
+        MASTERS.forEach(master -> {
+            masterNumbers.get(master).addAll(sharedNumbers.get(master));
+            masterNumbers.get(master).addAll(requiredNumbers.get(master));
+        });
+        return new Names(slots, masterNumbers, requiredNumbers);
     }
 
     /**
@@ -191,6 +197,19 @@ class UpgradeTreesSchemaTest {
     @Test
     void everyAbilityWithABranchIsInConfig() {
         assertEquals(List.of(), NAMES.keySet().stream().filter(key -> !config.containsKey(key)).toList());
+    }
+
+    @Test
+    void repoConfigHasEveryNumberTheCodeReads() {
+        UpgradeTreesConfig merged = new UpgradeTreesConfig();
+        merged.load(new Document(UpgradeTreesConfig.NAMESPACE, config));
+        List<String> missing = new ArrayList<>();
+        NAMES.forEach((key, names) -> names.requiredNumbers.forEach((masterKey, numbers) -> numbers.forEach(number -> {
+            if (UpgradeTreesConfig.getPath(merged.getEntry(key), masterKey + "." + number) == null) {
+                missing.add(key + "." + masterKey + "." + number);
+            }
+        })));
+        assertEquals(List.of(), missing);
     }
 
     @Test

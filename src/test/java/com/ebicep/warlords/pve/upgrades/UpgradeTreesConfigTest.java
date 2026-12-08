@@ -52,6 +52,20 @@ class UpgradeTreesConfigTest {
     }
 
     @Test
+    void masterNumbersAreReadByPath() {
+        UpgradeTreesConfig config = new UpgradeTreesConfig();
+        config.load(Document.parse("""
+                {"pve": {
+                  "base": {"master": {"name": "A", "stats": {"energyCost": {"add": -5}}, "slowPercent": 25, "damage": {"min": 1.5, "max": 2}}},
+                  "child": {"extends": "base"}
+                }}
+                """));
+
+        assertEquals(25, config.getMasterNumber("child", "master.slowPercent"));
+        assertEquals(1.5f, config.getMasterNumber("base", "master.damage.min"));
+    }
+
+    @Test
     void loadReplacesEverything() throws IOException {
         UpgradeTreesConfig config = loadRepoConfig();
         assertEquals(5000, config.getDefaults().getInteger("tierCost"));

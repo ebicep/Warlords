@@ -629,7 +629,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
         }
 
         public int addRiteDamage(float damage, float damagePerWave) {
-            if (damage <= 0) {
+            if (damage <= 0 || damagePerWave <= 0) {
                 return 0;
             }
 

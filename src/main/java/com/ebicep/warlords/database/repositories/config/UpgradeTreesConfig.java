@@ -6,8 +6,10 @@ import org.bson.Document;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Upgrade tree layouts and master upgrades for PvE ability branches.
@@ -32,12 +34,21 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
     public static final String DEFAULTS_KEY = "defaults";
     public static final int DEFAULT_TIER_COST = 5000;
     public static final int DEFAULT_MASTER_COST = 50000;
+    private static final Set<String> NON_NUMBER_FIELDS = Set.of("name", "description", "stats");
 
     private Document upgradeTreesConfig;
     /**
      * Every entry with its "extends" chain merged in, replaced on every load
      */
     private Map<String, Document> entries = Map.of();
+    /**
+     * Every number the code reads from each entry's master upgrades by dot path, e.g. "master2.damage.min", replaced on every load
+     */
+    private Map<String, Map<String, Float>> masterNumbers = Map.of();
+    /**
+     * Numbers already reported as missing, so one read every tick doesn't spam
+     */
+    private final Set<String> reportedNumbers = ConcurrentHashMap.newKeySet();
 
     @Override
     public String getName() {
@@ -56,7 +67,46 @@ public class UpgradeTreesConfig implements ConfigManager.Config {
                 }
             });
         }
+        Map<String, Map<String, Float>> masterNumbers = new HashMap<>();
+        entries.forEach((key, entry) -> {
+            Map<String, Float> numbers = new HashMap<>();
+            for (String masterKey : List.of("master", "master2")) {
+                if (entry.get(masterKey) instanceof Document master) {
+                    master.forEach((name, value) -> {
+                        if (!NON_NUMBER_FIELDS.contains(name)) {
+                            addNumbers(key, masterKey + "." + name, value, numbers);
+                        }
+                    });
+                }
+            }
+            masterNumbers.put(key, numbers);
+        });
         this.entries = entries;
+        this.masterNumbers = masterNumbers;
+        this.reportedNumbers.clear();
+    }
+
+    private static void addNumbers(String key, String path, @Nullable Object value, Map<String, Float> numbers) {
+        switch (value) {
+            case Number number -> numbers.put(path, number.floatValue());
+            case Document range -> range.forEach((name, bound) -> addNumbers(key, path + "." + name, bound, numbers));
+            case null, default -> ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": expected a number");
+        }
+    }
+
+    /**
+     * @param path dot path such as "master2.damage.min"
+     * @return the number, or 0 if it's missing, which is reported once per load
+     */
+    public float getMasterNumber(String key, String path) {
+        Float number = masterNumbers.getOrDefault(key, Map.of()).get(path);
+        if (number != null) {
+            return number;
+        }
+        if (reportedNumbers.add(key + "." + path)) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": missing number, using 0");
+        }
+        return 0;
     }
 
     @Override

@@ -270,24 +270,19 @@ public abstract class AbstractAbility implements AbilityIcon {
     }
 
     /**
-     * Reads a number from this ability's UPGRADE_TREES config entry by dot path, e.g. "master2.damage.min".
+     * Reads a master upgrade's number from this ability's UPGRADE_TREES config entry by dot path, e.g. "master2.damage.min".
      * Works whether or not the upgrade was bought.
      * A number that has to change mid-game needs its own {@link FloatModifiable} field in the ability instead.
      */
-    public float getUpgradeValue(String path) {
-        String key = getUpgradeTreeKey();
-        if (UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(key), path) instanceof Number number) {
-            return number.floatValue();
-        }
-        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + key + "." + path + ": expected a number");
-        return 0;
+    private float getMasterNumber(String path) {
+        return ConfigManager.UPGRADE_TREES_CONFIG.getMasterNumber(getUpgradeTreeKey(), path);
     }
 
     /**
      * @return a number from the first master upgrade's config
      */
     public float masterValue(String name) {
-        return getUpgradeValue("master." + name);
+        return getMasterNumber("master." + name);
     }
 
     public int masterInt(String name) {
@@ -305,7 +300,7 @@ public abstract class AbstractAbility implements AbilityIcon {
      * @return a number from the second master upgrade's config
      */
     public float master2Value(String name) {
-        return getUpgradeValue("master2." + name);
+        return getMasterNumber("master2." + name);
     }
 
     public int master2Int(String name) {
