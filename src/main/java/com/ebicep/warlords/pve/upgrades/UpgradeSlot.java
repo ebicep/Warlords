@@ -98,39 +98,6 @@ public interface UpgradeSlot {
     }
 
     /**
-     * For percent effects that don't fit the other slots. The consumer gets the tier total and must not stack with earlier tiers.
-     * Only for tiers.
-     */
-    static UpgradeSlot customPercent(Consumer<Float> applyTotal) {
-        return new UpgradeSlot() {
-            @Override
-            public void applyTotal(float total, boolean percent) {
-                applyTotal.accept(total);
-            }
-
-            @Override
-            public void add(float amount) {
-                throw new UnsupportedOperationException("only tiers can use this slot");
-            }
-
-            @Override
-            public void addPercent(float percent) {
-                throw new UnsupportedOperationException("only tiers can use this slot");
-            }
-
-            @Override
-            public void multiply(float factor) {
-                throw new UnsupportedOperationException("only tiers can use this slot");
-            }
-
-            @Override
-            public void set(float value) {
-                throw new UnsupportedOperationException("only tiers can use this slot");
-            }
-        };
-    }
-
-    /**
      * Sets this slot's tier effect to the given total.
      *
      * @param percent whether the total is an "addPercent" or an "add"

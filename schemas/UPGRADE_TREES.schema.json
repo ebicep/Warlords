@@ -179,17 +179,6 @@
         "line": { "$ref": "#/definitions/line" }
       }
     },
-    "percentTier": {
-      "description": "Only supports addPercent.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["addPercent"],
-      "properties": {
-        "addPercent": { "$ref": "#/definitions/tierAmount" },
-        "unscaled": { "$ref": "#/definitions/unscaled" },
-        "line": { "$ref": "#/definitions/line" }
-      }
-    },
     "add": { "description": "Adds a flat amount, negative lowers: -5 is 5 less energy cost or 5 seconds less cooldown. Shown as +5.", "type": "number" },
     "multiply": { "description": "Multiplies everything, including tiers: 2 doubles it, 0.8 is 20% less. In runOnce it multiplies the base value. Shown as 2x.", "type": "number" },
     "set": { "description": "Replaces the value.", "type": "number" },
@@ -402,8 +391,8 @@
     "vitalityLiquorStats": {"type": "object", "additionalProperties": false, "properties": {"cooldown": {"$ref": "#/definitions/stat"}, "energyCost": {"$ref": "#/definitions/stat"}, "energyDurationTicks": {"$ref": "#/definitions/plainStat"}, "energyPerSecond": {"$ref": "#/definitions/plainStat"}, "vitalityRange": {"$ref": "#/definitions/plainStat"}, "waveHealing": {"$ref": "#/definitions/stat"}}},
     "waterBoltTree": {"type": "object", "additionalProperties": false, "properties": {"boltDamage": {"$ref": "#/definitions/tier"}, "boltHealing": {"$ref": "#/definitions/tier"}, "cooldownReduction": {"$ref": "#/definitions/tier"}, "energyCost": {"$ref": "#/definitions/tier"}, "energyPerHit": {"$ref": "#/definitions/tier"}, "healingCritMultiplier": {"$ref": "#/definitions/tier"}, "hitboxRadius": {"$ref": "#/definitions/tier"}, "projectileSpeed": {"$ref": "#/definitions/tier"}, "splashRadius": {"$ref": "#/definitions/tier"}}},
     "waterBoltStats": {"type": "object", "additionalProperties": false, "properties": {"boltDamage": {"$ref": "#/definitions/stat"}, "boltHealing": {"$ref": "#/definitions/stat"}, "cooldown": {"$ref": "#/definitions/stat"}, "energyCost": {"$ref": "#/definitions/stat"}, "energyPerHit": {"$ref": "#/definitions/stat"}, "healingCritMultiplier": {"$ref": "#/definitions/stat"}, "hitboxRadius": {"$ref": "#/definitions/stat"}, "projectileSpeed": {"$ref": "#/definitions/stat"}, "splashRadius": {"$ref": "#/definitions/stat"}}},
-    "waterBreathTree": {"type": "object", "additionalProperties": false, "properties": {"breathHealing": {"$ref": "#/definitions/tier"}, "coneHitbox": {"$ref": "#/definitions/tier"}, "coneRange": {"$ref": "#/definitions/tier"}, "cooldownReduction": {"$ref": "#/definitions/tier"}, "energyCost": {"$ref": "#/definitions/tier"}, "knockbackAndConeRange": {"$ref": "#/definitions/percentTier"}, "maxAnimationEffects": {"$ref": "#/definitions/tier"}}},
-    "waterBreathStats": {"type": "object", "additionalProperties": false, "properties": {"breathHealing": {"$ref": "#/definitions/stat"}, "coneHitbox": {"$ref": "#/definitions/stat"}, "coneRange": {"$ref": "#/definitions/stat"}, "cooldown": {"$ref": "#/definitions/stat"}, "energyCost": {"$ref": "#/definitions/stat"}, "maxAnimationEffects": {"$ref": "#/definitions/plainStat"}}},
+    "waterBreathTree": {"type": "object", "additionalProperties": false, "properties": {"breathHealing": {"$ref": "#/definitions/tier"}, "coneAnimationTicks": {"$ref": "#/definitions/tier"}, "coneRange": {"$ref": "#/definitions/tier"}, "cooldownReduction": {"$ref": "#/definitions/tier"}, "energyCost": {"$ref": "#/definitions/tier"}, "knockback": {"$ref": "#/definitions/tier"}, "maxAnimationEffects": {"$ref": "#/definitions/tier"}}},
+    "waterBreathStats": {"type": "object", "additionalProperties": false, "properties": {"breathHealing": {"$ref": "#/definitions/stat"}, "coneAnimationTicks": {"$ref": "#/definitions/stat"}, "coneRange": {"$ref": "#/definitions/stat"}, "cooldown": {"$ref": "#/definitions/stat"}, "energyCost": {"$ref": "#/definitions/stat"}, "knockback": {"$ref": "#/definitions/plainStat"}, "maxAnimationEffects": {"$ref": "#/definitions/plainStat"}}},
     "windfuryWeaponTree": {"type": "object", "additionalProperties": false, "properties": {"cooldownReduction": {"$ref": "#/definitions/tier"}, "duration": {"$ref": "#/definitions/tier"}, "energyCost": {"$ref": "#/definitions/tier"}, "maxHits": {"$ref": "#/definitions/tier"}, "procChance": {"$ref": "#/definitions/tier"}, "weaponDamage": {"$ref": "#/definitions/tier"}}},
     "windfuryWeaponStats": {"type": "object", "additionalProperties": false, "properties": {"cooldown": {"$ref": "#/definitions/stat"}, "duration": {"$ref": "#/definitions/stat"}, "energyCost": {"$ref": "#/definitions/stat"}, "maxHits": {"$ref": "#/definitions/plainStat"}, "procChance": {"$ref": "#/definitions/stat"}, "weaponDamage": {"$ref": "#/definitions/plainStat"}}},
     "woundingStrikeBerserkerTree": {"type": "object", "additionalProperties": false, "properties": {"cooldownReduction": {"$ref": "#/definitions/tier"}, "energyCost": {"$ref": "#/definitions/tier"}, "hitboxRadius": {"$ref": "#/definitions/tier"}, "strikeDamage": {"$ref": "#/definitions/tier"}, "woundingPercent": {"$ref": "#/definitions/tier"}}},

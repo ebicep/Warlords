@@ -33,10 +33,10 @@ class UpgradeTreesSchemaTest {
     private static final Pattern MASTER_NUMBER = Pattern.compile("(\\.)?\\b(master2?|activeMaster)(?:Value|Int|Range)\\(\"(\\w+)(?:\\.\\w+)?\"\\)");
 
     /**
-     * Which operations a slot supports: plain fields can't use "addPercent" in "stats", and custom slots are percents only tiers can use
+     * Which operations a slot supports: plain fields can't use "addPercent" in "stats"
      */
     private enum SlotType {
-        MODIFIER, PLAIN, CUSTOM_PERCENT
+        MODIFIER, PLAIN
     }
 
     /**
@@ -133,17 +133,12 @@ class UpgradeTreesSchemaTest {
         return switch (method.equals("slot") ? factory : method) {
             case "addSlot", "damageSlot", "healingSlot", "modifier" -> SlotType.MODIFIER;
             case "statSlot", "intStatSlot", "tickDurationSlot", "stat", "intStat", "all" -> SlotType.PLAIN;
-            case "customPercent" -> SlotType.CUSTOM_PERCENT;
             default -> throw new IllegalArgumentException("Unknown slot type " + method + " " + factory);
         };
     }
 
-    /**
-     * @return the schema definition of each slot tiers can use
-     */
-    private static Map<String, String> treeSlots(Names names) {
-        Map<String, String> result = new TreeMap<>();
-        names.slots.forEach((slot, type) -> result.put(slot, type == SlotType.CUSTOM_PERCENT ? "percentTier" : "tier"));
+    private static Set<String> treeSlots(Names names) {
+        Set<String> result = new TreeSet<>(names.slots.keySet());
         result.remove("cooldown");
         return result;
     }
@@ -153,11 +148,7 @@ class UpgradeTreesSchemaTest {
      */
     private static Map<String, String> statSlots(Names names) {
         Map<String, String> result = new TreeMap<>();
-        names.slots.forEach((slot, type) -> {
-            if (type != SlotType.CUSTOM_PERCENT) {
-                result.put(slot, type == SlotType.PLAIN ? "plainStat" : "stat");
-            }
-        });
+        names.slots.forEach((slot, type) -> result.put(slot, type == SlotType.PLAIN ? "plainStat" : "stat"));
         result.remove("cooldownReduction");
         return result;
     }
@@ -224,13 +215,8 @@ class UpgradeTreesSchemaTest {
     private static void addUnknown(String location, Document document, Map<String, String> known, List<String> unknown) {
         addUnknown(location, document, known.keySet(), unknown);
         document.forEach((name, value) -> {
-            String unsupported = switch (known.getOrDefault(name, "")) {
-                case "plainStat" -> "addPercent";
-                case "percentTier" -> "add";
-                default -> null;
-            };
-            if (unsupported != null && value instanceof Document operations && operations.containsKey(unsupported)) {
-                unknown.add(location + "." + name + "." + unsupported);
+            if ("plainStat".equals(known.get(name)) && value instanceof Document operations && operations.containsKey("addPercent")) {
+                unknown.add(location + "." + name + ".addPercent");
             }
         });
     }
@@ -255,7 +241,7 @@ class UpgradeTreesSchemaTest {
                               .map(entry -> "            \"" + entry.getKey() + "\": " + buildEntry(entry.getKey(), entry.getValue()).toJson())
                               .collect(Collectors.joining(",\n"));
         String slotDefinitions = NAMES.entrySet().stream()
-                                      .map(entry -> "    \"" + entry.getKey() + "Tree\": " + object(treeSlots(entry.getValue())).toJson() + ",\n"
+                                      .map(entry -> "    \"" + entry.getKey() + "Tree\": " + object(treeSlots(entry.getValue()), "tier").toJson() + ",\n"
                                               + "    \"" + entry.getKey() + "Stats\": " + object(statSlots(entry.getValue())).toJson())
                                       .collect(Collectors.joining(",\n"));
         String keys = NAMES.keySet().stream().map(key -> "\"" + key + "\"").collect(Collectors.joining(", "));
@@ -341,17 +327,6 @@ class UpgradeTreesSchemaTest {
                       "oneOf": [{ "required": ["add"] }, { "required": ["addPercent"] }],
                       "properties": {
                         "add": { "$ref": "#/definitions/tierAmount" },
-                        "addPercent": { "$ref": "#/definitions/tierAmount" },
-                        "unscaled": { "$ref": "#/definitions/unscaled" },
-                        "line": { "$ref": "#/definitions/line" }
-                      }
-                    },
-                    "percentTier": {
-                      "description": "Only supports addPercent.",
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": ["addPercent"],
-                      "properties": {
                         "addPercent": { "$ref": "#/definitions/tierAmount" },
                         "unscaled": { "$ref": "#/definitions/unscaled" },
                         "line": { "$ref": "#/definitions/line" }

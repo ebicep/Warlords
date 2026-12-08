@@ -2066,13 +2066,17 @@
       },
       "waterBreath": {
         "treeA": { "breathHealing": { "addPercent": 7.5 } },
-        "treeB": { "knockbackAndConeRange": { "addPercent": 15 } },
+        "treeB": {
+          "knockback": { "addPercent": 15 },
+          "coneRange": { "add": 2 },
+          "coneAnimationTicks": { "add": 4 }
+        },
         "master": {
           "name": "Typhoon",
           "description": "{{upgrade;x}} Cone range\n\nAll allies hit by Water Breath have their cooldowns reduced by {{seconds}} and are healed for {{heal;%}} of their max health per second for {{ticks}}.",
           "stats": {
             "coneRange": { "multiply": 2 },
-            "coneHitbox": { "multiply": 2 },
+            "coneAnimationTicks": { "multiply": 2 },
             "maxAnimationEffects": { "set": 8 }
           },
           "cooldownReductionSeconds": 1.5,
