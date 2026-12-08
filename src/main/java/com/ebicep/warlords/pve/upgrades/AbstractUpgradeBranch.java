@@ -305,7 +305,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + location + "." + operation + ": needs a number, a list or \"tier1\" to \"tier4\"");
             }
             boolean percent = UpgradeTierValues.ADD_PERCENT.equals(operation);
-            totals.forEach((level, total) -> builder.addTierUpgrade(slot, definition.category, line, percent, total, UpgradeTierValues.getFlat(tier, total), level));
+            totals.forEach((level, total) -> builder.addTierUpgrade(slot, definition.category, line, percent, total, UpgradeTierValues.getUnscaled(tier, total), level));
         });
         builder.addTo(tree, tierCost);
     }

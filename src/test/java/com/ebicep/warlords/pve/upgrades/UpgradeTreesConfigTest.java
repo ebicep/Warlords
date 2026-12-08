@@ -71,21 +71,21 @@ class UpgradeTreesConfigTest {
     @Test
     void explicitTotalsAsListOrTiers() {
         assertEquals(Map.of(1, 25f, 2, 50f, 3, 100f, 4, 150f), totals("{\"add\": [25, 50, 100, 150]}"));
-        assertEquals(Map.of(4, 2f), totals("{\"add\": {\"tier4\": 2}, \"flat\": true}"));
+        assertEquals(Map.of(4, 2f), totals("{\"add\": {\"tier4\": 2}, \"unscaled\": true}"));
         assertEquals(Map.of(3, 5f, 4, 10f), totals("{\"addPercent\": {\"tier3\": 5, \"tier4\": 10}}"));
         assertEquals(Map.of(1, 0.5f), totals("{\"add\": [0.5]}"));
     }
 
     @Test
-    void flatIsThePartBonusesDoNotScale() {
-        assertEquals(0, UpgradeTierValues.getFlat(Document.parse("{\"add\": 5}"), 10));
-        assertEquals(2, UpgradeTierValues.getFlat(Document.parse("{\"add\": 5, \"flat\": 2}"), 10));
-        assertEquals(10, UpgradeTierValues.getFlat(Document.parse("{\"add\": 5, \"flat\": true}"), 10));
+    void unscaledIsThePartBonusesDoNotScale() {
+        assertEquals(0, UpgradeTierValues.getUnscaled(Document.parse("{\"add\": 5}"), 10));
+        assertEquals(2, UpgradeTierValues.getUnscaled(Document.parse("{\"add\": 5, \"unscaled\": 2}"), 10));
+        assertEquals(10, UpgradeTierValues.getUnscaled(Document.parse("{\"add\": 5, \"unscaled\": true}"), 10));
     }
 
     @Test
     void tierNeedsOneOperation() {
-        assertNull(UpgradeTierValues.getOperation(Document.parse("{\"flat\": true}")));
+        assertNull(UpgradeTierValues.getOperation(Document.parse("{\"unscaled\": true}")));
         assertNull(UpgradeTierValues.getOperation(Document.parse("{\"add\": 5, \"addPercent\": 5}")));
         assertTrue(totals("{\"add\": \"5\"}").isEmpty());
     }

@@ -58,17 +58,17 @@ public final class UpgradeTierValues {
     }
 
     /**
-     * "flat": 2    -> 2 of every tier's total is not scaled by upgrade effectiveness bonuses
-     * "flat": true -> none of the total is scaled
+     * "unscaled": 2    -> 2 of every tier's total is not scaled by upgrade effectiveness bonuses
+     * "unscaled": true -> none of the total is scaled
      *
      * @return the part of the total that bonuses don't scale
      */
-    public static float getFlat(Document tier, float total) {
-        Object flat = tier.get("flat");
-        if (flat instanceof Number number) {
+    public static float getUnscaled(Document tier, float total) {
+        Object unscaled = tier.get("unscaled");
+        if (unscaled instanceof Number number) {
             return number.floatValue();
         }
-        return Boolean.TRUE.equals(flat) ? total : 0;
+        return Boolean.TRUE.equals(unscaled) ? total : 0;
     }
 
 }

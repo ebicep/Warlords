@@ -58,7 +58,7 @@
       },
       "astralPlague": {
         "treeA": { "cooldownReduction": { "addPercent": 5 } },
-        "treeB": { "duration": { "add": 1.5, "flat": true } },
+        "treeB": { "duration": { "add": 1.5, "unscaled": true } },
         "master": {
           "name": "Virulent State",
           "description": "+{{upgrade;s}} Duration\n\nFor the duration of Astral Plague, increase Crit Multiplier by {{damage;%}}.",
@@ -109,7 +109,7 @@
       },
       "avengersWrath": {
         "treeA": { "energyPerSecond": { "add": 2.5 } },
-        "treeB": { "duration": { "add": 2, "flat": true } },
+        "treeB": { "duration": { "add": 2, "unscaled": true } },
         "master": {
           "name": "Avenger’s Armageddon",
           "description": "{{upgrade;x}} Cooldown\n\nAvenger's Wrath hits {{blue}} additional targets and has {{upgrade;x}} the hit radius.",
@@ -129,7 +129,7 @@
         "treeA": { "damageIncrease": { "add": 7.5 } },
         "treeB": {
           "speedBuff": { "add": 3 },
-          "duration": { "add": 1, "flat": true }
+          "duration": { "add": 1, "unscaled": true }
         },
         "master": {
           "name": "Maniacal Rage",
@@ -188,7 +188,7 @@
       "capacitorTotem": {
         "treeA": { "totemDamage": { "addPercent": 12.5 } },
         "treeB": {
-          "duration": { "add": 1, "flat": true },
+          "duration": { "add": 1, "unscaled": true },
           "cooldownReduction": { "addPercent": 5 }
         },
         "master": {
@@ -268,7 +268,7 @@
         },
         "treeB": {
           "hitboxRadius": { "add": 0.25 },
-          "duration": { "add": { "tier4": 1 }, "flat": true }
+          "duration": { "add": { "tier4": 1 }, "unscaled": true }
         },
         "master": {
           "name": "Sanctify",
@@ -316,7 +316,7 @@
         "runOnce": { "stacksGranted": { "set": 3 } },
         "treeA": {
           "cooldownReduction": { "addPercent": 5 },
-          "shieldDuration": { "add": { "tier4": 2.5 }, "flat": true }
+          "shieldDuration": { "add": { "tier4": 2.5 }, "unscaled": true }
         },
         "treeB": { "damageAbsorption": { "add": 2.5 } },
         "master": {
@@ -394,7 +394,7 @@
       },
       "deathsDebt": {
         "runOnce": { "delayedDamageTaken": { "set": 50 } },
-        "treeA": { "radius": { "add": [4, 6, 8, 10], "flat": 2 } },
+        "treeA": { "radius": { "add": [4, 6, 8, 10], "unscaled": 2 } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
           "name": "Rite of the Unpaid",
@@ -424,7 +424,7 @@
       },
       "divineBlessing": {
         "treeA": { "cooldownReduction": { "addPercent": 5 } },
-        "treeB": { "duration": { "add": 0.5, "flat": true } },
+        "treeB": { "duration": { "add": 0.5, "unscaled": true } },
         "master": {
           "name": "Graceful Ascent",
           "description": "+{{upgrade;s}} Duration\n\nHealing from all sources bonus increased by {{heal;%}}. All allies restore another {{heal}} health after Divine Blessing ends. Additionally, you and allies at max stacks are immune to debuffs for the duration of Divine Blessing.",
@@ -441,7 +441,7 @@
         }
       },
       "drainingMiasma": {
-        "treeA": { "duration": { "add": 0.5, "flat": true } },
+        "treeA": { "duration": { "add": 0.5, "unscaled": true } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
           "name": "Liquidizing Miasma",
@@ -523,7 +523,7 @@
         }
       },
       "energySeerConjurer": {
-        "treeA": { "duration": { "add": 0.5, "flat": true } },
+        "treeA": { "duration": { "add": 0.5, "unscaled": true } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
           "name": "Energizing Oracle",
@@ -546,7 +546,7 @@
         }
       },
       "energySeerLuminary": {
-        "treeA": { "duration": { "add": 0.5, "flat": true } },
+        "treeA": { "duration": { "add": 0.5, "unscaled": true } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
           "name": "Energizing Oracle",
@@ -569,7 +569,7 @@
         }
       },
       "energySeerSentinel": {
-        "treeA": { "duration": { "add": 0.5, "flat": true } },
+        "treeA": { "duration": { "add": 0.5, "unscaled": true } },
         "treeB": { "seerHealingMultiplier": { "add": 25 } },
         "master": {
           "name": "Energizing Clairvoyant",
@@ -697,7 +697,7 @@
         "treeA": { "freezingBreathDamage": { "addPercent": 7.5 } },
         "treeB": {
           "cooldownReduction": { "addPercent": 5 },
-          "slowness": { "add": [4, 6, 8, 10], "flat": 2 }
+          "slowness": { "add": [4, 6, 8, 10], "unscaled": 2 }
         },
         "master": {
           "name": "Blizzard",
@@ -850,7 +850,7 @@
         "treeA": { "rainHealing": { "addPercent": 15 } },
         "treeB": {
           "hitboxRadius": { "add": 1 },
-          "duration": { "add": { "tier4": 4 }, "flat": true }
+          "duration": { "add": { "tier4": 4 }, "unscaled": true }
         },
         "master2": {
           "name": "Nimbus",
@@ -987,7 +987,7 @@
           "cooldownReduction": { "addPercent": { "tier4": 10 } }
         },
         "treeB": {
-          "duration": { "add": 1, "flat": true },
+          "duration": { "add": 1, "unscaled": true },
           "slownessOnMeleeHit": { "add": { "tier4": 20 } }
         },
         "master": {
@@ -1059,7 +1059,7 @@
       },
       "inferno": {
         "treeA": { "critMultiplier": { "add": 20 } },
-        "treeB": { "duration": { "add": 2, "flat": true } },
+        "treeB": { "duration": { "add": 2, "unscaled": true } },
         "master": {
           "name": "Dante’s Inferno",
           "description": "+{{upgrade;s}} Duration\n\nWhile inferno is active fireball costs {{energy}} less energy.\n\nAdditionally, damaging the same target will cause your damage against that target to increase by {{damage;%}} (up to {{damage;%}}). {{red:BURN}} now activates every {{ticks}}.",
@@ -1081,7 +1081,7 @@
       "inspiringPresence": {
         "treeA": { "energyPerSecond": { "add": 2 } },
         "treeB": {
-          "duration": { "add": 1, "flat": true },
+          "duration": { "add": 1, "unscaled": true },
           "hitboxRadius": { "add": 1.5 }
         },
         "master": {
@@ -1106,7 +1106,7 @@
       "intervene": {
         "runOnce": { "maxTargets": { "set": 2 } },
         "treeA": { "cooldownReduction": { "addPercent": 5 } },
-        "treeB": { "duration": { "add": 0.5, "flat": true } },
+        "treeB": { "duration": { "add": 0.5, "unscaled": true } },
         "master": {
           "name": "Intersection",
           "description": "+{{upgrade}} Chain Targets\n+{{upgrade;%}} Damage taken\n\nRemove the damage, cast and break range limit on Intervene.",
@@ -1162,7 +1162,7 @@
       "lastStand": {
         "runOnce": { "teammateDamageReduction": { "set": 40 } },
         "treeA": { "selfDamageReduction": { "add": 2.5 } },
-        "treeB": { "duration": { "add": 1, "flat": true } },
+        "treeB": { "duration": { "add": 1, "unscaled": true } },
         "master": {
           "name": "Final Stand",
           "description": "{{upgrade;x}} Cooldown\n+{{upgrade;%}} Self Damage Reduction\n{{upgrade;x}} the radius of Last Stand and take {{damageReduction;%}} less knockback while active.",
@@ -1189,7 +1189,7 @@
         "treeA": { "energyGiven": { "add": 10 } },
         "treeB": {
           "cooldownReduction": { "addPercent": 7.5 },
-          "speedBuff": { "add": { "tier4": 20 }, "flat": true }
+          "speedBuff": { "add": { "tier4": 20 }, "unscaled": true }
         },
         "master": {
           "name": "Holy Imbusion",
@@ -1358,7 +1358,7 @@
       },
       "mysticalBarrier": {
         "treeA": { "cooldownReduction": { "addPercent": 5 } },
-        "treeB": { "duration": { "add": 0.5, "flat": true } },
+        "treeB": { "duration": { "add": 0.5, "unscaled": true } },
         "master": {
           "name": "Transcendent Barrier",
           "description": "+{{upgrade;s}} Duration\n{{upgrade;x}} Cooldown\n\nDraw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by {{upgrade}} and increase amount of shield granted for each damage instance by {{upgrade}}.",
@@ -1402,7 +1402,7 @@
       },
       "orderOfEviscerate": {
         "runOnce": { "vulnerableDamageBonus": { "add": 20 } },
-        "treeA": { "duration": { "add": 2, "flat": true } },
+        "treeA": { "duration": { "add": 2, "unscaled": true } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
           "name": "Killing Order",
@@ -1458,7 +1458,7 @@
           "bubbleBaseHealing": { "add": 100 },
           "bubbleMissingHealthHealing": { "add": 1 }
         },
-        "treeB": { "duration": { "add": 1, "flat": true } },
+        "treeB": { "duration": { "add": 1, "unscaled": true } },
         "master": {
           "name": "Deflective Tesseract",
           "description": "+{{upgrade;%}} Passive damage reduction\n{{upgrade;x}} Radius\n\nGain {{damageReduction;%}} damage reduction and enemies in a {{blocks; block}} radius will target you while Prism Guard is active.",
@@ -1579,7 +1579,7 @@
       },
       "repentance": {
         "treeA": { "damageConversion": { "add": 1 } },
-        "treeB": { "duration": { "add": 2, "flat": true } },
+        "treeB": { "duration": { "add": 2, "unscaled": true } },
         "master": {
           "name": "Revengeance",
           "description": "Repentance has {{upgrade;x}} the pool decay per second and {{energy;x}} the energy conversion based on damage taken.",
@@ -1741,7 +1741,7 @@
         "treeA": { "elixirHealing": { "addPercent": 7.5 } },
         "treeB": {
           "hitboxRadius": { "add": 1.5 },
-          "duration": { "add": { "tier4": 2 }, "flat": true }
+          "duration": { "add": { "tier4": 2 }, "unscaled": true }
         },
         "master2": {
           "name": "Healing Elixir",
@@ -1868,7 +1868,7 @@
       "spiritLink": {
         "runOnce": { "linkDamage": { "addPercent": 20 } },
         "treeA": { "energyCost": { "add": -5 } },
-        "treeB": { "bounceRange": { "add": [4, 6, 8, 10], "flat": 2 } },
+        "treeB": { "bounceRange": { "add": [4, 6, 8, 10], "unscaled": 2 } },
         "master": {
           "name": "Court of Spirits",
           "description": "Spirit Link Judges enemies hit for {{ticks}}.\n\nJudged enemies are punished based on their actions: damaging you causes {{damage}} additional damage, damaging allies applies BOUND and damaging nobody slows them by {{speed;%}} for {{ticks}}.\n\nJudging {{blue}} or more enemies grants Tribunal Guard for {{ticks}}. Granting you {{damageReduction;%}} damage reduction and {{upgrade;%}} knockback resistance.",
@@ -1975,8 +1975,8 @@
       "vindicate": {
         "treeA": { "damageReduction": { "add": 5 } },
         "treeB": {
-          "duration": { "add": 1, "flat": true },
-          "damageReductionDuration": { "add": 1, "flat": true, "line": null }
+          "duration": { "add": 1, "unscaled": true },
+          "damageReductionDuration": { "add": 1, "unscaled": true, "line": null }
         },
         "master": {
           "name": "Reflective Barrier",
@@ -1994,7 +1994,7 @@
       },
       "vitalityConcoction": {
         "runOnce": { "duration": { "multiply": 1.5 } },
-        "treeA": { "duration": { "add": 0.1, "flat": true } },
+        "treeA": { "duration": { "add": 0.1, "unscaled": true } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
           "name": "Concoction Zone",

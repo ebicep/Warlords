@@ -34,15 +34,15 @@ public class UpgradeTreeBuilder {
      * @param line     tier description with {v} for the total and its sign, null to hide it
      * @param percent  whether the total is an "addPercent" or an "add"
      * @param total    the total for that tier, so it is never scaled by level
-     * @param flat     part of the total that upgrade effectiveness bonuses don't scale
+     * @param unscaled part of the total that upgrade effectiveness bonuses don't scale
      */
-    public UpgradeTreeBuilder addTierUpgrade(UpgradeSlot slot, @Nullable UpgradeCategory category, @Nullable String line, boolean percent, float total, float flat, int tier) {
-        FloatModifiable modifiable = new FloatModifiable(total - flat);
+    public UpgradeTreeBuilder addTierUpgrade(UpgradeSlot slot, @Nullable UpgradeCategory category, @Nullable String line, boolean percent, float total, float unscaled, int tier) {
+        FloatModifiable modifiable = new FloatModifiable(total - unscaled);
         if (warlordsEntity.getGame() != null) {
             Bukkit.getPluginManager().callEvent(new WarlordsUpgradeTreeBuilderAddUpgradeEvent(warlordsEntity, this, modifiable));
         }
         modifiable.refresh();
-        tiers.computeIfAbsent(tier, k -> new ArrayList<>()).add(new TierEntry(slot, category, line, percent, flat + modifiable.getCalculatedValue()));
+        tiers.computeIfAbsent(tier, k -> new ArrayList<>()).add(new TierEntry(slot, category, line, percent, unscaled + modifiable.getCalculatedValue()));
         return this;
     }
 

@@ -332,7 +332,7 @@ class UpgradeTreesSchemaTest {
                         }
                       ]
                     },
-                    "flat": { "description": "The part upgrade effectiveness bonuses don't scale: true for all of it, or an amount.", "type": ["boolean", "number"] },
+                    "unscaled": { "description": "The part upgrade effectiveness bonuses don't scale: true for all of it, or an amount.", "type": ["boolean", "number"] },
                     "line": { "description": "Replaces the tier's text, {v} is the total with its sign, such as +5 or +5%%. null hides it.", "type": ["string", "null"] },
                     "tier": {
                       "description": "add is flat: -5 energyCost is 5 less energy cost, durations are in seconds, and 5 procChance turns 20%% into 25%%. addPercent sums with every other percent: 5 boulderDamage is 5%% more damage, 5 cooldownReduction is 5%% less cooldown.",
@@ -342,7 +342,7 @@ class UpgradeTreesSchemaTest {
                       "properties": {
                         "add": { "$ref": "#/definitions/tierAmount" },
                         "addPercent": { "$ref": "#/definitions/tierAmount" },
-                        "flat": { "$ref": "#/definitions/flat" },
+                        "unscaled": { "$ref": "#/definitions/unscaled" },
                         "line": { "$ref": "#/definitions/line" }
                       }
                     },
@@ -353,7 +353,7 @@ class UpgradeTreesSchemaTest {
                       "required": ["addPercent"],
                       "properties": {
                         "addPercent": { "$ref": "#/definitions/tierAmount" },
-                        "flat": { "$ref": "#/definitions/flat" },
+                        "unscaled": { "$ref": "#/definitions/unscaled" },
                         "line": { "$ref": "#/definitions/line" }
                       }
                     },
