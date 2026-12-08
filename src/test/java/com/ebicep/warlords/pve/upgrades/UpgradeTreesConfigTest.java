@@ -205,7 +205,7 @@ class UpgradeTreesConfigTest {
         stats.forEach((slot, value) -> {
             Document stat = assertInstanceOf(Document.class, value, location + "." + slot);
             assertEquals(1, stat.size(), location + "." + slot);
-            assertTrue(List.of("add", "multiply", "increase", "reduce", "set").containsAll(stat.keySet()), location + "." + slot);
+            assertTrue(List.of("add", "multiply", "set").containsAll(stat.keySet()), location + "." + slot);
         });
     }
 

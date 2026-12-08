@@ -70,7 +70,7 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterStat("coneRange"),
+                masterPercent("coneRange"),
                 masterValue("cooldownReductionSeconds"),
                 masterValue("maxHealthHealPercent"),
                 masterInt("healTicks")
@@ -79,7 +79,7 @@ public class WaterBreath extends AbstractAbility implements RedAbilityIcon, CanR
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2CooldownReduction(), master2Int("blessingTicks"), master2Value("procChance"), master2Range("damage"));
+        return List.of(-master2Percent("cooldown"), master2Int("blessingTicks"), master2Value("procChance"), master2Range("damage"));
     }
 
     @Override

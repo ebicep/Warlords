@@ -32,7 +32,7 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterStat("waveSize"),
+                masterPercent("waveSize"),
                 masterValue("maxDamageMultiplier"),
                 masterValue("maxDamageBlocks"),
                 masterValue("woundingPercent"),
@@ -42,7 +42,7 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("waveSize"), master2Stat("waveKnockback"), master2Range("damage"), master2Int("durationTicks"));
+        return List.of(master2Percent("waveSize"), -master2Percent("waveKnockback"), master2Range("damage"), master2Int("durationTicks"));
     }
 
     @Override

@@ -345,27 +345,24 @@ public abstract class AbstractAbility implements AbilityIcon {
     }
 
     /**
-     * @return how many percent lower the first master upgrade's "stats" make the cooldown, negative if they raise it
+     * @return the first master upgrade's "stats" entry for the slot as a signed percent: {"multiply": 0.8} is -20 and {"add": 30} is 30
      */
-    protected final float masterCooldownReduction() {
-        return getCooldownReduction("master");
+    protected final float masterPercent(String slot) {
+        return getUpgradePercent("master", slot);
     }
 
     /**
-     * @return how many percent lower the second master upgrade's "stats" make the cooldown, negative if they raise it
+     * @return the second master upgrade's "stats" entry for the slot as a signed percent: {"multiply": 0.8} is -20 and {"add": 30} is 30
      */
-    protected final float master2CooldownReduction() {
-        return getCooldownReduction("master2");
+    protected final float master2Percent(String slot) {
+        return getUpgradePercent("master2", slot);
     }
 
-    private float getCooldownReduction(String master) {
-        float amount = getUpgradeStat(master, "cooldown").floatValue();
-        String path = master + ".stats.cooldown.";
+    private float getUpgradePercent(String master, String slot) {
+        float amount = getUpgradeStat(master, slot).floatValue();
         Document entry = ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getUpgradeTreeKey());
-        if (UpgradeTreesConfig.getPath(entry, path + "reduce") != null) {
-            return amount;
-        }
-        return UpgradeTreesConfig.getPath(entry, path + "multiply") != null ? (1 - amount) * 100 : -amount;
+        boolean multiplies = UpgradeTreesConfig.getPath(entry, master + ".stats." + slot + ".multiply") != null;
+        return multiplies ? (amount - 1) * 100 : amount;
     }
 
     private Number getUpgradeStat(String master, String slot) {

@@ -115,10 +115,6 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     // ---------------------------------------------------------------------------------------------
 
     private final Map<String, SlotDefinition> slots = new LinkedHashMap<>();
-    /**
-     * "add": 5 adds, "multiply": 2 doubles, "increase"/"reduce": 20 multiplies by 1.2/0.8, "set": 5 replaces the value
-     */
-    private static final List<String> STAT_OPERATIONS = List.of("add", "multiply", "increase", "reduce", "set");
 
     /**
      * @return this branch's key in the UPGRADE_TREES config
@@ -386,6 +382,9 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         return new Document();
     }
 
+    /**
+     * "add": 5 adds, -5 subtracts. "multiply": 2 doubles, 0.8 is 20% less. "set": 5 replaces the value.
+     */
     private void applyStats(String location, Document stats) {
         stats.forEach((slotKey, value) -> {
             if (!(value instanceof Document stat)) {
@@ -396,19 +395,15 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
             if (slot == null) {
                 return;
             }
-            for (String operation : STAT_OPERATIONS) {
-                if (!(stat.get(operation) instanceof Number number)) {
-                    continue;
+            stat.forEach((operation, amount) -> {
+                switch (amount instanceof Number ? operation : "") {
+                    case "add" -> slot.add(((Number) amount).floatValue());
+                    case "multiply" -> slot.multiply(((Number) amount).floatValue());
+                    case "set" -> slot.set(((Number) amount).floatValue());
+                    default -> ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + location + "." + slotKey
+                            + ": unknown operation {\"" + operation + "\": " + amount + "}, use a number with add, multiply or set");
                 }
-                float amount = number.floatValue();
-                switch (operation) {
-                    case "add" -> slot.add(amount);
-                    case "multiply" -> slot.multiply(amount);
-                    case "increase" -> slot.multiply(1 + amount / 100);
-                    case "reduce" -> slot.multiply(1 - amount / 100);
-                    case "set" -> slot.set(amount);
-                }
-            }
+            });
         });
     }
 

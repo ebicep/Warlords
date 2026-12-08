@@ -114,7 +114,7 @@
           "name": "Avenger’s Armageddon",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nAvenger's Wrath hits {{blue}} additional targets and has {{upgrade;x}} the hit radius.",
           "stats": {
-            "cooldown": { "reduce": 20 },
+            "cooldown": { "multiply": 0.8 },
             "maxTargets": { "add": 3 },
             "hitRadius": { "multiply": 2 }
           }
@@ -122,7 +122,7 @@
         "master2": {
           "name": "Avenger's Vexation",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nStrikes cast during Avenger's Wrath hit twice per opponent.",
-          "stats": { "cooldown": { "reduce": 20 } }
+          "stats": { "cooldown": { "multiply": 0.8 } }
         }
       },
       "berserk": {
@@ -277,7 +277,7 @@
             "consecrateDamage": { "add": 150 },
             "energyCost": { "add": -30 },
             "hitboxRadius": { "add": 2 },
-            "cooldown": { "reduce": 20 }
+            "cooldown": { "multiply": 0.8 }
           }
         }
       },
@@ -322,7 +322,7 @@
         "master": {
           "name": "Corrosive Facade",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nWhen reactivating Contagious Facade, increase EPS by {{energy}} for {{ticks}} and Poisonous Hex infliction now affects all enemies within the radius.",
-          "stats": { "cooldown": { "reduce": 20 } },
+          "stats": { "cooldown": { "multiply": 0.8 } },
           "energyPerSecond": 10,
           "durationTicks": 160
         },
@@ -330,7 +330,7 @@
           "name": "Polluting Guise",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Absorb Damage\n\n{{upgrade;x}} Shield Health",
           "stats": {
-            "cooldown": { "reduce": 20 },
+            "cooldown": { "multiply": 0.8 },
             "damageAbsorption": { "add": 20 }
           },
           "shieldMultiplier": 2.5,
@@ -414,7 +414,7 @@
           "description": "{{damageReduction;%}} Delayed damage taken\n+{{upgrade;%}} Damage dealt based on damage taken\n\nAll enemies struck by Death's Debt are afflicted with Soulbinding, max {{blue}}. For every enemy Soulbound by Death's Debt, gain {{damageReduction;%}} damage reduction for {{ticks}}.",
           "stats": {
             "delayedDamageTaken": { "add": -40 },
-            "damagePercent": { "increase": 50 }
+            "damagePercent": { "multiply": 1.5 }
           },
           "maxEnemies": 10,
           "damageReductionPerEnemyPercent": 2.5,
@@ -448,7 +448,7 @@
           "description": "+{{damage;%}} Damage\n{{upgrade;x}} Range\n{{upgrade;x}} Duration\n\nAfflicted enemies will permanently have their damage reduced by {{damageReduction;%}} and will explode on death, dealing {{damage;%}} max health damage to all nearby enemies.",
           "stats": {
             "miasmaDamage": { "add": -75 },
-            "maxHealthDamage": { "reduce": 75 },
+            "maxHealthDamage": { "multiply": 0.25 },
             "radius": { "multiply": 4 },
             "duration": { "multiply": 4 },
             "leechDurationTicks": { "multiply": 4 }
@@ -462,7 +462,7 @@
           "description": "+{{damage;%}} Damage\n{{upgrade;x}} Range\n{{upgrade;x}} Duration\n\nAllies within the radius will be healed for {{heal;%}} of their max HP every second.\nAdditionally, the healing from Miasma can Overheal and all players, including the Apothecary, will be immune to debuffs for the duration.",
           "stats": {
             "miasmaDamage": { "add": -50 },
-            "maxHealthDamage": { "reduce": 50 },
+            "maxHealthDamage": { "multiply": 0.5 },
             "radius": { "multiply": 4 },
             "duration": { "multiply": 4 },
             "leechDurationTicks": { "multiply": 4 }
@@ -563,7 +563,7 @@
           "stats": {
             "energyPerSecondDecrease": { "set": 0 },
             "duration": { "add": 5 },
-            "cooldown": { "reduce": 20 }
+            "cooldown": { "multiply": 0.8 }
           },
           "hexRadius": 10
         }
@@ -586,7 +586,7 @@
           "stats": {
             "energyPerSecondDecrease": { "set": 0 },
             "duration": { "add": 6 },
-            "cooldown": { "reduce": 25 }
+            "cooldown": { "multiply": 0.75 }
           }
         }
       },
@@ -642,11 +642,11 @@
         },
         "master": {
           "name": "Flame Awakening",
-          "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Splash Radius\n-{{damage;%}} Projectile Speed\n\nFlame Burst ramps up Crit Chance, Crit Multiplier and damage very quickly per block traveled.",
+          "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Splash Radius\n+{{damage;%}} Projectile Speed\n\nFlame Burst ramps up Crit Chance, Crit Multiplier and damage very quickly per block traveled.",
           "stats": {
             "flameBurstDamage": { "add": 100 },
             "splashRadius": { "add": 5 },
-            "projectileSpeed": { "reduce": 80 },
+            "projectileSpeed": { "multiply": 0.2 },
             "projectileWidth": { "set": 0.72 }
           },
           "distanceExponent": 0.685
@@ -1087,7 +1087,7 @@
         "master": {
           "name": "Transcendent Presence",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nReduce the cooldown on all caster's and nearby allies' abilities by {{seconds}} (excluding Inspiring Presence.) Additionally, allies gain {{upgrade;%}} cooldown reduction for the duration of Inspiring Presence.",
-          "stats": { "cooldown": { "reduce": 10 } },
+          "stats": { "cooldown": { "multiply": 0.9 } },
           "cooldownReductionSeconds": 15,
           "allyCooldownReductionPercent": 20
         },
@@ -1095,7 +1095,7 @@
           "name": "Resilient Presence",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Speed\n+{{upgrade;%}} Passive damage reduction\n\nFor the duration of Inspiring Presence, every hit you take restores {{energy}} energy to you and any other ally affected by Inspiring Presence.",
           "stats": {
-            "cooldown": { "reduce": 20 },
+            "cooldown": { "multiply": 0.8 },
             "speedBuff": { "add": 25 },
             "passiveDamageReduction": { "add": 10 }
           },
@@ -1167,7 +1167,7 @@
           "name": "Final Stand",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Self Damage Reduction\n{{upgrade;x}} the radius of Last Stand and take {{damageReduction;%}} less knockback while active.",
           "stats": {
-            "cooldown": { "reduce": 25 },
+            "cooldown": { "multiply": 0.75 },
             "selfDamageReduction": { "add": 10 },
             "radius": { "multiply": 2 }
           },
@@ -1177,7 +1177,7 @@
           "name": "Enduring Defense",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Ally Damage Reduction\n{{upgrade;x}} the radius of Last Stand and Seismic Wave and Ground Slam cooldowns are reduced by {{upgrade;%}} and Seismic Wave's energy cost is reduced to {{energy}} while active.",
           "stats": {
-            "cooldown": { "reduce": 25 },
+            "cooldown": { "multiply": 0.75 },
             "teammateDamageReduction": { "add": 15 },
             "radius": { "multiply": 2 }
           },
@@ -1243,7 +1243,7 @@
           "name": "Ornament of Darkness",
           "description": "+{{damage;%}} Cooldown\n+{{upgrade;s}} Duration\n\nFall into darkness, causing your healing to be reduced by {{heal;%}} but all your attacks (excluding Consecrate) grant you a stack of corruption. Upon reactivating the ability, consume all stacks to increase your damage by {{damage;%}} per stack (max {{damage;%}}) for {{ticks}}.",
           "stats": {
-            "cooldown": { "increase": 100 },
+            "cooldown": { "multiply": 2 },
             "duration": { "add": 9 }
           },
           "healingReductionPercent": 80,
@@ -1364,7 +1364,7 @@
           "description": "+{{upgrade;s}} Duration\n+{{upgrade;%}} Additional Cooldown Reduction\n\nDraw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by {{upgrade}} and increase amount of shield granted for each damage instance by {{upgrade}}.",
           "stats": {
             "duration": { "add": 3 },
-            "cooldown": { "reduce": 20 },
+            "cooldown": { "multiply": 0.8 },
             "shieldMaxHealth": { "add": 3000 },
             "shieldIncrease": { "add": 80 }
           },
@@ -1391,8 +1391,8 @@
         },
         "master2": {
           "name": "Orbs of Eruption",
-          "description": "-{{damage;%}} Healing\n\nPicking up an orb of life will detonate it. Dealing {{damage}} damage to nearby enemies.",
-          "stats": { "orbHealing": { "reduce": 50 } },
+          "description": "+{{damage;%}} Healing\n\nPicking up an orb of life will detonate it. Dealing {{damage}} damage to nearby enemies.",
+          "stats": { "orbHealing": { "multiply": 0.5 } },
           "damage": {
             "min": 295,
             "max": 403
@@ -1584,8 +1584,8 @@
           "name": "Revengeance",
           "description": "Repentance's pool decay per second is reduced by {{upgrade;%}} and the energy conversion based on damage taken is increased by {{energy;%}}.",
           "stats": {
-            "poolDecay": { "reduce": 90 },
-            "energyConvertPercent": { "increase": 50 }
+            "poolDecay": { "multiply": 0.1 },
+            "energyConvertPercent": { "multiply": 1.5 }
           },
           "poolKeptPercent": 40
         },
@@ -1626,7 +1626,7 @@
           "description": "{{upgrade;x}} Radius\n\nThe beacon alternates between sending out {{blue}} seeking projectiles that heal allies for {{heal}} health,\nor damage enemies for {{damage}}. Additionally, the delay between Merciful Hex stacks is reduced by {{upgrade;%}}.",
           "stats": {
             "hitboxRadius": { "multiply": 2 },
-            "hexIntervalTicks": { "reduce": 50 }
+            "hexIntervalTicks": { "multiply": 0.5 }
           },
           "projectileCount": 3,
           "projectileHealing": 1000,
@@ -1674,8 +1674,8 @@
           "name": "Wild Wave",
           "description": "Increase the size of Seismic Wave by {{upgrade;%}} and knockback is reduced by {{damage;%}}.\n\nAfter seismic wave ends the area affected becomes unstable causing enemies to take {{damage}} damage per second within the area for {{ticks}}.",
           "stats": {
-            "waveSize": { "increase": 150 },
-            "waveKnockback": { "reduce": 40 }
+            "waveSize": { "multiply": 2.5 },
+            "waveKnockback": { "multiply": 0.6 }
           },
           "damage": {
             "min": 723,
@@ -1686,7 +1686,7 @@
         "master": {
           "name": "Seismic Smash",
           "description": "Increase the size of Seismic Wave by {{upgrade;%}} and deal increased damage the further away the enemy is. (Max {{damage;x}} at {{blocks}}). Additionally, all hit targets get wounded, reducing their healing by {{heal;%}} for {{ticks}}.",
-          "stats": { "waveSize": { "increase": 150 } },
+          "stats": { "waveSize": { "multiply": 2.5 } },
           "maxDamageMultiplier": 3,
           "maxDamageBlocks": 15,
           "woundingPercent": 50,
@@ -1698,14 +1698,14 @@
         "master2": {
           "name": "Wild Wave",
           "description": "Increase the size of Seismic Wave by {{upgrade;%}}. Additionally, enemies hit by Seismic Wave will reduce the cooldown of Last Stand by {{seconds}} (max {{seconds}}).",
-          "stats": { "waveSize": { "increase": 150 } },
+          "stats": { "waveSize": { "multiply": 2.5 } },
           "cooldownReductionSeconds": 0.25,
           "maxCooldownReductionSeconds": 2.5
         },
         "master": {
           "name": "Seismic Smash",
           "description": "Increase the size of Seismic Wave by {{upgrade;%}} and deal increased damage the further away the enemy is. (Max {{damage;x}} at {{blocks}}). Additionally, all hit targets get wounded.",
-          "stats": { "waveSize": { "increase": 150 } },
+          "stats": { "waveSize": { "multiply": 2.5 } },
           "maxDamageMultiplier": 2.5,
           "maxDamageBlocks": 15
         }
@@ -1726,7 +1726,7 @@
           "name": "Shadow Dash",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade}} Max Charges\n\nInstead of leaping forward gain {{damageReduction;%}} damage resistance and instantly dash forward {{blocks}} dealing damage to enemies passed through.\nEach dash that hits an enemy increases your crit chance and crit multiplier by {{damage;%}} for {{ticks}} for every enemy hit by your previous dashes that are still active (max {{blue}}).",
           "stats": {
-            "cooldown": { "reduce": 10 },
+            "cooldown": { "multiply": 0.9 },
             "maxCharges": { "add": 1 }
           },
           "damageReductionPercent": 75,
@@ -2071,8 +2071,8 @@
           "name": "Typhoon",
           "description": "+{{upgrade;%}} Additional cone range\n\nAll allies hit by Water Breath have their cooldowns reduced by {{seconds}} and are healed for {{heal;%}} of their max health per second for {{ticks}}.",
           "stats": {
-            "coneRange": { "increase": 100 },
-            "coneHitbox": { "increase": 100 },
+            "coneRange": { "multiply": 2 },
+            "coneHitbox": { "multiply": 2 },
             "maxAnimationEffects": { "set": 8 }
           },
           "cooldownReductionSeconds": 1.5,
@@ -2082,7 +2082,7 @@
         "master2": {
           "name": "Bubble Blessing",
           "description": "+{{upgrade;%}} Cooldown reduction\n\nHealing allies grants them knockback immunity for {{ticks}}. Additionally, allies hit by Water Breath are given Bubble Blessing, causing all their attacks (excluding DoT) to have a {{upgrade;%}} chance to hit enemies for an additional {{damage}} damage.",
-          "stats": { "cooldown": { "reduce": 15 } },
+          "stats": { "cooldown": { "multiply": 0.85 } },
           "blessingTicks": 80,
           "knockbackReductionPercent": 100,
           "procChance": 50,

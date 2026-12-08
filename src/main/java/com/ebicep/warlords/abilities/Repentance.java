@@ -115,7 +115,7 @@ public class Repentance extends AbstractAbility implements BlueAbilityIcon, Dura
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("poolDecay"), masterStat("energyConvertPercent"));
+        return List.of(-masterPercent("poolDecay"), masterPercent("energyConvertPercent"));
     }
 
     @Override
