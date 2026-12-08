@@ -1,9 +1,13 @@
 package com.ebicep.warlords.pve.upgrades;
 
+import com.ebicep.warlords.abilities.AvengersWrath;
+import com.ebicep.warlords.abilities.LightInfusionProtector;
+import com.ebicep.warlords.abilities.RayOfLight;
 import com.ebicep.warlords.abilities.internal.Ability;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.util.chat.DescriptionBuilder;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bson.Document;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -66,6 +70,19 @@ class MasterUpgradeValuesTest {
             assertPlaceholders(key + ".master", entry.get("master", Document.class), ability.getMasterDescriptionVariables());
             assertPlaceholders(key + ".master2", entry.get("master2", Document.class), ability.getMaster2DescriptionVariables());
         }
+    }
+
+    @Test
+    void masterCooldownsShowAsPercents() {
+        assertTrue(describeMaster2(new AvengersWrath()).startsWith("-20% Cooldown"));
+        assertTrue(describeMaster2(new LightInfusionProtector()).startsWith("+100% Cooldown"));
+        assertTrue(describeMaster2(new RayOfLight()).startsWith("+30% Cooldown"));
+    }
+
+    private static String describeMaster2(AbstractAbility ability) {
+        ability.init(ability.getBuilder());
+        String template = ConfigManager.UPGRADE_TREES_CONFIG.getEntry(ability.getUpgradeTreeKey()).get("master2", Document.class).getString("description");
+        return PlainTextComponentSerializer.plainText().serialize(DescriptionBuilder.fromTemplate(template, ability.getMaster2DescriptionVariables()));
     }
 
     private static void assertPlaceholders(String location, Document master, List<Object> variables) {

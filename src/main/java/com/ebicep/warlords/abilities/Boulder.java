@@ -135,7 +135,7 @@ public class Boulder extends AbstractAbility implements RedAbilityIcon, Splash, 
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("boulderDamage"), masterStat("splashRadius"), masterStat("cooldown"));
+        return List.of(masterStat("boulderDamage"), masterStat("splashRadius"), masterCooldownPercent());
     }
 
     @Override

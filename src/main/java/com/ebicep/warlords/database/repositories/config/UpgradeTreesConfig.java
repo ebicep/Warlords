@@ -18,7 +18,7 @@ import java.util.Set;
  * <pre>
  * {"add": 5}          +5   flat, before percents
  * {"addPercent": 5}   +5%  sums with every other percent
- * {"multiply": 2}     2x   multiplies everything, not for tiers
+ * {"multiply": 2}     2x   multiplies everything, not for tiers, shown as +100% for cooldown
  * {"set": 5}               replaces the value, not for tiers
  * </pre>
  * Values that are percents themselves, like a proc chance, use "add" to go from 20% to 25%.

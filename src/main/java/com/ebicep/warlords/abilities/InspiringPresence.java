@@ -157,13 +157,13 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("cooldown"), masterValue("cooldownReductionSeconds"), masterValue("allyCooldownReductionPercent"));
+        return List.of(masterCooldownPercent(), masterValue("cooldownReductionSeconds"), masterValue("allyCooldownReductionPercent"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Stat("cooldown"),
+                master2CooldownPercent(),
                 master2Stat("speedBuff"),
                 master2Stat("passiveDamageReduction"),
                 master2Value("energyPerHit")

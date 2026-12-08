@@ -344,6 +344,26 @@ public abstract class AbstractAbility implements AbilityIcon {
         return getUpgradeStat("master2", slot);
     }
 
+    /**
+     * @return how much the first master upgrade changes the cooldown in percent, e.g. -20 for {"multiply": 0.8}
+     */
+    protected final float masterCooldownPercent() {
+        return getCooldownPercent("master");
+    }
+
+    /**
+     * @return how much the second master upgrade changes the cooldown in percent, e.g. -20 for {"multiply": 0.8}
+     */
+    protected final float master2CooldownPercent() {
+        return getCooldownPercent("master2");
+    }
+
+    private float getCooldownPercent(String master) {
+        float amount = getUpgradeStat(master, "cooldown").floatValue();
+        boolean multiply = UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getUpgradeTreeKey()), master + ".stats.cooldown.multiply") != null;
+        return multiply ? (amount - 1) * 100 : amount;
+    }
+
     private Number getUpgradeStat(String master, String slot) {
         String path = master + ".stats." + slot;
         if (UpgradeTreesConfig.getPath(ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getUpgradeTreeKey()), path) instanceof Document stat) {

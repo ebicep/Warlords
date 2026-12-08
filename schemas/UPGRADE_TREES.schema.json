@@ -180,7 +180,7 @@
       }
     },
     "add": { "description": "Adds a flat amount, negative lowers: -5 is 5 less energy cost or 5 seconds less cooldown. Shown as +5.", "type": "number" },
-    "multiply": { "description": "Multiplies everything, including tiers: 2 doubles it, 0.8 is 20% less. In runOnce it multiplies the base value. Shown as 2x.", "type": "number" },
+    "multiply": { "description": "Multiplies everything, including tiers: 2 doubles it, 0.8 is 20% less. In runOnce it multiplies the base value. Shown as 2x, or +100% for cooldown.", "type": "number" },
     "set": { "description": "Replaces the value.", "type": "number" },
     "stat": {
       "description": "One operation, such as {\"add\": 5}.",

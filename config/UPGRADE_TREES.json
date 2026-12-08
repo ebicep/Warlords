@@ -112,7 +112,7 @@
         "treeB": { "duration": { "add": 2, "unscaled": true } },
         "master": {
           "name": "Avenger’s Armageddon",
-          "description": "{{upgrade;x}} Cooldown\n\nAvenger's Wrath hits {{blue}} additional targets and has {{upgrade;x}} the hit radius.",
+          "description": "+{{upgrade;%}} Cooldown\n\nAvenger's Wrath hits {{blue}} additional targets and has {{upgrade;x}} the hit radius.",
           "stats": {
             "cooldown": { "multiply": 0.8 },
             "maxTargets": { "add": 3 },
@@ -121,7 +121,7 @@
         },
         "master2": {
           "name": "Avenger's Vexation",
-          "description": "{{upgrade;x}} Cooldown\n\nStrikes cast during Avenger's Wrath hit twice per opponent.",
+          "description": "+{{upgrade;%}} Cooldown\n\nStrikes cast during Avenger's Wrath hit twice per opponent.",
           "stats": { "cooldown": { "multiply": 0.8 } }
         }
       },
@@ -170,7 +170,7 @@
         "treeB": { "energyCost": { "add": -5 } },
         "master": {
           "name": "Terrestrial Meteor",
-          "description": "+{{upgrade;%}} Damage\n{{upgrade;x}} Splash Radius\n{{damage;x}} Cooldown\n\nBoulder throws upwards, with reduced knockback.",
+          "description": "+{{upgrade;%}} Damage\n{{upgrade;x}} Splash Radius\n+{{damage;%}} Cooldown\n\nBoulder throws upwards, with reduced knockback.",
           "stats": {
             "boulderDamage": { "addPercent": 300 },
             "splashRadius": { "multiply": 3 },
@@ -272,7 +272,7 @@
         },
         "master": {
           "name": "Sanctify",
-          "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Energy Cost\n+{{upgrade}} Additional blocks hit radius\n{{upgrade;x}} Cooldown",
+          "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Energy Cost\n+{{upgrade}} Additional blocks hit radius\n+{{upgrade;%}} Cooldown",
           "stats": {
             "consecrateDamage": { "addPercent": 150 },
             "energyCost": { "add": -30 },
@@ -321,14 +321,14 @@
         "treeB": { "damageAbsorption": { "add": 2.5 } },
         "master": {
           "name": "Corrosive Facade",
-          "description": "{{upgrade;x}} Cooldown\n\nWhen reactivating Contagious Facade, increase EPS by {{energy}} for {{ticks}} and Poisonous Hex infliction now affects all enemies within the radius.",
+          "description": "+{{upgrade;%}} Cooldown\n\nWhen reactivating Contagious Facade, increase EPS by {{energy}} for {{ticks}} and Poisonous Hex infliction now affects all enemies within the radius.",
           "stats": { "cooldown": { "multiply": 0.8 } },
           "energyPerSecond": 10,
           "durationTicks": 160
         },
         "master2": {
           "name": "Polluting Guise",
-          "description": "{{upgrade;x}} Cooldown\n+{{upgrade;%}} Absorb Damage\n\n{{upgrade;x}} Shield Health",
+          "description": "+{{upgrade;%}} Cooldown\n+{{upgrade;%}} Absorb Damage\n\n{{upgrade;x}} Shield Health",
           "stats": {
             "cooldown": { "multiply": 0.8 },
             "damageAbsorption": { "add": 20 }
@@ -559,7 +559,7 @@
         },
         "master2": {
           "name": "Benevolent Gaze",
-          "description": "Remove energy loss.\n\n+{{upgrade;s}} duration.\n{{upgrade;x}} Cooldown\n\nFor the duration of Energy Seer reduce the energy cost of Merciful Hex by {{energy}}. (cannot stack.)\n\nWhen Energy Seer ends, allies within {{blocks}} receive {{blue}} stack of Merciful Hex.",
+          "description": "Remove energy loss.\n\n+{{upgrade;s}} duration.\n+{{upgrade;%}} Cooldown\n\nFor the duration of Energy Seer reduce the energy cost of Merciful Hex by {{energy}}. (cannot stack.)\n\nWhen Energy Seer ends, allies within {{blocks}} receive {{blue}} stack of Merciful Hex.",
           "stats": {
             "energyPerSecondDecrease": { "set": 0 },
             "duration": { "add": 5 },
@@ -583,7 +583,7 @@
         },
         "master2": {
           "name": "Collective Vaticinator",
-          "description": "Remove energy loss.\n+{{upgrade;s}} duration.\n{{upgrade;x}} Cooldown",
+          "description": "Remove energy loss.\n+{{upgrade;s}} duration.\n+{{upgrade;%}} Cooldown",
           "stats": {
             "energyPerSecondDecrease": { "set": 0 },
             "duration": { "add": 6 },
@@ -1092,14 +1092,14 @@
         },
         "master": {
           "name": "Transcendent Presence",
-          "description": "{{upgrade;x}} Cooldown\n\nReduce the cooldown on all caster's and nearby allies' abilities by {{seconds}} (excluding Inspiring Presence.) Additionally, allies gain {{upgrade;%}} cooldown reduction for the duration of Inspiring Presence.",
+          "description": "+{{upgrade;%}} Cooldown\n\nReduce the cooldown on all caster's and nearby allies' abilities by {{seconds}} (excluding Inspiring Presence.) Additionally, allies gain {{upgrade;%}} cooldown reduction for the duration of Inspiring Presence.",
           "stats": { "cooldown": { "multiply": 0.9 } },
           "cooldownReductionSeconds": 15,
           "allyCooldownReductionPercent": 20
         },
         "master2": {
           "name": "Resilient Presence",
-          "description": "{{upgrade;x}} Cooldown\n+{{upgrade;%}} Speed\n+{{upgrade;%}} Passive damage reduction\n\nFor the duration of Inspiring Presence, every hit you take restores {{energy}} energy to you and any other ally affected by Inspiring Presence.",
+          "description": "+{{upgrade;%}} Cooldown\n+{{upgrade;%}} Speed\n+{{upgrade;%}} Passive damage reduction\n\nFor the duration of Inspiring Presence, every hit you take restores {{energy}} energy to you and any other ally affected by Inspiring Presence.",
           "stats": {
             "cooldown": { "multiply": 0.8 },
             "speedBuff": { "add": 25 },
@@ -1171,7 +1171,7 @@
         "treeB": { "duration": { "add": 1, "unscaled": true } },
         "master": {
           "name": "Final Stand",
-          "description": "{{upgrade;x}} Cooldown\n+{{upgrade;%}} Self Damage Reduction\n{{upgrade;x}} the radius of Last Stand and take {{damageReduction;%}} less knockback while active.",
+          "description": "+{{upgrade;%}} Cooldown\n+{{upgrade;%}} Self Damage Reduction\n{{upgrade;x}} the radius of Last Stand and take {{damageReduction;%}} less knockback while active.",
           "stats": {
             "cooldown": { "multiply": 0.75 },
             "selfDamageReduction": { "add": 10 },
@@ -1181,7 +1181,7 @@
         },
         "master2": {
           "name": "Enduring Defense",
-          "description": "{{upgrade;x}} Cooldown\n+{{upgrade;%}} Ally Damage Reduction\n{{upgrade;x}} the radius of Last Stand and Seismic Wave and Ground Slam cooldowns are reduced by {{upgrade;%}} and Seismic Wave's energy cost is reduced to {{energy}} while active.",
+          "description": "+{{upgrade;%}} Cooldown\n+{{upgrade;%}} Ally Damage Reduction\n{{upgrade;x}} the radius of Last Stand and Seismic Wave and Ground Slam cooldowns are reduced by {{upgrade;%}} and Seismic Wave's energy cost is reduced to {{energy}} while active.",
           "stats": {
             "cooldown": { "multiply": 0.75 },
             "teammateDamageReduction": { "add": 15 },
@@ -1247,7 +1247,7 @@
         },
         "master2": {
           "name": "Ornament of Darkness",
-          "description": "{{damage;x}} Cooldown\n+{{upgrade;s}} Duration\n\nFall into darkness, causing your healing to be reduced by {{heal;%}} but all your attacks (excluding Consecrate) grant you a stack of corruption. Upon reactivating the ability, consume all stacks to increase your damage by {{damage;%}} per stack (max {{damage;%}}) for {{ticks}}.",
+          "description": "+{{damage;%}} Cooldown\n+{{upgrade;s}} Duration\n\nFall into darkness, causing your healing to be reduced by {{heal;%}} but all your attacks (excluding Consecrate) grant you a stack of corruption. Upon reactivating the ability, consume all stacks to increase your damage by {{damage;%}} per stack (max {{damage;%}}) for {{ticks}}.",
           "stats": {
             "cooldown": { "multiply": 2 },
             "duration": { "add": 9 }
@@ -1369,7 +1369,7 @@
         "treeB": { "duration": { "add": 0.5, "unscaled": true } },
         "master": {
           "name": "Transcendent Barrier",
-          "description": "+{{upgrade;s}} Duration\n{{upgrade;x}} Cooldown\n\nDraw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by {{upgrade}} and increase amount of shield granted for each damage instance by {{upgrade}}.",
+          "description": "+{{upgrade;s}} Duration\n+{{upgrade;%}} Cooldown\n\nDraw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by {{upgrade}} and increase amount of shield granted for each damage instance by {{upgrade}}.",
           "stats": {
             "duration": { "add": 3 },
             "cooldown": { "multiply": 0.8 },
@@ -1734,7 +1734,7 @@
         },
         "master2": {
           "name": "Shadow Dash",
-          "description": "{{upgrade;x}} Cooldown\n+{{upgrade}} Max Charges\n\nInstead of leaping forward gain {{damageReduction;%}} damage resistance and instantly dash forward {{blocks}} dealing damage to enemies passed through.\nEach dash that hits an enemy increases your crit chance and crit multiplier by {{damage;%}} for {{ticks}} for every enemy hit by your previous dashes that are still active (max {{blue}}).",
+          "description": "+{{upgrade;%}} Cooldown\n+{{upgrade}} Max Charges\n\nInstead of leaping forward gain {{damageReduction;%}} damage resistance and instantly dash forward {{blocks}} dealing damage to enemies passed through.\nEach dash that hits an enemy increases your crit chance and crit multiplier by {{damage;%}} for {{ticks}} for every enemy hit by your previous dashes that are still active (max {{blue}}).",
           "stats": {
             "cooldown": { "multiply": 0.9 },
             "maxCharges": { "add": 1 }
@@ -2095,7 +2095,7 @@
         },
         "master2": {
           "name": "Bubble Blessing",
-          "description": "{{upgrade;x}} Cooldown\n\nHealing allies grants them knockback immunity for {{ticks}}. Additionally, allies hit by Water Breath are given Bubble Blessing, causing all their attacks (excluding DoT) to have a {{upgrade;%}} chance to hit enemies for an additional {{damage}} damage.",
+          "description": "+{{upgrade;%}} Cooldown\n\nHealing allies grants them knockback immunity for {{ticks}}. Additionally, allies hit by Water Breath are given Bubble Blessing, causing all their attacks (excluding DoT) to have a {{upgrade;%}} chance to hit enemies for an additional {{damage}} damage.",
           "stats": { "cooldown": { "multiply": 0.85 } },
           "blessingTicks": 80,
           "knockbackReductionPercent": 100,

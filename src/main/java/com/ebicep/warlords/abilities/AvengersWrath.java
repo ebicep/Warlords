@@ -153,12 +153,12 @@ public class AvengersWrath extends AbstractAbility implements OrangeAbilityIcon,
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("cooldown"), masterStat("maxTargets"), masterStat("hitRadius"));
+        return List.of(masterCooldownPercent(), masterStat("maxTargets"), masterStat("hitRadius"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("cooldown"));
+        return List.of(master2CooldownPercent());
     }
 
     @Override

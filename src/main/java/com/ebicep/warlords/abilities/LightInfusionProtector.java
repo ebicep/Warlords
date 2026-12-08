@@ -184,7 +184,7 @@ public class LightInfusionProtector extends AbstractLightInfusion {
     @Override
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
-                master2Stat("cooldown"),
+                master2CooldownPercent(),
                 master2Stat("duration"),
                 master2Value("healingReductionPercent"),
                 master2Value("damagePerStackPercent"),
