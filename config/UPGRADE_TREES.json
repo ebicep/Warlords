@@ -739,9 +739,11 @@
         },
         "master": {
           "name": "Shatter Bolt",
-          "description": "Directly-hit enemies shatter after {{ticks}}, dealing {{damage}} damage to all nearby enemies and slow them by 50% for 2 seconds.",
+          "description": "Directly-hit enemies shatter after {{ticks}}, dealing {{damage}} damage to all nearby enemies and slowing them by {{speed;%}} for {{ticks}}.",
           "shatterDelayTicks": 30,
-          "shatterRadius": 3
+          "shatterRadius": 3,
+          "slowPercent": 50,
+          "slowDurationTicks": 40
         },
         "master2": {
           "name": "Splintered Ice",

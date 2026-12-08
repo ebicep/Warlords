@@ -232,6 +232,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
                     Utils.playGlobalSound(freezeTarget.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 2, 0.7f);
                     Utils.playGlobalSound(freezeTarget.getLocation(), Sound.BLOCK_GLASS_BREAK, 2, 0.1f);
                     freezeTarget.addInstance(InstanceBuilder.damage().ability(FrostBolt.this).source(giver).value(damageValues.shatterBoltDamage));
+                    freezeTarget.addSpeedModifier(giver, "Shatter Bolt", -masterValue("slowPercent"), masterInt("slowDurationTicks"));
                 }
             }
         }.runTaskLater(masterInt("shatterDelayTicks"));
@@ -265,7 +266,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterInt("shatterDelayTicks"), damageValues.shatterBoltDamage);
+        return List.of(masterInt("shatterDelayTicks"), damageValues.shatterBoltDamage, masterValue("slowPercent"), masterInt("slowDurationTicks"));
     }
 
     @Override
