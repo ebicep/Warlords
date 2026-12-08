@@ -228,7 +228,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Value("speedPercent"), master2Range("explosionDamage"));
+        return List.of(master2Value("speedPercent"), master2Value("chainTargets"), master2Value("chainRadius"), master2Range("explosionDamage"));
     }
 
     @Override

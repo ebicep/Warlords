@@ -1354,8 +1354,10 @@
         },
         "master2": {
           "name": "Mirror of Judgement",
-          "description": "+{{upgrade;%}} Speed\n\nEnemies standing in your Mirror Blossom will be marked. Causing your Judgement Strike to chain to 2 additional targets within 6 blocks. When Mirror Blossom ends it will explode. Dealing {{damage}} pierce damage to all enemies within range.",
+          "description": "+{{upgrade;%}} Speed\n\nEnemies standing in your Mirror Blossom will be marked. Causing your Judgement Strike to chain to {{blue}} additional targets within {{blocks}}. When Mirror Blossom ends it will explode. Dealing {{damage}} pierce damage to all enemies within range.",
           "speedPercent": 20,
+          "chainTargets": 2,
+          "chainRadius": 6,
           "explosionDamage": {
             "min": 2205,
             "max": 2989
