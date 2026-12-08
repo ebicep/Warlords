@@ -449,7 +449,7 @@
           "stats": {
             "miasmaDamage": { "addPercent": -75 },
             "maxHealthDamage": { "multiply": 0.25 },
-            "radius": { "multiply": 4 },
+            "hitboxRadius": { "multiply": 4 },
             "duration": { "multiply": 4 },
             "leechDurationTicks": { "multiply": 4 }
           },
@@ -463,7 +463,7 @@
           "stats": {
             "miasmaDamage": { "addPercent": -50 },
             "maxHealthDamage": { "multiply": 0.5 },
-            "radius": { "multiply": 4 },
+            "hitboxRadius": { "multiply": 4 },
             "duration": { "multiply": 4 },
             "leechDurationTicks": { "multiply": 4 }
           },
@@ -840,7 +840,7 @@
           "stats": {
             "duration": { "add": 8 },
             "crownEnergyReduction": { "add": 15 },
-            "hammerRadius": { "add": 5 }
+            "hitboxRadius": { "add": 5 }
           },
           "damageTakenPercent": 15
         }
@@ -1987,7 +1987,7 @@
         "master2": {
           "name": "Liberation",
           "description": "+{{upgrade;s}} VIND Buff Duration\n\nWhen activated, allies within the radius are granted {{damageReduction;%}} damage reduction and enemies within the radius are silenced for {{ticks}}.",
-          "stats": { "vindDuration": { "add": 4 } },
+          "stats": { "duration": { "add": 4 } },
           "damageReductionPercent": 15,
           "silenceTicks": 200
         }

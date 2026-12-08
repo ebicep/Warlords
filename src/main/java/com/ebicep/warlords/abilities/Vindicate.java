@@ -191,7 +191,7 @@ public class Vindicate extends AbstractAbility implements OrangeAbilityIcon, Dur
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("vindDuration"), master2Value("damageReductionPercent"), master2Int("silenceTicks"));
+        return List.of(master2Stat("duration"), master2Value("damageReductionPercent"), master2Int("silenceTicks"));
     }
 
     @Override

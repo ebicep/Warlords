@@ -13,7 +13,6 @@ public class HammerOfLightBranch extends AbstractUpgradeBranch<HammerOfLight> {
     protected void registerSlots() {
         damageSlot("hammerDamage", ability.getDamageValues().getHammerDamage());
         healingSlot("hammerHealing", ability.getHealValues().getHammerHealing());
-        addSlot("hammerRadius", ability.getHammerRadius());
         intStatSlot("crownEnergyReduction", ability::getCrownEnergyReduction, ability::setCrownEnergyReduction);
     }
 }
