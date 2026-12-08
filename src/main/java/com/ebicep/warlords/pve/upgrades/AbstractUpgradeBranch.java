@@ -1,15 +1,10 @@
 package com.ebicep.warlords.pve.upgrades;
 
 import com.ebicep.warlords.Warlords;
-import com.ebicep.warlords.abilities.internal.Ability;
-import com.ebicep.warlords.abilities.internal.AbstractAbility;
-import com.ebicep.warlords.abilities.internal.Duration;
-import com.ebicep.warlords.abilities.internal.HitBox;
-import com.ebicep.warlords.abilities.internal.Splash;
-import com.ebicep.warlords.abilities.internal.Value;
+import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.database.repositories.config.UpgradeTreesConfig;
-import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayerPvE;
 import com.ebicep.warlords.events.player.ingame.pve.WarlordsUpgradeUnlockEvent;
@@ -764,9 +759,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                     Component.empty()
             );
         }
-        for (Component component : upgrade.getDescription()) {
-            itemBuilder.addLore(component.color(upgrade.isUnlocked() ? NamedTextColor.RED : NamedTextColor.DARK_GRAY));
-        }
+        itemBuilder.addLore(upgrade.getDescription());
         if (stopAtDescription) {
             return itemBuilder;
         }
