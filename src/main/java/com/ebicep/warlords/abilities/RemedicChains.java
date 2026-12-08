@@ -175,6 +175,11 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
             currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, pveMasterUpgrade2 ? 1 + master2Value("damagePercent") / 100 : 1);
                 }
         );
+        if (pveMasterUpgrade2) {
+            remedicChainsCooldown.addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick ->
+                    energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, master2Value("energyPerSecond") / 20)
+            );
+        }
         wp.getCooldownManager().removeCooldown(RemedicChains.class, false);
         wp.getCooldownManager().addCooldown(remedicChainsCooldown);
         teammatesNear.forEach(entity -> entity.getCooldownManager().removeCooldown(RemedicChains.class, false));
@@ -202,7 +207,7 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("linkBreakRadius"), master2Value("damagePercent"));
+        return List.of(master2Stat("linkBreakRadius"), master2Value("damagePercent"), master2Value("energyPerSecond"));
     }
 
     @Override

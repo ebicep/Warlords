@@ -1580,9 +1580,10 @@
         },
         "master2": {
           "name": "Counterstrike",
-          "description": "+{{upgrade}} Block link break radius\n\nIncrease linked ally damage by {{damage;%}} and their EPS by 5.",
+          "description": "+{{upgrade}} Block link break radius\n\nIncrease linked ally damage by {{damage;%}} and their EPS by {{energy}}.",
           "stats": { "linkBreakRadius": { "add": 20 } },
-          "damagePercent": 15
+          "damagePercent": 15,
+          "energyPerSecond": 5
         }
       },
       "repentance": {
