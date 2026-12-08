@@ -3,6 +3,7 @@
     "$oid": "5af71ee6f1f233e7a4f7fe87"
   },
   "type": "UPGRADE_TREES",
+  "schemaVersion": 1,
   "data": {
     "pve": {
       "defaults": {

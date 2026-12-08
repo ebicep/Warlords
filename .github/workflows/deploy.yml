@@ -39,3 +39,16 @@ jobs:
           local_path: ${{ env.JAR_PATH }}
           remote_path: ${{ secrets.SFTP_REMOTE_PATH }}
           sftp_only: true
+
+      # after the upload, so the server never has a config its plugin can't read once it restarts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install pymongo
+
+      - name: Sync config to MongoDB
+        run: python scripts/sync_config.py --allow-schema-change
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}

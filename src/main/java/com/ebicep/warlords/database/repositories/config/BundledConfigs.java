@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class BundledConfigs {
 
-    private static final Map<String, Optional<Document>> DATA = new ConcurrentHashMap<>();
+    private static final Map<String, Optional<Document>> FILES = new ConcurrentHashMap<>();
 
     /**
      * Problems already reported since the last load, so values read often don't spam
@@ -51,14 +51,30 @@ public final class BundledConfigs {
      */
     @Nullable
     public static Document get(String name) {
-        return DATA.computeIfAbsent(name, BundledConfigs::read).orElse(null);
+        return getFile(name).map(file -> file.get("data", Document.class)).orElse(null);
+    }
+
+    /**
+     * A config's "schemaVersion" goes up when values are renamed, moved or change meaning, so a plugin without those changes doesn't load it.
+     *
+     * @return whether this version of the plugin can read the config
+     */
+    static boolean hasSameSchema(String name, Document file) {
+        return getFile(name).map(bundled -> getSchemaVersion(bundled) == getSchemaVersion(file)).orElse(true);
+    }
+
+    static int getSchemaVersion(Document file) {
+        return file.get("schemaVersion") instanceof Number version ? version.intValue() : 1;
+    }
+
+    private static Optional<Document> getFile(String name) {
+        return FILES.computeIfAbsent(name, BundledConfigs::read);
     }
 
     private static Optional<Document> read(String name) {
         try (InputStream inputStream = BundledConfigs.class.getResourceAsStream("/config/" + name + ".json")) {
             if (inputStream != null) {
-                Document file = Document.parse(new String(inputStream.readAllBytes(), StandardCharsets.UTF_8));
-                return Optional.ofNullable(file.get("data", Document.class));
+                return Optional.of(Document.parse(new String(inputStream.readAllBytes(), StandardCharsets.UTF_8)));
             }
             ChatUtils.MessageType.CONFIG.sendErrorMessage("The plugin has no bundled " + name + " config");
         } catch (IOException | RuntimeException e) {

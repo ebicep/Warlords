@@ -25,6 +25,13 @@ class BundledConfigsTest {
     }
 
     @Test
+    void schemaVersionHasToMatch() {
+        assertEquals(3, BundledConfigs.getSchemaVersion(new Document("schemaVersion", 3)));
+        assertEquals(1, BundledConfigs.getSchemaVersion(new Document()));
+        assertFalse(BundledConfigs.hasSameSchema("GAME", new Document("schemaVersion", -1)));
+    }
+
+    @Test
     void loadedValuesWinOverBundledOnes() {
         AbilitiesConfig config = new AbilitiesConfig();
         config.load(Document.parse("""

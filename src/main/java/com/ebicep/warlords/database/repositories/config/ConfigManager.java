@@ -73,6 +73,10 @@ public class ConfigManager {
         Object type = doc.get("type");
         for (Config config : CONFIGS) {
             if (type instanceof String name && config.getName().equalsIgnoreCase(name)) {
+                if (!BundledConfigs.hasSameSchema(config.getName(), doc)) {
+                    ChatUtils.MessageType.CONFIG.sendErrorMessage("Rejected config " + config.getName() + ": schemaVersion " + BundledConfigs.getSchemaVersion(doc) + " is for another version of the plugin");
+                    return false;
+                }
                 return loadConfig(config, doc.get("data"));
             }
         }
