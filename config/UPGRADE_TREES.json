@@ -83,7 +83,7 @@
         },
         "master": {
           "name": "Avenger's Slash",
-          "description": "+{{upgrade}} Additional Energy Cost.\n+{{upgrade}} Block Radius.\n\nAvenger's Strike hits {{blue}} additional enemies.\n\nDeal {{damage;%}} more damage against ADVANCED or lower enemies and deal {{damage;%}} max health damage against ELITE or higher enemies.",
+          "description": "+{{upgrade}} Energy Cost\n+{{upgrade}} Block Radius.\n\nAvenger's Strike hits {{blue}} additional enemies.\n\nDeal {{damage;%}} more damage against ADVANCED or lower enemies and deal {{damage;%}} max health damage against ELITE or higher enemies.",
           "stats": {
             "energyCost": { "add": -5 },
             "hitboxRadius": { "add": 1 }
