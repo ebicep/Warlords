@@ -13,11 +13,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class MasterUpgradeValuesTest {
+
+    /**
+     * Builds an item in a static field, which needs the running plugin
+     */
+    private static final Set<String> NEEDS_PLUGIN = Set.of("UndyingArmy");
 
     @BeforeAll
     static void loadRepoConfigs() throws IOException {
@@ -26,15 +32,10 @@ class MasterUpgradeValuesTest {
         }
     }
 
-    private static <T extends AbstractAbility> T init(T ability) {
-        ability.init(ability.getBuilder());
-        return ability;
-    }
-
     /**
-     * Found by file because {@link Ability} needs server classes tests don't have. The few abilities that need them are skipped.
+     * Found by file because {@link Ability} needs a running server.
      */
-    static List<AbstractAbility> abilitiesWithUpgradeTrees() throws IOException, ReflectiveOperationException {
+    private static List<AbstractAbility> abilitiesWithUpgradeTrees() throws IOException, ReflectiveOperationException {
         List<Path> files;
         try (Stream<Path> paths = Files.list(Path.of("src/main/java/com/ebicep/warlords/abilities"))) {
             files = paths.filter(Files::isRegularFile).sorted().toList();
@@ -42,14 +43,14 @@ class MasterUpgradeValuesTest {
         List<AbstractAbility> abilities = new ArrayList<>();
         for (Path file : files) {
             String className = file.getFileName().toString().replace(".java", "");
-            try {
-                Class<?> clazz = Class.forName("com.ebicep.warlords.abilities." + className);
-                if (AbstractAbility.class.isAssignableFrom(clazz) && clazz.getDeclaredConstructor().newInstance() instanceof AbstractAbility ability
-                        && ConfigManager.UPGRADE_TREES_CONFIG.getEntry(ability.getBuilder().getFieldName()) != null) {
-                    abilities.add(init(ability));
-                }
-            } catch (LinkageError e) {
-                System.out.println("Skipped " + className + ": " + e);
+            if (NEEDS_PLUGIN.contains(className)) {
+                continue;
+            }
+            Class<?> clazz = Class.forName("com.ebicep.warlords.abilities." + className);
+            if (AbstractAbility.class.isAssignableFrom(clazz) && clazz.getDeclaredConstructor().newInstance() instanceof AbstractAbility ability
+                    && ConfigManager.UPGRADE_TREES_CONFIG.getEntry(ability.getBuilder().getFieldName()) != null) {
+                ability.init(ability.getBuilder());
+                abilities.add(ability);
             }
         }
         return abilities;

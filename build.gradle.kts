@@ -191,6 +191,8 @@ tasks {
     test {
         useJUnitPlatform()
         inputs.files(fileTree("config"), fileTree("schemas")) // read by tests
+        // abilities with server classes in their methods can be created without having those classes
+        jvmArgs("-XX:+UnlockDiagnosticVMOptions", "-XX:-BytecodeVerificationRemote")
     }
 }
 
