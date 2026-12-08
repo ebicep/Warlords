@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {"multiply": 2}     2x   multiplies everything, not for tiers, shown as +100% for cooldown
  * {"set": 5}               replaces the value, not for tiers
  * </pre>
- * "runOnce" is for changes relative to the PvP value. A value that is just different in PvE goes in the "pve" namespace of the ABILITIES config.
+ * "runOnce" is for PvE percents that add up with the upgrades' percents. Other PvE values go in the "pve" namespace of the ABILITIES config.
  * Values that are percents themselves, like a proc chance, use "add" to go from 20% to 25%.
  * Tier amounts can differ per tier, see {@link com.ebicep.warlords.pve.upgrades.UpgradeTierValues}.
  * Positive numbers raise a value and negative ones lower it, so a cheaper energy cost is negative and more cooldown reduction is positive.

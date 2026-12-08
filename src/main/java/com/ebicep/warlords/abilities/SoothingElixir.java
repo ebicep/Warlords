@@ -57,6 +57,7 @@ public class SoothingElixir extends AbstractAbility implements RedAbilityIcon, D
         this.puddleTickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleTickDuration"), int.class));
         this.puddleHealIntervalTicks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("puddleHealIntervalTicks"), int.class);
         this.leechStacksApplied = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechStacksApplied"), int.class);
+        this.maxCharges = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxCharges"), int.class);
     }
 
     @Override

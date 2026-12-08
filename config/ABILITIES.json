@@ -442,6 +442,7 @@
         "weaponDamage": 240,
         "maxHits": 1,
         "guaranteedHits": 1,
+        "radius": 6,
         "healingValues": {
           "earthlivingHealing": {
             "min": 132,
@@ -1540,6 +1541,7 @@
         "description": "Throw a short range elixir bottle. The bottle will shatter upon impact, healing nearby allies for {{heal}} health and damaging nearby enemies for {{damage}} damage and inflicting them with {{dark_green:LEECH}}. The projectile will form a small puddle that heals allies for {{heal}} health every {{ticks}}. Lasts {{ticks}}.",
         "cooldown": 9,
         "energyCost": 70,
+        "maxCharges": 1,
         "puddleRadius": 5,
         "puddleTickDuration": 80,
         "puddleHealIntervalTicks": 20,
@@ -1978,6 +1980,9 @@
       "deathsDebt": {
         "delayedDamageTaken": 50
       },
+      "earthlivingWeapon": {
+        "radius": 8
+      },
       "fortifyingHex": {
         "maxEnemiesHit": 2,
         "maxAlliesHit": 3
@@ -1989,6 +1994,9 @@
           2400
         ]
       },
+      "healingRain": {
+        "cooldown": 48
+      },
       "impalingStrike": {
         "leechAmount": 14
       },
@@ -1999,16 +2007,33 @@
       "intervene": {
         "maxTargets": 2
       },
+      "judgementStrike": {
+        "damageIncreaseHealthThreshold": 90
+      },
       "mercifulHex": {
         "maxAlliesHit": 3,
         "maxEnemiesHit": 3
+      },
+      "orderOfEviscerate": {
+        "vulnerableDamageBonus": 30
       },
       "poisonousHex": {
         "maxEnemiesHit": 4
       },
       "prismGuard": {
         "tickDuration": 120,
-        "projectileDamageReduction": 75
+        "projectileDamageReduction": 75,
+        "maxHealing": 7200
+      },
+      "remedicChains": {
+        "damageValues": {
+          "bonusDamage": {
+            "value": 100
+          }
+        }
+      },
+      "soothingElixir": {
+        "maxCharges": 2
       },
       "soulSwitch": {
         "cooldown": 22
@@ -2027,6 +2052,19 @@
             4.0
           ]
         }
+      },
+      "spiritLink": {
+        "damageValues": {
+          "linkDamage": {
+            "min": 331.2,
+            "max": 446.4,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "vitalityConcoction": {
+        "tickDuration": 30
       },
       "acolyteOfNarmerRemoveTarget": {
         "name": "Remove Target",
@@ -2195,6 +2233,7 @@
         "maxAllies": 2,
         "weaponDamage": 240,
         "maxHits": 1,
+        "radius": 6,
         "healingValues": {
           "earthlivingHealing": {
             "min": 132,

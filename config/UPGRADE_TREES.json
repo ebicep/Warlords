@@ -497,7 +497,6 @@
         }
       },
       "earthlivingWeapon": {
-        "runOnce": { "radius": { "set": 8 } },
         "treeA": {
           "weaponDamage": { "add": 15 },
           "cooldownReduction": { "addPercent": 5 }
@@ -591,7 +590,6 @@
         }
       },
       "fallenSouls": {
-        "runOnce": { "maxHealth": { "add": 300 } },
         "treeA": { "fallenSoulDamage": { "addPercent": 15 } },
         "treeB": { "energyCost": { "add": -2.5 } },
         "master": {
@@ -842,7 +840,6 @@
         }
       },
       "healingRain": {
-        "runOnce": { "cooldown": { "add": -6 } },
         "treeA": { "rainHealing": { "addPercent": 15 } },
         "treeB": {
           "hitboxRadius": { "add": 1 },
@@ -1120,10 +1117,7 @@
         }
       },
       "judgementStrike": {
-        "runOnce": {
-          "strikeDamage": { "addPercent": 20 },
-          "damageIncreaseHealthThreshold": { "add": 30 }
-        },
+        "runOnce": { "strikeDamage": { "addPercent": 20 } },
         "treeA": { "strikeDamage": { "addPercent": 15 } },
         "treeB": {
           "strikeHealing": { "add": 100 },
@@ -1388,7 +1382,6 @@
         }
       },
       "orderOfEviscerate": {
-        "runOnce": { "vulnerableDamageBonus": { "add": 20 } },
         "treeA": { "duration": { "add": 2, "unscaled": true } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
@@ -1433,7 +1426,6 @@
         }
       },
       "prismGuard": {
-        "runOnce": { "maxHealing": { "multiply": 6 } },
         "treeA": {
           "bubbleBaseHealing": { "add": 100 },
           "bubbleMissingHealthHealing": { "add": 1 }
@@ -1538,7 +1530,6 @@
         }
       },
       "remedicChains": {
-        "runOnce": { "bonusDamage": { "add": 80 } },
         "treeA": { "chainHealing": { "addPercent": 12.5 } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
@@ -1719,7 +1710,6 @@
         }
       },
       "soothingElixir": {
-        "runOnce": { "maxCharges": { "set": 2 } },
         "treeA": { "elixirHealing": { "addPercent": 7.5 } },
         "treeB": {
           "hitboxRadius": { "add": 1.5 },
@@ -1835,7 +1825,6 @@
         }
       },
       "spiritLink": {
-        "runOnce": { "linkDamage": { "addPercent": 20 } },
         "treeA": { "energyCost": { "add": -5 } },
         "treeB": { "bounceRange": { "add": [4, 6, 8, 10], "unscaled": 2 } },
         "master": {
@@ -1962,7 +1951,6 @@
         }
       },
       "vitalityConcoction": {
-        "runOnce": { "duration": { "multiply": 1.5 } },
         "treeA": { "duration": { "add": 0.1, "unscaled": true } },
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
