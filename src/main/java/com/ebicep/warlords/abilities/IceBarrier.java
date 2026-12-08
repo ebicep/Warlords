@@ -89,7 +89,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                                                     ticksLeft
                                             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                                                 currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                                        "Ice Wall", 1 + master2Value("damageTakenPercent") / 100
+                                                        "Ice Wall", master2Value("damageTakenMultiplier")
                                                 );
                                                     }
                                             ));
@@ -159,7 +159,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Value("slowPercent"), master2Value("damageTakenPercent"));
+        return List.of(master2Value("slowPercent"), master2Value("damageTakenMultiplier"));
     }
 
     @Override

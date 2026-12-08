@@ -15,13 +15,13 @@ import java.util.concurrent.ThreadLocalRandom;
 public class Diabolical extends BaseSet {
 
     private int bonusDamageChancePercent;
-    private int bonusDamagePercent;
+    private float bonusDamageMultiplier;
 
     @Override
     public void init() {
         super.init();
         this.bonusDamageChancePercent = getValue("bonusDamageChancePercent", int.class);
-        this.bonusDamagePercent = getValue("bonusDamagePercent", int.class);
+        this.bonusDamageMultiplier = getValue("bonusDamageMultiplier", float.class);
     }
 
     @Override
@@ -36,7 +36,7 @@ public class Diabolical extends BaseSet {
 
     @Override
     public List<Object> getVariables() {
-        return List.of(bonusDamageChancePercent, bonusDamagePercent);
+        return List.of(bonusDamageChancePercent, bonusDamageMultiplier);
     }
 
     public class Bonus implements SetBonus.Bonus {
@@ -56,7 +56,7 @@ public class Diabolical extends BaseSet {
                     false
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                         if (!event.getWarlordsEntity().equals(warlordsPlayer) && ThreadLocalRandom.current().nextDouble() <= bonusDamageChancePercent / 100.0) {
-                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getName(), 1 + bonusDamagePercent / 100f);
+                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getName(), bonusDamageMultiplier);
                         }
                     }
             ));

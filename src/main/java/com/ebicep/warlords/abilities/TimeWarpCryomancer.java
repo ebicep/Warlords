@@ -92,7 +92,7 @@ public class TimeWarpCryomancer extends AbstractTimeWarp {
                             },
                             duration
                     ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Freezing Cold", 1 + master2Value("damageTakenPercent") / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Freezing Cold", master2Value("damageTakenMultiplier"));
                             }
                     ));
                 });
@@ -212,7 +212,7 @@ public class TimeWarpCryomancer extends AbstractTimeWarp {
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Value("radius"), master2Value("slowPercent"), master2Int("durationTicks"), master2Value("damageTakenPercent"));
+        return List.of(master2Value("radius"), master2Value("slowPercent"), master2Int("durationTicks"), master2Value("damageTakenMultiplier"));
     }
 
     public static class TimeWarpPyromancerData {

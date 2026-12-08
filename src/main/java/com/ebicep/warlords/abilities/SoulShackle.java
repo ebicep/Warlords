@@ -130,7 +130,7 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Value("maxTargets"), master2Value("damageTakenPercent"), master2Int("damageTakenTicks"));
+        return List.of(master2Value("maxTargets"), master2Value("damageTakenMultiplier"), master2Int("damageTakenTicks"));
     }
 
     @Override
@@ -169,7 +169,7 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
                     },
                     master2Int("damageTakenTicks")
             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Oppressive Chains", 1 + master2Value("damageTakenPercent") / 100);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Oppressive Chains", master2Value("damageTakenMultiplier"));
                     }
             ));
         }

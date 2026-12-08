@@ -1065,9 +1065,9 @@
             "REGEN": 5
           },
           "bonusAttributeRanges": {},
-          "description": "{{gold;%}} chance to deal {{damage;%}} more damage when hitting any target.",
+          "description": "{{gold;%}} chance to deal {{damage;x}} damage when hitting any target.",
           "bonusDamageChancePercent": 10,
-          "bonusDamagePercent": 25
+          "bonusDamageMultiplier": 1.25
         },
         "pillage": {
           "tier": "LEGENDARY",
@@ -1144,7 +1144,7 @@
             "CDR": 2
           },
           "description": "Deal {{damage;%}} more damage for every {{damage;%}} of missing health.",
-          "extraDamagePercent": 1.2,
+          "extraDamagePercent": 1.5,
           "missingHealthPercent": 2
         },
         "swift": {
@@ -1171,9 +1171,9 @@
           "attributes": {
             "KB_RES": -20
           },
-          "description": "Reduce your max health and damage reduction by {{damageReduction;%}} but increase your damage by {{damage;%}}.",
+          "description": "Reduce your max health and damage reduction by {{damageReduction;%}} but increase your damage by {{damage;x}}.",
           "defenseStatsPenalty": 75,
-          "damageIncreasePercent": 50
+          "damageIncreaseMultiplier": 1.5
         },
         "madrakan": {
           "tier": "SOVEREIGN",

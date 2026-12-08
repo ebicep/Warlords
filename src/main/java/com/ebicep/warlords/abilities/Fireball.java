@@ -177,7 +177,7 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
                     }
                 })
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Burn", 1 + masterValue("burnDamageTakenPercent") / 100);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Burn", masterValue("burnDamageTakenMultiplier"));
                 }
         ));
     }
@@ -221,7 +221,7 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
         return List.of(
                 masterStat("directHitMultiplier"),
                 masterInt("burnDurationTicks"),
-                masterValue("burnDamageTakenPercent"),
+                masterValue("burnDamageTakenMultiplier"),
                 masterValue("burnMaxHealthPercent")
         );
     }

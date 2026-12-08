@@ -313,7 +313,7 @@
           "everyHealthPercentDecreasePerLevel": 1,
           "lastStandDurationSeconds": 5,
           "cooldownSeconds": 25,
-          "damageReductionPerStepPercent": 6,
+          "damageReductionPerStepPercent": 5,
           "maxDamageReductionPercent": 60,
           "lastStandHealthThresholdPercent": 80,
           "lastStandHealthSetPercent": 5,

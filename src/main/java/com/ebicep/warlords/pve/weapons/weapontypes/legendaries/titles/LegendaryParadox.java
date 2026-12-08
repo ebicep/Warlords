@@ -152,7 +152,7 @@ public class LegendaryParadox extends AbstractLegendaryWeapon implements GardenO
             return;
         }
         secondCounter = cooldownSeconds;
-        float damageBoost = 1 + Math.min(
+        float damageBoost = Math.min(
                 (maxDamageBoostPercent + maxDamageBoostPercentPerLevel * getTitleLevel()) / 100f,
                 player.getCurrentHealth() / (healthPerInterval + healthPerIntervalPerLevel * getTitleLevel()) * damageBoostPerIntervalPercent / 100f
         );
@@ -172,7 +172,7 @@ public class LegendaryParadox extends AbstractLegendaryWeapon implements GardenO
                     }
                 })
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), damageBoost);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), damageBoost);
                 }
         ));
     }

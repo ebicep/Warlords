@@ -1225,7 +1225,7 @@
         "name": "Order of Eviscerate",
         "description": "Cloak yourself for {{ticks}}, granting you {{speed;%}} extra movement speed and making you {{dark_green:INVIS}} to the enemy for the duration. However, taking up to {{damage}} fall damage or any type of ability damage will end your invisibility.\n\nAll your attacks against an enemy will mark them vulnerable. Vulnerable enemies take {{damage;%}} more damage.\n\nSuccessfully killing your mark will reduce your {{aqua:Order of Eviscerate}}'s cooldown by {{ticks}}. Assists only reduce {{ticks}}.\n\nIf your mark dies, the cooldown of {{aqua:Soul Switch}} is reset.",
         "descriptionVariants": {
-          "pve": "Cloak yourself for {{ticks}}, granting you {{speed;%}} extra movement speed and making you {{dark_green:INVIS}} to the enemy for the duration. However, taking up to {{damage}} fall damage or any type of ability damage will end your invisibility.\n\nAll your attacks against an enemy will mark them vulnerable. Vulnerable enemies take {{damage;%}} more damage.\n\nSuccessfully killing your mark will {{yellow:reduce}} your {{aqua:Shadow Step}} cooldown by {{gold:2}} seconds and {{aqua:Order of Eviscerate}} by {{ticks}}. Assisting in killing your mark will {{yellow:reduce}} your {{aqua:Order of Eviscerate}} cooldown by {{ticks}}."
+          "pve": "Cloak yourself for {{ticks}}, granting you {{speed;%}} extra movement speed and making you {{dark_green:INVIS}} to the enemy for the duration. However, taking up to {{damage}} fall damage or any type of ability damage will end your invisibility.\n\nAll your attacks against an enemy will mark them vulnerable. Vulnerable enemies take {{damage;x}} damage. Attacks from behind on your mark add an additional +{{damage;x}}.\n\nSuccessfully killing your mark will {{yellow:reduce}} your {{aqua:Shadow Step}} cooldown by {{gold:2}} seconds and {{aqua:Order of Eviscerate}} by {{ticks}}. Assisting in killing your mark will {{yellow:reduce}} your {{aqua:Order of Eviscerate}} cooldown by {{ticks}}."
         },
         "cooldown": 50,
         "energyCost": 20,
@@ -1435,7 +1435,7 @@
         "critMultiplierReducedBy": 25,
         "hexIntervalTicks": 60,
         "stacksGranted": 1,
-        "damageReductionPve": 25,
+        "damageReductionPve": 15,
         "radius": 8,
         "tickDuration": 300,
         "maxBeaconsAtATime": 2
