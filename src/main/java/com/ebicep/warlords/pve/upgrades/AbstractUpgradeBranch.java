@@ -57,6 +57,8 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         put(Currencies.ASCENDANT_SHARD, 1L);
     }};
 
+    private static final String MISSING_MASTER_NAME = "Missing";
+
     protected AbilityTree abilityTree;
     protected T ability;
     protected ItemStack itemStack;
@@ -64,24 +66,14 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     protected List<Upgrade> treeA = new ArrayList<>();
     protected List<Upgrade> treeB = new ArrayList<>();
-    protected Upgrade masterUpgrade = new Upgrade(
-            "Name Placeholder",
-            "Subname Placeholder",
-            "Description Placeholder",
-            999999999,
-            () -> {
+    /**
+     * What buying a master upgrade does besides its config "stats", which are applied first
+     */
+    protected Runnable masterEffect = () -> {};
+    protected Runnable master2Effect = () -> {};
 
-            }
-    );
-    protected Upgrade masterUpgrade2 = new Upgrade(
-            "Name Placeholder",
-            "Subname Placeholder",
-            "Description Placeholder",
-            999999999,
-            () -> {
-
-            }
-    );
+    private Upgrade masterUpgrade = missingMaster();
+    private Upgrade masterUpgrade2 = missingMaster();
 
     private int maxUpgrades = 6;
     private int upgradesRequiredForMaster = 6;
@@ -160,11 +152,11 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
         Document master = entry.get("master", Document.class);
         if (master != null) {
-            masterUpgrade = buildMaster("master", master, masterCost, masterUpgrade, ability::getMasterDescriptionVariables);
+            masterUpgrade = buildMaster("master", master, masterCost, masterEffect, ability::getMasterDescriptionVariables);
         }
         Document master2 = entry.get("master2", Document.class);
         if (master2 != null) {
-            masterUpgrade2 = buildMaster("master2", master2, masterCost, masterUpgrade2, ability::getMaster2DescriptionVariables);
+            masterUpgrade2 = buildMaster("master2", master2, masterCost, master2Effect, ability::getMaster2DescriptionVariables);
         }
     }
 
@@ -251,14 +243,6 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         tickDurationSlot(key, null, null, ticks, setTicks);
     }
 
-    /**
-     * A master upgrade's effect when its name, description and cost come from config.
-     * Runs after the config master's "stats".
-     */
-    protected static Upgrade masterEffect(Runnable effect) {
-        return new Upgrade("Name Placeholder", "Subname Placeholder", "Description Placeholder", 999999999, effect);
-    }
-
     protected final void healingSlot(String key, Value value) {
         slot(key, UpgradeCategory.HEALING, "{v}% Healing", () -> UpgradeSlot.modifier(values(value), FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f));
     }
@@ -336,8 +320,14 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         builder.addTo(tree, tierCost);
     }
 
-    private Upgrade buildMaster(String key, Document master, int cost, Upgrade javaUpgrade, Supplier<List<Object>> variables) {
-        Runnable javaEffect = javaUpgrade.getOnUpgrade();
+    /**
+     * Stands in for a master upgrade that isn't in config.
+     */
+    private static Upgrade missingMaster() {
+        return new Upgrade(MISSING_MASTER_NAME, "", "", 999999999, () -> {});
+    }
+
+    private Upgrade buildMaster(String key, Document master, int cost, Runnable effect, Supplier<List<Object>> variables) {
         String template = Objects.requireNonNullElse(master.getString("description"), "");
         if (template.isEmpty()) {
             ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": missing description");
@@ -355,7 +345,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                 cost,
                 () -> {
                     applyStats(key + ".stats", stats);
-                    javaEffect.run();
+                    effect.run();
                 }
         );
     }
@@ -423,7 +413,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
         addBranchToMenu(menu, treeA, 2, 4);
         addBranchToMenu(menu, treeB, 6, 4);
-        boolean hasSecondMaster = !masterUpgrade2.getName().equals("Name Placeholder");
+        boolean hasSecondMaster = !masterUpgrade2.getName().equals(MISSING_MASTER_NAME);
         menu.setItem(
                 hasSecondMaster ? 3 : 4,
                 0,

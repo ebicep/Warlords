@@ -9,8 +9,8 @@ public class HeartToHeartBranch extends AbstractUpgradeBranch<HeartToHeart> {
     public HeartToHeartBranch(AbilityTree abilityTree, HeartToHeart ability) {
         super(abilityTree, ability);
 
-        masterUpgrade = masterEffect(() -> {
+        masterEffect = () -> {
             ability.setTargetEnemies(true);
-        });
+        };
     }
 }

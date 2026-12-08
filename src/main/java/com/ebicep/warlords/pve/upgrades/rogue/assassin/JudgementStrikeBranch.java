@@ -14,7 +14,7 @@ public class JudgementStrikeBranch extends AbstractUpgradeBranch<JudgementStrike
     public JudgementStrikeBranch(AbilityTree abilityTree, JudgementStrike ability) {
         super(abilityTree, ability);
 
-        masterUpgrade = masterEffect(() -> {
+        masterEffect = () -> {
 
             abilityTree.getWarlordsPlayer().getCooldownManager().addCooldown(new PermanentCooldown<>(
                     "MAX HP DAMAGE (Death Strike)",
@@ -33,7 +33,7 @@ public class JudgementStrikeBranch extends AbstractUpgradeBranch<JudgementStrike
                         }
                     }
             ));
-        });
+        };
     }
 
     @Override

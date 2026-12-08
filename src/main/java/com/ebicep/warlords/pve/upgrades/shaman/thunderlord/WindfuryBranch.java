@@ -17,7 +17,7 @@ public class WindfuryBranch extends AbstractUpgradeBranch<WindfuryWeapon> {
     public WindfuryBranch(AbilityTree abilityTree, WindfuryWeapon ability) {
         super(abilityTree, ability);
 
-        masterUpgrade = masterEffect(() -> {
+        masterEffect = () -> {
             float maxHealthDamage = ability.masterValue("maxHealthDamagePercent") / 100;
             abilityTree.getWarlordsPlayer().getCooldownManager().addCooldown(new PermanentCooldown<>(
                     "MAX HP DAMAGE (Shredding Fury)",
@@ -36,7 +36,7 @@ public class WindfuryBranch extends AbstractUpgradeBranch<WindfuryWeapon> {
                         }
                     }
             ));
-        });
+        };
 
     }
 

@@ -10,10 +10,10 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
     public GuardianBeamBranch(AbilityTree abilityTree, GuardianBeam ability) {
         super(abilityTree, ability);
 
-        masterUpgrade = masterEffect(() -> {
+        masterEffect = () -> {
             float multiplier = 1 + ability.masterValue("shieldHealthPercent") / 100;
             ability.getShieldValues().replaceAll(shield -> (int) (shield * multiplier));
-        });
+        };
     }
 
     @Override

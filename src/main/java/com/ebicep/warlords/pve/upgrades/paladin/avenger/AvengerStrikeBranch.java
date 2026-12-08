@@ -21,7 +21,7 @@ public class AvengerStrikeBranch extends AbstractUpgradeBranch<AvengersStrike> {
         super(abilityTree, ability);
         WarlordsPlayer warlordsPlayer = abilityTree.getWarlordsPlayer();
 
-        masterUpgrade = masterEffect(() -> {
+        masterEffect = () -> {
 
             warlordsPlayer.getCooldownManager().addCooldown(new PermanentCooldown<>(
                     "MAX HP DAMAGE (Avenger's Slash)",
@@ -45,8 +45,8 @@ public class AvengerStrikeBranch extends AbstractUpgradeBranch<AvengersStrike> {
                         }
                     }
             ));
-        });
-        masterUpgrade2 = masterEffect(() -> {
+        };
+        master2Effect = () -> {
             MotionModifier modifier = new MotionModifierBuilder().setFrom(warlordsPlayer)
                                                                  .setName("Avenging Strike")
                                                                  .setModifier(0)
@@ -80,7 +80,7 @@ public class AvengerStrikeBranch extends AbstractUpgradeBranch<AvengersStrike> {
                         }
                     }
             ));
-        });
+        };
     }
 
     @Override
