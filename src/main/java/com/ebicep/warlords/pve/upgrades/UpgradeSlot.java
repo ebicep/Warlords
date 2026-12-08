@@ -137,7 +137,7 @@ public interface UpgradeSlot {
     void applyTotal(float total);
 
     /**
-     * Master upgrade: adds on top of whatever tiers applied.
+     * Master upgrade: adds a flat amount, never a percent.
      */
     void add(float amount);
 
@@ -192,14 +192,19 @@ public interface UpgradeSlot {
 
         @Override
         public void add(float amount) {
-            targets.forEach(target -> target.addModifier(type, log + id, amount * scale));
+            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.ADDITIVE, log + id, toFlat(amount)));
         }
 
         @Override
         public void multiply(float factor) {
             if (log.equals(RUN_ONCE_LOG)) {
                 // part of the PvE base value, so it doesn't scale tiers
-                targets.forEach(target -> target.setBaseValue(target.getBaseValue() * factor));
+                if (type == FloatModifiable.ModifierType.ADDITIVE) {
+                    targets.forEach(target -> target.setBaseValue(target.getBaseValue() * factor));
+                } else {
+                    // percent tiers scale the base value, so this joins them: 1.3 with a 30% tier is 1.6x
+                    targets.forEach(target -> target.addModifier(type, log + id, factor - 1));
+                }
                 return;
             }
             targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, log + id, factor));
@@ -207,9 +212,14 @@ public interface UpgradeSlot {
 
         @Override
         public void set(float value) {
-            // additive slots share the base value's unit, e.g. seconds for durations kept in ticks
-            float baseValue = type == FloatModifiable.ModifierType.ADDITIVE ? value * scale : value;
-            targets.forEach(target -> target.setBaseValue(baseValue));
+            targets.forEach(target -> target.setBaseValue(toFlat(value)));
+        }
+
+        /**
+         * Only additive slots' scale converts config units to the value's, e.g. seconds for durations kept in ticks.
+         */
+        private float toFlat(float amount) {
+            return type == FloatModifiable.ModifierType.ADDITIVE ? amount * scale : amount;
         }
     }
 

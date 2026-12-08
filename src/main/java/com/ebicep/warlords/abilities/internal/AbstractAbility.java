@@ -345,24 +345,21 @@ public abstract class AbstractAbility implements AbilityIcon {
     }
 
     /**
-     * @return the first master upgrade's "stats" entry for the slot as a signed percent: {"multiply": 0.8} is -20 and {"add": 30} is 30
+     * @return the first master upgrade's "multiply" for the slot as a signed percent: 0.8 is -20 and 1.3 is 30
      */
     protected final float masterPercent(String slot) {
         return getUpgradePercent("master", slot);
     }
 
     /**
-     * @return the second master upgrade's "stats" entry for the slot as a signed percent: {"multiply": 0.8} is -20 and {"add": 30} is 30
+     * @return the second master upgrade's "multiply" for the slot as a signed percent: 0.8 is -20 and 1.3 is 30
      */
     protected final float master2Percent(String slot) {
         return getUpgradePercent("master2", slot);
     }
 
     private float getUpgradePercent(String master, String slot) {
-        float amount = getUpgradeStat(master, slot).floatValue();
-        Document entry = ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getUpgradeTreeKey());
-        boolean multiplies = UpgradeTreesConfig.getPath(entry, master + ".stats." + slot + ".multiply") != null;
-        return multiplies ? (amount - 1) * 100 : amount;
+        return (getUpgradeStat(master, slot).floatValue() - 1) * 100;
     }
 
     private Number getUpgradeStat(String master, String slot) {

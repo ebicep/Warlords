@@ -72,7 +72,7 @@
         }
       },
       "avengersStrike": {
-        "runOnce": { "strikeDamage": { "add": 30 } },
+        "runOnce": { "strikeDamage": { "multiply": 1.3 } },
         "treeA": {
           "strikeDamage": 12.5,
           "energySteal": 7.5
@@ -114,7 +114,7 @@
           "name": "Avenger’s Armageddon",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nAvenger's Wrath hits {{blue}} additional targets and has {{upgrade;x}} the hit radius.",
           "stats": {
-            "cooldown": { "add": -20 },
+            "cooldown": { "multiply": 0.8 },
             "maxTargets": { "add": 3 },
             "hitRadius": { "multiply": 2 }
           }
@@ -122,7 +122,7 @@
         "master2": {
           "name": "Avenger's Vexation",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nStrikes cast during Avenger's Wrath hit twice per opponent.",
-          "stats": { "cooldown": { "add": -20 } }
+          "stats": { "cooldown": { "multiply": 0.8 } }
         }
       },
       "berserk": {
@@ -170,18 +170,18 @@
         "treeB": { "energyCost": -5 },
         "master": {
           "name": "Terrestrial Meteor",
-          "description": "+{{upgrade;%}} Damage\n{{upgrade;x}} Splash Radius\n+{{damage;%}} Cooldown\n\nBoulder throws upwards, with reduced knockback.",
+          "description": "{{upgrade;x}} Damage\n{{upgrade;x}} Splash Radius\n{{damage;x}} Cooldown\n\nBoulder throws upwards, with reduced knockback.",
           "stats": {
-            "boulderDamage": { "add": 300 },
+            "boulderDamage": { "multiply": 4 },
             "splashRadius": { "multiply": 3 },
-            "cooldown": { "add": 100 },
+            "cooldown": { "multiply": 2 },
             "boulderSpeed": { "multiply": 0.25 }
           }
         },
         "master2": {
           "name": "Tectonic Rival",
-          "description": "+{{upgrade;%}} Damage\n\nBoulder will now explode on impact causing a small earthquake within a {{blocks; block}} radius. The earthquake deals {{damage}} damage.",
-          "stats": { "boulderDamage": { "add": 200 } },
+          "description": "{{upgrade;x}} Damage\n\nBoulder will now explode on impact causing a small earthquake within a {{blocks; block}} radius. The earthquake deals {{damage}} damage.",
+          "stats": { "boulderDamage": { "multiply": 3 } },
           "earthquakeRadius": 5
         }
       },
@@ -194,7 +194,7 @@
         "master": {
           "name": "Incapacitating Totem",
           "description": "+{{upgrade;%}} Damage\n\nEach Capacitor Totem proc increases the hit radius by {{blocks}} and permanently reduces the damage resistance of enemies hit by {{damageReduction;%}}.",
-          "stats": { "totemDamage": { "add": 20 } },
+          "stats": { "totemDamage": { "multiply": 1.2 } },
           "radiusPerProc": 0.5,
           "resistanceReductionPercent": 5
         },
@@ -274,10 +274,10 @@
           "name": "Sanctify",
           "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Energy Cost\n+{{upgrade}} Additional blocks hit radius\n+{{upgrade;%}} Cooldown reduction",
           "stats": {
-            "consecrateDamage": { "add": 150 },
+            "consecrateDamage": { "multiply": 2.5 },
             "energyCost": { "add": -30 },
             "hitboxRadius": { "add": 2 },
-            "cooldown": { "add": -20 }
+            "cooldown": { "multiply": 0.8 }
           }
         }
       },
@@ -322,7 +322,7 @@
         "master": {
           "name": "Corrosive Facade",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nWhen reactivating Contagious Facade, increase EPS by {{energy}} for {{ticks}} and Poisonous Hex infliction now affects all enemies within the radius.",
-          "stats": { "cooldown": { "add": -20 } },
+          "stats": { "cooldown": { "multiply": 0.8 } },
           "energyPerSecond": 10,
           "durationTicks": 160
         },
@@ -330,7 +330,7 @@
           "name": "Polluting Guise",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Absorb Damage\n\n{{upgrade;x}} Shield Health",
           "stats": {
-            "cooldown": { "add": -20 },
+            "cooldown": { "multiply": 0.8 },
             "damageAbsorption": { "add": 20 }
           },
           "shieldMultiplier": 2.5,
@@ -338,7 +338,7 @@
         }
       },
       "cripplingStrike": {
-        "runOnce": { "strikeDamage": { "add": 30 } },
+        "runOnce": { "strikeDamage": { "multiply": 1.3 } },
         "treeA": { "strikeDamage": 7.5 },
         "treeB": { "energyCost": -5 },
         "master": {
@@ -359,7 +359,7 @@
         }
       },
       "crusadersStrike": {
-        "runOnce": { "strikeDamage": { "add": 30 } },
+        "runOnce": { "strikeDamage": { "multiply": 1.3 } },
         "treeA": { "strikeDamage": 7.5 },
         "treeB": {
           "energyCost": -2.5,
@@ -369,7 +369,7 @@
           "name": "Crusader’s Slash",
           "description": "+{{upgrade;%}} Damage\n+{{damage}} Energy Given\n\n{{upgrade;x}} the energy given to allies radius and increase the amount of allies that receive energy by {{blue}}.\n\nAdditionally, Crusader's Strike hits {{blue}} additional enemies. (excluding energy given)",
           "stats": {
-            "strikeDamage": { "add": 25 },
+            "strikeDamage": { "multiply": 1.25 },
             "energyGiven": { "add": -5 },
             "energyRadius": { "multiply": 2 },
             "energyMaxAllies": { "add": 1 }
@@ -447,7 +447,7 @@
           "name": "Liquidizing Miasma",
           "description": "+{{damage;%}} Damage\n{{upgrade;x}} Range\n{{upgrade;x}} Duration\n\nAfflicted enemies will permanently have their damage reduced by {{damageReduction;%}} and will explode on death, dealing {{damage;%}} max health damage to all nearby enemies.",
           "stats": {
-            "miasmaDamage": { "add": -75 },
+            "miasmaDamage": { "multiply": 0.25 },
             "maxHealthDamage": { "multiply": 0.25 },
             "radius": { "multiply": 4 },
             "duration": { "multiply": 4 },
@@ -461,7 +461,7 @@
           "name": "Toxic Immunity",
           "description": "+{{damage;%}} Damage\n{{upgrade;x}} Range\n{{upgrade;x}} Duration\n\nAllies within the radius will be healed for {{heal;%}} of their max HP every second.\nAdditionally, the healing from Miasma can Overheal and all players, including the Apothecary, will be immune to debuffs for the duration.",
           "stats": {
-            "miasmaDamage": { "add": -50 },
+            "miasmaDamage": { "multiply": 0.5 },
             "maxHealthDamage": { "multiply": 0.5 },
             "radius": { "multiply": 4 },
             "duration": { "multiply": 4 },
@@ -490,8 +490,8 @@
         },
         "master2": {
           "name": "Earthen Verdancy",
-          "description": "+{{upgrade;%}} Damage\n\nEarthen Spike becomes a single-target ability that chains between up to {{blue}} enemies.\n\nEnemies hit are CRIPPLED for {{ticks}}, and killed enemies heal the user for {{heal;%}} of the damage dealt.",
-          "stats": { "spikeDamage": { "add": 200 } },
+          "description": "{{upgrade;x}} Damage\n\nEarthen Spike becomes a single-target ability that chains between up to {{blue}} enemies.\n\nEnemies hit are CRIPPLED for {{ticks}}, and killed enemies heal the user for {{heal;%}} of the damage dealt.",
+          "stats": { "spikeDamage": { "multiply": 3 } },
           "maxTargets": 4,
           "crippleDurationTicks": 100,
           "damageHealPercent": 10
@@ -563,7 +563,7 @@
           "stats": {
             "energyPerSecondDecrease": { "set": 0 },
             "duration": { "add": 5 },
-            "cooldown": { "add": -20 }
+            "cooldown": { "multiply": 0.8 }
           },
           "hexRadius": 10
         }
@@ -586,7 +586,7 @@
           "stats": {
             "energyPerSecondDecrease": { "set": 0 },
             "duration": { "add": 6 },
-            "cooldown": { "add": -25 }
+            "cooldown": { "multiply": 0.75 }
           }
         }
       },
@@ -644,9 +644,9 @@
           "name": "Flame Awakening",
           "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Splash Radius\n+{{damage;%}} Projectile Speed\n\nFlame Burst ramps up Crit Chance, Crit Multiplier and damage very quickly per block traveled.",
           "stats": {
-            "flameBurstDamage": { "add": 100 },
+            "flameBurstDamage": { "multiply": 2 },
             "splashRadius": { "add": 5 },
-            "projectileSpeed": { "add": -80 },
+            "projectileSpeed": { "multiply": 0.2 },
             "projectileWidth": { "set": 0.72 }
           },
           "distanceExponent": 0.685
@@ -662,7 +662,7 @@
       },
       "fortifyingHex": {
         "runOnce": {
-          "hexDamage": { "add": 15 },
+          "hexDamage": { "multiply": 1.15 },
           "maxEnemiesHit": { "set": 2 },
           "maxAlliesHit": { "set": 3 }
         },
@@ -703,7 +703,7 @@
           "name": "Blizzard",
           "description": "Unleash a blizzard typhoon in front of you, dealing {{damage;%}} more damage.\n\nAdditionally, gain {{damageReduction;%}} damage reduction for each enemy hit, lasts {{ticks}}. (up to {{damageReduction;%}})",
           "stats": {
-            "freezingBreathDamage": { "add": 50 },
+            "freezingBreathDamage": { "multiply": 1.5 },
             "hitboxRadius": { "multiply": 1.6 },
             "animationTime": { "multiply": 2 }
           },
@@ -794,7 +794,7 @@
         }
       },
       "guardianBeam": {
-        "runOnce": { "beamDamage": { "add": 30 } },
+        "runOnce": { "beamDamage": { "multiply": 1.3 } },
         "pveShieldValues": [
           600,
           1200,
@@ -814,7 +814,7 @@
         "master2": {
           "name": "Conservator Beam",
           "description": "+10 Blocks range\n+{{upgrade;%}} Damage\n\nWhen Guardian Beam hits an enemy, reduce their speed by {{speed;%}} for {{ticks}}. Additionally, when Guardian Beam hits an ally, reduce their cooldowns by {{seconds}}.",
-          "stats": { "beamDamage": { "add": 25 } },
+          "stats": { "beamDamage": { "multiply": 1.25 } },
           "slowPercent": 25,
           "slowDurationTicks": 100
         }
@@ -846,7 +846,7 @@
         }
       },
       "healingRain": {
-        "runOnce": { "cooldownSeconds": { "add": -6 } },
+        "runOnce": { "cooldown": { "add": -6 } },
         "treeA": { "rainHealing": 15 },
         "treeB": {
           "hitboxRadius": 1,
@@ -1007,7 +1007,7 @@
       },
       "impalingStrike": {
         "runOnce": {
-          "strikeDamage": { "add": 30 },
+          "strikeDamage": { "multiply": 1.3 },
           "leechAmount": { "set": 14 }
         },
         "treeA": { "strikeDamage": 7.5 },
@@ -1031,7 +1031,7 @@
       },
       "incendiaryCurse": {
         "runOnce": {
-          "curseDamage": { "add": 30 },
+          "curseDamage": { "multiply": 1.3 },
           "energyCost": { "set": 40 },
           "blindDurationTicks": { "set": 30 }
         },
@@ -1050,7 +1050,7 @@
           "name": "Unforeseen Curse",
           "description": "+{{upgrade;%}} Damage\n\nIncrease the block radius by {{aqua}}. Additionally, every enemy stunned gives {{energy}} energy (Max {{energy}}).",
           "stats": {
-            "curseDamage": { "add": 30 },
+            "curseDamage": { "multiply": 1.3 },
             "hitboxRadius": { "add": 3 }
           },
           "energyPerEnemy": 10,
@@ -1087,7 +1087,7 @@
         "master": {
           "name": "Transcendent Presence",
           "description": "+{{upgrade;%}} Cooldown Reduction\n\nReduce the cooldown on all caster's and nearby allies' abilities by {{seconds}} (excluding Inspiring Presence.) Additionally, allies gain {{upgrade;%}} cooldown reduction for the duration of Inspiring Presence.",
-          "stats": { "cooldown": { "add": -10 } },
+          "stats": { "cooldown": { "multiply": 0.9 } },
           "cooldownReductionSeconds": 15,
           "allyCooldownReductionPercent": 20
         },
@@ -1095,7 +1095,7 @@
           "name": "Resilient Presence",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Speed\n+{{upgrade;%}} Passive damage reduction\n\nFor the duration of Inspiring Presence, every hit you take restores {{energy}} energy to you and any other ally affected by Inspiring Presence.",
           "stats": {
-            "cooldown": { "add": -20 },
+            "cooldown": { "multiply": 0.8 },
             "speedBuff": { "add": 25 },
             "passiveDamageReduction": { "add": 10 }
           },
@@ -1133,7 +1133,7 @@
       },
       "judgementStrike": {
         "runOnce": {
-          "strikeDamage": { "add": 20 },
+          "strikeDamage": { "multiply": 1.2 },
           "damageIncreaseHealthThreshold": { "add": 30 }
         },
         "treeA": { "strikeDamage": 15 },
@@ -1145,7 +1145,7 @@
           "name": "Death Strike",
           "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Healing on Strike Kill\n+{{upgrade}} Energy Cost\n\nEach strike deals {{damage;%}} of the target's max health as bonus damage. Additionally, strikes guaranteed crit occurs every {{blue}} hits.",
           "stats": {
-            "strikeDamage": { "add": 15 },
+            "strikeDamage": { "multiply": 1.15 },
             "strikeHealing": { "add": 100 },
             "energyCost": { "add": -10 },
             "strikeCritInterval": { "set": 2 }
@@ -1167,7 +1167,7 @@
           "name": "Final Stand",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Self Damage Reduction\n{{upgrade;x}} the radius of Last Stand and take {{damageReduction;%}} less knockback while active.",
           "stats": {
-            "cooldown": { "add": -25 },
+            "cooldown": { "multiply": 0.75 },
             "selfDamageReduction": { "add": 10 },
             "radius": { "multiply": 2 }
           },
@@ -1177,7 +1177,7 @@
           "name": "Enduring Defense",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade;%}} Ally Damage Reduction\n{{upgrade;x}} the radius of Last Stand and Seismic Wave and Ground Slam cooldowns are reduced by {{upgrade;%}} and Seismic Wave's energy cost is reduced to {{energy}} while active.",
           "stats": {
-            "cooldown": { "add": -25 },
+            "cooldown": { "multiply": 0.75 },
             "teammateDamageReduction": { "add": 15 },
             "radius": { "multiply": 2 }
           },
@@ -1243,7 +1243,7 @@
           "name": "Ornament of Darkness",
           "description": "+{{damage;%}} Cooldown\n+{{upgrade;s}} Duration\n\nFall into darkness, causing your healing to be reduced by {{heal;%}} but all your attacks (excluding Consecrate) grant you a stack of corruption. Upon reactivating the ability, consume all stacks to increase your damage by {{damage;%}} per stack (max {{damage;%}}) for {{ticks}}.",
           "stats": {
-            "cooldown": { "add": 100 },
+            "cooldown": { "multiply": 2 },
             "duration": { "add": 9 }
           },
           "healingReductionPercent": 80,
@@ -1303,8 +1303,8 @@
       },
       "mercifulHex": {
         "runOnce": {
-          "allDamage": { "add": 15 },
-          "allHealing": { "add": 15 },
+          "allDamage": { "multiply": 1.15 },
+          "allHealing": { "multiply": 1.15 },
           "maxAlliesHit": { "set": 3 },
           "maxEnemiesHit": { "set": 3 }
         },
@@ -1320,7 +1320,7 @@
           "name": "Benevolent Hex",
           "description": "+{{upgrade;%}} Projectile speed\n+{{upgrade}} Energy Cost\n+{{upgrade}} Healing (excluding HoT)\n\nAll allies hit receive {{blue}} extra stack of Merciful Hex.",
           "stats": {
-            "projectileSpeed": { "add": 200 },
+            "projectileSpeed": { "multiply": 3 },
             "energyCost": { "add": -5 },
             "hexHealingFlat": { "add": 100 },
             "hexStacks": { "add": 1 }
@@ -1364,7 +1364,7 @@
           "description": "+{{upgrade;s}} Duration\n+{{upgrade;%}} Additional Cooldown Reduction\n\nDraw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by {{upgrade}} and increase amount of shield granted for each damage instance by {{upgrade}}.",
           "stats": {
             "duration": { "add": 3 },
-            "cooldown": { "add": -20 },
+            "cooldown": { "multiply": 0.8 },
             "shieldMaxHealth": { "add": 3000 },
             "shieldIncrease": { "add": 80 }
           },
@@ -1384,7 +1384,7 @@
           "name": "Orbs of Time",
           "description": "+{{upgrade;%}} Healing\n{{upgrade;x}} Orb Duration\n{{upgrade;x}} Orb healing increase over time\n\nOrbs of Life can now Overheal. Upon reactivation, orbs will now retain its healing increase.",
           "stats": {
-            "orbHealing": { "add": 30 },
+            "orbHealing": { "multiply": 1.3 },
             "orbDurationTicks": { "multiply": 2 },
             "healingIncrease": { "multiply": 2 }
           }
@@ -1392,7 +1392,7 @@
         "master2": {
           "name": "Orbs of Eruption",
           "description": "+{{damage;%}} Healing\n\nPicking up an orb of life will detonate it. Dealing {{damage}} damage to nearby enemies.",
-          "stats": { "orbHealing": { "add": -50 } },
+          "stats": { "orbHealing": { "multiply": 0.5 } },
           "damage": {
             "min": 295,
             "max": 403
@@ -1422,7 +1422,7 @@
       },
       "poisonousHex": {
         "runOnce": {
-          "hexDamage": { "add": 20 },
+          "hexDamage": { "multiply": 1.2 },
           "maxEnemiesHit": { "set": 4 }
         },
         "treeA": { "hexDamage": 7.5 },
@@ -1442,7 +1442,7 @@
           "name": "Baneful Hex",
           "description": "+{{upgrade;%}} Damage\n+{{upgrade}} Pierce\n\nPHEX can now stack up to {{blue}} times.",
           "stats": {
-            "hexDamage": { "add": 45 },
+            "hexDamage": { "multiply": 1.45 },
             "maxEnemiesHit": { "add": 12 },
             "maxStacks": { "set": 5 }
           }
@@ -1479,7 +1479,7 @@
         }
       },
       "protectorsStrike": {
-        "runOnce": { "strikeDamage": { "add": 30 } },
+        "runOnce": { "strikeDamage": { "multiply": 1.3 } },
         "treeA": {
           "strikeDamage": 7.5,
           "hitboxRadius": { "tier4": 1 }
@@ -1498,7 +1498,7 @@
           "name": "Protecting Strike",
           "description": "+{{upgrade;%}} Damage\n+{{upgrade;%}} Crit chance\n{{upgrade;x}} Healing range\n+{{upgrade}} Ally limit",
           "stats": {
-            "strikeDamage": { "add": 20 },
+            "strikeDamage": { "multiply": 1.2 },
             "strikeCritChance": { "add": 15 },
             "strikeRadius": { "multiply": 2 },
             "maxAllies": { "add": 1 }
@@ -1506,7 +1506,7 @@
         }
       },
       "rayOfLight": {
-        "runOnce": { "rayHealing": { "add": 30 } },
+        "runOnce": { "rayHealing": { "multiply": 1.3 } },
         "treeA": {
           "cooldownReduction": 5,
           "hitboxRadius": { "tier4": 2 }
@@ -1522,7 +1522,7 @@
         "master2": {
           "name": "Radiant Orb",
           "description": "+{{damage;%}} Cooldown\n\nCasting Ray of Light summons a floating orb above you for {{ticks}}. Every {{ticks}}, the orb fires {{blue}} Ray of Light beams towards the nearest players.",
-          "stats": { "cooldown": { "add": 30 } },
+          "stats": { "cooldown": { "multiply": 1.3 } },
           "orbDurationTicks": 240,
           "beamIntervalTicks": 60,
           "beamCount": 2
@@ -1538,7 +1538,7 @@
           "name": "Reckless Rampage",
           "description": "+{{upgrade;%}} damage reduction on cast.\n+{{upgrade;%}} Damage.\n\nReckless Charge stuns enemies for {{ticks}}. Additionally, stunned enemies take {{damage;%}} more damage from all strikes.",
           "stats": {
-            "chargeDamage": { "add": 150 }
+            "chargeDamage": { "multiply": 2.5 }
           },
           "immobilizeTicks": 60,
           "castDamageReductionPercent": 80,
@@ -1597,7 +1597,7 @@
         }
       },
       "righteousStrike": {
-        "runOnce": { "strikeDamage": { "add": 30 } },
+        "runOnce": { "strikeDamage": { "multiply": 1.3 } },
         "treeA": { "strikeDamage": 7.5 },
         "treeB": { "energyCost": -2.5 },
         "master": {
@@ -1726,7 +1726,7 @@
           "name": "Shadow Dash",
           "description": "+{{upgrade;%}} Cooldown Reduction\n+{{upgrade}} Max Charges\n\nInstead of leaping forward gain {{damageReduction;%}} damage resistance and instantly dash forward {{blocks}} dealing damage to enemies passed through.\nEach dash that hits an enemy increases your crit chance and crit multiplier by {{damage;%}} for {{ticks}} for every enemy hit by your previous dashes that are still active (max {{blue}}).",
           "stats": {
-            "cooldown": { "add": -10 },
+            "cooldown": { "multiply": 0.9 },
             "maxCharges": { "add": 1 }
           },
           "damageReductionPercent": 75,
@@ -1838,7 +1838,7 @@
         }
       },
       "soulfireBeam": {
-        "runOnce": { "beamDamage": { "add": 15 } },
+        "runOnce": { "beamDamage": { "multiply": 1.15 } },
         "pveDamageMultipliers": [
           1,
           1.25,
@@ -1866,7 +1866,7 @@
         }
       },
       "spiritLink": {
-        "runOnce": { "linkDamage": { "add": 20 } },
+        "runOnce": { "linkDamage": { "multiply": 1.2 } },
         "treeA": { "energyCost": -5 },
         "treeB": { "bounceRange": { "values": [4, 6, 8, 10], "flat": 2 } },
         "master": {
@@ -2050,7 +2050,7 @@
           "description": "+{{upgrade}} Energy per hit\n+{{upgrade;%}} Projectile speed\n\nWater Bolt increases the energy per hit of all allies it hits by +{{energy}} for {{ticks}}.",
           "stats": {
             "energyPerHit": { "add": 6 },
-            "projectileSpeed": { "add": 100 }
+            "projectileSpeed": { "multiply": 2 }
           },
           "allyEnergyPerHit": 6,
           "allyEnergyTicks": 100
@@ -2059,7 +2059,7 @@
           "name": "Hydro Shot",
           "description": "+{{upgrade;%}} Projectile speed\n+{{upgrade;%}} Crit Multiplier\n\nWater Bolt direct-hits on enemies and allies are guaranteed crits.",
           "stats": {
-            "projectileSpeed": { "add": 100 },
+            "projectileSpeed": { "multiply": 2 },
             "healingCritMultiplier": { "add": 25 }
           }
         }
@@ -2082,7 +2082,7 @@
         "master2": {
           "name": "Bubble Blessing",
           "description": "+{{upgrade;%}} Cooldown reduction\n\nHealing allies grants them knockback immunity for {{ticks}}. Additionally, allies hit by Water Breath are given Bubble Blessing, causing all their attacks (excluding DoT) to have a {{upgrade;%}} chance to hit enemies for an additional {{damage}} damage.",
-          "stats": { "cooldown": { "add": -15 } },
+          "stats": { "cooldown": { "multiply": 0.85 } },
           "blessingTicks": 80,
           "knockbackReductionPercent": 100,
           "procChance": 50,
@@ -2118,7 +2118,7 @@
         }
       },
       "woundingStrikeBerserker": {
-        "runOnce": { "strikeDamage": { "add": 50 } },
+        "runOnce": { "strikeDamage": { "multiply": 1.5 } },
         "treeA": { "strikeDamage": 12.5 },
         "treeB": {
           "energyCost": -5,
@@ -2129,7 +2129,7 @@
           "description": "+{{upgrade}} Energy Cost\n+{{upgrade;%}} Damage\n\nWounding Strike now applies {{red:BLEED}} instead of wounding.\n\n{{red:BLEED}}: Enemies afflicted take {{damage;%}} more damage from Wounding Strike while Blood Lust is active. Bleeding enemies have their healing reduced by {{heal;%}} and lose {{damage;%}} of their max health per second.",
           "stats": {
             "energyCost": { "add": -5 },
-            "strikeDamage": { "add": 50 }
+            "strikeDamage": { "multiply": 1.5 }
           },
           "bloodLustDamagePercent": 100,
           "healingReductionPercent": 80,
@@ -2145,7 +2145,7 @@
         }
       },
       "woundingStrikeDefender": {
-        "runOnce": { "strikeDamage": { "add": 30 } },
+        "runOnce": { "strikeDamage": { "multiply": 1.3 } },
         "treeA": { "strikeDamage": 7.5 },
         "treeB": { "energyCost": -5 },
         "master": {

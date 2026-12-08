@@ -166,9 +166,23 @@ class UpgradeTreesConfigTest {
         runOnce.bindTo(UpgradeSlot.RUN_ONCE + "[0].damage");
         master.bindTo("master2.stats[0].damage");
 
-        runOnce.add(30);
-        master.add(25);
-        assertEquals(155f, damage.getCalculatedValue(), 1e-3);
+        UpgradeSlot tier = UpgradeSlot.modifier(damage, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
+        tier.bindTo("treeA.damage");
+
+        runOnce.multiply(1.3f);
+        tier.applyTotal(30);
+        assertEquals(160f, damage.getCalculatedValue(), 1e-3);
+        master.multiply(2);
+        assertEquals(320f, damage.getCalculatedValue(), 1e-3);
+    }
+
+    @Test
+    void addIsFlatOnPercentSlots() {
+        FloatModifiable cooldown = new FloatModifiable(40);
+        UpgradeSlot slot = UpgradeSlot.modifier(cooldown, FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, .01f);
+        slot.bindTo("runOnce.cooldown");
+        slot.add(-6);
+        assertEquals(34f, cooldown.getCalculatedValue(), 1e-4);
     }
 
     @Test

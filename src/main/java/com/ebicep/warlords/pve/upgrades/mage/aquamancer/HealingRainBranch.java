@@ -13,6 +13,5 @@ public class HealingRainBranch extends AbstractUpgradeBranch<HealingRain> {
     @Override
     protected void registerSlots() {
         healingSlot("rainHealing", ability.getHealValues().getRainHealing());
-        addSlot("cooldownSeconds", ability.getCooldown());
     }
 }

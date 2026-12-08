@@ -253,7 +253,7 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("orbHealing"), masterStat("orbDurationTicks"), masterStat("healingIncrease"));
+        return List.of(masterPercent("orbHealing"), masterStat("orbDurationTicks"), masterStat("healingIncrease"));
     }
 
     @Override

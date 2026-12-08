@@ -297,7 +297,7 @@ class UpgradeTreesSchemaTest {
                       "maxProperties": 1,
                       "additionalProperties": false,
                       "properties": {
-                        "add": { "description": "Adds like a tier does, negative lowers: -5 is 5 less energy cost or 5%% less cooldown, 5 is 5 more seconds of duration.", "type": "number" },
+                        "add": { "description": "Adds a flat amount, negative lowers: -5 is 5 less energy cost or 5 seconds less cooldown. Use multiply for percents.", "type": "number" },
                         "multiply": { "description": "Multiplies the value: 2 doubles it, 0.8 is 20%% less.", "type": "number" },
                         "set": { "description": "Replaces the value.", "type": "number" }
                       }

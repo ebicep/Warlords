@@ -256,7 +256,7 @@ public class FreezingBreath extends AbstractProjectile<FreezingBreath, FreezingB
     @Override
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
-                masterStat("freezingBreathDamage"),
+                masterPercent("freezingBreathDamage"),
                 masterValue("damageReductionPerEnemyPercent"),
                 masterInt("durationTicks"),
                 masterValue("maxDamageReductionPercent")

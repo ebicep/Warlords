@@ -208,7 +208,7 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
     public List<Object> getMasterDescriptionVariables() {
         return List.of(
                 masterStat("energyPerHit"),
-                masterStat("projectileSpeed"),
+                masterPercent("projectileSpeed"),
                 masterValue("allyEnergyPerHit"),
                 masterInt("allyEnergyTicks")
         );
@@ -216,7 +216,7 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("projectileSpeed"), master2Stat("healingCritMultiplier"));
+        return List.of(master2Percent("projectileSpeed"), master2Stat("healingCritMultiplier"));
     }
 
     @Override

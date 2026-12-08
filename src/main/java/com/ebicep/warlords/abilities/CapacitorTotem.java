@@ -117,7 +117,7 @@ public class CapacitorTotem extends AbstractTotem implements Duration, Damages<C
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("totemDamage"), masterValue("radiusPerProc"), masterValue("resistanceReductionPercent"));
+        return List.of(masterPercent("totemDamage"), masterValue("radiusPerProc"), masterValue("resistanceReductionPercent"));
     }
 
     @Override
