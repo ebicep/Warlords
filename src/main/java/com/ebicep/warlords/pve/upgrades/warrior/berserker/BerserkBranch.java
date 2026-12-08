@@ -2,7 +2,6 @@ package com.ebicep.warlords.pve.upgrades.warrior.berserker;
 
 import com.ebicep.warlords.abilities.Berserk;
 import com.ebicep.warlords.pve.upgrades.*;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 public class BerserkBranch extends AbstractUpgradeBranch<Berserk> {
 
@@ -12,7 +11,7 @@ public class BerserkBranch extends AbstractUpgradeBranch<Berserk> {
 
     @Override
     protected void registerSlots() {
-        slot("damageIncrease", UpgradeCategory.DAMAGE, "{v}% Damage Increase", () -> UpgradeSlot.modifier(ability.getDamageIncreasePercent(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        addSlot("damageIncrease", UpgradeCategory.DAMAGE, "{v}% Damage Increase", ability.getDamageIncreasePercent());
         slot("speedBuff", UpgradeCategory.SPEED, "{v}% Speed", () -> UpgradeSlot.intStat(ability::getSpeedBuff, ability::setSpeedBuff));
     }
 }

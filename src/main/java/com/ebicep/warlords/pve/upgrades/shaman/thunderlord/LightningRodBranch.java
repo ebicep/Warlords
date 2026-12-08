@@ -1,6 +1,5 @@
 package com.ebicep.warlords.pve.upgrades.shaman.thunderlord;
 
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import com.ebicep.warlords.abilities.LightningRod;
 import com.ebicep.warlords.pve.upgrades.*;
 
@@ -13,6 +12,6 @@ public class LightningRodBranch extends AbstractUpgradeBranch<LightningRod> {
     @Override
     protected void registerSlots() {
         slot("energyRestore", null, "{v} Energy Given", () -> UpgradeSlot.intStat(ability::getEnergyRestore, ability::setEnergyRestore));
-        slot("healthRestore", UpgradeCategory.HEALING, "{v}% Healing", () -> UpgradeSlot.modifier(ability.getHealValues().getHealthRestore().value(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        addSlot("healthRestore", UpgradeCategory.HEALING, "{v}% Healing", ability.getHealValues().getHealthRestore().value());
     }
 }

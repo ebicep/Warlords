@@ -3,7 +3,6 @@ package com.ebicep.warlords.pve.upgrades.warrior.berserker;
 import com.ebicep.warlords.abilities.BloodLust;
 import com.ebicep.warlords.abilities.WoundingStrikeBerserker;
 import com.ebicep.warlords.pve.upgrades.*;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 public class WoundingStrikeBranchBerserker extends AbstractUpgradeBranch<WoundingStrikeBerserker> {
 
@@ -20,6 +19,6 @@ public class WoundingStrikeBranchBerserker extends AbstractUpgradeBranch<Woundin
     @Override
     protected void registerSlots() {
         damageSlot("strikeDamage", ability.getDamageValues().getStrikeDamage());
-        slot("woundingPercent", UpgradeCategory.HEALING, "{v}% Wounding", () -> UpgradeSlot.modifier(ability.getWounding(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        addSlot("woundingPercent", UpgradeCategory.HEALING, "{v}% Wounding", ability.getWounding());
     }
 }

@@ -2,7 +2,6 @@ package com.ebicep.warlords.pve.upgrades.arcanist.sentinel;
 
 import com.ebicep.warlords.abilities.GuardianBeam;
 import com.ebicep.warlords.pve.upgrades.*;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 import java.util.ArrayList;
 
@@ -26,7 +25,7 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
     @Override
     protected void registerSlots() {
         damageSlot("beamDamage", ability.getDamageValues().getBeamDamage());
-        slot("maxDistance", UpgradeCategory.HITBOX, "{v} Block Range", () -> UpgradeSlot.modifier(ability.getMaxDistance(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        addSlot("maxDistance", UpgradeCategory.HITBOX, "{v} Block Range", ability.getMaxDistance());
         statSlot("runeTimerIncrease", ability::getRuneTimerIncrease, ability::setRuneTimerIncrease);
     }
 }

@@ -39,7 +39,7 @@ public class JudgementStrikeBranch extends AbstractUpgradeBranch<JudgementStrike
     @Override
     protected void registerSlots() {
         damageSlot("strikeDamage", ability.getDamageValues().getStrikeDamage());
-        slot("strikeHealing", UpgradeCategory.HEALING, "{v} Healing on Strike Kill", () -> UpgradeSlot.modifier(ability.getHealValues().getStrikeHealing().value(), FloatModifiable.ModifierType.ADDITIVE, 1));
+        addSlot("strikeHealing", UpgradeCategory.HEALING, "{v} Healing on Strike Kill", ability.getHealValues().getStrikeHealing().value());
         addSlot("strikeCritMultiplier", ability.getDamageValues().getStrikeDamage().critMultiplier());
         intStatSlot("strikeCritInterval", ability::getStrikeCritInterval, ability::setStrikeCritInterval);
         intStatSlot("damageIncreaseHealthThreshold", ability::getDamageIncreaseHealthThreshold, ability::setDamageIncreaseHealthThreshold);

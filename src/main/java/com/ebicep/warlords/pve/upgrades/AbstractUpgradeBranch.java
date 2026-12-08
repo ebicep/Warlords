@@ -207,10 +207,14 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     /**
-     * "add" adds a flat amount to the value(s).
+     * Tiers and "add" add a flat amount to the value(s).
      */
+    protected final void addSlot(String key, @Nullable UpgradeCategory category, @Nullable String line, FloatModifiable... values) {
+        slot(key, category, line, () -> UpgradeSlot.modifier(List.of(values), FloatModifiable.ModifierType.ADDITIVE, 1));
+    }
+
     protected final void addSlot(String key, FloatModifiable... values) {
-        slot(key, () -> UpgradeSlot.modifier(List.of(values), FloatModifiable.ModifierType.ADDITIVE, 1));
+        addSlot(key, null, null, values);
     }
 
     protected final void damageSlot(String key, Value value) {
@@ -284,24 +288,12 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                 FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
                 .01f
         ));
-        slot("energyCost", UpgradeCategory.ENERGY, "{v} Energy Cost", () -> UpgradeSlot.modifier(
-                ability.getEnergyCost(),
-                FloatModifiable.ModifierType.ADDITIVE,
-                1
-        ));
+        addSlot("energyCost", UpgradeCategory.ENERGY, "{v} Energy Cost", ability.getEnergyCost());
         if (ability instanceof Splash splash) {
-            slot("splashRadius", UpgradeCategory.SPLASH, "{v} Splash Radius", () -> UpgradeSlot.modifier(
-                    splash.getSplashRadius(),
-                    FloatModifiable.ModifierType.ADDITIVE,
-                    1
-            ));
+            addSlot("splashRadius", UpgradeCategory.SPLASH, "{v} Splash Radius", splash.getSplashRadius());
         }
         if (ability instanceof HitBox hitBox) {
-            slot("hitboxRadius", UpgradeCategory.HITBOX, "{v} Block Radius", () -> UpgradeSlot.modifier(
-                    hitBox.getHitBoxRadius(),
-                    FloatModifiable.ModifierType.ADDITIVE,
-                    1
-            ));
+            addSlot("hitboxRadius", UpgradeCategory.HITBOX, "{v} Block Radius", hitBox.getHitBoxRadius());
         }
         if (ability instanceof Duration duration) {
             // config values are seconds
