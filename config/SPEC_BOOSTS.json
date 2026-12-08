@@ -3,6 +3,7 @@
     "$oid": "682806f2c7ef11bf8fc6fdbe"
   },
   "type": "SPEC_BOOSTS",
+  "schemaVersion": 1,
   "data": {
     "pvp": {
       "meteor": {

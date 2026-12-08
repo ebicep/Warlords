@@ -162,7 +162,7 @@ public enum SkillBoosts {
             abstractAbility -> {
                 if (abstractAbility instanceof IceBarrier iceBarrier) {
                     iceBarrier.setDamageReductionPercent(iceBarrier.getDamageReductionPercent() + 10);
-                    iceBarrier.setTickDuration(iceBarrier.getTickDuration() + 40);
+                    iceBarrier.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 40);
                 }
             }
     ),
@@ -243,7 +243,7 @@ public enum SkillBoosts {
             HealingRain.class,
             abstractAbility -> {
                 if (abstractAbility instanceof HealingRain healingRain) {
-                    healingRain.setTickDuration(healingRain.getTickDuration() + 40);
+                    healingRain.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 40);
                     abstractAbility.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Skill Boost", .8f);
                 }
             }
@@ -333,7 +333,7 @@ public enum SkillBoosts {
             Berserk.class,
             abstractAbility -> {
                 if (abstractAbility instanceof Berserk berserk) {
-                    berserk.setDamageIncreasePercent(berserk.getDamageIncreasePercent() + 15);
+                    berserk.getDamageIncreasePercent().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 15);
                     berserk.setSpeedBuff(berserk.getSpeedBuff() + 10);
                 }
             }
@@ -418,7 +418,7 @@ public enum SkillBoosts {
             LastStand.class,
             abstractAbility -> {
                 if (abstractAbility instanceof LastStand lastStand) {
-                    lastStand.setSelfDamageReductionPercent((int) (lastStand.getSelfDamageReduction() + 5));
+                    lastStand.getSelfDamageReduction().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 5);
                     lastStand.setTeammateDamageReductionPercent((int) (lastStand.getTeammateDamageReduction() + 5));
                     abstractAbility.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Skill Boost", .9f);
                 }
@@ -500,7 +500,7 @@ public enum SkillBoosts {
             UndyingArmy.class,
             abstractAbility -> {
                 if (abstractAbility instanceof UndyingArmy undyingArmy) {
-                    undyingArmy.setTickDuration(undyingArmy.getTickDuration() + 140);
+                    undyingArmy.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 140);
                     undyingArmy.setMaxHealthDamage(undyingArmy.getMaxHealthDamage() - 5);
                 }
             }
@@ -555,7 +555,7 @@ public enum SkillBoosts {
             abstractAbility -> {
                 if (abstractAbility instanceof LightInfusionAvenger lightInfusion) {
                     abstractAbility.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Skill Boost", .65f);
-                    lightInfusion.setTickDuration(lightInfusion.getTickDuration() + 80);
+                    lightInfusion.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 80);
                 }
             }
     ),
@@ -586,7 +586,7 @@ public enum SkillBoosts {
             AvengersWrath.class,
             abstractAbility -> {
                 if (abstractAbility instanceof AvengersWrath avengersWrath) {
-                    avengersWrath.setTickDuration(avengersWrath.getTickDuration() + 100);
+                    avengersWrath.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 100);
                     avengersWrath.setEnergyPerSecond(avengersWrath.getEnergyPerSecond() + 10);
                 }
             }
@@ -607,7 +607,7 @@ public enum SkillBoosts {
                             .forEachValue(floatModifiable -> {
                                 floatModifiable.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Skill Boost", .1f);
                             });
-                    crusadersStrike.setEnergyGiven(crusadersStrike.getEnergyGiven() + 3);
+                    crusadersStrike.getEnergyGiven().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 3);
                 }
             }
     ),
@@ -641,7 +641,7 @@ public enum SkillBoosts {
             abstractAbility -> {
                 if (abstractAbility instanceof LightInfusionCrusader lightInfusion) {
                     abstractAbility.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Skill Boost", .65f);
-                    lightInfusion.setTickDuration(lightInfusion.getTickDuration() + 80);
+                    lightInfusion.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 80);
                 }
             }
     ),
@@ -721,7 +721,7 @@ public enum SkillBoosts {
             abstractAbility -> {
                 if (abstractAbility instanceof LightInfusionProtector lightInfusion) {
                     abstractAbility.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Skill Boost", .65f);
-                    lightInfusion.setTickDuration(lightInfusion.getTickDuration() + 80);
+                    lightInfusion.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 80);
                 }
             }
     ),
@@ -810,7 +810,7 @@ public enum SkillBoosts {
             WindfuryWeapon.class,
             abstractAbility -> {
                 if (abstractAbility instanceof WindfuryWeapon windfuryWeapon) {
-                    windfuryWeapon.setProcChance(windfuryWeapon.getProcChance() + 10);
+                    windfuryWeapon.getProcChance().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 10);
                     windfuryWeapon.setWeaponDamage(windfuryWeapon.getWeaponDamage() + 30);
                 }
             }
@@ -1100,7 +1100,7 @@ public enum SkillBoosts {
             OrderOfEviscerate.class,
             abstractAbility -> {
                 if (abstractAbility instanceof OrderOfEviscerate orderOfEviscerate) {
-                    orderOfEviscerate.setTickDuration(orderOfEviscerate.getTickDuration() + 120);
+                    orderOfEviscerate.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 120);
                     abstractAbility.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Skill Boost", .65f);
                 }
             }
@@ -1227,7 +1227,7 @@ public enum SkillBoosts {
             abstractAbility -> {
                 if (abstractAbility instanceof VitalityConcoction vitalityConcoction) {
                     abstractAbility.getEnergyCost().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Skill Boost", 0);
-                    vitalityConcoction.setTickDuration(vitalityConcoction.getTickDuration() + 20);
+                    vitalityConcoction.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 20);
                 }
             }
     ),
@@ -1275,7 +1275,7 @@ public enum SkillBoosts {
             abstractAbility -> {
                 if (abstractAbility instanceof PoisonousHex poisonousHex) {
                     poisonousHex.setMaxEnemiesHit(3);
-                    poisonousHex.setTickDuration(poisonousHex.getTickDuration() + 20);
+                    poisonousHex.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 20);
                 }
             }
     ),
@@ -1339,7 +1339,7 @@ public enum SkillBoosts {
             abstractAbility -> {
                 if (abstractAbility instanceof AstralPlague astralPlague) {
                     abstractAbility.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Skill Boost", .8f);
-                    astralPlague.setTickDuration(astralPlague.getTickDuration() + 240);
+                    astralPlague.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 240);
                 }
             }
     ),
@@ -1355,7 +1355,7 @@ public enum SkillBoosts {
             abstractAbility -> {
                 if (abstractAbility instanceof FortifyingHex fortifyingHex) {
                     fortifyingHex.getDamageReduction().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 2);
-                    fortifyingHex.setTickDuration(fortifyingHex.getTickDuration() + 40);
+                    fortifyingHex.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 40);
                 }
             }
     ),
@@ -1430,7 +1430,7 @@ public enum SkillBoosts {
                                .forEachValue(floatModifiable -> {
                                    floatModifiable.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Skill Boost", 1.0f);
                                });
-                    mercifulHex.setTickDuration(mercifulHex.getTickDuration() + 20);
+                    mercifulHex.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Skill Boost", 20);
                 }
             }
     ),

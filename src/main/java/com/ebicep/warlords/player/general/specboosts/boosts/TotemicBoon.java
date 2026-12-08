@@ -85,7 +85,7 @@ public class TotemicBoon implements SpecBoostManager.SpecBoost<TotemicBoon> {
                 healingTotem.setMaxCharges(healingTotemMaxAbilityCharges);
                 healingTotem.setCurrentCharges(healingTotemMaxAbilityCharges);
                 healingTotem.setHealingPeriod((int) (healingTotem.getHealingPeriod() / healingTotemSpeedMultiplier));
-                healingTotem.setTickDuration((int) (healingTotem.getTickDuration() / healingTotemSpeedMultiplier));
+                healingTotem.getTickDuration().setBaseValue((int) (healingTotem.getTickDuration().getBaseValue() / healingTotemSpeedMultiplier));
                 healingTotem.getHitBoxRadius().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", healingTotemRadiusIncrease);
             });
         }

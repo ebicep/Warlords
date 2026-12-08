@@ -83,24 +83,29 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
         }
         if (pveMasterUpgrade || pveMasterUpgrade2) {
             if (pveMasterUpgrade) {
-                SoulShackle.shacklePlayer(wp, nearPlayer, 120);
+                SoulShackle.shacklePlayer(wp, nearPlayer, masterInt("silenceTicks"));
             }
+            int enemiesHit = 1;
             for (WarlordsEntity we : PlayerFilter
-                    .entitiesAround(nearPlayer, 4, 4, 4)
+                    .entitiesAround(nearPlayer, activeMasterValue("additionalTargetRadius"))
                     .aliveEnemiesOf(wp)
                     .closestFirst(nearPlayer)
                     .excluding(nearPlayer)
-                    .limit(4)
+                    .limit(activeMasterInt("additionalTargets"))
             ) {
                 targetsStruck++;
+                enemiesHit++;
                 if (pveMasterUpgrade) {
-                    SoulShackle.shacklePlayer(wp, we, 80);
+                    SoulShackle.shacklePlayer(wp, we, masterInt("additionalSilenceTicks"));
                 }
                 we.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.strikeDamage));
-                if (pveMasterUpgrade2 && targetsStruck % 5 == 0) {
-                    wp.getAbilitiesMatching(SoulShackle.class).forEach(soulShackle -> soulShackle.subtractCurrentCooldown(1));
+                if (pveMasterUpgrade2 && targetsStruck % Math.max(1, master2Int("hitsPerReduction")) == 0) {
+                    wp.getAbilitiesMatching(SoulShackle.class).forEach(soulShackle -> soulShackle.subtractCurrentCooldown(master2Value("cooldownReductionSeconds")));
                     playCooldownReductionEffect(we);
                 }
+            }
+            if (pveMasterUpgrade2) {
+                wp.addEnergy(wp, name, enemiesHit * master2Value("energyPerHit"));
             }
         }
         return true;
@@ -123,6 +128,26 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
                 abilityReductionInTicks,
                 prismGuardCooldownReduction,
                 (abilityReductionInTicks + additionalReductionInTicks)
+        );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterValue("additionalTargets"),
+                masterInt("silenceTicks"),
+                masterInt("additionalSilenceTicks")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("energyCost"),
+                master2Value("additionalTargets"),
+                master2Value("energyPerHit"),
+                master2Value("hitsPerReduction"),
+                master2Value("cooldownReductionSeconds")
         );
     }
 

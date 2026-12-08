@@ -152,17 +152,24 @@ tasks {
 
     processResources {
         filteringCharset = Charsets.UTF_8.name() // We want UTF-8 for everything
-        expand(
-            mapOf(
-                "projectVersion" to project.version.toString(),
-                "gitCommit" to gitCommit,
-                "gitCommitShort" to gitCommitShort,
-                "gitBranch" to gitBranch,
-                "gitCommitTime" to gitCommitTime,
-                "gitDirty" to gitDirty,
-                "buildTime" to buildTime,
-            )
+        val buildInfo = mapOf(
+            "projectVersion" to project.version.toString(),
+            "gitCommit" to gitCommit,
+            "gitCommitShort" to gitCommitShort,
+            "gitBranch" to gitBranch,
+            "gitCommitTime" to gitCommitTime,
+            "gitDirty" to gitDirty,
+            "buildTime" to buildTime,
         )
+        inputs.properties(buildInfo)
+        filesMatching("build-info.properties") {
+            expand(buildInfo)
+        }
+        // used when the loaded config is missing something, see BundledConfigs
+        from("config") {
+            include("*.json")
+            into("config")
+        }
     }
 
     jar {
@@ -190,6 +197,9 @@ tasks {
 
     test {
         useJUnitPlatform()
+        inputs.files(fileTree("config"), fileTree("schemas")) // read by tests
+        // abilities with server classes in their methods can be created without having those classes
+        jvmArgs("-XX:+UnlockDiagnosticVMOptions", "-XX:-BytecodeVerificationRemote")
     }
 }
 

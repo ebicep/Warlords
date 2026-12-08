@@ -3,6 +3,7 @@
     "$oid": "6822a41ad59313d3e3cdee81"
   },
   "type": "ABILITIES",
+  "schemaVersion": 1,
   "data": {
     "pvp": {
       "arcaneShield": {

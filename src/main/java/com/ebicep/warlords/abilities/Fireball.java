@@ -35,6 +35,8 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
     private float directHitMultiplier = 15;
 
     private FloatModifiable splashRadius = new FloatModifiable(4.125f);
+    // master upgrades, set from the UPGRADE_TREES config by FireballBranch
+
 
     public Fireball() {
         this(AbstractAbilityBuilder.create("fireball").pvp());
@@ -160,10 +162,10 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
                 shooter,
                 CooldownTypes.LOW_LEVEL_DEBUFF,
                 cooldownManager -> {},
-                5 * 20,
+                masterInt("burnDurationTicks"),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksLeft % applyBurnEffectEvent.getTickPeriod() == 0) {
-                        float healthDamage = hit.getMaxHealth() * 0.005f;
+                        float healthDamage = hit.getMaxHealth() * masterValue("burnMaxHealthPercent") / 100;
                         healthDamage = DamageCheck.clamp(healthDamage);
                         hit.addInstance(InstanceBuilder
                                 .damage()
@@ -175,7 +177,7 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
                     }
                 })
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Burn", 1.15f);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Burn", 1 + masterValue("burnDamageTakenPercent") / 100);
                 }
         ));
     }
@@ -189,7 +191,7 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
                 giver,
                 CooldownTypes.LOW_LEVEL_DEBUFF,
                 cooldownManager -> {
-                    PlayerFilter.entitiesAround(hit, 3, 3, 3)
+                    PlayerFilter.entitiesAround(hit, master2Value("igniteRadius"))
                                 .aliveTeammatesOf(hit)
                                 .forEach(warlordsEntity -> {
                                     warlordsEntity.addInstance(InstanceBuilder
@@ -200,7 +202,7 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
                                     );
                                 });
                 },
-                20
+                master2Int("igniteDelayTicks")
         ));
     }
 
@@ -212,6 +214,21 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.fireballDamage, directHitMultiplier, maxFullDistance);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("directHitMultiplier"),
+                masterInt("burnDurationTicks"),
+                masterValue("burnDamageTakenPercent"),
+                masterValue("burnMaxHealthPercent")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("shotsFired"), master2Int("igniteDelayTicks"), damageValues.igniteDamage);
     }
 
     @Override
@@ -270,6 +287,10 @@ public class Fireball extends AbstractProjectile<Fireball, Fireball.FireballStat
 
         public Value.RangedValueCritable getFireballDamage() {
             return fireballDamage;
+        }
+
+        public Value.RangedValue getIgniteDamage() {
+            return igniteDamage;
         }
 
     }

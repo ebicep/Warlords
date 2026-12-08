@@ -31,7 +31,7 @@ import java.util.Objects;
 public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Duration, AbilityStats<IceBarrier, IceBarrier.IceBarrierStats> {
 
     private final IceBarrierStats stats = new IceBarrierStats();
-    private int tickDuration = 120;
+    private FloatModifiable tickDuration = new FloatModifiable(120);
     private float damageReductionPercent = 50;
     private float slownessOnMeleeHit = 20;
     private float slowDurationSeconds = 2f;
@@ -43,7 +43,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.damageReductionPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPercent"), float.class);
         this.slownessOnMeleeHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slownessOnMeleeHit"), int.class);
         this.slowDurationSeconds = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowDurationSeconds"), float.class);
@@ -62,7 +62,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                 CooldownTypes.ABILITY,
                 cooldownManager -> {
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 10 != 0) {
                         return;
@@ -76,7 +76,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                                         .aliveEnemiesOf(wp)
                                         .filter(enemy -> !enemy.getCooldownManager().hasCooldownFromName("Ice Wall"))
                                         .forEach(enemy -> {
-                                            enemy.addSpeedModifier(wp, "Ice Wall", -50, ticksLeft);
+                                            enemy.addSpeedModifier(wp, "Ice Wall", -master2Value("slowPercent"), ticksLeft);
                                             enemy.getCooldownManager().addCooldown(new RegularCooldown<>(
                                                     "Ice Wall",
                                                     "WALL",
@@ -89,7 +89,7 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                                                     ticksLeft
                                             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                                                 currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                                        "Ice Wall", 1.35f
+                                                        "Ice Wall", 1 + master2Value("damageTakenPercent") / 100
                                                 );
                                                     }
                                             ));
@@ -103,12 +103,12 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
                             Utils.playGlobalSound(particleLoc, Sound.BLOCK_GLASS_BREAK, 1, 1.35f);
                             EffectUtils.playHelixAnimation(particleLoc.add(0, -1.25, 0), 6, Particle.FIREWORK, 1, 8);
                             for (WarlordsEntity we : PlayerFilter
-                                    .entitiesAround(wp, 6, 6, 6)
+                                    .entitiesAround(wp, masterValue("radius"))
                                     .aliveEnemiesOf(wp)
                                     .closestFirst(wp)
                             ) {
-                                we.setDamageResistance(we.getSpec().getDamageResistance() - 1);
-                                we.addSpeedModifier(wp, "Ice Barrier Slowness", -75, 20);
+                                we.setDamageResistance(we.getSpec().getDamageResistance() - masterValue("resistanceReductionPercent"));
+                                we.addSpeedModifier(wp, "Ice Barrier Slowness", -masterValue("slowPercent"), 20);
                             }
                         }
                     }
@@ -142,14 +142,24 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
         );
         wp.getCooldownManager().addCooldown(iceBarrierCooldown);
         if (pveMasterUpgrade) {
-            wp.addKnockbackModifier(wp, name, -30, iceBarrierCooldown);
+            wp.addKnockbackModifier(wp, name, -masterValue("knockbackReductionPercent"), iceBarrierCooldown);
         }
         return true;
     }
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageReductionPercent, slownessOnMeleeHit, slowDurationSeconds, tickDuration);
+        return List.of(damageReductionPercent, slownessOnMeleeHit, slowDurationSeconds, getDurationTicks());
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterValue("knockbackReductionPercent"), masterValue("slowPercent"), masterValue("resistanceReductionPercent"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Value("slowPercent"), master2Value("damageTakenPercent"));
     }
 
     @Override
@@ -162,13 +172,8 @@ public class IceBarrier extends AbstractAbility implements OrangeAbilityIcon, Du
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

@@ -43,7 +43,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
     private int damageReductionActive = 3;
     private int damageReduction = 3;
     private int bubbleRadius = 4;
-    private int tickDuration = 100;
+    private FloatModifiable tickDuration = new FloatModifiable(100);
     private int projectileDamageReduction = 40;
     private int maxHealing = 1200;
     private int maxDamageReduction = 21;
@@ -62,7 +62,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
         this.damageReductionActive = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionActive"), int.class);
         this.damageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReduction"), int.class);
         this.bubbleRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("bubbleRadius"), int.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.projectileDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("projectileDamageReduction"), int.class);
         this.maxHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxHealing"), int.class);
         this.maxDamageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxDamageReduction"), int.class);
@@ -123,7 +123,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                                     .append(Component.text(" " + s + " Prism Guard granted you ", NamedTextColor.GRAY))
                                     .append(Component.text(damageReduction + "%", NamedTextColor.YELLOW))
                                     .append(Component.text(" damage reduction for ", NamedTextColor.GRAY))
-                                    .append(Component.text(format(tickDuration / 20f), NamedTextColor.GOLD))
+                                    .append(Component.text(format(getDurationTicks() / 20f), NamedTextColor.GOLD))
                                     .append(Component.text(" seconds!", NamedTextColor.GRAY)));
                             entity.getCooldownManager().addCooldown(new RegularCooldown<>(
                                     "Prism Guard Resistance",
@@ -134,7 +134,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                                     CooldownTypes.ABILITY,
                                     cm -> {
                                     },
-                                    tickDuration
+                                    getDurationTicks()
                             ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                                 currentDamageValue.addModifier(
                                         FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
@@ -146,7 +146,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                         }
                     }
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed < 5) {
                         return;
@@ -179,7 +179,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                                                 cooldownManager -> {},
                                                 6
                                         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1.1f);
+                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("silencedDamageTakenPercent") / 100);
                                                 }
                                         ));
                                     }
@@ -224,7 +224,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                     }
                     if (ticksElapsed % 10 == 0) {
                         if (pveMasterUpgrade) {
-                            for (WarlordsEntity we : PlayerFilter.entitiesAroundInGame(wp, 15, 15, 15).aliveEnemiesOf(wp).closestFirst(wp)) {
+                            for (WarlordsEntity we : PlayerFilter.entitiesAroundInGame(wp, masterValue("aggroRadius")).aliveEnemiesOf(wp).closestFirst(wp)) {
                                 if (we instanceof WarlordsNPC) {
                                     ((WarlordsNPC) we).getMob().setTarget(wp);
                                 }
@@ -252,7 +252,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                         }
                         if (event.getCause().isEmpty()) {
                             event.applyToMinMax(floatModifiable ->
-                                    floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, .75f)
+                                    floatModifiable.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("meleeDamageReductionPercent") / 100)
                             );
                         }
                     }
@@ -269,7 +269,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                         }
                     }
                     if (pveMasterUpgrade) {
-                        totalReduction += 10;
+                        totalReduction += masterValue("damageReductionPercent");
                     }
             currentDamageValue.addModifier(
                     FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
@@ -279,7 +279,7 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
                 }
         );
         if (pveMasterUpgrade2) {
-            wp.addKnockbackModifier(wp, name, -100, prismGuardCooldown);
+            wp.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), prismGuardCooldown);
         }
         wp.getCooldownManager().addCooldown(prismGuardCooldown);
         return true;
@@ -290,14 +290,29 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
         return List.of(
                 damageReductionActive,
                 projectileDamageReduction,
-                tickDuration,
+                getDurationTicks(),
                 healingValues.bubbleBaseHealing,
                 healingValues.bubbleMissingHealthHealing.getValue(),
                 damageReduction,
-                tickDuration,
+                getDurationTicks(),
                 maxHealing,
                 maxDamageReduction
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("passiveDamageReduction"),
+                masterStat("bubbleRadius"),
+                masterValue("damageReductionPercent"),
+                masterValue("aggroRadius")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("bubbleRadius"), master2Value("meleeDamageReductionPercent"), master2Value("silencedDamageTakenPercent"));
     }
 
     @Override
@@ -306,13 +321,8 @@ public class PrismGuard extends AbstractAbility implements BlueAbilityIcon, Dura
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

@@ -18,6 +18,7 @@ import com.ebicep.warlords.util.bukkit.EntitiesUtils;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -42,7 +43,7 @@ public class PoisonousHex extends AbstractPiercingProjectile<PoisonousHex, Poiso
     private final DamageValues damageValues = new DamageValues();
     private int hexStacksPerHit = 1;
     private int maxStacks = 3;
-    private int tickDuration = 40;
+    private FloatModifiable tickDuration = new FloatModifiable(40);
     private int ticksBetweenDot = 40;
     private int maxEnemiesHit = 2;
     private int tickDurationDot;
@@ -74,10 +75,20 @@ public class PoisonousHex extends AbstractPiercingProjectile<PoisonousHex, Poiso
                 hexStacksPerHit != 1 ? "s" : "",
                 damageValues.hexDOTDamage,
                 ticksBetweenDot,
-                tickDuration,
+                getDurationTicks(),
                 maxStacks,
                 maxDistance
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("maxEnemiesHit"), masterStat("ticksBetweenDot"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("hexDamage"), master2Stat("maxEnemiesHit"), master2Stat("maxStacks"));
     }
 
     @Override
@@ -91,7 +102,7 @@ public class PoisonousHex extends AbstractPiercingProjectile<PoisonousHex, Poiso
         }
         PoisonousHex fromHex = getFromHex(from);
         String hexName = fromHex.getName();
-        int tickDuration = fromHex.getTickDuration();
+        int tickDuration = fromHex.getDurationTicks();
         int tickDurationDot = fromHex.getTickDurationDot();
         int dotTickFrequency = fromHex.getTicksBetweenDot();
         DamageValues values = fromHex.damageValues;
@@ -161,7 +172,7 @@ public class PoisonousHex extends AbstractPiercingProjectile<PoisonousHex, Poiso
         super.init(builder);
         this.hexStacksPerHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("hexStacksPerHit"), int.class);
         this.maxStacks = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxStacks"), int.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.tickDurationDot = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDurationDot"), int.class);
         this.ticksBetweenDot = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("ticksBetweenDot"), int.class);
         this.maxEnemiesHit = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxEnemiesHit"), int.class);
@@ -396,13 +407,8 @@ public class PoisonousHex extends AbstractPiercingProjectile<PoisonousHex, Poiso
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     public int getTicksBetweenDot() {

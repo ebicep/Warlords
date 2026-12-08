@@ -36,7 +36,7 @@ public class VolatileBrew extends AbstractAbility implements OrangeAbilityIcon, 
     private final VolatileBrewStats stats = new VolatileBrewStats();
     private final DamageValues damageValues = new DamageValues();
     private final HealingValues healingValues = new HealingValues();
-    private int ticksUntilExplosion = 240;
+    private FloatModifiable ticksUntilExplosion = new FloatModifiable(240);
     private FloatModifiable radius = new FloatModifiable(7.0f);
     private float energyRestore = 80;
     private int earlyActivationEffectivenessReduction;
@@ -58,7 +58,7 @@ public class VolatileBrew extends AbstractAbility implements OrangeAbilityIcon, 
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.ticksUntilExplosion = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("ticksUntilExplosion"), int.class);
+        this.ticksUntilExplosion = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("ticksUntilExplosion"), int.class));
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.energyRestore = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyRestore"), float.class);
         this.earlyActivationEffectivenessReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(),
@@ -148,7 +148,7 @@ public class VolatileBrew extends AbstractAbility implements OrangeAbilityIcon, 
                     }
                 },
                 cooldownManager -> {},
-                ticksUntilExplosion,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 != 0) {
                         return;
@@ -285,7 +285,7 @@ public class VolatileBrew extends AbstractAbility implements OrangeAbilityIcon, 
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(
-                ticksUntilExplosion,
+                getDurationTicks(),
                 damageValues.brewDamage,
                 earlyActivationEffectivenessReduction,
                 healingValues.brewHealing,
@@ -309,13 +309,8 @@ public class VolatileBrew extends AbstractAbility implements OrangeAbilityIcon, 
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return ticksUntilExplosion;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.ticksUntilExplosion = tickDuration;
     }
 
     public void setBothStatesActive(boolean bothStatesActive) {

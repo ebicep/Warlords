@@ -11,6 +11,7 @@ import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.arcanist.luminary.EnergySeerBranchLuminary;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Particle;
 
 import javax.annotation.Nonnull;
@@ -37,6 +38,15 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         wp.getAbilitiesMatching(MercifulHex.class).forEach(mercifulHex -> {
             mercifulHex.setMaxAlliesHit(mercifulHex.getMaxAlliesHit() + hexPierceIncrease);
+            if (pveMasterUpgrade2) {
+                // the same name replaces the last one, so it doesn't stack
+                mercifulHex.getEnergyCost().addModifier(
+                        FloatModifiable.ModifierType.ADDITIVE,
+                        "Benevolent Gaze",
+                        -master2Value("hexEnergyCostReduction"),
+                        getDurationTicks()
+                );
+            }
             mercifulHex.queueUpdateItem();
         });
         return super.onActivateInternal(wp);
@@ -49,13 +59,23 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
             variables.add(healingIncrease);
             variables.add(energyRestore);
             variables.add(hexPierceIncrease);
-            variables.add(tickDuration);
+            variables.add(getDurationTicks());
             variables.add(epsDecrease);
             variables.add(speedBuff);
             variables.add(postEffectTickDuration);
             return variables;
         }
-        return List.of(energyRestore, hexPierceIncrease, tickDuration, epsDecrease, speedBuff, postEffectTickDuration);
+        return List.of(energyRestore, hexPierceIncrease, getDurationTicks(), epsDecrease, speedBuff, postEffectTickDuration);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("healingIncrease"), masterStat("energyRestore"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("duration"), master2CooldownPercent(), master2Value("hexEnergyCostReduction"), master2Value("hexRadius"), 1);
     }
 
     @Override
@@ -72,7 +92,7 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
     protected void onEnd(WarlordsEntity wp, EnergySeerData data) {
         super.onEnd(wp, data);
         if (pveMasterUpgrade2) {
-            PlayerFilter.entitiesAround(wp, 10, 10, 10).aliveTeammatesOfExcludingSelf(wp).forEach(warlordsEntity -> {
+            PlayerFilter.entitiesAround(wp, master2Value("hexRadius")).aliveTeammatesOfExcludingSelf(wp).forEach(warlordsEntity -> {
                 MercifulHex.giveMercifulHex(wp, warlordsEntity);
                 EffectUtils.playParticleLinkAnimation(warlordsEntity.getLocation(), wp.getLocation(), Particle.HAPPY_VILLAGER, 1, 1.25, -1);
             });

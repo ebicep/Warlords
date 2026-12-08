@@ -93,8 +93,10 @@ public class DatabaseManager {
 
         AbstractApplicationContext context = new AnnotationConfigApplicationContext(ApplicationConfiguration.class);
 
+        boolean configsLoaded = false;
         try {
             ConfigManager.loadConfigs(warlordsDatabase);
+            configsLoaded = true;
             playerService = context.getBean("playerService", PlayerService.class);
             gameService = context.getBean("gameService", GameService.class);
             timingsService = context.getBean("timingsService", TimingsService.class);
@@ -106,7 +108,10 @@ public class DatabaseManager {
         } catch (Exception e) {
             ChatUtils.MessageType.WARLORDS.sendErrorMessage(e);
             enabled = false;
-            ConfigManager.loadConfigsFromFolder();
+            // the folder's files can be older than the database's
+            if (!configsLoaded) {
+                ConfigManager.loadConfigsFromFolder();
+            }
             return;
         }
 

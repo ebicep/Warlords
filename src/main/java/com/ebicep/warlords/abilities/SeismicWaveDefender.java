@@ -27,10 +27,20 @@ public class SeismicWaveDefender extends AbstractSeismicWave implements CanReduc
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("waveSize"), masterValue("maxDamageMultiplier"), masterValue("maxDamageBlocks"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("waveSize"), master2Value("cooldownReductionSeconds"), master2Value("maxCooldownReductionSeconds"));
+    }
+
+    @Override
     protected void onHit(@Nonnull WarlordsEntity wp, UUID abilityUUID, int i, WarlordsEntity waveTarget) {
         float multiplier = 1;
         if (pveMasterUpgrade) {
-            multiplier = (1.5f / 15f) * Math.min(i + 1, 15) + 1;
+            multiplier = (masterValue("maxDamageMultiplier") - 1) * Math.min(i + 1, masterValue("maxDamageBlocks")) / masterValue("maxDamageBlocks") + 1;
         }
         waveTarget.addInstance(InstanceBuilder
                 .damage()
@@ -42,8 +52,8 @@ public class SeismicWaveDefender extends AbstractSeismicWave implements CanReduc
                 .uuid(abilityUUID)
         ).ifPresent(event -> {
             onHitFinalEvent(wp, waveTarget);
-            if (pveMasterUpgrade2 && cooldownReductionHits < 10) {
-                float cdReduction = 0.25f;
+            if (pveMasterUpgrade2 && cooldownReductionHits * master2Value("cooldownReductionSeconds") < master2Value("maxCooldownReductionSeconds")) {
+                float cdReduction = master2Value("cooldownReductionSeconds");
                 wp.getAbilitiesMatching(LastStand.class).forEach(lastStand -> lastStand.subtractCurrentCooldown(cdReduction));
                 cooldownReductionHits++;
             }

@@ -7,6 +7,7 @@ import com.ebicep.warlords.game.option.pve.PveOption;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.pve.items.statpool.BasicStatPool;
 import com.ebicep.warlords.pve.items.types.AppliesToWarlordsPlayer;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 import java.util.Set;
 
@@ -38,7 +39,7 @@ public class LovelyOmamori extends SpecialOmegaBuckler implements AppliesToWarlo
     public void applyToWarlordsPlayer(WarlordsPlayer warlordsPlayer, PveOption pveOption) {
         for (AbstractAbility ability : warlordsPlayer.getAbilities()) {
             if (ability instanceof OrangeAbilityIcon && ability instanceof Duration duration) {
-                duration.setTickDuration(duration.getTickDuration() + 60);
+                duration.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Lovely Omamori", 60);
             }
         }
     }

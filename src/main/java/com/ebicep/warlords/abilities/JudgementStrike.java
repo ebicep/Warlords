@@ -3,6 +3,8 @@ package com.ebicep.warlords.abilities;
 import com.ebicep.warlords.abilities.internal.*;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
+import com.ebicep.warlords.player.ingame.cooldowns.CooldownFilter;
+import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
@@ -63,6 +65,13 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
                 ? damageIncrease : 0
         );
 
+        // checked before the hit because dying removes the mark
+        boolean markedByBlossom = new CooldownFilter<>(nearPlayer, RegularCooldown.class)
+                .filterCooldownClass(MirrorBlossom.MirrorBlossomData.class)
+                .filterCooldownFrom(wp)
+                .findAny()
+                .isPresent();
+
         nearPlayer.addInstance(InstanceBuilder
                 .damage()
                 .ability(this)
@@ -81,8 +90,8 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
                         .damage()
                         .ability(this)
                         .source(wp)
-                        .min((damageValues.strikeDamage.getMinValue() * damageMultiplier) * 0.5f)
-                        .max((damageValues.strikeDamage.getMaxValue() * damageMultiplier) * 0.5f)
+                        .min((damageValues.strikeDamage.getMinValue() * damageMultiplier) * master2Value("secondStrikeDamagePercent") / 100)
+                        .max((damageValues.strikeDamage.getMaxValue() * damageMultiplier) * master2Value("secondStrikeDamagePercent") / 100)
                         .critChance(damageValues.strikeDamage.getCritChanceValue())
                         .critMultiplier(damageValues.strikeDamage.getCritMultiplierValue())
                 );
@@ -101,15 +110,20 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
                 }
                 ability.subtractCurrentCooldown(orderCooldownReduction);
             }
-            if (finalEvent.getWarlordsEntity().getCooldownManager().hasCooldown(MirrorBlossom.class)) {
-                additionalHit(2, wp, finalEvent.getWarlordsEntity(), enemy -> {
-                    enemy.addInstance(InstanceBuilder
-                            .damage()
-                            .ability(this)
-                            .source(wp)
-                            .value(damageValues.strikeDamage)
-                    );
-                });
+            if (markedByBlossom) {
+                for (MirrorBlossom mirrorBlossom : wp.getAbilitiesMatching(MirrorBlossom.class)) {
+                    if (!mirrorBlossom.isPveMasterUpgrade2()) {
+                        continue;
+                    }
+                    additionalHit(mirrorBlossom.master2Int("chainTargets"), mirrorBlossom.master2Value("chainRadius"), wp, nearPlayer, enemy -> {
+                        enemy.addInstance(InstanceBuilder
+                                .damage()
+                                .ability(this)
+                                .source(wp)
+                                .value(damageValues.strikeDamage)
+                        );
+                    });
+                }
             }
         });
 
@@ -142,6 +156,22 @@ public class JudgementStrike extends AbstractStrike<JudgementStrike, JudgementSt
                 speedOnCrit,
                 speedOnCritDurationSeconds
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("strikeDamage"),
+                masterStat("strikeHealing"),
+                masterStat("energyCost"),
+                masterValue("maxHealthDamagePercent"),
+                masterStat("strikeCritInterval")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("strikeCritMultiplier"), master2Value("secondStrikeDamagePercent"));
     }
 
     @Override

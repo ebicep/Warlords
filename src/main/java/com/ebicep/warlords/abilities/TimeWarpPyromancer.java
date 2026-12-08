@@ -36,6 +36,7 @@ import static java.lang.Math.sin;
 
 public class TimeWarpPyromancer extends AbstractTimeWarp {
 
+
     public TimeWarpPyromancer() {
         super(AbstractAbilityBuilder.create("timeWarpPyromancer").descriptionFallback("timeWarp").pvp());
     }
@@ -67,8 +68,8 @@ public class TimeWarpPyromancer extends AbstractTimeWarp {
                     wp.getEntity().teleport(data.warpLocation);
                     if (pveMasterUpgrade2) {
                         float cooldownReduction = 0;
-                        for (WarlordsEntity enemy : PlayerFilter.entitiesAround(wp, 12, 12, 12).aliveEnemiesOf(wp).toList()) {
-                            float healthDamage = enemy.getMaxBaseHealth() * .075f;
+                        for (WarlordsEntity enemy : PlayerFilter.entitiesAround(wp, master2Value("radius")).aliveEnemiesOf(wp).toList()) {
+                            float healthDamage = enemy.getMaxBaseHealth() * master2Value("maxHealthDamagePercent") / 100;
                             healthDamage = DamageCheck.clamp(healthDamage);
                             Optional<WarlordsDamageHealingFinalEvent> finalEventOptional = enemy.addInstance(InstanceBuilder
                                     .damage()
@@ -79,7 +80,7 @@ public class TimeWarpPyromancer extends AbstractTimeWarp {
                             );
                             if (finalEventOptional.isPresent()) {
                                 if (finalEventOptional.get().isDead()) {
-                                    cooldownReduction += 2f;
+                                    cooldownReduction += master2Value("cooldownReductionSeconds");
                                 }
                             }
                         }
@@ -158,12 +159,12 @@ public class TimeWarpPyromancer extends AbstractTimeWarp {
                 cooldownManager -> {
 
                 },
-                8 * 20
+                masterInt("damageTicks")
         );
         damageBoost.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     if (pveMasterUpgrade) {
                         currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                name, convertToMultiplicationDecimal(0.75f * (we.getBlocksTravelled() - startingBlocksTravelled))
+                                name, convertToMultiplicationDecimal(masterValue("damagePerBlockPercent") * (we.getBlocksTravelled() - startingBlocksTravelled))
                         );
                     }
                 }
@@ -179,6 +180,21 @@ public class TimeWarpPyromancer extends AbstractTimeWarp {
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterValue("damagePerBlockPercent"), masterInt("damageTicks"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("duration"),
+                master2Value("radius"),
+                master2Value("maxHealthDamagePercent"),
+                master2Value("cooldownReductionSeconds")
+        );
     }
 
     public static class TimeWarpPyromancerData {

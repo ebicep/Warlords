@@ -86,7 +86,7 @@ public class LegendaryVorpal extends AbstractLegendaryWeapon implements PassiveC
 
         for (AbstractAbility ability : player.getSpec().getAbilities()) {
             if (ability instanceof WindfuryWeapon windfuryWeapon) {
-                windfuryWeapon.setProcChance(windfuryWeapon.getProcChance() + procChanceIncrease);
+                windfuryWeapon.getProcChance().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Vorpal", procChanceIncrease);
             } else if (ability instanceof EarthlivingWeapon earthlivingWeapon) {
                 earthlivingWeapon.setProcChance(earthlivingWeapon.getProcChance() + procChanceIncrease);
             }

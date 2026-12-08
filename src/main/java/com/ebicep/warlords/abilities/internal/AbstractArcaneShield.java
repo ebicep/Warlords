@@ -4,6 +4,7 @@ import com.ebicep.warlords.abilities.internal.icon.BlueAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.events.player.ingame.AbstractWarlordsEntityEvent;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.event.HandlerList;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -16,27 +17,22 @@ public abstract class AbstractArcaneShield extends AbstractAbility implements Bl
     private final ArcaneShieldStats stats = new ArcaneShieldStats();
     private int maxShieldHealth;
     private float shieldPercentage = 50;
-    private int tickDuration = 120;
+    private FloatModifiable tickDuration = new FloatModifiable(120);
 
     public AbstractArcaneShield(AbstractAbilityBuilder builder) {
         super(builder);
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.shieldPercentage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("shieldPercentage"), float.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
     }
 
     @Override
@@ -86,7 +82,7 @@ public abstract class AbstractArcaneShield extends AbstractAbility implements Bl
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(shieldPercentage, tickDuration);
+        return List.of(shieldPercentage, getDurationTicks());
     }
 
     public static class WarlordsArcaneShieldBrokenEvent extends AbstractWarlordsEntityEvent {

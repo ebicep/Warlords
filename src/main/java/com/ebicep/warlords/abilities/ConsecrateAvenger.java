@@ -46,6 +46,11 @@ public class ConsecrateAvenger extends AbstractConsecrate implements Damages<Con
     }
 
     @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Int("pulseIntervalTicks"), master2Stat("strikeDamageBoost"));
+    }
+
+    @Override
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         if (pveMasterUpgrade) {
             return activateSanctify(wp);
@@ -78,14 +83,14 @@ public class ConsecrateAvenger extends AbstractConsecrate implements Damages<Con
 
                 },
                 false,
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     Location updatedLocation = wp.getLocation();
                     circleEffect.setCenter(updatedLocation);
                     if (ticksElapsed % 5 == 0) {
                         circleEffect.playEffects();
                     }
-                    if (ticksElapsed % 30 == 0) {
+                    if (ticksElapsed % Math.max(1, master2Int("pulseIntervalTicks")) == 0) {
                         PlayerFilter.entitiesAround(updatedLocation, radius, 6, radius).aliveEnemiesOf(wp).forEach(enemy -> {
                             hit.add(enemy);
                             getAbilityStats().addPlayersHit();

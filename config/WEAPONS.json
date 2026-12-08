@@ -3,6 +3,7 @@
     "$oid": "ad2b5c833d3972fa5be489fe"
   },
   "type": "WEAPONS",
+  "schemaVersion": 1,
   "data": {
     "pve": {
       "starter": {

@@ -34,6 +34,7 @@ import java.util.Objects;
 
 public class TimeWarpCryomancer extends AbstractTimeWarp {
 
+
     public TimeWarpCryomancer() {
         super(AbstractAbilityBuilder.create("timeWarpCryomancer").descriptionFallback("timeWarp").pvp());
     }
@@ -59,9 +60,9 @@ public class TimeWarpCryomancer extends AbstractTimeWarp {
                     if (wp.isDead()) {
                         return;
                     }
-                    PlayerFilter.entitiesAround(warpLocation, 5, 5, 5).aliveEnemiesOf(wp).forEach(warlordsEntity -> {
+                    PlayerFilter.entitiesAround(warpLocation, TimeWarpCryomancer.this.masterValue("shatterRadius")).aliveEnemiesOf(wp).forEach(warlordsEntity -> {
                         if (warlordsEntity instanceof WarlordsNPC) {
-                            warlordsEntity.addSpeedModifier(wp, "Frostbite Leap", -80, 60);
+                            warlordsEntity.addSpeedModifier(wp, "Frostbite Leap", -TimeWarpCryomancer.this.masterValue("slowPercent"), TimeWarpCryomancer.this.masterInt("slowTicks"));
                         }
                     });
                     if (wp.isDead()) {
@@ -76,9 +77,9 @@ public class TimeWarpCryomancer extends AbstractTimeWarp {
         } else {
             cryoPod = null;
             if (pveMasterUpgrade2) {
-                PlayerFilter.entitiesAround(wp, 30, 30, 30).aliveEnemiesOf(wp).forEach(enemy -> {
-                    int duration = 100;
-                    enemy.addSpeedModifier(wp, "Freezing Cold", -80, duration);
+                PlayerFilter.entitiesAround(wp, master2Value("radius")).aliveEnemiesOf(wp).forEach(enemy -> {
+                    int duration = master2Int("durationTicks");
+                    enemy.addSpeedModifier(wp, "Freezing Cold", -master2Value("slowPercent"), duration);
                     enemy.getCooldownManager().removeCooldownByName("Freezing Cold");
                     enemy.getCooldownManager().addCooldown(new RegularCooldown<>(
                             "Freezing Cold",
@@ -91,7 +92,7 @@ public class TimeWarpCryomancer extends AbstractTimeWarp {
                             },
                             duration
                     ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Freezing Cold", 1.15f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Freezing Cold", 1 + master2Value("damageTakenPercent") / 100);
                             }
                     ));
                 });
@@ -125,11 +126,11 @@ public class TimeWarpCryomancer extends AbstractTimeWarp {
                                   },
                                   cooldownManager2 -> {
                                   },
-                                  5 * 20,
+                                  masterInt("damageReductionTicks"),
                                   Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                                   })
                           ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                              currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, .2f);
+                              currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
                                   }
                           ));
                     }
@@ -196,6 +197,22 @@ public class TimeWarpCryomancer extends AbstractTimeWarp {
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("duration"),
+                masterValue("slowPercent"),
+                masterInt("slowTicks"),
+                masterValue("damageReductionPercent"),
+                masterInt("damageReductionTicks")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Value("radius"), master2Value("slowPercent"), master2Int("durationTicks"), master2Value("damageTakenPercent"));
     }
 
     public static class TimeWarpPyromancerData {
