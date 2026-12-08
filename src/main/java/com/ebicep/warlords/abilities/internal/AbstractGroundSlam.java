@@ -71,7 +71,7 @@ public abstract class AbstractGroundSlam extends AbstractAbility implements Purp
 
                         Utils.playGlobalSound(wp.getLocation(), Sound.ENTITY_IRON_GOLEM_DEATH, 2, 0.2f);
                         Utils.playGlobalSound(wp.getLocation(), "warrior.groundslam.activation", 2, 0.8f);
-                        activateAbility(wp, pveMasterUpgrade ? 1.5f : 1f, abilityUUID, true);
+                        activateAbility(wp, pveMasterUpgrade ? masterValue("secondSlamDamagePercent") / 100 : 1f, abilityUUID, true);
                         this.cancel();
                     }
                 }
@@ -83,6 +83,11 @@ public abstract class AbstractGroundSlam extends AbstractAbility implements Purp
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(getSlamDamage());
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterValue("secondSlamDamagePercent"));
     }
 
     @Override

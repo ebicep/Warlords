@@ -188,8 +188,8 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
                 cooldownManager -> {
 
                 },
-                5 * 20
-        ).addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, 6)));
+                masterInt("allyEnergyTicks")
+        ).addModifier(Modifier.ENERGY_GAIN_PER_HIT, energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, masterValue("allyEnergyPerHit"))));
     }
 
     @Override
@@ -202,6 +202,21 @@ public class WaterBolt extends AbstractProjectile<WaterBolt, WaterBolt.WaterBolt
                 overhealMaxHealthPercent,
                 (float) overhealDurationSeconds
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("energyPerHit"),
+                masterStat("projectileSpeed"),
+                masterValue("allyEnergyPerHit"),
+                masterInt("allyEnergyTicks")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("projectileSpeed"), master2Stat("healingCritMultiplier"));
     }
 
     @Override

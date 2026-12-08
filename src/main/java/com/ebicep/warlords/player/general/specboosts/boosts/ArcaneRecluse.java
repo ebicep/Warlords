@@ -46,7 +46,7 @@ public class ArcaneRecluse implements SpecBoostManager.SpecBoost<ArcaneRecluse> 
         public void apply(WarlordsPlayer warlordsPlayer) {
             warlordsPlayer.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost (Base)", healthIncrease);
             warlordsPlayer.getAbilitiesMatching(AbstractArcaneShield.class).forEach(arcaneShield -> {
-                arcaneShield.setTickDuration(arcaneShield.getTickDuration() + shieldTickDurationIncrease);
+                arcaneShield.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", shieldTickDurationIncrease);
                 arcaneShield.setShieldPercentage(arcaneShield.getShieldPercentage() + absorptionIncreasePercent);
                 arcaneShield.updateCustomStats(warlordsPlayer);
             });

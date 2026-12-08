@@ -56,18 +56,18 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
             if (pveMasterUpgrade) {
                 AbstractMob mob = warlordsNPC.getMob();
                 if (mob.getInternalLevel() <= 3) {
-                    multiplier += 0.4f;
+                    multiplier += masterValue("advancedDamagePercent") / 100;
                 }
             } else if (pveMasterUpgrade2) {
                 int enemiesNearby = Math.toIntExact(PlayerFilter
-                        .entitiesAround(wp, 10, 10, 10)
+                        .entitiesAround(wp, master2Value("enemyRadius"))
                         .aliveEnemiesOf(wp)
                         .stream().count()
                 );
-                if (enemiesNearby >= 7) {
-                    multiplier += 0.5f;
+                if (enemiesNearby >= master2Value("enemyThreshold")) {
+                    multiplier += master2Value("damagePercent") / 100;
                 } else {
-                    multiplier += 1f;
+                    multiplier += (master2Value("damagePercent") + master2Value("fewEnemiesDamagePercent")) / 100;
                 }
             }
         }
@@ -82,11 +82,11 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
         ).ifPresent(finalEvent -> {
             if (pveMasterUpgrade) {
                 for (WarlordsEntity we : PlayerFilter
-                        .entitiesAround(nearPlayer, 4, 4, 4)
+                        .entitiesAround(nearPlayer, masterValue("additionalTargetRadius"))
                         .aliveEnemiesOf(wp)
                         .closestFirst(nearPlayer)
                         .excluding(nearPlayer)
-                        .limit(2)
+                        .limit(masterInt("additionalTargets"))
                 ) {
                     we.addInstance(InstanceBuilder
                             .damage()
@@ -116,6 +116,30 @@ public class AvengersStrike extends AbstractStrike<AvengersStrike, AvengersStrik
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(damageValues.strikeDamage, energySteal);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("energyCost"),
+                masterStat("hitboxRadius"),
+                masterValue("additionalTargets"),
+                masterValue("advancedDamagePercent"),
+                masterValue("eliteMaxHealthPercent")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("hitboxRadius"),
+                master2Value("damagePercent"),
+                master2Stat("strikeCritChance"),
+                master2Value("enemyThreshold"),
+                master2Value("enemyRadius"),
+                master2Value("fewEnemiesDamagePercent"),
+                master2Value("speedPercent")
+        );
     }
 
     @Override

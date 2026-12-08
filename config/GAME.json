@@ -3,6 +3,7 @@
     "$oid": "683cfe74a1ec79876010e754"
   },
   "type": "GAME",
+  "schemaVersion": 1,
   "data": {
     "pvp": {
       "baseMeleeCooldown": 20,

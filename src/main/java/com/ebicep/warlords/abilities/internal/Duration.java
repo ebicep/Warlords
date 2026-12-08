@@ -1,13 +1,13 @@
 package com.ebicep.warlords.abilities.internal;
 
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
+
 public interface Duration {
 
-    default void multiplyTickDuration(float multiplier) {
-        setTickDuration((int) (getTickDuration() * multiplier));
+    default int getDurationTicks() {
+        return Math.round(getTickDuration().getCalculatedValue());
     }
 
-    int getTickDuration();
-
-    void setTickDuration(int tickDuration);
+    FloatModifiable getTickDuration();
 
 }

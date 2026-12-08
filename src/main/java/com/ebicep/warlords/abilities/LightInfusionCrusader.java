@@ -16,8 +16,10 @@ import org.bukkit.Particle;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
+import java.util.List;
 
 public class LightInfusionCrusader extends AbstractLightInfusion implements CanReduceCooldowns {
+
 
     public LightInfusionCrusader() {
         super(AbstractAbilityBuilder.create("lightInfusionCrusader").descriptionFallback("lightInfusion").pvp());
@@ -27,24 +29,24 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         wp.addEnergy(wp, name, energyGiven);
         Utils.playGlobalSound(wp.getLocation(), "paladin.infusionoflight.activation", 2, 1);
-        wp.addSpeedModifier(wp, name, speedBuff, tickDuration);
+        wp.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
         wp.getCooldownManager().addRegularCooldown(name, "INF", LightInfusionCrusader.class, null, wp, CooldownTypes.ABILITY, cooldownManager -> {
                 }, cooldownManager -> {
             wp.getSpeed().removeModifier(name);
-                }, tickDuration, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+                }, getDurationTicks(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         EffectUtils.displayParticle(Particle.EFFECT, wp.getLocation().add(0, 1.2, 0), 2, 0.3, 0.1, 0.3, 0.2);
                     }
                 })
         );
         if (pveMasterUpgrade) {
-            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, 6, 6, 6).aliveTeammatesOfExcludingSelf(wp)) {
-                infusionTarget.addSpeedModifier(wp, name, speedBuff, tickDuration);
-                infusionTarget.addEnergy(wp, name, energyGiven / 2f);
+            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, masterValue("allyRadius")).aliveTeammatesOfExcludingSelf(wp)) {
+                infusionTarget.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
+                infusionTarget.addEnergy(wp, name, energyGiven * masterValue("allyEnergyPercent") / 100);
                 infusionTarget.getCooldownManager().addRegularCooldown(name, "INF", LightInfusionCrusader.class, null, wp, CooldownTypes.ABILITY, cooldownManager -> {
                         }, cooldownManager -> {
                     infusionTarget.getSpeed().removeModifier(name);
-                        }, tickDuration, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+                        }, getDurationTicks(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                             if (ticksElapsed % 4 == 0) {
                                 EffectUtils.displayParticle(Particle.EFFECT, wp.getLocation().add(0, 1.2, 0), 2, 0.3, 0.1, 0.3, 0.2, new Particle.Spell(Color.fromRGB(140, 25, 240), 1));
                             }
@@ -52,10 +54,10 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
                 );
             }
         } else if (pveMasterUpgrade2) {
-            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, 6, 6, 6).aliveTeammatesOfExcludingSelf(wp)) {
+            for (WarlordsEntity infusionTarget : PlayerFilter.entitiesAround(wp, master2Value("allyRadius")).aliveTeammatesOfExcludingSelf(wp)) {
                 playCastEffect(infusionTarget);
-                infusionTarget.getSpec().decreaseAllCooldownTimersBy(2);
-                infusionTarget.addEnergy(wp, name, energyGiven / 4f);
+                infusionTarget.getSpec().decreaseAllCooldownTimersBy(master2Value("cooldownReductionSeconds"));
+                infusionTarget.addEnergy(wp, name, energyGiven * master2Value("allyEnergyPercent") / 100);
             }
         }
         playCastEffect(wp);
@@ -70,6 +72,16 @@ public class LightInfusionCrusader extends AbstractLightInfusion implements CanR
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("duration"), masterValue("allyEnergyPercent"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("duration"), master2Value("cooldownReductionSeconds"), master2Value("allyEnergyPercent"));
     }
 
     @Override

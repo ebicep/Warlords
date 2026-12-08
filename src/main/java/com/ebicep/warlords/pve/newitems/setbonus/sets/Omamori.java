@@ -5,6 +5,7 @@ import com.ebicep.warlords.abilities.internal.icon.OrangeAbilityIcon;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.pve.newitems.setbonus.BaseSet;
 import com.ebicep.warlords.pve.newitems.setbonus.SetBonus;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
 import java.util.List;
 
@@ -39,7 +40,7 @@ public class Omamori extends BaseSet {
         public void apply(WarlordsPlayer warlordsPlayer) {
             for (var ability : warlordsPlayer.getAbilities()) {
                 if (ability instanceof OrangeAbilityIcon && ability instanceof Duration duration) {
-                    duration.setTickDuration((int) (duration.getTickDuration() + ultimateDurationIncreaseSeconds * 20));
+                    duration.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Omamori", ultimateDurationIncreaseSeconds * 20);
                 }
             }
         }

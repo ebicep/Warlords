@@ -34,7 +34,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
     private final DrainingMiasmaStats stats = new DrainingMiasmaStats();
     private final DamageValues damageValues = new DamageValues();
     private float maxHealthDamage = 3;
-    private int tickDuration = 100;
+    private FloatModifiable tickDuration = new FloatModifiable(100);
     private int leechTickDuration = 5;
     private FloatModifiable radius = new FloatModifiable(8);
     private int slowness = 25;
@@ -48,7 +48,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.maxHealthDamage = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxHealthDamage"), float.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.leechTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("leechTickDuration"), int.class);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
         this.slowness = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("slowness"), int.class);
@@ -90,7 +90,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                                 ChallengeAchievements.checkForAchievement(wp, ChallengeAchievements.LIFELEECHER);
                             }
                         },
-                        tickDuration,
+                        getDurationTicks(),
                         Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                             if (ticksElapsed % 20 != 0) {
                                 return;
@@ -127,10 +127,10 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                             cooldownManager -> {
                                 FallingBlockWaveEffect.create(miasmaTarget.getLocation(), 3, 6, Material.BIRCH_SAPLING);
                                 for (WarlordsEntity target : PlayerFilter
-                                        .entitiesAround(miasmaTarget, 6, 6, 6)
+                                        .entitiesAround(miasmaTarget, masterValue("explosionRadius"))
                                         .aliveEnemiesOf(wp)
                                 ) {
-                                    float healthDamage = miasmaTarget.getMaxHealth() * 0.01f;
+                                    float healthDamage = miasmaTarget.getMaxHealth() * masterValue("explosionMaxHealthPercent") / 100;
                                     healthDamage = DamageCheck.clamp(healthDamage);
                                     target.addInstance(InstanceBuilder
                                             .damage()
@@ -143,7 +143,7 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                             },
                             true
                     ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.75f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("enemyDamageReductionPercent") / 100);
                             }
                     ));
                 }
@@ -165,13 +165,13 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
                             wp,
                             CooldownTypes.ABILITY,
                             cooldownManager -> {},
-                            tickDuration,
+                            getDurationTicks(),
                             Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                                 if (ticksElapsed % 20 != 0) {
                                     return;
                                 }
 
-                                float healing = miasmaTarget.getMaxHealth() * .02f;
+                                float healing = miasmaTarget.getMaxHealth() * master2Value("maxHealthHealPercent") / 100;
                                 miasmaTarget.addInstance(InstanceBuilder
                                         .healing()
                                         .ability(this)
@@ -198,11 +198,32 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
         return List.of(
                 damageValues.miasmaDamage,
                 maxHealthDamage,
-                tickDuration,
+                getDurationTicks(),
                 slowness,
                 slownessDurationSeconds,
                 radius,
                 leechTickDuration
+        );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("miasmaDamage"),
+                masterStat("hitboxRadius"),
+                masterStat("duration"),
+                masterValue("enemyDamageReductionPercent"),
+                masterValue("explosionMaxHealthPercent")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("miasmaDamage"),
+                master2Stat("hitboxRadius"),
+                master2Stat("duration"),
+                master2Value("maxHealthHealPercent")
         );
     }
 
@@ -216,13 +237,8 @@ public class DrainingMiasma extends AbstractAbility implements OrangeAbilityIcon
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

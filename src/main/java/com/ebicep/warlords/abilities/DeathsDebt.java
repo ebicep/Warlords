@@ -47,7 +47,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     public static final ItemStack PURPLE_TOTEM = new ItemStack(Material.CHISELED_COPPER);
     private static final String RITE_ATTACK_SPEED_MODIFIER = "Rite of the Unpaid";
     private final DeathsDebtStats stats = new DeathsDebtStats();
-    private int tickDuration = 120;
+    private FloatModifiable tickDuration = new FloatModifiable(120);
     private int respiteRadius = 10;
     private int debtRadius = 8;
     private float damagePercent = 15;
@@ -71,7 +71,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
 
     @Override
     protected void onActivation(WarlordsEntity wp, ArmorStand totemStand) {
-        final int duration = tickDuration + (2 * Math.round(wp.getCurrentHealth() / wp.getMaxHealth())) * 20;
+        final int duration = getDurationTicks() + (2 * Math.round(wp.getCurrentHealth() / wp.getMaxHealth())) * 20;
         CircleEffect circleEffect = new CircleEffect(wp,
                 totemStand.getLocation().clone().add(0, 1.25, 0),
                 respiteRadius,
@@ -156,10 +156,10 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
                             }
                             List<Soulbinding.SoulbindingData> soulbindingData = soulbindings.stream().map(soulbinding -> soulbinding.activeSoulbinding(wp)).toList();
                             float damageReduction = 1;
-                            for (int i = 0; i < enemies.size() && i < 7; i++) {
+                            for (int i = 0; i < enemies.size() && i < master2Int("maxEnemies"); i++) {
                                 WarlordsEntity enemy = enemies.get(i);
                                 soulbindingData.forEach(soulbinding -> soulbinding.bindPlayer(wp, enemy));
-                                damageReduction -= .025f;
+                                damageReduction -= master2Value("damageReductionPerEnemyPercent") / 100;
                             }
                             float finalDamageReduction = damageReduction;
                             RegularCooldown<DeathsDebt> deathParadeCooldown = new RegularCooldown<>(
@@ -171,7 +171,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
                                     CooldownTypes.BUFF,
                                     cooldownManager -> {
                                     },
-                                    5 * 20
+                                    master2Int("durationTicks")
                             );
                             deathParadeCooldown.addModifier(
                                     Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE,
@@ -182,7 +182,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
                             deathParadeCooldown.addModifier(
                                     Modifier.ENERGY_GAIN_PER_HIT,
                                     energyGainPerTick -> energyGainPerTick.addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                                            "Death Parade", 30
+                                            "Death Parade", master2Value("energyPerHit")
                                     )
                             );
                             wp.getCooldownManager().addCooldown(deathParadeCooldown);
@@ -267,7 +267,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
                     data.delayedDamage += currentDamageValue;
 
                     if (pveMasterUpgrade) {
-                        int waves = data.addRiteDamage(currentDamageValue);
+                        int waves = data.addRiteDamage(currentDamageValue, masterValue("damagePerWave"));
                         for (int i = 0; i < waves; i++) {
                             releaseRiteWave(wp, data);
                         }
@@ -276,14 +276,14 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
         );
         wp.getCooldownManager().addCooldown(spiritsRespiteCooldown);
         if (pveMasterUpgrade) {
-            wp.addKnockbackModifier(wp, "Rite of the Unpaid", -50, spiritsRespiteCooldown);
+            wp.addKnockbackModifier(wp, "Rite of the Unpaid", -masterValue("knockbackReductionPercent"), spiritsRespiteCooldown);
         }
     }
 
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.respiteRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("respiteRadius"), int.class);
         this.debtRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("debtRadius"), int.class);
         this.damagePercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damagePercent"), float.class);
@@ -296,8 +296,8 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     public List<Object> getDescriptionVariables() {
         return List.of(
                 respiteDamageDelayPercent,
-                tickDuration / 20f,
-                tickDuration / 20f + 2,
+                getDurationTicks() / 20f,
+                getDurationTicks() / 20f + 2,
                 respiteRadius,
                 delayedDamageTaken,
                 debtTickDuration,
@@ -308,18 +308,35 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("delayedDamageTaken"),
+                masterValue("damagePerWave"),
+                masterValue("cooldownReductionSeconds"),
+                masterInt("meleeDelayTicks"),
+                masterInt("meleeDelayDurationTicks")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("delayedDamageTaken"),
+                master2Stat("damagePercent"),
+                master2Value("maxEnemies"),
+                master2Value("damageReductionPerEnemyPercent"),
+                master2Int("durationTicks")
+        );
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new DeathsDebtBranch(abilityTree, this);
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override
@@ -381,7 +398,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
     private void reduceAllyCooldowns(WarlordsEntity ally) {
         ally.getAbilities().forEach(ability -> {
             if (ability.getCurrentCooldown() > 0) {
-                ability.subtractCurrentCooldownForce(0.3f);
+                ability.subtractCurrentCooldownForce(masterValue("cooldownReductionSeconds"));
                 AbstractAbility.playCooldownReductionEffect(ally);
             }
         });
@@ -396,11 +413,11 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
                 .findFirst();
 
         if (existingCooldown.isPresent()) {
-            existingCooldown.get().setTicksLeft(5 * 20);
+            existingCooldown.get().setTicksLeft(masterInt("meleeDelayDurationTicks"));
             return;
         }
 
-        ally.getPveHitCooldown().addModifier(FloatModifiable.ModifierType.OVERRIDING, RITE_ATTACK_SPEED_MODIFIER, 6);
+        ally.getPveHitCooldown().addModifier(FloatModifiable.ModifierType.OVERRIDING, RITE_ATTACK_SPEED_MODIFIER, masterValue("meleeDelayTicks"));
         ally.getCooldownManager().addCooldown(new RegularCooldown<>(
                 "Rite of the Unpaid",
                 "RITE",
@@ -410,7 +427,7 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
                 CooldownTypes.BUFF,
                 cooldownManager -> ally.getPveHitCooldown().removeModifier(RITE_ATTACK_SPEED_MODIFIER),
                 cooldownManager -> ally.getPveHitCooldown().removeModifier(RITE_ATTACK_SPEED_MODIFIER),
-                5 * 20
+                masterInt("meleeDelayDurationTicks")
         ));
     }
 
@@ -611,19 +628,19 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
             riteFocus = null;
         }
 
-        public int addRiteDamage(float damage) {
-            if (damage <= 0) {
+        public int addRiteDamage(float damage, float damagePerWave) {
+            if (damage <= 0 || damagePerWave <= 0) {
                 return 0;
             }
 
             riteDamageProgress += damage;
 
-            int waves = (int) (riteDamageProgress / 10000);
+            int waves = (int) (riteDamageProgress / damagePerWave);
             if (waves <= 0) {
                 return 0;
             }
 
-            riteDamageProgress %= 10000;
+            riteDamageProgress %= damagePerWave;
             return waves;
         }
 

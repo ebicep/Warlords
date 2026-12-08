@@ -31,7 +31,7 @@ import java.util.Objects;
 
 public abstract class AbstractEnergySeer<T extends AbstractEnergySeer.EnergySeerData> extends AbstractAbility implements PurpleAbilityIcon, Duration, Heals<AbstractEnergySeer.HealingValues>, AbilityStats<AbstractEnergySeer, AbstractEnergySeer.AbstractEnergySeerStats> {
 
-    protected int tickDuration = 100;
+    protected FloatModifiable tickDuration = new FloatModifiable(100);
     protected int postEffectTickDuration = 100;
     protected int energyRestore = 130;
     protected int epsDecrease = 10;
@@ -46,7 +46,7 @@ public abstract class AbstractEnergySeer<T extends AbstractEnergySeer.EnergySeer
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.postEffectTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("postEffectTickDuration"), int.class);
         this.energyRestore = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyRestore"), int.class);
         this.epsDecrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("epsDecrease"), int.class);
@@ -76,7 +76,7 @@ public abstract class AbstractEnergySeer<T extends AbstractEnergySeer.EnergySeer
                 cooldownManager -> {
                     onEndForce(wp, data);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         Location location = wp.getLocation();
@@ -166,7 +166,7 @@ public abstract class AbstractEnergySeer<T extends AbstractEnergySeer.EnergySeer
         return List.of(
                 energyRestore,
                 healingValues.seerHealingMultiplier.getValue() * 100f,
-                tickDuration,
+                getDurationTicks(),
                 epsDecrease,
                 speedBuff,
                 postEffectTickDuration
@@ -178,7 +178,7 @@ public abstract class AbstractEnergySeer<T extends AbstractEnergySeer.EnergySeer
     public abstract Class<T> getDataClass();
 
     protected void onEnd(WarlordsEntity wp, T data) {
-        wp.addSpeedModifier(wp, name, speedBuff, tickDuration);
+        wp.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
                 name,
                 "SEER",
@@ -216,13 +216,8 @@ public abstract class AbstractEnergySeer<T extends AbstractEnergySeer.EnergySeer
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

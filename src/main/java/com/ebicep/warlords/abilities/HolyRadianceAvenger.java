@@ -50,7 +50,7 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
     @Override
     public List<WarlordsEntity> chain(WarlordsEntity wp) {
         if (pveMasterUpgrade || pveMasterUpgrade2) {
-            List<WarlordsEntity> targets = PlayerFilter.entitiesAround(wp, 8, 8, 8).aliveEnemiesOf(wp).toList();
+            List<WarlordsEntity> targets = PlayerFilter.entitiesAround(wp, activeMasterValue("markRadius")).aliveEnemiesOf(wp).toList();
             for (WarlordsEntity markTarget : targets) {
                 Utils.playGlobalSound(wp.getLocation(), "paladin.consecrate.activation", 2, 0.65f);
                 EffectUtils.playParticleLinkAnimation(wp.getLocation(), markTarget.getLocation(), 255, 50, 0, 1);
@@ -76,6 +76,16 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(healingValues.radianceHealing, markDurationSeconds, energyDrainPerSecond, markRadius);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterValue("strikeDamagePercent"), masterValue("damageReductionPercent"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Value("damageTakenPercent"));
     }
 
     private void mark(WarlordsEntity wp, WarlordsEntity markTarget) {
@@ -129,15 +139,15 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
                 })
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     if (pveMasterUpgrade) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.9f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
                     }
                 }
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     if (pveMasterUpgrade && event.getCause().equals("Avenger's Strike")) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1.4f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1 + masterValue("strikeDamagePercent") / 100);
                     }
                     if (pveMasterUpgrade2) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1.2f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1 + master2Value("damageTakenPercent") / 100);
                     }
                 }
         ));

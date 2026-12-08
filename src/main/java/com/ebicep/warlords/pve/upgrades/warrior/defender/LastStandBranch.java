@@ -1,78 +1,30 @@
 package com.ebicep.warlords.pve.upgrades.warrior.defender;
 
 import com.ebicep.warlords.abilities.LastStand;
-import com.ebicep.warlords.pve.upgrades.*;
-import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
+import com.ebicep.warlords.pve.upgrades.AbilityTree;
+import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
+import com.ebicep.warlords.pve.upgrades.UpgradeCategory;
+import com.ebicep.warlords.pve.upgrades.UpgradeSlot;
 
-import javax.annotation.Nonnull;
-
+/**
+ * Trees and master upgrades come from the UPGRADE_TREES config ("lastStand").
+ */
 public class LastStandBranch extends AbstractUpgradeBranch<LastStand> {
-
-    float selfDamageReduction = ability.getSelfDamageReduction();
-    float allyDamageReduction;
-
-    @Override
-    public void runOnce() {
-        ability.setTeammateDamageReductionPercent(40);
-    }
 
     public LastStandBranch(AbilityTree abilityTree, LastStand ability) {
         super(abilityTree, ability);
+    }
 
-        allyDamageReduction = ability.getTeammateDamageReduction();
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgrade(new UpgradeTypes.ShieldUpgradeType() {
-                    @Nonnull
-                    @Override
-                    public String getDescription0(String value) {
-                        return "+" + value + "% Damage Reduction";
-                    }
-
-                    @Override
-                    public void run(float value) {
-                        ability.setSelfDamageReductionPercent((int) (selfDamageReduction + value));
-                    }
-                }, 2.5f)
-                .addTo(treeA);
-
-        UpgradeTreeBuilder
-                .create(abilityTree, this)
-                .addUpgradeDuration(ability)
-                .addTo(treeB);
-
-        masterUpgrade = new Upgrade(
-                "Final Stand",
-                "Last Stand - Master Upgrade",
-                """
-                        +25% Cooldown Reduction
-                        +10% Self Damage Reduction
-                        
-                        Double the radius of Last Stand and take 50% less knockback while active.
-                        """,
-                50000,
-                () -> {
-                    ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Final Stand", 0.75f);
-                    ability.setSelfDamageReductionPercent(ability.getSelfDamageReduction() + 10);
-                    ability.setRadius(ability.getRadius() * 2);
-                }
-        );
-        masterUpgrade2 = new Upgrade(
-                "Enduring Defense",
-                "Last Stand - Master Upgrade",
-                """
-                        +25% Cooldown Reduction
-                        +15% Ally Damage Reduction
-                        
-                        Double the radius of Last Stand and Seismic Wave and Ground Slam cooldowns' are reduced by 50% and Seismic Wave's energy cost is reduced to 30 while active.
-                        """,
-                50000,
-                () -> {
-                    ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Enduring Defense", 0.75f);
-                    ability.setTeammateDamageReductionPercent(ability.getTeammateDamageReduction() + 15);
-                    ability.setRadius(ability.getRadius() * 2);
-                }
-        );
+    @Override
+    protected void registerSlots() {
+        addSlot("selfDamageReduction", UpgradeCategory.SHIELD, "{v}% Damage Reduction", ability.getSelfDamageReduction());
+        slot("teammateDamageReduction", UpgradeCategory.SHIELD, "{v}% Ally Damage Reduction", () -> UpgradeSlot.intStat(
+                ability::getTeammateDamageReduction,
+                ability::setTeammateDamageReductionPercent
+        ));
+        slot("radius", UpgradeCategory.HITBOX, "{v} Block Radius", () -> UpgradeSlot.intStat(
+                ability::getRadius,
+                ability::setRadius
+        ));
     }
 }

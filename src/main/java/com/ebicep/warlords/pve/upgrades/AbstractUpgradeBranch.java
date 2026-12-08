@@ -3,6 +3,12 @@ package com.ebicep.warlords.pve.upgrades;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.abilities.internal.Ability;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
+import com.ebicep.warlords.abilities.internal.Duration;
+import com.ebicep.warlords.abilities.internal.HitBox;
+import com.ebicep.warlords.abilities.internal.Splash;
+import com.ebicep.warlords.abilities.internal.Value;
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
+import com.ebicep.warlords.database.repositories.config.UpgradeTreesConfig;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayerPvE;
@@ -18,13 +24,17 @@ import com.ebicep.warlords.pve.PvEUtils;
 import com.ebicep.warlords.pve.Spendable;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import com.ebicep.warlords.util.bukkit.WordWrap;
+import com.ebicep.warlords.util.chat.ChatUtils;
+import com.ebicep.warlords.util.chat.DescriptionBuilder;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -33,8 +43,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import javax.annotation.Nullable;
 import java.time.Instant;
 import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static com.ebicep.warlords.menu.Menu.*;
 
@@ -44,6 +57,8 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         put(Currencies.ASCENDANT_SHARD, 1L);
     }};
 
+    private static final String MISSING_MASTER_NAME = "Missing";
+
     protected AbilityTree abilityTree;
     protected T ability;
     protected ItemStack itemStack;
@@ -51,24 +66,14 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     protected List<Upgrade> treeA = new ArrayList<>();
     protected List<Upgrade> treeB = new ArrayList<>();
-    protected Upgrade masterUpgrade = new Upgrade(
-            "Name Placeholder",
-            "Subname Placeholder",
-            "Description Placeholder",
-            999999999,
-            () -> {
+    /**
+     * What buying a master upgrade does besides its config "stats", which are applied first
+     */
+    protected Runnable masterEffect = () -> {};
+    protected Runnable master2Effect = () -> {};
 
-            }
-    );
-    protected Upgrade masterUpgrade2 = new Upgrade(
-            "Name Placeholder",
-            "Subname Placeholder",
-            "Description Placeholder",
-            999999999,
-            () -> {
-
-            }
-    );
+    private Upgrade masterUpgrade = missingMaster();
+    private Upgrade masterUpgrade2 = missingMaster();
 
     private int maxUpgrades = 6;
     private int upgradesRequiredForMaster = 6;
@@ -82,10 +87,316 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
 
-    // TODO changed abilities that have a min/max damage to interface and/or use floatmodifiable
-    // for boosting ability variables in the constructor
+    /**
+     * Applies the config entry's "runOnce" stats, the changes every PvE player gets without buying anything.
+     * Also called on branches that never had {@link #loadConfig()} called.
+     */
     public void runOnce() {
+        Document entry = getConfigEntry();
+        if (entry == null) {
+            return;
+        }
+        if (slots.isEmpty()) {
+            registerAllSlots();
+        }
+        applyStats(UpgradeSlot.RUN_ONCE, getSlotValues(entry, "runOnce", getConfigKey()));
+    }
 
+    // ---------------------------------------------------------------------------------------------
+    // Config (UPGRADE_TREES)
+    // ---------------------------------------------------------------------------------------------
+
+    private final Map<String, SlotDefinition> slots = new LinkedHashMap<>();
+
+    /**
+     * @return this branch's key in the UPGRADE_TREES config
+     */
+    public String getConfigKey() {
+        return ability.getUpgradeTreeKey();
+    }
+
+    /**
+     * @return this branch's config entry with "extends" merged in, or null if it is missing
+     */
+    @Nullable
+    public Document getConfigEntry() {
+        return ConfigManager.UPGRADE_TREES_CONFIG.getEntry(getConfigKey());
+    }
+
+    /**
+     * Builds the trees and master upgrades from config. Without a config entry the branch has no upgrades
+     * and the ability keeps its own values. Called once after construction so subclass fields are set.
+     */
+    public final void loadConfig() {
+        Document entry = getConfigEntry();
+        if (entry == null) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + ": missing from the UPGRADE_TREES config, " + ability.getName() + " has no upgrades");
+            return;
+        }
+        Document defaults = ConfigManager.UPGRADE_TREES_CONFIG.getDefaults();
+        registerAllSlots();
+
+        maxUpgrades = getInt(defaults, "maxUpgrades", maxUpgrades);
+        upgradesRequiredForMaster = getInt(defaults, "upgradesRequiredForMaster", upgradesRequiredForMaster);
+        int tierCost = getInt(defaults, "tierCost", UpgradeTreesConfig.DEFAULT_TIER_COST);
+        int masterCost = getInt(defaults, "masterCost", UpgradeTreesConfig.DEFAULT_MASTER_COST);
+
+        if (entry.containsKey("treeA")) {
+            treeA.clear();
+            buildTree(entry, "treeA", treeA, tierCost);
+        }
+        if (entry.containsKey("treeB")) {
+            treeB.clear();
+            buildTree(entry, "treeB", treeB, tierCost);
+        }
+
+        Document master = entry.get("master", Document.class);
+        if (master != null) {
+            masterUpgrade = buildMaster("master", master, masterCost, masterEffect, ability::getMasterDescriptionVariables);
+        }
+        Document master2 = entry.get("master2", Document.class);
+        if (master2 != null) {
+            masterUpgrade2 = buildMaster("master2", master2, masterCost, master2Effect, ability::getMaster2DescriptionVariables);
+        }
+    }
+
+    private void registerAllSlots() {
+        slots.clear();
+        registerDefaultSlots();
+        registerSlots();
+    }
+
+    /**
+     * Register slots that config can reference beyond the defaults (cooldownReduction, cooldown, energyCost, splashRadius, hitboxRadius, duration).
+     * Use {@link #damageSlot}, {@link #healingSlot} and {@link #slot} with {@link UpgradeSlot#stat} for plain fields.
+     * Values only "stats" and "runOnce" change use {@link #statSlot}, {@link #intStatSlot} and {@link #addSlot}, which have no tier name or line.
+     */
+    protected void registerSlots() {
+
+    }
+
+    /**
+     * @param category tier name, or null to take the name from the next slot in the same tier
+     * @param line     default tier description, {v} is replaced with the tier total and its sign, e.g. "+5" for "add" and "+5%" for "addPercent"
+     */
+    protected final void slot(String key, @Nullable UpgradeCategory category, @Nullable String line, Supplier<UpgradeSlot> slot) {
+        slots.put(key, new SlotDefinition(category, line, slot));
+    }
+
+    /**
+     * For values only "stats" and "runOnce" change, so there is no tier to name or describe.
+     */
+    protected final void slot(String key, Supplier<UpgradeSlot> slot) {
+        slot(key, null, null, slot);
+    }
+
+    protected final void statSlot(String key, Supplier<Float> getter, Consumer<Float> setter) {
+        slot(key, () -> UpgradeSlot.stat(getter, setter));
+    }
+
+    protected final void intStatSlot(String key, Supplier<Integer> getter, Consumer<Integer> setter) {
+        slot(key, () -> UpgradeSlot.intStat(getter, setter));
+    }
+
+    /**
+     * For modifiable values, which every operation works on.
+     */
+    protected final void addSlot(String key, @Nullable UpgradeCategory category, @Nullable String line, FloatModifiable... values) {
+        slot(key, category, line, () -> UpgradeSlot.modifier(List.of(values), 1));
+    }
+
+    protected final void addSlot(String key, FloatModifiable... values) {
+        addSlot(key, null, null, values);
+    }
+
+    protected final void damageSlot(String key, Value value) {
+        slot(key, UpgradeCategory.DAMAGE, "{v} Damage", () -> UpgradeSlot.modifier(values(value), 1));
+    }
+
+    protected final void damageSlot(String key, Value.ValueHolder values) {
+        slot(key, UpgradeCategory.DAMAGE, "{v} Damage", () -> UpgradeSlot.modifier(values(values), 1));
+    }
+
+    protected final void healingSlot(String key, Value.ValueHolder values) {
+        slot(key, UpgradeCategory.HEALING, "{v} Healing", () -> UpgradeSlot.modifier(values(values), 1));
+    }
+
+    /**
+     * Registers "projectileSpeed".
+     */
+    protected final void projectileSpeedSlot(FloatModifiable projectileSpeed) {
+        slot("projectileSpeed", UpgradeCategory.SPEED, "{v} Projectile Speed", () -> UpgradeSlot.modifier(projectileSpeed, 1));
+    }
+
+    /**
+     * Registers a duration kept in ticks as a slot whose config values are seconds.
+     */
+    protected final void tickDurationSlot(String key, @Nullable UpgradeCategory category, @Nullable String line, Supplier<Integer> ticks, Consumer<Integer> setTicks) {
+        slot(key, category, line, () -> UpgradeSlot.stat(() -> ticks.get() / 20f, seconds -> setTicks.accept(Math.round(seconds * 20))));
+    }
+
+    protected final void tickDurationSlot(String key, Supplier<Integer> ticks, Consumer<Integer> setTicks) {
+        tickDurationSlot(key, null, null, ticks, setTicks);
+    }
+
+    protected final void healingSlot(String key, Value value) {
+        slot(key, UpgradeCategory.HEALING, "{v} Healing", () -> UpgradeSlot.modifier(values(value), 1));
+    }
+
+    private static List<FloatModifiable> values(Value.ValueHolder holder) {
+        List<FloatModifiable> values = new ArrayList<>();
+        holder.getValues().forEach(value -> value.forEachValue(values::add));
+        return values;
+    }
+
+    private static List<FloatModifiable> values(Value value) {
+        List<FloatModifiable> values = new ArrayList<>();
+        value.forEachValue(values::add);
+        return values;
+    }
+
+    private void registerDefaultSlots() {
+        // only for tiers, where positive means less cooldown
+        slot("cooldownReduction", UpgradeCategory.COOLDOWN, "{v} Cooldown Reduction", () -> UpgradeSlot.modifier(ability.getCooldown(), -1));
+        // only for "stats" and "runOnce", which change the cooldown itself
+        addSlot("cooldown", ability.getCooldown());
+        addSlot("energyCost", UpgradeCategory.ENERGY, "{v} Energy Cost", ability.getEnergyCost());
+        if (ability instanceof Splash splash) {
+            addSlot("splashRadius", UpgradeCategory.SPLASH, "{v} Splash Radius", splash.getSplashRadius());
+        }
+        if (ability instanceof HitBox hitBox) {
+            addSlot("hitboxRadius", UpgradeCategory.HITBOX, "{v} Block Radius", hitBox.getHitBoxRadius());
+        }
+        if (ability instanceof Duration duration) {
+            // config values are seconds
+            slot("duration", UpgradeCategory.DURATION, "{v}s Duration", () -> UpgradeSlot.modifier(duration.getTickDuration(), 20));
+        }
+    }
+
+    @Nullable
+    private UpgradeSlot resolveSlot(String id, String key) {
+        SlotDefinition definition = slots.get(key);
+        if (definition == null) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + id + ": unknown slot '" + key + "', known: " + slots.keySet());
+            return null;
+        }
+        UpgradeSlot slot = definition.slot.get();
+        slot.bindTo(id);
+        return slot;
+    }
+
+    private void buildTree(Document entry, String treeKey, List<Upgrade> tree, int tierCost) {
+        UpgradeTreeBuilder builder = UpgradeTreeBuilder.create(abilityTree, this);
+        getSlotValues(entry, treeKey, getConfigKey()).forEach((key, value) -> {
+            String location = getConfigKey() + "." + treeKey + "." + key;
+            if (!(value instanceof Document tier) || UpgradeTierValues.getOperation(tier) == null) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + location + ": expected {\"add\": 5} or {\"addPercent\": 5}");
+                return;
+            }
+            UpgradeSlot slot = resolveSlot(treeKey + "." + key, key);
+            if (slot == null) {
+                return;
+            }
+            SlotDefinition definition = slots.get(key);
+            String operation = UpgradeTierValues.getOperation(tier);
+            String line = tier.containsKey("line") ? tier.getString("line") : definition.line;
+            SortedMap<Integer, Float> totals = UpgradeTierValues.getTierTotals(tier.get(operation));
+            if (totals.isEmpty()) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + location + "." + operation + ": needs a number, a list or \"tier1\" to \"tier4\"");
+            }
+            boolean percent = UpgradeTierValues.ADD_PERCENT.equals(operation);
+            totals.forEach((level, total) -> builder.addTierUpgrade(slot, definition.category, line, percent, total, UpgradeTierValues.getUnscaled(tier, total), level));
+        });
+        builder.addTo(tree, tierCost);
+    }
+
+    /**
+     * Stands in for a master upgrade that isn't in config.
+     */
+    private static Upgrade missingMaster() {
+        return new Upgrade(MISSING_MASTER_NAME, "", "", 999999999, () -> {});
+    }
+
+    private Upgrade buildMaster(String key, Document master, int cost, Runnable effect, Supplier<List<Object>> variables) {
+        String template = Objects.requireNonNullElse(master.getString("description"), "");
+        if (template.isEmpty()) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": missing description");
+        }
+        int placeholders = DescriptionBuilder.countVariablePlaceholders(template);
+        int variableCount = variables.get().size();
+        if (placeholders != variableCount) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + key + ": " + placeholders + " placeholders, " + variableCount + " variables");
+        }
+        Document stats = getSlotValues(master, "stats", getConfigKey() + "." + key);
+        return new Upgrade(
+                Objects.requireNonNullElse(master.getString("name"), "ERROR"),
+                ability.getName() + " - Master Upgrade",
+                () -> DescriptionBuilder.fromTemplate(template, variables.get()),
+                cost,
+                () -> {
+                    applyStats(key + ".stats", stats);
+                    effect.run();
+                }
+        );
+    }
+
+    /**
+     * @return the slot name -> value map at the key, empty if it's missing or not a map
+     */
+    private static Document getSlotValues(Document parent, String key, String location) {
+        Object value = parent.get(key);
+        if (value instanceof Document slotValues) {
+            return slotValues;
+        }
+        if (value != null) {
+            ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + location + "." + key + ": expected {\"slot\": value}");
+        }
+        return new Document();
+    }
+
+    /**
+     * "add": 5 adds a flat 5. "addPercent": 5 adds 5% to the other percents. "multiply": 2 doubles everything. "set": 5 replaces the value.
+     */
+    private void applyStats(String location, Document stats) {
+        stats.forEach((slotKey, value) -> {
+            if (!(value instanceof Document stat)) {
+                ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + location + "." + slotKey + ": expected an operation such as {\"add\": 5}");
+                return;
+            }
+            UpgradeSlot slot = resolveSlot(location + "." + slotKey, slotKey);
+            if (slot == null) {
+                return;
+            }
+            stat.forEach((operation, amount) -> {
+                try {
+                    switch (amount instanceof Number ? operation : "") {
+                        case "add" -> slot.add(((Number) amount).floatValue());
+                        case "addPercent" -> slot.addPercent(((Number) amount).floatValue());
+                        case "multiply" -> slot.multiply(((Number) amount).floatValue());
+                        case "set" -> slot.set(((Number) amount).floatValue());
+                        default -> throw new UnsupportedOperationException("use a number with add, addPercent, multiply or set");
+                    }
+                } catch (UnsupportedOperationException e) {
+                    ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + location + "." + slotKey
+                            + ": can't apply {\"" + operation + "\": " + amount + "}, " + e.getMessage());
+                }
+            });
+        });
+    }
+
+    private static int getInt(Document document, String key, int defaultValue) {
+        return document.get(key) instanceof Number value ? value.intValue() : defaultValue;
+    }
+
+    /**
+     * Passes the list of numbers at the path to the setter. If it's missing the ability keeps its own values.
+     */
+    protected final void setConfigFloats(String path, Consumer<List<Float>> setter) {
+        if (UpgradeTreesConfig.getPath(getConfigEntry(), path) instanceof List<?> list) {
+            setter.accept(new ArrayList<>(list.stream().map(value -> ((Number) value).floatValue()).toList()));
+            return;
+        }
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + path + ": expected a list of numbers");
     }
 
     public void openUpgradeBranchMenu() {
@@ -97,7 +408,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
         addBranchToMenu(menu, treeA, 2, 4);
         addBranchToMenu(menu, treeB, 6, 4);
-        boolean hasSecondMaster = !masterUpgrade2.getName().equals("Name Placeholder");
+        boolean hasSecondMaster = !masterUpgrade2.getName().equals(MISSING_MASTER_NAME);
         menu.setItem(
                 hasSecondMaster ? 3 : 4,
                 0,
@@ -614,6 +925,9 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     public Upgrade getMasterUpgrade2() {
         return masterUpgrade2;
+    }
+
+    private record SlotDefinition(@Nullable UpgradeCategory category, @Nullable String line, Supplier<UpgradeSlot> slot) {
     }
 
 }

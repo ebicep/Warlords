@@ -22,7 +22,7 @@ import java.util.List;
 public class Solitary extends AbstractAbility implements OrangeAbilityIcon, Duration, AbilityStats<Solitary, Solitary.SolidaryStats> {
 
     private final SolidaryStats stats = new SolidaryStats();
-    private int tickDuration = 100;
+    private FloatModifiable tickDuration = new FloatModifiable(100);
     private float damageReduction = 45;
     private float healthPercentageHealing = 40;
 
@@ -33,7 +33,7 @@ public class Solitary extends AbstractAbility implements OrangeAbilityIcon, Dura
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.damageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPercent"), float.class);
         this.healthPercentageHealing = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healthPercentageHealing"), float.class);
     }
@@ -62,7 +62,7 @@ public class Solitary extends AbstractAbility implements OrangeAbilityIcon, Dura
                 },
                 cooldownManager -> {
                 },
-                tickDuration
+                getDurationTicks()
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToDivisionDecimal(damageReduction));
                 }
@@ -79,13 +79,8 @@ public class Solitary extends AbstractAbility implements OrangeAbilityIcon, Dura
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

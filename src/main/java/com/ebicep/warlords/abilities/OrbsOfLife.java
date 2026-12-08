@@ -18,6 +18,7 @@ import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -45,7 +46,7 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
     private final OrbsOfLifeStats stats = new OrbsOfLifeStats();
     private final HealingValues healingValues = new HealingValues();
     private int floatingOrbRadius = 20;
-    private int tickDuration = 280;
+    private FloatModifiable tickDuration = new FloatModifiable(280);
     private int initialOrbs = 3;
     private int orbTickDuration = 160;
     private int healingIncreaseTickDelay = 30;
@@ -61,7 +62,7 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.floatingOrbRadius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("floatingOrbRadius"), int.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.initialOrbs = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("initialOrbs"), int.class);
         this.orbTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("orbTickDuration"), int.class);
         this.healingIncreaseTickDelay = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("healingIncreaseTickDelay"), int.class);
@@ -89,7 +90,7 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
                     orbs.forEach(OrbPassenger::remove);
                 },
                 false,
-                tickDuration,
+                getDurationTicks(),
                 orbsOfLife -> orbsOfLife.getSpawnedOrbs().isEmpty(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 != 0) {
@@ -136,7 +137,7 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
                                 for (WarlordsEntity nearPlayer : PlayerFilter
                                         .entitiesAround(teammateToHeal, healRadius, healRadius, healRadius)
                                         .aliveEnemiesOf(teammateToHeal)
-                                        .limit(20)
+                                        .limit(master2Int("maxEnemies"))
                                 ) {
                                     Utils.playGlobalSound(nearPlayer.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
                                     EffectUtils.displayParticle(Particle.EXPLOSION, nearPlayer.getLocation(), 1);
@@ -144,8 +145,8 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
                                             .damage()
                                             .cause("Orbs of Eruption")
                                             .source(wp)
-                                            .min(295)
-                                            .max(403)
+                                            .min(master2Value("damage.min"))
+                                            .max(master2Value("damage.max"))
                                             .flags(InstanceFlags.NO_HEALING_ORBS)
                                     );
                                 }
@@ -245,9 +246,19 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
                 healingIncreaseTickDelay,
                 healingIncrease,
                 healingIncreaseTickTime,
-                tickDuration,
+                getDurationTicks(),
                 floatingOrbRadius
         );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("orbHealing"), masterStat("orbDurationTicks"), masterStat("healingIncrease"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("orbHealing"), master2Range("damage"));
     }
 
     @Override
@@ -315,13 +326,8 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

@@ -32,7 +32,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
     private final InspiringPresenceStats stats = new InspiringPresenceStats();
     private int speedBuff = 30;
     private FloatModifiable radius = new FloatModifiable(10);
-    private int tickDuration = 240;
+    private FloatModifiable tickDuration = new FloatModifiable(240);
     private int energyPerSecond = 10;
 
     public InspiringPresence() {
@@ -48,14 +48,14 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
         super.init(builder);
         this.speedBuff = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("speedBuff"), int.class);
         this.radius = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class));
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.energyPerSecond = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("energyPerSecond"), int.class);
     }
 
     @Override
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         Utils.playGlobalSound(wp.getLocation(), "paladin.inspiringpresence.activation", 2, 1);
-        wp.addSpeedModifier(wp, name, speedBuff, tickDuration);
+        wp.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
         String uuid = " " + Integer.toHexString((int) (System.nanoTime() ^ wp.hashCode()));
         float rad = radius.getCalculatedValue();
         List<WarlordsEntity> teammatesNear = PlayerFilter.entitiesAround(wp, rad, rad, rad).aliveTeammatesOfExcludingSelf(wp).toList();
@@ -74,7 +74,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
                     wp.getSpeed().removeModifier(name);
                     ChallengeAchievements.checkForAchievement(wp, ChallengeAchievements.PORTABLE_ENERGIZER);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         Location location = wp.getLocation();
@@ -87,7 +87,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
         presenceCooldown.addModifier(Modifier.ON_INCOMING_DAMAGE, (event, currentDamageValue, isCrit) -> {
                     if (pveMasterUpgrade2) {
                         boolean isReflectionDamage = event.getFlags().add(InstanceFlags.REFLECTIVE_DAMAGE);
-                        int energyAmount = isReflectionDamage ? 15 : 8;
+                        int energyAmount = isReflectionDamage ? master2Int("energyPerHit") : master2Int("energyPerReflectedHit");
                         wp.addEnergy(wp, "Resilient Presence", energyAmount);
                         teammatesNear.forEach(teammate -> teammate.addEnergy(teammate, "Resilient Presence", energyAmount));
                     }
@@ -115,11 +115,11 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
             presenceTarget.sendMessage(WarlordsEntity.RECEIVE_ARROW_GREEN.append(Component.text(" " + wp.getName() + "'s ", NamedTextColor.GRAY))
                                                                          .append(Component.text(name, NamedTextColor.YELLOW))
                                                                          .append(Component.text(" inspired you!", NamedTextColor.GRAY)));
-            presenceTarget.addSpeedModifier(wp, name, speedBuff, tickDuration);
+            presenceTarget.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
             List<FloatModifiable.FloatModifier> modifiers;
             if (pveMasterUpgrade) {
                 modifiers = presenceTarget.getAbilities().stream().map(ability -> ability.getCooldown().addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                        name + " Master", 0.8f
+                        name + " Master", 1 - masterValue("allyCooldownReductionPercent") / 100
                 )).toList();
             } else {
                 modifiers = Collections.emptyList();
@@ -137,7 +137,7 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
                         presenceTarget.getSpeed().removeModifier(name);
                         modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
                     },
-                    tickDuration,
+                    getDurationTicks(),
                     Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     })
             ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> {
@@ -152,7 +152,22 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(radius, energyPerSecond, speedBuff, tickDuration);
+        return List.of(radius, energyPerSecond, speedBuff, getDurationTicks());
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterCooldownPercent(), masterValue("cooldownReductionSeconds"), masterValue("allyCooldownReductionPercent"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2CooldownPercent(),
+                master2Stat("speedBuff"),
+                master2Stat("passiveDamageReduction"),
+                master2Value("energyPerHit")
+        );
     }
 
     @Override
@@ -162,18 +177,13 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
 
     private void resetCooldowns(WarlordsEntity we) {
         for (AbstractAbility ability : we.getAbilities()) {
-            ability.subtractCurrentCooldown(15);
+            ability.subtractCurrentCooldown(masterValue("cooldownReductionSeconds"));
         }
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

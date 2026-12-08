@@ -3,6 +3,7 @@
     "$oid": "68ba1d97404419454ff78788"
   },
   "type": "MOBS",
+  "schemaVersion": 1,
   "data": {
     "pve": {
       "ZOMBIE_LANCER": {

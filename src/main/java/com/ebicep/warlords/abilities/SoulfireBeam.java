@@ -57,6 +57,16 @@ public class SoulfireBeam extends AbstractBeam<SoulfireBeam, SoulfireBeam.Soulfi
         return List.of(damageValues.beamDamage, formatPhexDamageBonuses(), maxDistance);
     }
 
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterValue("hexDamageMultiplier"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("hitboxRadius"), master2Stat("maxDistance"), master2Stat("energyCost"), master2Stat("shotsFired"));
+    }
+
     private String formatPhexDamageBonuses() {
         StringBuilder bonuses = new StringBuilder();
         for (int i = 1; i < damageValues.damageMultipliers.size(); i++) {

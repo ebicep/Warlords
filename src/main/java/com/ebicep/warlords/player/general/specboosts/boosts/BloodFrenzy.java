@@ -61,7 +61,7 @@ public class BloodFrenzy implements SpecBoostManager.SpecBoost<BloodFrenzy> {
             this.warlordsEntity = warlordsPlayer;
             warlordsPlayer.getAbilitiesMatching(BloodLust.class).forEach(bloodLust -> {
                 bloodLust.getCooldown().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -bloodLustCooldownReductionTicks / 20f);
-                bloodLust.setTickDuration(bloodLust.getTickDuration() - bloodLustDurationReductionTicks);
+                bloodLust.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -bloodLustDurationReductionTicks);
                 bloodLust.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -bloodLustEnergyCostReduction);
                 bloodLust.setDamageConvertPercent(bloodLust.getDamageConvertPercent() - (int) bloodLustHealingPercent);
             });

@@ -92,6 +92,21 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
         return List.of(healingValues.radianceHealing, markDurationSeconds, markBonusHealing, markRadius);
     }
 
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(markRadius, masterStat("markDuration"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Stat("markRadius"),
+                master2Value("healRadius"),
+                healingValues.unrivalledRadianceHealing,
+                master2Int("healIntervalTicks")
+        );
+    }
+
     private void emitMarkRadiance(WarlordsEntity giver, WarlordsEntity target) {
         target.getCooldownManager().addCooldown(new RegularCooldown<>(
                 name,
@@ -108,8 +123,8 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
                         EffectUtils.playCylinderAnimation(target.getLocation(), 1, 0, 255, 70, 6, 3, .4);
                     }
                     if (pveMasterUpgrade2) {
-                        if (ticksElapsed % 20 == 0 && ticksElapsed != 0) {
-                            PlayerFilter.entitiesAroundInGame(target, 10, 10, 10).aliveTeammatesOf(giver).forEach(warlordsEntity -> {
+                        if (ticksElapsed % Math.max(1, master2Int("healIntervalTicks")) == 0 && ticksElapsed != 0) {
+                            PlayerFilter.entitiesAroundInGame(target, master2Value("healRadius")).aliveTeammatesOf(giver).forEach(warlordsEntity -> {
                                 warlordsEntity.addInstance(InstanceBuilder.healing().ability(this).source(giver).value(healingValues.unrivalledRadianceHealing));
                             });
                         }
@@ -158,6 +173,10 @@ public class HolyRadianceProtector extends AbstractHolyRadiance implements Heals
         private Value.RangedValue unrivalledRadianceHealing = new Value.RangedValue(150, 350);
 
         private List<Value> values = List.of(radianceHealing, unrivalledRadianceHealing);
+
+        public Value.RangedValue getUnrivalledRadianceHealing() {
+            return unrivalledRadianceHealing;
+        }
 
         @Override
         public List<Value> getValues() {

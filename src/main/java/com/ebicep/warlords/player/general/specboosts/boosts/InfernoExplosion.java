@@ -83,7 +83,7 @@ public class InfernoExplosion implements SpecBoostManager.SpecBoost<InfernoExplo
             this.warlordsEntity = warlordsplayer;
             warlordsplayer.getAbilitiesMatching(Inferno.class).forEach(inferno -> {
                 this.infernoAbility = inferno;
-                inferno.setTickDuration(inferno.getTickDuration() - infernoDurationReductionTicks);
+                inferno.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -infernoDurationReductionTicks);
             });
         }
 

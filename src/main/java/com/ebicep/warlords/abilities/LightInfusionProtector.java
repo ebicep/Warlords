@@ -18,9 +18,11 @@ import org.bukkit.Particle;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class LightInfusionProtector extends AbstractLightInfusion {
+
 
     public LightInfusionProtector() {
         super(AbstractAbilityBuilder.create("lightInfusionProtector").descriptionFallback("lightInfusion").pvp());
@@ -30,7 +32,7 @@ public class LightInfusionProtector extends AbstractLightInfusion {
     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
         wp.addEnergy(wp, name, energyGiven);
         Utils.playGlobalSound(wp.getLocation(), "paladin.infusionoflight.activation", 2, 1);
-        wp.addSpeedModifier(wp, name, speedBuff, tickDuration);
+        wp.addSpeedModifier(wp, name, speedBuff, getDurationTicks());
         wp.getCooldownManager().addRegularCooldown(
                 name,
                 "INF",
@@ -42,7 +44,7 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                 cooldownManager -> {
                     wp.getSpeed().removeModifier(name);
                 },
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 4 == 0) {
                         EffectUtils.displayParticle(Particle.EFFECT, wp.getLocation().add(0, 1.2, 0), 2, 0.3, 0.1, 0.3, 0.2, new Particle.Spell(Color.fromRGB(140, 25, 240), 1));
@@ -62,7 +64,7 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                     CooldownTypes.ABILITY,
                     cooldownManager -> {
                     },
-                    4 * 20,
+                    masterInt("durationTicks"),
                     Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                         if (ticksElapsed % 2 == 0) {
                             wp.getSpeed().removeNegativeModifiers();
@@ -71,10 +73,10 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                     })
             );
             ornamentOfLightCooldown.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.1f);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - masterValue("damageReductionPercent") / 100);
                     }
             );
-            wp.addKnockbackModifier(wp, "Ornament of Light", -50, ornamentOfLightCooldown);
+            wp.addKnockbackModifier(wp, "Ornament of Light", -masterValue("knockbackReductionPercent"), ornamentOfLightCooldown);
             wp.getCooldownManager().addCooldown(ornamentOfLightCooldown);
         }
 
@@ -90,7 +92,7 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                     CooldownTypes.ABILITY,
                     cooldownManager -> {
                     },
-                    tickDuration,
+                    getDurationTicks(),
                     Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
 
                     })
@@ -98,13 +100,13 @@ public class LightInfusionProtector extends AbstractLightInfusion {
             ornamentOfDarknessCooldown.addModifier(
                     Modifier.MODIFY_OUTGOING_HEALING,
                     (event, currentDamageValue) -> {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.2f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("healingReductionPercent") / 100);
                     }
             );
             ornamentOfDarknessCooldown.addModifier(
                     Modifier.MODIFY_INCOMING_HEALING,
                     (event, currentDamageValue) -> {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 0.2f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 - master2Value("healingReductionPercent") / 100);
                     }
             );
             ornamentOfDarknessCooldown.addModifier(
@@ -113,7 +115,7 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                         if (event.getFlags().contains(InstanceFlags.DOT)) {
                             return;
                         }
-                        multiplier.getAndAdd(5);
+                        multiplier.getAndAdd(master2Int("damagePerStackPercent"));
                     }
             );
             wp.getCooldownManager().addCooldown(ornamentOfDarknessCooldown);
@@ -122,14 +124,14 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                         wp.getCooldownManager().removeCooldownByName("Ornament of Darkness Init");
                         wp.getCooldownManager().addCooldown(new RegularCooldown<>(
                                 "Ornament of Darkness ",
-                                "CORRUPT " + Math.min(200, multiplier.get()),
+                                "CORRUPT " + Math.min(master2Int("maxDamagePercent"), multiplier.get()),
                                 LightInfusionProtector.class,
                                 null,
                                 wp,
                                 CooldownTypes.ABILITY,
                                 cooldownManager -> {
                                 },
-                                3 * 20,
+                                master2Int("damageDurationTicks"),
                                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                                     if (ticksElapsed % 5 == 0) {
                                         EffectUtils.drawRing(wp.getLocation(), 4, 2, Particle.ANGRY_VILLAGER);
@@ -138,20 +140,20 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                         ).addModifier(
                                 Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE,
                                 (event, currentDamageValue) -> {
-                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
+                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
                                             "Ornament of Darkness",
-                                            Math.min(200, multiplier.get()) / 100f
+                                            1 + Math.min(master2Int("maxDamagePercent"), multiplier.get()) / 100f
                                     );
                                 }
                         ).addModifier(
                                 Modifier.MODIFY_OUTGOING_HEALING,
                                 (event, currentDamageValue) -> {
-                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Ornament of Darkness", 0.2f);
+                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Ornament of Darkness", 1 - master2Value("healingReductionPercent") / 100);
                                 }
                         ).addModifier(
                                 Modifier.MODIFY_INCOMING_HEALING,
                                 (event, currentDamageValue) -> {
-                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Ornament of Darkness", 0.2f);
+                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Ornament of Darkness", 1 - master2Value("healingReductionPercent") / 100);
                                 }
                         ));
                     },
@@ -172,6 +174,23 @@ public class LightInfusionProtector extends AbstractLightInfusion {
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterValue("damageReductionPercent"), masterValue("knockbackReductionPercent"), masterInt("durationTicks"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2CooldownPercent(),
+                master2Stat("duration"),
+                master2Value("healingReductionPercent"),
+                master2Value("damagePerStackPercent"),
+                master2Value("maxDamagePercent"),
+                master2Int("damageDurationTicks")
+        );
     }
 
 }

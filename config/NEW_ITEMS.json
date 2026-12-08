@@ -3,6 +3,7 @@
     "$oid": "694e16cb6ad349f17b38315c"
   },
   "type": "NEW_ITEMS",
+  "schemaVersion": 1,
   "data": {
     "pve": {
       "tiers": {

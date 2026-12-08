@@ -28,7 +28,7 @@ import java.util.*;
 public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Duration, AbilityStats<Inferno, Inferno.InfernoStats> {
 
     private final InfernoStats stats = new InfernoStats();
-    private int tickDuration = 360;
+    private FloatModifiable tickDuration = new FloatModifiable(360);
     private int critChanceIncrease = 30;
     private int critMultiplierIncrease = 30;
 
@@ -43,7 +43,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.critChanceIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critChanceIncrease"), int.class);
         this.critMultiplierIncrease = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("critMultiplierIncrease"), int.class);
     }
@@ -55,7 +55,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
         if (pveMasterUpgrade) {
             wp.getCooldownManager().removeCooldown(Inferno.class, false);
             modifiers = wp.getAbilitiesMatching(Fireball.class).stream().map(ability -> ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE,
-                    name + " Master", -5
+                    name + " Master", -masterValue("fireballEnergyReduction")
             )).toList();
         } else {
             modifiers = Collections.emptyList();
@@ -64,7 +64,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
         wp.getCooldownManager().addCooldown(new RegularCooldown<>(name, "INFR", Inferno.class, null, wp, CooldownTypes.ABILITY, cooldownManager -> {
         }, cooldownManager -> {
             modifiers.forEach(FloatModifiable.FloatModifier::forceEnd);
-        }, tickDuration, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+        }, getDurationTicks(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
             if (ticksElapsed % 3 == 0) {
                 Location loc = wp.getLocation().add(0, 1.2, 0);
                 EffectUtils.displayParticle(Particle.DRIPPING_LAVA, loc, 1, 0.5, 0.3, 0.5, 0.4);
@@ -81,7 +81,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                     @EventHandler
                     public void onWarlordsApplyBurnEffect(WarlordsApplyBurnEffectEvent event) {
                         if (pveMasterUpgrade) {
-                            event.setTickPeriod(10);
+                            event.setTickPeriod(Math.max(1, masterInt("burnIntervalTicks")));
                         }
                     }
                 };
@@ -97,9 +97,9 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                 WarlordsEntity hit = event.getWarlordsEntity();
                 int oldHitCount = hitCount.computeIfAbsent(hit, k -> 0);
                 hitCount.put(hit, oldHitCount + 1);
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToMultiplicationDecimal(Math.min(30, 5 * oldHitCount)));
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToMultiplicationDecimal(Math.min(masterValue("maxDamagePercent"), masterValue("damagePerHitPercent") * oldHitCount)));
             } else if (pveMasterUpgrade2) {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, 0.2f);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("damagePercent") / 100);
             }
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (event, currentCritChance) -> {
@@ -118,13 +118,13 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_VARIABLE_SET, event -> {
                     if (pveMasterUpgrade2 && event.getCause().equals("Ignite")) {
-                        event.getMin().setBaseValue(event.getMin().getBaseValue() * 2);
-                        event.getMax().setBaseValue(event.getMax().getBaseValue() * 2);
+                        event.getMin().setBaseValue(event.getMin().getBaseValue() * master2Value("igniteDamageMultiplier"));
+                        event.getMax().setBaseValue(event.getMax().getBaseValue() * master2Value("igniteDamageMultiplier"));
                     }
                 }
         ).addModifier(Modifier.ON_ENEMY_DEATH, (event, currentDamageValue, isCrit, isKiller) -> {
                     if (pveMasterUpgrade2 && isKiller) {
-                        wp.addEnergy(wp, "Inferno", event.getWarlordsEntity() instanceof WarlordsNPC warlordsNPC && warlordsNPC.getMob() instanceof EventBoltaroShadow ? 10 : 30);
+                        wp.addEnergy(wp, "Inferno", event.getWarlordsEntity() instanceof WarlordsNPC warlordsNPC && warlordsNPC.getMob() instanceof EventBoltaroShadow ? master2Value("shadowKillEnergy") : master2Value("killEnergy"));
                     }
                 }
         ));
@@ -133,7 +133,23 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(critChanceIncrease, critMultiplierIncrease, tickDuration);
+        return List.of(critChanceIncrease, critMultiplierIncrease, getDurationTicks());
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(
+                masterStat("duration"),
+                masterValue("fireballEnergyReduction"),
+                masterValue("damagePerHitPercent"),
+                masterValue("maxDamagePercent"),
+                masterInt("burnIntervalTicks")
+        );
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Value("damagePercent"), master2Value("igniteDamageMultiplier"), master2Value("killEnergy"));
     }
 
     @Override
@@ -142,13 +158,8 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

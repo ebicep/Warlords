@@ -33,16 +33,16 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
 
     public static final ItemStack CHAIN_ITEM = new ItemStack(Material.GRAY_STAINED_GLASS);
 
-    public static <T> void giveShockedEffect(WarlordsEntity giver, WarlordsEntity receiver, Class<T> clazz, T object) {
+    public static void giveShockedEffect(WarlordsEntity giver, WarlordsEntity receiver, ChainLightning chainLightning) {
         receiver.getCooldownManager().addCooldown(new RegularCooldown<>(
                 "Aftershock",
                 "SHOCKED",
-                clazz,
-                object,
+                ChainLightning.class,
+                chainLightning,
                 giver,
                 CooldownTypes.LOW_LEVEL_DEBUFF,
                 cooldownManager -> {},
-                5 * 20,
+                chainLightning.master2Int("shockDurationTicks"),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 20 == 0) {
                         EffectUtils.displayParticle(Particle.ELECTRIC_SPARK, receiver.getLocation().add(0, 1.2, 0), 5, .25, .25, .25, 0);
@@ -50,14 +50,14 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                 })
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                     if (event.getSource().equals(giver)) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Aftershock", 1.25f);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Aftershock", 1 + chainLightning.master2Value("damageTakenPercent") / 100);
                     }
                 }
         ).addModifier(Modifier.ON_ENEMY_DEATH, (event, currentDamageValue, isCrit, isKiller) -> {
                     if (event.getSource().equals(giver) && isKiller) {
                         for (AbstractAbility ability : giver.getAbilities()) {
                             if (ability instanceof OrangeAbilityIcon) {
-                                ability.subtractCurrentCooldown(.5f);
+                                ability.subtractCurrentCooldown(chainLightning.master2Value("cooldownReductionSeconds"));
                             }
                         }
                     }
@@ -70,7 +70,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
     private FloatModifiable damageReductionPerBounce = new FloatModifiable(10);
     private FloatModifiable maxDamageReduction = new FloatModifiable(25);
     private FloatModifiable damageDecreasePerBounce = new FloatModifiable(15);
-    private int damageReductionTickDuration = 90;
+    private FloatModifiable damageReductionTickDuration = new FloatModifiable(90);
 
     public ChainLightning() {
         super(AbstractAbilityBuilder.create("chainLightning").pvp());
@@ -98,7 +98,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                 builder.getAppendedFieldName("damageDecreasePerBounce"),
                 float.class
         ));
-        this.damageReductionTickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionTickDuration"), int.class);
+        this.damageReductionTickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionTickDuration"), int.class));
     }
 
     @Override
@@ -119,7 +119,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                 wp,
                 CooldownTypes.BUFF,
                 cooldownManager -> {},
-                damageReductionTickDuration
+                getDurationTicks()
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
                             convertToDivisionDecimal(Math.min(hitCounter * damageReductionPerBounce.getCalculatedValue(), maxDamageReduction.getCalculatedValue()))
@@ -147,8 +147,22 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                 damageDecreasePerBounce,
                 damageReductionPerBounce,
                 maxDamageReduction,
-                damageReductionTickDuration,
+                getDurationTicks(),
                 radius
+        );
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("additionalBounces"), Math.abs(damageDecreasePerBounce.getCalculatedValue()));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(
+                master2Int("shockDurationTicks"),
+                master2Value("damageTakenPercent"),
+                master2Value("cooldownReductionSeconds")
         );
     }
 
@@ -166,13 +180,8 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return damageReductionTickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.damageReductionTickDuration = tickDuration;
     }
 
     @Override
@@ -237,7 +246,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                                            .max(damageValues.chainDamage.getMaxValue() * damageMultiplier)
                                            .crit(damageValues.chainDamage));
             if (pveMasterUpgrade2) {
-                giveShockedEffect(wp, hit, ChainLightning.class, new ChainLightning());
+                giveShockedEffect(wp, hit, this);
             }
             return partOfChainLightning(wp, playersHit, hit.getEntity(), hasHitTotem);
         } else {
@@ -249,7 +258,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
         ArmorStand armorStand = data.getArmorStand();
         data.proc();
         if (data.getTotem().isPveMasterUpgrade()) {
-            data.setRadius(data.getRadius() + 0.5);
+            data.setRadius(data.getRadius() + data.getTotem().masterValue("radiusPerProc"));
         }
         Utils.playGlobalSound(armorStand.getLocation(), "shaman.capacitortotem.pulse", 2, 1);
         data.getOwner().playSound(armorStand.getLocation(), "shaman.chainlightning.impact", 2, 1);
@@ -277,7 +286,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
     }
 
     public int getDamageReductionTickDuration() {
-        return damageReductionTickDuration;
+        return getDurationTicks();
     }
 
     public static class DamageValues implements Value.ValueHolder {

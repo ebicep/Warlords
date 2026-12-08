@@ -69,7 +69,7 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
             List<FloatModifiable.FloatModifier> modifiers = new ArrayList<>();
             if (pveMasterUpgrade2) {
                 for (AbstractAbility ability : markTarget.getAbilities()) {
-                    modifiers.add(ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Unrivalled Radiance", -10));
+                    modifiers.add(ability.getEnergyCost().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Unrivalled Radiance", -master2Value("energyCostReduction")));
                 }
             }
             markTarget.addSpeedModifier(wp, "Crusader Mark Speed", markSpeed, Math.round(markDurationSeconds * 20));
@@ -111,6 +111,16 @@ public class HolyRadianceCrusader extends AbstractHolyRadiance implements Heals<
     @Override
     public List<Object> getDescriptionVariables() {
         return List.of(healingValues.radianceHealing, markDurationSeconds, energyPerSecond, markSpeed, markRadius);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("energyPerSecond"), masterStat("markSpeed"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("energyPerSecond"), master2Value("energyCostReduction"));
     }
 
     @Override

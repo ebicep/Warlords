@@ -32,7 +32,7 @@ import java.util.Objects;
 public class Intervene extends AbstractAbility implements BlueAbilityIcon, Duration, AbilityStats<Intervene, Intervene.InterveneStats> {
 
     private final InterveneStats stats = new InterveneStats();
-    private int tickDuration = 100;
+    private FloatModifiable tickDuration = new FloatModifiable(100);
     private float maxDamagePrevented = 3600;
     private int damageReduction = 50;
     private float radius = 10;
@@ -47,7 +47,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
     @Override
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.maxDamagePrevented = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("maxDamagePrevented"), float.class);
         this.damageReduction = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReduction"), int.class);
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), float.class);
@@ -99,8 +99,8 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
                                                                   .append(Component.text("!", NamedTextColor.GRAY)));
 
             if (pveMasterUpgrade2) {
-                wp.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), 25, tickDuration);
-                veneTarget.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), 25, tickDuration);
+                wp.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), master2Value("speedPercent"), getDurationTicks());
+                veneTarget.addSpeedModifier(wp, "Interference - " + veneTarget.getName(), master2Value("speedPercent"), getDurationTicks());
             }
             LinkedCooldown<InterveneData> interveneCooldown = new LinkedCooldown<>(name, "VENE", InterveneData.class, data, wp, CooldownTypes.ABILITY, cooldownManager -> {
             }, cooldownManager -> {
@@ -115,7 +115,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
                 veneTarget.sendMessage(WarlordsEntity.RECEIVE_ARROW_RED.append(Component.text(" " + wp.getName() + "'s ", NamedTextColor.GRAY))
                                                                        .append(Component.text("Intervene", NamedTextColor.YELLOW))
                                                                        .append(Component.text(" has expired!", NamedTextColor.GRAY)));
-            }, tickDuration, Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
+            }, getDurationTicks(), Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                 if (wp.isDead() || veneTarget.getLocation().distanceSquared(wp.getLocation()) > breakRadius * breakRadius) {
                     cooldown.setTicksLeft(0);
                     return;
@@ -150,8 +150,8 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
                 }
             };
             if (pveMasterUpgrade2) {
-                wp.addKnockbackModifier(wp, name, -100, interveneCooldown);
-                veneTarget.addKnockbackModifier(wp, name, -100, interveneCooldown);
+                wp.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), interveneCooldown);
+                veneTarget.addKnockbackModifier(wp, name, -master2Value("knockbackReductionPercent"), interveneCooldown);
             }
             wp.getCooldownManager().addCooldown(interveneCooldown);
             veneTarget.getCooldownManager().addCooldown(interveneCooldown);
@@ -159,7 +159,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
         }
         if (inPve) {
             wp.getCooldownManager().addCooldown(new RegularCooldown<>(name + " Damage", null, InterveneData.class, null, wp, CooldownTypes.BUFF, cooldownManager -> {
-            }, tickDuration
+            }, getDurationTicks()
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                 currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
                         name, (float) (venes.stream().mapToDouble(InterveneData::getDamagePrevented).sum() / 100 * .01)
@@ -172,7 +172,17 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(damageRedirectPercent, damageReduction, maxDamagePrevented, breakRadius, tickDuration, radius);
+        return List.of(damageRedirectPercent, damageReduction, maxDamagePrevented, breakRadius, getDurationTicks(), radius);
+    }
+
+    @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("maxTargets"), masterStat("damageTaken"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Stat("maxTargets"), master2Value("speedPercent"));
     }
 
     @Override
@@ -181,13 +191,8 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

@@ -28,7 +28,7 @@ public class SacrificialStand extends AbstractAbility implements OrangeAbilityIc
     private final SacrificialStandStats stats = new SacrificialStandStats();
     private final HealingValues healingValues = new HealingValues();
     private int radius = 7;
-    private int tickDuration = 120;
+    private FloatModifiable tickDuration = new FloatModifiable(120);
     private int damageReductionPercent = 40;
     private int allyHealMultiplierPercent = 200;
 
@@ -40,7 +40,7 @@ public class SacrificialStand extends AbstractAbility implements OrangeAbilityIc
     public void init(AbstractAbilityBuilder builder) {
         super.init(builder);
         this.radius = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("radius"), int.class);
-        this.tickDuration = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class);
+        this.tickDuration = new FloatModifiable(ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("tickDuration"), int.class));
         this.damageReductionPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("damageReductionPercent"), int.class);
         this.allyHealMultiplierPercent = ConfigManager.getAbilityConfigValue(builder.getNamespaces(), builder.getAppendedFieldName("allyHealMultiplierPercent"), int.class);
     }
@@ -66,7 +66,7 @@ public class SacrificialStand extends AbstractAbility implements OrangeAbilityIc
                 },
                 cooldownManager -> {
                 },
-                tickDuration
+                getDurationTicks()
         );
         casterCooldown.addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(
@@ -98,7 +98,7 @@ public class SacrificialStand extends AbstractAbility implements OrangeAbilityIc
                     CooldownTypes.ABILITY,
                     cooldownManager -> {
                     },
-                    tickDuration
+                    getDurationTicks()
             ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                 currentDamageValue.addModifier(
                         FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name,
@@ -112,7 +112,7 @@ public class SacrificialStand extends AbstractAbility implements OrangeAbilityIc
             ally.sendMessage(WarlordsEntity.RECEIVE_ARROW_GREEN.append(Component.text(" " + wp.getName() + "'s ", NamedTextColor.GRAY))
                                                                .append(Component.text("Sacrificial Stand", NamedTextColor.YELLOW))
                                                                .append(Component.text(" is now protecting you for ", NamedTextColor.GRAY))
-                                                               .append(Component.text(format(tickDuration / 20f), NamedTextColor.GOLD))
+                                                               .append(Component.text(format(getDurationTicks() / 20f), NamedTextColor.GOLD))
                                                                .append(Component.text(" seconds!", NamedTextColor.GRAY)));
         }
         LastStand.playActivationParticles(wp, radius);
@@ -143,17 +143,12 @@ public class SacrificialStand extends AbstractAbility implements OrangeAbilityIc
 
     @Override
     public List<Object> getDescriptionVariables() {
-        return List.of(healingValues.castHealing, radius, damageReductionPercent, tickDuration, allyHealMultiplierPercent);
+        return List.of(healingValues.castHealing, radius, damageReductionPercent, getDurationTicks(), allyHealMultiplierPercent);
     }
 
     @Override
-    public int getTickDuration() {
+    public FloatModifiable getTickDuration() {
         return tickDuration;
-    }
-
-    @Override
-    public void setTickDuration(int tickDuration) {
-        this.tickDuration = tickDuration;
     }
 
     @Override

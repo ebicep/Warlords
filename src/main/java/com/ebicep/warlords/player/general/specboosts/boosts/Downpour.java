@@ -74,7 +74,7 @@ public class Downpour implements SpecBoostManager.SpecBoost<Downpour> {
                 healingRain.setCurrentCharges(healingRainMaxCharges);
                 healingRain.getCooldown().addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Spec Boost", -healingRainCooldownReductionPercent / 100);
                 healingRain.getHealValues().getRainHealing().critChance().addModifier(FloatModifiable.ModifierType.OVERRIDING, "Spec Boost", 100);
-                healingRain.setTickDuration(Math.round(healingRain.getTickDuration() * (1 - healingRainDurationDecreasePercent / 100)));
+                healingRain.getTickDuration().setBaseValue(Math.round(healingRain.getTickDuration().getBaseValue() * (1 - healingRainDurationDecreasePercent / 100)));
                 healingRain.getHitBoxRadius().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", -healingRainRadiusDecreaseBlocks);
             });
         }

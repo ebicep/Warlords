@@ -12,6 +12,7 @@ import com.ebicep.warlords.player.ingame.cooldowns.AbstractCooldown;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.player.ingame.motionsystem.MotionModifierBuilder;
+import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.event.EventHandler;
 
 import java.util.List;
@@ -75,7 +76,7 @@ public class UnstoppableSurge implements SpecBoostManager.SpecBoost<UnstoppableS
             this.warlordsEntity = warlordsPlayer;
             warlordsPlayer.getAbilitiesMatching(LightInfusionAvenger.class).forEach(lightInfusionAvenger -> {
                 lightInfusionAvenger.setSpeedBuff(lightInfusionAvenger.getSpeedBuff() + lightInfusionSpeedIncreasePercent);
-                lightInfusionAvenger.setTickDuration(lightInfusionAvenger.getTickDuration() + lightInfusionDurationIncreaseTicks);
+                lightInfusionAvenger.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", lightInfusionDurationIncreaseTicks);
             });
             warlordsPlayer.getKnockback().addModifier(new MotionModifierBuilder()
                     .setFrom(warlordsPlayer)

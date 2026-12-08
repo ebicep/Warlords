@@ -80,7 +80,7 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
                     .aliveEnemiesOf(wp)
                     .requireLineOfSightIntervene(wp, false)
                     .lookingAtFirst(wp)
-                    .limit(8)
+                    .limit(activeMasterInt("maxTargets"))
             ) {
                 Vector direction = shackleTarget.getLocation().subtract(playerEyeLoc).toVector().normalize();
                 if (viewDirection.dot(direction) > .6) {
@@ -124,6 +124,16 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
     }
 
     @Override
+    public List<Object> getMasterDescriptionVariables() {
+        return List.of(masterStat("silenceDuration"), masterValue("maxTargets"));
+    }
+
+    @Override
+    public List<Object> getMaster2DescriptionVariables() {
+        return List.of(master2Value("maxTargets"), master2Value("damageTakenPercent"), master2Int("damageTakenTicks"));
+    }
+
+    @Override
     public AbstractUpgradeBranch<?> getUpgradeBranch(AbilityTree abilityTree) {
         return new SoulShackleBranch(abilityTree, this);
     }
@@ -157,9 +167,9 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
                     CooldownTypes.MASTERY,
                     cooldownManager -> {
                     },
-                    3 * 20
+                    master2Int("damageTakenTicks")
             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Oppressive Chains", 1.2f);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Oppressive Chains", 1 + master2Value("damageTakenPercent") / 100);
                     }
             ));
         }

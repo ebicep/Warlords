@@ -65,7 +65,7 @@ public class ArcaneReflection implements SpecBoostManager.SpecBoost<ArcaneReflec
         public void apply(WarlordsPlayer warlordsPlayer) {
             this.warlordsEntity = warlordsPlayer;
             warlordsPlayer.getAbilitiesMatching(AbstractArcaneShield.class).forEach(arcaneShield -> {
-                arcaneShield.setTickDuration(arcaneShield.getTickDuration() + arcaneShieldDurationIncreaseTicks);
+                arcaneShield.getTickDuration().addModifier(FloatModifiable.ModifierType.ADDITIVE, "Spec Boost", arcaneShieldDurationIncreaseTicks);
             });
             warlordsPlayer.getAbilitiesMatching(WaterBolt.class).forEach(waterBolt ->
                     waterBolt.getDamageValues()
