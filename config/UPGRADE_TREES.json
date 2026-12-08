@@ -813,8 +813,11 @@
         },
         "master2": {
           "name": "Conservator Beam",
-          "description": "+10 Blocks range\n+{{upgrade;%}} Damage\n\nWhen Guardian Beam hits an enemy, reduce their speed by {{speed;%}} for {{ticks}}. Additionally, when Guardian Beam hits an ally, reduce their cooldowns by {{seconds}}.",
-          "stats": { "beamDamage": { "addPercent": 25 } },
+          "description": "+{{upgrade}} Block Range\n+{{upgrade;%}} Damage\n\nWhen Guardian Beam hits an enemy, reduce their speed by {{speed;%}} for {{ticks}}. Additionally, when Guardian Beam hits an ally, reduce their cooldowns by {{seconds}}.",
+          "stats": {
+            "maxDistance": { "add": 10 },
+            "beamDamage": { "addPercent": 25 }
+          },
           "slowPercent": 25,
           "slowDurationTicks": 100
         }
