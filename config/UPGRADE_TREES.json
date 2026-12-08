@@ -559,7 +559,7 @@
         },
         "master2": {
           "name": "Benevolent Gaze",
-          "description": "Remove energy loss.\n\n+{{upgrade;s}} duration.\n{{upgrade;x}} Cooldown\n\nFor the duration of Energy Seer reduce the energy cost of Merciful Hex by {{energy}}. (cannot stack.)",
+          "description": "Remove energy loss.\n\n+{{upgrade;s}} duration.\n{{upgrade;x}} Cooldown\n\nFor the duration of Energy Seer reduce the energy cost of Merciful Hex by {{energy}}. (cannot stack.)\n\nWhen Energy Seer ends, allies within {{blocks}} receive {{blue}} stack of Merciful Hex.",
           "stats": {
             "energyPerSecondDecrease": { "set": 0 },
             "duration": { "add": 5 },

@@ -75,7 +75,7 @@ public class EnergySeerLuminary extends AbstractEnergySeer<AbstractEnergySeer.En
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Stat("duration"), master2Stat("cooldown"), master2Value("hexEnergyCostReduction"));
+        return List.of(master2Stat("duration"), master2Stat("cooldown"), master2Value("hexEnergyCostReduction"), master2Value("hexRadius"), 1);
     }
 
     @Override
