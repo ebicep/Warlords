@@ -1619,10 +1619,11 @@
         },
         "master2": {
           "name": "Righteous Assault",
-          "description": "+{{upgrade}} Energy Cost\n\nRighteous Strike hits {{blue}} additional enemies. Every enemy hit, refund yourself 2.5 energy. Every {{blue}} enemies, will reduce the cooldown of Soul Shackle by {{seconds}}.",
+          "description": "+{{upgrade}} Energy Cost\n\nRighteous Strike hits {{blue}} additional enemies. Every enemy hit, refund yourself {{energy}} energy. Every {{blue}} enemies, will reduce the cooldown of Soul Shackle by {{seconds}}.",
           "stats": { "energyCost": { "add": -10 } },
           "additionalTargets": 4,
           "additionalTargetRadius": 4,
+          "energyPerHit": 2.5,
           "hitsPerReduction": 5,
           "cooldownReductionSeconds": 1
         }

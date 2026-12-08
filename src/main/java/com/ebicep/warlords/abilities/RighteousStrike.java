@@ -85,6 +85,7 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
             if (pveMasterUpgrade) {
                 SoulShackle.shacklePlayer(wp, nearPlayer, masterInt("silenceTicks"));
             }
+            int enemiesHit = 1;
             for (WarlordsEntity we : PlayerFilter
                     .entitiesAround(nearPlayer, activeMasterValue("additionalTargetRadius"))
                     .aliveEnemiesOf(wp)
@@ -93,6 +94,7 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
                     .limit(activeMasterInt("additionalTargets"))
             ) {
                 targetsStruck++;
+                enemiesHit++;
                 if (pveMasterUpgrade) {
                     SoulShackle.shacklePlayer(wp, we, masterInt("additionalSilenceTicks"));
                 }
@@ -101,6 +103,9 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
                     wp.getAbilitiesMatching(SoulShackle.class).forEach(soulShackle -> soulShackle.subtractCurrentCooldown(master2Value("cooldownReductionSeconds")));
                     playCooldownReductionEffect(we);
                 }
+            }
+            if (pveMasterUpgrade2) {
+                wp.addEnergy(wp, name, enemiesHit * master2Value("energyPerHit"));
             }
         }
         return true;
@@ -140,6 +145,7 @@ public class RighteousStrike extends AbstractStrike<RighteousStrike, RighteousSt
         return List.of(
                 master2Stat("energyCost"),
                 master2Value("additionalTargets"),
+                master2Value("energyPerHit"),
                 master2Value("hitsPerReduction"),
                 master2Value("cooldownReductionSeconds")
         );
