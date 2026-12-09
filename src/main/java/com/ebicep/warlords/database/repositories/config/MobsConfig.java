@@ -44,7 +44,7 @@ public class MobsConfig implements ConfigManager.Config {
                 Number walkSpeedNum = mobConfig.get("walk_speed", Number.class);
                 mob.walkSpeed = walkSpeedNum != null ? walkSpeedNum.floatValue() : 0f;
                 Number drNum = mobConfig.get("damage_resistance", Number.class);
-                mob.damageResistance = drNum != null ? drNum.intValue() : 0;
+                mob.damageResistance = drNum != null ? drNum.floatValue() : 0f;
                 Number minMeleeNum = mobConfig.get("min_melee_damage", Number.class);
                 mob.minMeleeDamage = minMeleeNum != null ? minMeleeNum.floatValue() : 0f;
                 Number maxMeleeNum = mobConfig.get("max_melee_damage", Number.class);
@@ -87,7 +87,7 @@ public class MobsConfig implements ConfigManager.Config {
         if (missingMob.isEmpty()) {
             return;
         }
-        ChatUtils.MessageType.CONFIG.sendErrorMessage("Missing Mobs: " + missingMob.stream().map(mob -> mob.name).collect(Collectors.joining(", ")));
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Missing Mobs: " + missingMob.stream().map(Mob::name).collect(Collectors.joining(", ")));
         ChatUtils.MessageType.CONFIG.sendMessage("Automatically adding mobs to config...");
         try {
             Document missingMobsDocument = new Document();
