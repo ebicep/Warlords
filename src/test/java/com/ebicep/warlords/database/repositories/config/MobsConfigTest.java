@@ -20,7 +20,7 @@ class MobsConfigTest {
 
     private static final Pattern MOB = Pattern.compile("^ {4}([A-Z0-9_]+)\\(\\s*EntityType\\.", Pattern.MULTILINE);
     private static final Set<String> FIELDS = Set.of("name", "maxHealth", "walkSpeed", "damageResistance", "minMeleeDamage", "maxMeleeDamage");
-    private static final Set<String> OPTIONAL_FIELDS = Set.of("meleeCritChance", "meleeCritMultiplier");
+    private static final Set<String> OPTIONAL_FIELDS = Set.of("meleeCritChance", "meleeCritMultiplier", "description");
 
     @Test
     void configHasEveryMob() throws IOException {

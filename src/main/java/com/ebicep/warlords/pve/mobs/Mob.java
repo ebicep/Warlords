@@ -1564,6 +1564,7 @@ public enum Mob {
     public float maxMeleeDamage;
     public float meleeCritChance = DEFAULT_MELEE_CRIT_CHANCE;
     public float meleeCritMultiplier = DEFAULT_MELEE_CRIT_MULTIPLIER;
+    public String description = "";
 
     Mob(
             EntityType entityType,

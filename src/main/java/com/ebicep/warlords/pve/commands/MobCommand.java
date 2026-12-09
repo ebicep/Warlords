@@ -245,6 +245,9 @@ public class MobCommand extends BaseCommand {
                 mobObject.addProperty("meleeCritChance", value.meleeCritChance);
                 mobObject.addProperty("meleeCritMultiplier", value.meleeCritMultiplier);
             }
+            if (!value.description.isEmpty()) {
+                mobObject.addProperty("description", value.description);
+            }
             jsonObject.add(value.name(), mobObject);
         }
         Gson gson = new GsonBuilder().setPrettyPrinting().create();

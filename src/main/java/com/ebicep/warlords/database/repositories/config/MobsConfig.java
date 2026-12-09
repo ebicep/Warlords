@@ -53,6 +53,8 @@ public class MobsConfig implements ConfigManager.Config {
                 mob.meleeCritChance = critChanceNum != null ? critChanceNum.floatValue() : Mob.DEFAULT_MELEE_CRIT_CHANCE;
                 Number critMultiplierNum = mobConfig.get("meleeCritMultiplier", Number.class);
                 mob.meleeCritMultiplier = critMultiplierNum != null ? critMultiplierNum.floatValue() : Mob.DEFAULT_MELEE_CRIT_MULTIPLIER;
+                String description = mobConfig.getString("description");
+                mob.description = description != null ? description : "";
             } catch (IllegalArgumentException | NullPointerException e) {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage("Mob " + mobEnumName + " does not exist!");
             } catch (Exception e) {
