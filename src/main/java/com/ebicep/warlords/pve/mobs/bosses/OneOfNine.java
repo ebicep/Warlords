@@ -21,11 +21,8 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.bosses.bossabilities.*;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.EchoOfBlades;
 import com.ebicep.warlords.pve.mobs.bosses.bossminions.NineCrystal;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.SoulReaver;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
-import com.ebicep.warlords.pve.mobs.zombie.RiftWalker;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
@@ -327,7 +324,7 @@ public class OneOfNine extends AbstractMob implements BossMob {
 
                     if (counter % 240 == 0) {
                         for (int i = 0; i < option.playerCount(); i++) {
-                            option.spawnNewMob(new RiftWalker(option.getRandomSpawnLocation(warlordsNPC)));
+                            option.spawnNewMob(Mob.RIFT_WALKER.createMob(option.getRandomSpawnLocation(warlordsNPC)));
                         }
                     }
 
@@ -531,7 +528,7 @@ public class OneOfNine extends AbstractMob implements BossMob {
 
                     if (counter % 300 == 0) {
                         for (int i = 0; i < option.playerCount(); i++) {
-                            option.spawnNewMob(new RiftWalker(option.getRandomSpawnLocation(warlordsNPC)));
+                            option.spawnNewMob(Mob.RIFT_WALKER.createMob(option.getRandomSpawnLocation(warlordsNPC)));
                         }
                     }
 
@@ -666,14 +663,14 @@ public class OneOfNine extends AbstractMob implements BossMob {
         if (ticksElapsed % 1800 == 0 && ticksElapsed > 0 && !preventMinions) {
             Utils.playGlobalSound(mapCenter, Sound.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM, 500, 1.5f);
             for (int i = 0; i < option.playerCount(); i++) {
-                option.spawnNewMob(new EchoOfBlades(pveOption.getRandomSpawnLocation(warlordsNPC)));
+                option.spawnNewMob(Mob.ECHO_OF_BLADES.createMob(pveOption.getRandomSpawnLocation(warlordsNPC)));
             }
         }
 
         if (ticksElapsed % 950 == 0 && ticksElapsed > 0 && !preventMinions) {
             Utils.playGlobalSound(mapCenter, Sound.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM, 500, 0.3f);
             for (int i = 0; i < option.playerCount(); i++) {
-                option.spawnNewMob(new SoulReaver(pveOption.getRandomSpawnLocation(warlordsNPC)));
+                option.spawnNewMob(Mob.SOUL_REAVER.createMob(pveOption.getRandomSpawnLocation(warlordsNPC)));
             }
         }
 

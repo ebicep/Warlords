@@ -54,17 +54,26 @@ import java.util.concurrent.ThreadLocalRandom;
 public class MagmaticOoze extends AbstractMob implements BossMob {
 
     private static final Material DAMAGE_BLOCK = Material.MAGMA_BLOCK;
-    private static final int BASE_HEALTH = 70_000;
     private static final int INITIAL_SPLIT_NUMBER = 0;
     private final Map<LocationUtils.TimedLocationBlockHolder, Material> previousBlocks;
     private int splitNumber;
 
     public MagmaticOoze(Location spawnLocation) {
-        this(spawnLocation, BASE_HEALTH, INITIAL_SPLIT_NUMBER, new HashMap<>());
+        this(spawnLocation, "Magmatic Ooze", 70_000, .25f, 30, 100, 200);
     }
 
-    public MagmaticOoze(Location spawnLocation, float health, int splitNumber, Map<LocationUtils.TimedLocationBlockHolder, Material> previousBlocks) {
-        this(spawnLocation, "Magmatic Ooze", (int) (health / ((Math.log(splitNumber + 1) / 2.5) + 1)), .25f, 30, 100, 200, splitNumber, previousBlocks);
+    public MagmaticOoze(Location spawnLocation, int splitNumber, Map<LocationUtils.TimedLocationBlockHolder, Material> previousBlocks) {
+        this(
+                spawnLocation,
+                Mob.MAGMATIC_OOZE.name,
+                (int) (Mob.MAGMATIC_OOZE.maxHealth / ((Math.log(splitNumber + 1) / 2.5) + 1)),
+                Mob.MAGMATIC_OOZE.walkSpeed,
+                Mob.MAGMATIC_OOZE.damageResistance,
+                Mob.MAGMATIC_OOZE.minMeleeDamage,
+                Mob.MAGMATIC_OOZE.maxMeleeDamage,
+                splitNumber,
+                previousBlocks
+        );
     }
 
     public MagmaticOoze(
@@ -207,7 +216,7 @@ public class MagmaticOoze extends AbstractMob implements BossMob {
         spawnedOozes.add(this);
         MagmaticOoze previousOoze = this;
         for (int i = 0; i < 5; i++) {
-            MagmaticOoze magmaticOoze = new MagmaticOoze(spawnLocation, BASE_HEALTH, i + 1, previousBlocks);
+            MagmaticOoze magmaticOoze = new MagmaticOoze(spawnLocation, i + 1, previousBlocks);
             spawnedOozes.add(magmaticOoze);
             pveOption.spawnNewMob(magmaticOoze);
             magmaticOoze.getWarlordsNPC().getEntity().addPassenger(previousOoze.getWarlordsNPC().getEntity());

@@ -20,9 +20,7 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.bosses.bossabilities.BossAbilityPhase;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.SoulOfGradient;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
-import com.ebicep.warlords.pve.mobs.witherskeleton.CelestialOpus;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
@@ -271,7 +269,7 @@ public class Torment extends AbstractMob implements BossMob {
 
                     if (counter % 100 == 0) {
                         for (int i = 0; i < pveOption.playerCount(); i++) {
-                            pveOption.spawnNewMob(new CelestialOpus(pveOption.getRandomSpawnLocation(warlordsNPC)));
+                            pveOption.spawnNewMob(Mob.CELESTIAL_OPUS.createMob(pveOption.getRandomSpawnLocation(warlordsNPC)));
                         }
                     }
 
@@ -340,7 +338,7 @@ public class Torment extends AbstractMob implements BossMob {
                 }
 
                 if (counter % 64 == 0) {
-                    pveOption.spawnNewMob(new CelestialOpus(pveOption.getRandomSpawnLocation(warlordsNPC)));
+                    pveOption.spawnNewMob(Mob.CELESTIAL_OPUS.createMob(pveOption.getRandomSpawnLocation(warlordsNPC)));
                 }
 
                 if (counter % 5 == 0) {
@@ -425,7 +423,7 @@ public class Torment extends AbstractMob implements BossMob {
                     counter++;
                     if (counter == 40) {
                         for (int i = 0; i < option.playerCount(); i++) {
-                            option.spawnNewMob(new SoulOfGradient(pveOption.getRandomSpawnLocation(warlordsNPC)));
+                            option.spawnNewMob(Mob.SOUL_OF_GRADIENT.createMob(pveOption.getRandomSpawnLocation(warlordsNPC)));
                         }
                         this.cancel();
                     }

@@ -11,8 +11,6 @@ import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.player.ingame.instances.InstanceFlags;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.BoltaroExiled;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.BoltaroShadow;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.Utils;
@@ -79,7 +77,7 @@ public class Boltaro extends AbstractMob implements BossMob {
             @Override
             public void run() {
                 for (int i = 0; i < option.getGame().warlordsPlayers().count(); i++) {
-                    option.spawnNewMob(new BoltaroExiled(spawnLocation));
+                    option.spawnNewMob(Mob.BOLTARO_EXLIED.createMob(spawnLocation));
                 }
             }
         }.runTaskLater(10);
@@ -113,11 +111,11 @@ public class Boltaro extends AbstractMob implements BossMob {
 
         EffectUtils.playHelixAnimation(warlordsNPC.getLocation(), 6, Particle.SMOKE, 3, 20);
         for (int i = 0; i < option.getGame().warlordsPlayers().count(); i++) {
-            option.spawnNewMob(new BoltaroShadow(warlordsNPC.getLocation()));
+            option.spawnNewMob(Mob.BOLTARO_SHADOW.createMob(warlordsNPC.getLocation()));
         }
 
         for (int i = 0; i < 6; i++) {
-            option.spawnNewMob(new BoltaroExiled(warlordsNPC.getLocation()));
+            option.spawnNewMob(Mob.BOLTARO_EXLIED.createMob(warlordsNPC.getLocation()));
         }
     }
 

@@ -18,10 +18,7 @@ import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.abilities.AbstractPveAbility;
 import com.ebicep.warlords.pve.mobs.abilities.SpawnMobAbility;
-import com.ebicep.warlords.pve.mobs.irongolem.GolemApprentice;
-import com.ebicep.warlords.pve.mobs.skeleton.SkeletalSorcerer;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
-import com.ebicep.warlords.pve.mobs.zombie.NightmareZombie;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
@@ -128,7 +125,7 @@ public class Illumina extends AbstractMob implements BossMob {
             @Override
             public void run() {
                 for (int i = 0; i < (2 * option.getGame().warlordsPlayers().count()); i++) {
-                    option.spawnNewMob(new GolemApprentice(spawnLocation));
+                    option.spawnNewMob(Mob.GOLEM_APPRENTICE.createMob(spawnLocation));
                 }
             }
         }.runTaskLater(10);
@@ -171,7 +168,7 @@ public class Illumina extends AbstractMob implements BossMob {
             phaseTwoTriggered = true;
             timedDamage(option, playerCount, difficulty == DifficultyIndex.EXTREME ? 9000 : 11000, 11);
             for (int i = 0; i < (2 * playerCount); i++) {
-                option.spawnNewMob(new SkeletalSorcerer(loc));
+                option.spawnNewMob(Mob.SKELETAL_SORCERER.createMob(loc));
             }
         }
 
@@ -179,7 +176,7 @@ public class Illumina extends AbstractMob implements BossMob {
             phaseThreeTriggered = true;
             timedDamage(option, playerCount, difficulty == DifficultyIndex.EXTREME ? 11000 : 13000, 11);
             for (int i = 0; i < (difficulty == DifficultyIndex.EXTREME ? playerCount / 2 + 1 : playerCount); i++) {
-                option.spawnNewMob(new NightmareZombie(loc));
+                option.spawnNewMob(Mob.NIGHTMARE_ZOMBIE.createMob(loc));
             }
         }
 
@@ -187,7 +184,7 @@ public class Illumina extends AbstractMob implements BossMob {
             phaseFourTriggered = true;
             timedDamage(option, playerCount, difficulty == DifficultyIndex.EXTREME ? 4000 : 5000, 6);
             for (int i = 0; i < ((difficulty == DifficultyIndex.EXTREME ? 1 : 2) * playerCount); i++) {
-                option.spawnNewMob(new GolemApprentice(loc));
+                option.spawnNewMob(Mob.GOLEM_APPRENTICE.createMob(loc));
             }
         }
     }
@@ -272,7 +269,7 @@ public class Illumina extends AbstractMob implements BossMob {
 
                 if (countdown.get() <= 0 && damageToDeal.get() > 0) {
                     for (int i = 0; i < (2 * option.getGame().warlordsPlayers().count()); i++) {
-                        option.spawnNewMob(new GolemApprentice(spawnLocation));
+                        option.spawnNewMob(Mob.GOLEM_APPRENTICE.createMob(spawnLocation));
                     }
 
                     EffectUtils.playFirework(warlordsNPC.getLocation(), FireworkEffect.builder()

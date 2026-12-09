@@ -35,12 +35,12 @@ public class LiliathEngima extends AbstractMob implements BossMinionMob {
     public LiliathEngima(Location spawnLocation, List<WarlordsEntity> targets) {
         super(
                 spawnLocation,
-                "Liliath Engima",
-                3000,
-                0,
-                0,
-                0,
-                0
+                Mob.LILIATH_ENIGMA.name,
+                Mob.LILIATH_ENIGMA.maxHealth,
+                Mob.LILIATH_ENIGMA.walkSpeed,
+                Mob.LILIATH_ENIGMA.damageResistance,
+                Mob.LILIATH_ENIGMA.minMeleeDamage,
+                Mob.LILIATH_ENIGMA.maxMeleeDamage
         );
         this.targets = targets == null ? List.of() : List.copyOf(targets);
         if (!this.targets.isEmpty()) {

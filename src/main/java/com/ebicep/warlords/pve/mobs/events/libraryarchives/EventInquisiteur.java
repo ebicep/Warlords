@@ -13,10 +13,7 @@ import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
-import com.ebicep.warlords.pve.mobs.irongolem.GolemApprentice;
-import com.ebicep.warlords.pve.mobs.pigzombie.PigShaman;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
-import com.ebicep.warlords.pve.mobs.zombie.ZombieSwordsman;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import org.bukkit.Bukkit;
@@ -72,9 +69,9 @@ public abstract class EventInquisiteur extends AbstractMob implements BossMob {
         }
 
         for (int i = 0; i < 3; i++) {
-            option.spawnNewMob(new GolemApprentice(warlordsNPC.getLocation()));
-            option.spawnNewMob(new PigShaman(warlordsNPC.getLocation()));
-            option.spawnNewMob(new ZombieSwordsman(warlordsNPC.getLocation()));
+            option.spawnNewMob(Mob.GOLEM_APPRENTICE.createMob(warlordsNPC.getLocation()));
+            option.spawnNewMob(Mob.PIG_SHAMAN.createMob(warlordsNPC.getLocation()));
+            option.spawnNewMob(Mob.ZOMBIE_SWORDSMAN.createMob(warlordsNPC.getLocation()));
         }
 
         // spawn 1 Necronomicon, 1 random Boss Minion Grimoire, and 1 Scripted Grimoire
@@ -93,7 +90,7 @@ public abstract class EventInquisiteur extends AbstractMob implements BossMob {
                     default -> Mob.EVENT_ORANGE_GRIMOIRE;
                 };
                 option.spawnNewMob(minionGrimoire.createMob(warlordsNPC.getLocation()));
-                option.spawnNewMob(new EventScriptedGrimoire(warlordsNPC.getLocation()));
+                option.spawnNewMob(Mob.EVENT_SCRIPTED_GRIMOIRE.createMob(warlordsNPC.getLocation()));
             }
 
         }.runTaskTimer(10 * 20, 35 * 20);
@@ -112,7 +109,7 @@ public abstract class EventInquisiteur extends AbstractMob implements BossMob {
                     this.cancel();
                     return;
                 }
-                option.spawnNewMob(new EventNecronomiconGrimoire(necronomiconSpawnLocations.get(ThreadLocalRandom.current().nextInt(necronomiconSpawnLocations.size()))));
+                option.spawnNewMob(Mob.EVENT_NECRONOMICON_GRIMOIRE.createMob(necronomiconSpawnLocations.get(ThreadLocalRandom.current().nextInt(necronomiconSpawnLocations.size()))));
             }
 
         }.runTaskTimer(10 * 20, 12 * 20);

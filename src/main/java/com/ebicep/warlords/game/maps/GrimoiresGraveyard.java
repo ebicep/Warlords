@@ -27,10 +27,8 @@ import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.DifficultyIndex;
+import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
-import com.ebicep.warlords.pve.mobs.events.libraryarchives.EventNecronomiconGrimoire;
-import com.ebicep.warlords.pve.mobs.events.libraryarchives.EventScriptedGrimoire;
-import com.ebicep.warlords.pve.mobs.events.libraryarchives.EventTheArchivist;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.bukkit.LocationFactory;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
@@ -225,19 +223,19 @@ public class GrimoiresGraveyard extends GameMap {
                 .add(25, new RandomSpawnWave(200, 5 * SECOND, Component.text("Boss")) {
                     final LocationBuilder spawnLocation = loc.addXYZ(-3.5, 25, 1.5);
 
-                    EventTheArchivist archivist;
+                    AbstractMob archivist;
 
                     @Override
                     public void tick(PveOption pveOption, int ticksElapsed) {
                         if (ticksElapsed == 10 * 20) {
-                            archivist = new EventTheArchivist(spawnLocation);
+                            archivist = Mob.EVENT_THE_ARCHIVIST.createMob(spawnLocation);
                             pveOption.spawnNewMob(archivist);
                         }
                         if (archivist == null || archivist.getWarlordsNPC().isAlive()) {
                             if (ticksElapsed % 400 == 0) {
                                 List<Location> spawnLocations = new ArrayList<>(necronomiconSpawnLocations);
                                 Collections.shuffle(spawnLocations);
-                                pveOption.spawnNewMob(new EventNecronomiconGrimoire(spawnLocations.removeFirst()));
+                                pveOption.spawnNewMob(Mob.EVENT_NECRONOMICON_GRIMOIRE.createMob(spawnLocations.removeFirst()));
                             }
                             if (ticksElapsed % 300 == 0) {
                                 Mob minionGrimoire = switch (ThreadLocalRandom.current().nextInt(4)) {
@@ -249,7 +247,7 @@ public class GrimoiresGraveyard extends GameMap {
                                 pveOption.spawnNewMob(minionGrimoire.createMob(getSpawnLocation()));
                             }
                             if (ticksElapsed % 160 == 0) {
-                                pveOption.spawnNewMob(new EventScriptedGrimoire(getSpawnLocation()));
+                                pveOption.spawnNewMob(Mob.EVENT_SCRIPTED_GRIMOIRE.createMob(getSpawnLocation()));
                             }
                         } else {
                             if (archivist != null && pveOption instanceof WaveDefenseOption waveDefenseOption && pveOption

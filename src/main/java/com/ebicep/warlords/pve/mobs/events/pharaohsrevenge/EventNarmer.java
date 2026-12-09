@@ -16,7 +16,6 @@ import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.abilities.AbstractPveAbility;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
-import com.ebicep.warlords.pve.mobs.zombie.ZombieLancer;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
@@ -105,9 +104,9 @@ public class EventNarmer extends AbstractMob implements BossMob {
         Location location = warlordsNPC.getLocation();
         AbstractMob ancestor;
         if (Math.random() < 0.5) {
-            ancestor = new EventDjer(location);
+            ancestor = Mob.EVENT_NARMER_DJER.createMob(location);
         } else {
-            ancestor = new EventDjet(location);
+            ancestor = Mob.EVENT_NARMER_DJET.createMob(location);
         }
         option.spawnNewMob(ancestor);
         ancestor.getWarlordsNPC().teleport(location);
@@ -127,7 +126,7 @@ public class EventNarmer extends AbstractMob implements BossMob {
 
         int playerCount = option.playerCount();
         for (int i = 0; i < playerCount; i++) {
-            EventNarmerAcolyte acolyte = new EventNarmerAcolyte(warlordsNPC.getLocation());
+            AbstractMob acolyte = Mob.EVENT_NARMER_ACOLYTE.createMob(warlordsNPC.getLocation());
             option.spawnNewMob(acolyte);
             acolyte.getWarlordsNPC().teleport(warlordsNPC.getLocation());
             acolytes.add(acolyte.getWarlordsNPC());
@@ -153,7 +152,7 @@ public class EventNarmer extends AbstractMob implements BossMob {
         }
 
         for (int i = 0; i < 8; i++) {
-            option.spawnNewMob(new ZombieLancer(location));
+            option.spawnNewMob(Mob.ZOMBIE_LANCER.createMob(location));
         }
 
         listener = new Listener() {
@@ -276,7 +275,7 @@ public class EventNarmer extends AbstractMob implements BossMob {
         long playerCount = option.getGame().warlordsPlayers().count();
 
         if (acolytes.size() < playerCount && ticksUntilNewAcolyte <= 0) {
-            EventNarmerAcolyte acolyte = new EventNarmerAcolyte(loc);
+            AbstractMob acolyte = Mob.EVENT_NARMER_ACOLYTE.createMob(loc);
             option.spawnNewMob(acolyte);
             acolytes.add(acolyte.getWarlordsNPC());
             ticksUntilNewAcolyte = 300;

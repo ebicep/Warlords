@@ -27,11 +27,11 @@ public class SkyCrystal extends AbstractMob implements BossMinionMob {
         super(
                 spawnLocation,
                 ChatColor.BOLD + label,
-                4000,
-                0f,
-                20,
-                0,
-                0
+                Mob.SKY_CRYSTAL.maxHealth,
+                Mob.SKY_CRYSTAL.walkSpeed,
+                Mob.SKY_CRYSTAL.damageResistance,
+                Mob.SKY_CRYSTAL.minMeleeDamage,
+                Mob.SKY_CRYSTAL.maxMeleeDamage
         );
     }
 

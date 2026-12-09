@@ -18,7 +18,6 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.bosses.bossabilities.*;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.FrostVeil;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
@@ -293,7 +292,7 @@ public class Orbyz extends AbstractMob implements BossMob {
 
         if (ticksElapsed % 825 == 0) {
             for (int i = 0; i < option.playerCount(); i++) {
-                option.spawnNewMob(new FrostVeil(option.getRandomSpawnLocation(warlordsNPC)));
+                option.spawnNewMob(Mob.FROST_VEIL.createMob(option.getRandomSpawnLocation(warlordsNPC)));
             }
         }
 

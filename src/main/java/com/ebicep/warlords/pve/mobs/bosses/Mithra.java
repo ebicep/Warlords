@@ -14,7 +14,6 @@ import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.abilities.AbstractPveAbility;
 import com.ebicep.warlords.pve.mobs.abilities.SpawnMobAbility;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.ArachnoVeneratus;
 import com.ebicep.warlords.pve.mobs.bosses.bossminions.EggSac;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
 import com.ebicep.warlords.util.chat.ChatUtils;
@@ -100,7 +99,7 @@ public class Mithra extends AbstractMob implements BossMob {
             @Override
             public void run() {
                 for (int i = 0; i < (2 * option.getGame().warlordsPlayers().count()); i++) {
-                    option.spawnNewMob(new ArachnoVeneratus(spawnLocation));
+                    option.spawnNewMob(Mob.ARACHNO_VENERATUS.createMob(spawnLocation));
                 }
             }
         }.runTaskLater(10);
@@ -299,7 +298,7 @@ public class Mithra extends AbstractMob implements BossMob {
                         location.add(0, 1.31, 0);
                         for (int i = 0; i < pveOption.playerCount() * 1.5; i++) {
                             Location spawnLocation = location.clone().add(ThreadLocalRandom.current().nextDouble(), 0, ThreadLocalRandom.current().nextDouble());
-                            pveOption.spawnNewMob(new ArachnoVeneratus(spawnLocation));
+                            pveOption.spawnNewMob(Mob.ARACHNO_VENERATUS.createMob(spawnLocation));
                         }
                         Utils.playGlobalSound(loc, Sound.ENTITY_ENDER_DRAGON_DEATH, 2, 3f);
                         new BukkitRunnable() {

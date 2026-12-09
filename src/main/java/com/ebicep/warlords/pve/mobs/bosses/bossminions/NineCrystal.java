@@ -35,11 +35,11 @@ public class NineCrystal extends AbstractMob implements BossMinionMob {
         super(
                 spawnLocation,
                 LegacyComponentSerializer.legacySection().serialize(Component.text(spec.name(), spec.getTextColor(), TextDecoration.BOLD)),
-                2500,
-                0,
-                0,
-                0,
-                0
+                Mob.NINE_CRYSTAL.maxHealth,
+                Mob.NINE_CRYSTAL.walkSpeed,
+                Mob.NINE_CRYSTAL.damageResistance,
+                Mob.NINE_CRYSTAL.minMeleeDamage,
+                Mob.NINE_CRYSTAL.maxMeleeDamage
         );
         this.spec = spec;
     }

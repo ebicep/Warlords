@@ -27,18 +27,18 @@ public class EventBoltaroShadow extends AbstractMob implements BossMinionMob {
 
     public EventBoltaroShadow(Location spawnLocation, int split) {
         this(spawnLocation,
-                "Shadow Boltaro",
-                8000,
-                0.42f,
-                10,
-                200,
-                400
+                Mob.EVENT_BOLTARO_SHADOW.name,
+                Mob.EVENT_BOLTARO_SHADOW.maxHealth,
+                Mob.EVENT_BOLTARO_SHADOW.walkSpeed,
+                Mob.EVENT_BOLTARO_SHADOW.damageResistance,
+                Mob.EVENT_BOLTARO_SHADOW.minMeleeDamage,
+                Mob.EVENT_BOLTARO_SHADOW.maxMeleeDamage,
+                split
         );
-        this.split = split;
     }
 
     public EventBoltaroShadow(Location spawnLocation) {
-        this(spawnLocation, 0);
+        this(spawnLocation, "Shadow Boltaro", 8000, 0.42f, 10, 200, 400);
     }
 
     public EventBoltaroShadow(
