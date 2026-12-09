@@ -73,7 +73,6 @@
         }
       },
       "avengersStrike": {
-        "runOnce": { "strikeDamage": { "addPercent": 30 } },
         "treeA": {
           "strikeDamage": { "addPercent": 12.5 },
           "energySteal": { "add": 7.5 }
@@ -338,7 +337,6 @@
         }
       },
       "cripplingStrike": {
-        "runOnce": { "strikeDamage": { "addPercent": 30 } },
         "treeA": { "strikeDamage": { "addPercent": 7.5 } },
         "treeB": { "energyCost": { "add": -5 } },
         "master": {
@@ -359,7 +357,6 @@
         }
       },
       "crusadersStrike": {
-        "runOnce": { "strikeDamage": { "addPercent": 30 } },
         "treeA": { "strikeDamage": { "addPercent": 7.5 } },
         "treeB": {
           "energyCost": { "add": -2.5 },
@@ -659,7 +656,6 @@
         }
       },
       "fortifyingHex": {
-        "runOnce": { "hexDamage": { "addPercent": 15 } },
         "treeA": {
           "hexDamage": { "addPercent": 5 },
           "projectileSpeed": { "addPercent": { "tier4": 50 } }
@@ -790,7 +786,6 @@
         }
       },
       "guardianBeam": {
-        "runOnce": { "beamDamage": { "addPercent": 30 } },
         "treeA": { "beamDamage": { "addPercent": 5 } },
         "treeB": {
           "cooldownReduction": { "addPercent": 5 },
@@ -999,7 +994,6 @@
         }
       },
       "impalingStrike": {
-        "runOnce": { "strikeDamage": { "addPercent": 30 } },
         "treeA": { "strikeDamage": { "addPercent": 7.5 } },
         "treeB": {
           "energyCost": { "add": -2.5 },
@@ -1020,7 +1014,6 @@
         }
       },
       "incendiaryCurse": {
-        "runOnce": { "curseDamage": { "addPercent": 30 } },
         "treeA": { "curseDamage": { "addPercent": 7.5 } },
         "treeB": {
           "cooldownReduction": { "addPercent": 5 },
@@ -1117,7 +1110,6 @@
         }
       },
       "judgementStrike": {
-        "runOnce": { "strikeDamage": { "addPercent": 20 } },
         "treeA": { "strikeDamage": { "addPercent": 15 } },
         "treeB": {
           "strikeHealing": { "add": 100 },
@@ -1283,10 +1275,6 @@
         }
       },
       "mercifulHex": {
-        "runOnce": {
-          "allDamage": { "addPercent": 15 },
-          "allHealing": { "addPercent": 15 }
-        },
         "treeA": {
           "allHealing": { "addPercent": 15 },
           "hitboxRadius": { "add": { "tier3": 1, "tier4": 2 } }
@@ -1401,7 +1389,6 @@
         }
       },
       "poisonousHex": {
-        "runOnce": { "hexDamage": { "addPercent": 20 } },
         "treeA": { "hexDamage": { "addPercent": 7.5 } },
         "treeB": {
           "energyCost": { "add": -3.75 },
@@ -1451,7 +1438,6 @@
         }
       },
       "protectorsStrike": {
-        "runOnce": { "strikeDamage": { "addPercent": 30 } },
         "treeA": {
           "strikeDamage": { "addPercent": 7.5 },
           "hitboxRadius": { "add": { "tier4": 1 } }
@@ -1478,7 +1464,6 @@
         }
       },
       "rayOfLight": {
-        "runOnce": { "rayHealing": { "addPercent": 30 } },
         "treeA": {
           "cooldownReduction": { "addPercent": 5 },
           "hitboxRadius": { "add": { "tier4": 2 } }
@@ -1569,7 +1554,6 @@
         }
       },
       "righteousStrike": {
-        "runOnce": { "strikeDamage": { "addPercent": 30 } },
         "treeA": { "strikeDamage": { "addPercent": 7.5 } },
         "treeB": { "energyCost": { "add": -2.5 } },
         "master": {
@@ -1805,7 +1789,6 @@
         }
       },
       "soulfireBeam": {
-        "runOnce": { "beamDamage": { "addPercent": 15 } },
         "treeA": { "cooldownReduction": { "addPercent": 5 } },
         "treeB": { "beamDamage": { "addPercent": 7.5 } },
         "master": {
@@ -2079,7 +2062,6 @@
         }
       },
       "woundingStrikeBerserker": {
-        "runOnce": { "strikeDamage": { "addPercent": 50 } },
         "treeA": { "strikeDamage": { "addPercent": 12.5 } },
         "treeB": {
           "energyCost": { "add": -5 },
@@ -2106,7 +2088,6 @@
         }
       },
       "woundingStrikeDefender": {
-        "runOnce": { "strikeDamage": { "addPercent": 30 } },
         "treeA": { "strikeDamage": { "addPercent": 7.5 } },
         "treeB": { "energyCost": { "add": -5 } },
         "master": {
