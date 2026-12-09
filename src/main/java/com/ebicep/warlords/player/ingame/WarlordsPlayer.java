@@ -101,6 +101,21 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
     protected AbstractWeapon weapon;
     private int stunTicks = 0;
     private float previousHealth = 1;
+    private int clicks = 0;
+    private final long clickTrackingStart = System.currentTimeMillis();
+
+    public void incrementClicks() {
+        clicks++;
+    }
+
+    public int getClicks() {
+        return clicks;
+    }
+
+    public double getAverageClicksPerSecond() {
+        double seconds = (System.currentTimeMillis() - clickTrackingStart) / 1000d;
+        return seconds <= 0 ? 0 : clicks / seconds;
+    }
 
     public WarlordsPlayer() {
         super();

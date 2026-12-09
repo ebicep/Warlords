@@ -12,6 +12,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayer
 import com.ebicep.warlords.menu.Menu;
 import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.pve.Spendable;
+import com.ebicep.warlords.pve.mobs.MobDrop;
 import com.ebicep.warlords.pve.rewards.types.CompensationReward;
 import com.ebicep.warlords.util.bukkit.Colors;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
@@ -49,15 +50,17 @@ public class CompensateCommand extends BaseCommand {
 
         int row = 0;
         int col = 0;
-        for (Currencies currency : Currencies.VALUES) {
+        List<Spendable> spendables = new ArrayList<>(List.of(Currencies.VALUES));
+        spendables.add(MobDrop.ZENITH_STAR);
+        for (Spendable currency : spendables) {
             menu.setItem(col, row,
-                    new ItemBuilder(currency.item)
-                            .name(currency.getColoredName())
+                    new ItemBuilder(currency.getItem())
+                            .name(Component.text(currency.getName(), currency.getTextColor()))
                             .lore(Component.text(compensation.getOrDefault(currency, 0L), NamedTextColor.GREEN))
                             .get(),
                     (m, e) -> {
                         String[] text = new String[]{"", "", "", ""};
-                        String[] currencyNameSplit = currency.name.split(" ");
+                        String[] currencyNameSplit = currency.getName().split(" ");
                         System.arraycopy(currencyNameSplit, 0, text, 1, currencyNameSplit.length);
                         try {
                             SignGUI.builder()
@@ -84,8 +87,8 @@ public class CompensateCommand extends BaseCommand {
                     }
             );
 
-            if (++col >= 8) {
-                col = 1;
+            if (++col >= 9) {
+                col = 0;
                 row++;
             }
         }
