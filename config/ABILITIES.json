@@ -2835,6 +2835,8 @@
         "projectileWidth": 0.24,
         "projectileSpeed": 1.65,
         "maxDistance": 200,
+        "critChancePerBlock": 25,
+        "maxBonusCritChance": 25,
         "hitTeammates": false,
         "damageValues": {
           "flameBurstDamage": {
@@ -2883,6 +2885,8 @@
         "acceleration": 1.0275,
         "projectileWidth": 0.24,
         "projectileSpeed": 1.65,
+        "critChancePerBlock": 25,
+        "maxBonusCritChance": 25,
         "maxDistance": 200,
         "hitTeammates": false,
         "damageValues": {
@@ -3186,6 +3190,8 @@
         "acceleration": 1.0275,
         "projectileWidth": 0.24,
         "projectileSpeed": 1.65,
+        "critChancePerBlock": 25,
+        "maxBonusCritChance": 25,
         "maxDistance": 200,
         "hitTeammates": false,
         "damageValues": {
