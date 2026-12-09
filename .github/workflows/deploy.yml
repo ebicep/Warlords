@@ -51,6 +51,6 @@ jobs:
       # other branches can be deployed too, but only dev's configs go to the database
       - name: Sync config to MongoDB
         if: github.ref == 'refs/heads/dev'
-        run: python scripts/sync_config.py --allow-schema-change
+        run: python scripts/sync_config.py
         env:
           MONGO_URI: ${{ secrets.MONGO_URI }}
