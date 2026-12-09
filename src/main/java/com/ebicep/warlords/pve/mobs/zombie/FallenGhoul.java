@@ -42,7 +42,7 @@ public class FallenGhoul extends AbstractMob implements IntermediateMob {
 
     @Override
     public Mob getMobRegistry() {
-        return Mob.FALLEN_STRAY;
+        return Mob.FALLEN_GHOUL;
     }
 
 }

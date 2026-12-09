@@ -59,7 +59,7 @@ public class PigParticle extends AbstractMob implements ChampionMob {
 
     @Override
     public Mob getMobRegistry() {
-        return Mob.PIG_ALLEVIATOR;
+        return Mob.PIG_PARTICLE;
     }
 
     @Override

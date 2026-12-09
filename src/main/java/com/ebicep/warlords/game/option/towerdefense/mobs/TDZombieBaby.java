@@ -41,7 +41,7 @@ public class TDZombieBaby extends TowerDefenseMob implements BasicMob {
 
     @Override
     public Mob getMobRegistry() {
-        return Mob.TD_ZOMBIE;
+        return Mob.TD_ZOMBIE_BABY;
     }
 
 }

@@ -521,12 +521,12 @@ public enum Mob {
             Weapons.FABLED_HEROICS_SWORD.getItem()
     )
     ),
-    PIG_PARTICLE(EntityType.ZOMBIE, PigParticle.class, PigParticle::new, PigParticle::new, new Utils.SimpleEntityEquipment(
-            SkullUtils.getSkullFrom(SkullID.HOODED_KNIGHT),
-            Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 20, 20, 20),
-            Utils.applyColorTo(Material.LEATHER_LEGGINGS, 20, 20, 20),
-            Utils.applyColorTo(Material.LEATHER_BOOTS, 20, 20, 20),
-            Weapons.NETHERSTEEL_KATANA.getItem()
+    PIG_PARTICLE(EntityType.PIGLIN, PigParticle.class, PigParticle::new, PigParticle::new, new Utils.SimpleEntityEquipment(
+            SkullUtils.getSkullFrom(SkullID.SAMURAI),
+            new ItemStack(Material.DIAMOND_HELMET),
+            new ItemStack(Material.DIAMOND_LEGGINGS),
+            new ItemStack(Material.DIAMOND_BOOTS),
+            new ItemStack(Material.BAKED_POTATO)
     )
     ),
     EXTREME_ZEALOT(EntityType.ZOMBIE, ExtremeZealot.class, ExtremeZealot::new, ExtremeZealot::new, new Utils.SimpleEntityEquipment(
