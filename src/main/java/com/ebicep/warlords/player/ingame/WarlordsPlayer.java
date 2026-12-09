@@ -22,7 +22,6 @@ import com.ebicep.warlords.player.ingame.motionsystem.speed.BaseToWalkingSpeedVa
 import com.ebicep.warlords.player.ingame.motionsystem.speed.MaxSpeedReductionValueModifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
-import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.weapons.AbstractWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.util.bukkit.HeadUtils;
@@ -119,9 +118,6 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
                 Permissions.isSupporter(databasePlayer)
         );
         resetAbilityTree();
-        if (isInPve()) {
-            abilityTree.getUpgradeBranches().forEach(AbstractUpgradeBranch::runOnce);
-        }
     }
 
     public void resetAbilityTree() {
@@ -168,9 +164,6 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
         );
 
         resetAbilityTree();
-        if (isInPve()) {
-            abilityTree.getUpgradeBranches().forEach(AbstractUpgradeBranch::runOnce);
-        }
 
         updatePlayerReference(player.getPlayer());
         updateEntity();

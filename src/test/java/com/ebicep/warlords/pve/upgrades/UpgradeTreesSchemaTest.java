@@ -150,7 +150,7 @@ class UpgradeTreesSchemaTest {
     }
 
     /**
-     * @return the schema definition of each slot "stats" and "runOnce" can use
+     * @return the schema definition of each slot "stats" can use
      */
     private static Map<String, String> statSlots(Names names) {
         Map<String, String> result = new TreeMap<>();
@@ -220,7 +220,6 @@ class UpgradeTreesSchemaTest {
             for (String tree : List.of("treeA", "treeB")) {
                 addUnknown(key + "." + tree, entry.get(tree, new Document()), treeSlots(names), unknown);
             }
-            addUnknown(key + ".runOnce", entry.get("runOnce", new Document()), statSlots(names), unknown);
             for (String masterKey : MASTERS) {
                 Document master = new Document(entry.get(masterKey, new Document()));
                 addUnknown(key + "." + masterKey + ".stats", master.get("stats", new Document()), statSlots(names), unknown);
@@ -351,7 +350,7 @@ class UpgradeTreesSchemaTest {
                       }
                     },
                     "add": { "description": "Adds a flat amount, negative lowers: -5 is 5 less energy cost or 5 seconds less cooldown. Shown as +5.", "type": "number" },
-                    "multiply": { "description": "Multiplies everything, including tiers: 2 doubles it, 0.8 is 20%% less. In runOnce it multiplies the base value. Shown as 2x, or +100%% for cooldown.", "type": "number" },
+                    "multiply": { "description": "Multiplies everything, including tiers: 2 doubles it, 0.8 is 20%% less. Shown as 2x, or +100%% for cooldown.", "type": "number" },
                     "set": { "description": "Replaces the value.", "type": "number" },
                     "stat": {
                       "description": "One operation, such as {\\"add\\": 5}.",
@@ -389,7 +388,7 @@ class UpgradeTreesSchemaTest {
         properties.append("extends", ref("extends"));
         Document tree = ref(key + "Tree");
         Document stats = ref(key + "Stats");
-        properties.append("treeA", tree).append("treeB", tree).append("runOnce", stats);
+        properties.append("treeA", tree).append("treeB", tree);
         for (String masterKey : MASTERS) {
             Document master = object(names.masterNumbers.get(masterKey), "masterNumber");
             master.get("properties", Document.class)

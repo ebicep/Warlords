@@ -18,11 +18,6 @@ public interface UpgradeSlot {
 
     String TIER_LOG = "Upgrade Branch";
     String MASTER_LOG = "Master Upgrade";
-    String RUN_ONCE = "runOnce";
-    /**
-     * "(Base)" makes {@link com.ebicep.warlords.util.warlords.modifiablevalues.filters.HealthFilter} count it as base health
-     */
-    String RUN_ONCE_LOG = "PvE (Base)";
 
     /**
      * @param targets values the modifiers are added to
@@ -38,7 +33,7 @@ public interface UpgradeSlot {
 
     /**
      * For plain fields. The base is read when the first tier is bought, then each tier sets base + total or base * (1 + total / 100).
-     * Master "stats" and "runOnce" can't use "addPercent" on it, because a plain field doesn't keep percents apart from its value.
+     * Master "stats" can't use "addPercent" on it, because a plain field doesn't keep percents apart from its value.
      */
     static UpgradeSlot stat(Supplier<Float> getter, Consumer<Float> setter) {
         return new StatSlot(getter, setter);
@@ -115,7 +110,7 @@ public interface UpgradeSlot {
     void addPercent(float percent);
 
     /**
-     * Multiplies everything else: 2 with a 20% tier is 2.4x. In "runOnce" it multiplies the base value, so flat tiers aren't scaled.
+     * Multiplies everything else: 2 with a 20% tier is 2.4x.
      */
     void multiply(float factor);
 
@@ -137,7 +132,6 @@ public interface UpgradeSlot {
         private final float unit;
         private final List<FloatModifiable.FloatModifier> tierModifiers = new ArrayList<>();
         private String id = "";
-        private String log = MASTER_LOG;
 
         private ModifierSlot(List<FloatModifiable> targets, float unit) {
             this.targets = targets;
@@ -147,7 +141,6 @@ public interface UpgradeSlot {
         @Override
         public void bindTo(String id) {
             this.id = " (" + id + ")";
-            this.log = id.startsWith(RUN_ONCE) ? RUN_ONCE_LOG : MASTER_LOG;
         }
 
         @Override
@@ -165,21 +158,17 @@ public interface UpgradeSlot {
 
         @Override
         public void add(float amount) {
-            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.ADDITIVE, log + id, amount * unit));
+            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.ADDITIVE, MASTER_LOG + id, amount * unit));
         }
 
         @Override
         public void addPercent(float percent) {
-            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, log + id, toMultiplier(percent)));
+            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, MASTER_LOG + id, toMultiplier(percent)));
         }
 
         @Override
         public void multiply(float factor) {
-            if (log.equals(RUN_ONCE_LOG)) {
-                targets.forEach(target -> target.setBaseValue(target.getBaseValue() * factor));
-                return;
-            }
-            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, log + id, factor));
+            targets.forEach(target -> target.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, MASTER_LOG + id, factor));
         }
 
         @Override

@@ -33,7 +33,6 @@ import com.ebicep.warlords.pve.mobs.MobDrop;
 import com.ebicep.warlords.pve.newitems.menu.NewItemEquipMenu;
 import com.ebicep.warlords.pve.rewards.RewardInventory;
 import com.ebicep.warlords.pve.rewards.types.LevelUpReward;
-import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.weapons.AbstractWeapon;
 import com.ebicep.warlords.pve.weapons.menu.WeaponManagerMenu;
 import com.ebicep.warlords.util.bukkit.ComponentUtils;
@@ -116,9 +115,6 @@ public class WarlordsNewHotbarMenu {
         List<AbstractAbility> abilities = apc.getAbilities();
         abilities.forEach(ability -> {
             ability.setInPve(pve);
-            if (pve) {
-                ability.getUpgradeBranch(new AbilityTree(warlordsPlayer)).runOnce();
-            }
             ability.runEveryTick(warlordsPlayer);
             ability.updateDescription(player);
         });
