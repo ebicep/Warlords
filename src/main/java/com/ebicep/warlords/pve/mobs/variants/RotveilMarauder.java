@@ -8,11 +8,7 @@ import org.bukkit.Location;
 public class RotveilMarauder extends AbstractMob implements AdvancedMob {
 
     public RotveilMarauder(Location spawnLocation) {
-        this(spawnLocation, "Rotveil Marauder", 14500, .27f, 15, 750, 1000);
-    }
-
-    public RotveilMarauder(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

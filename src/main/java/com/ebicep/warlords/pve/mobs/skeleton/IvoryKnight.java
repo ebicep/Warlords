@@ -12,35 +12,7 @@ import org.bukkit.Particle;
 public class IvoryKnight extends AbstractMob implements BasicMob {
 
     public IvoryKnight(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Ivory Knight",
-                3000,
-                0.31f,
-                0,
-                220,
-                320
-        );
-    }
-
-    public IvoryKnight(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

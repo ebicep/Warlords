@@ -8,11 +8,7 @@ import org.bukkit.Location;
 public class DuneJackal extends AbstractMob implements AdvancedMob {
 
     public DuneJackal(Location spawnLocation) {
-        this(spawnLocation, "Dune Jackal", 12000, .33f, 10, 650, 850);
-    }
-
-    public DuneJackal(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

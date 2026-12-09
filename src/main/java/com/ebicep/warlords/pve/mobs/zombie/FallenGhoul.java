@@ -8,35 +8,7 @@ import org.bukkit.Location;
 public class FallenGhoul extends AbstractMob implements IntermediateMob {
 
     public FallenGhoul(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Fallen Ghoul",
-                1000,
-                0.4f,
-                0,
-                500,
-                1000
-        );
-    }
-
-    public FallenGhoul(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
 

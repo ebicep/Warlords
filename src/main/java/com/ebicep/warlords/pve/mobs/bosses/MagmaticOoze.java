@@ -59,59 +59,20 @@ public class MagmaticOoze extends AbstractMob implements BossMob {
     private int splitNumber;
 
     public MagmaticOoze(Location spawnLocation) {
-        this(spawnLocation, "Magmatic Ooze", 70_000, .25f, 30, 100, 200);
+        this(spawnLocation, INITIAL_SPLIT_NUMBER, new HashMap<>());
     }
 
     public MagmaticOoze(Location spawnLocation, int splitNumber, Map<LocationUtils.TimedLocationBlockHolder, Material> previousBlocks) {
-        this(
+        super(
                 spawnLocation,
                 Mob.MAGMATIC_OOZE.name,
                 (int) (Mob.MAGMATIC_OOZE.maxHealth / ((Math.log(splitNumber + 1) / 2.5) + 1)),
-                Mob.MAGMATIC_OOZE.walkSpeed,
-                Mob.MAGMATIC_OOZE.damageResistance,
-                Mob.MAGMATIC_OOZE.minMeleeDamage,
-                Mob.MAGMATIC_OOZE.maxMeleeDamage,
-                splitNumber,
-                previousBlocks
-        );
-    }
-
-    public MagmaticOoze(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            int splitNumber,
-            Map<LocationUtils.TimedLocationBlockHolder, Material> previousBlocks
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new FieryProjectile(900 - (splitNumber * 5), 1100 - (splitNumber * 5)),
                 new FlamingSlam(1300 - (splitNumber * 50), 1500 - (splitNumber * 50)),
                 new HeatAura(200 - (splitNumber * 5), 13 - splitNumber)
         );
         this.splitNumber = splitNumber;
         this.previousBlocks = previousBlocks;
-    }
-
-    public MagmaticOoze(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        this(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, INITIAL_SPLIT_NUMBER, new HashMap<>());
     }
 
     @Override

@@ -147,35 +147,7 @@ public class DefenderTower extends AbstractTower implements Upgradeable.Path2 {
         private boolean increasedHealth;
 
         public TDTowerDefender(Location spawnLocation) {
-            this(
-                    spawnLocation,
-                    "Defender",
-                    2000,
-                    .3f,
-                    0,
-                    25,
-                    25
-            );
-        }
-
-        public TDTowerDefender(
-                Location spawnLocation,
-                String name,
-                int maxHealth,
-                float walkSpeed,
-                float damageResistance,
-                float minMeleeDamage,
-                float maxMeleeDamage
-        ) {
-            super(
-                    spawnLocation,
-                    name,
-                    maxHealth,
-                    walkSpeed,
-                    damageResistance,
-                    minMeleeDamage,
-                    maxMeleeDamage
-            );
+            super(spawnLocation);
         }
 
         @Override

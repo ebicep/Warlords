@@ -13,19 +13,7 @@ import org.bukkit.entity.Zombie;
 public class RequiemGuardian extends AbstractMob implements PlayerMob, NoTargetAbilities, NoTarget {
 
     public RequiemGuardian(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Requiem Guardian",
-                6000,
-                0.3f,
-                15,
-                450,
-                700
-        );
-    }
-
-    public RequiemGuardian(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

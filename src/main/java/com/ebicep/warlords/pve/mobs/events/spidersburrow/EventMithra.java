@@ -47,33 +47,7 @@ public class EventMithra extends AbstractMob implements BossMob {
     private boolean immolationTriggered = false;
 
     public EventMithra(Location spawnLocation) {
-        super(spawnLocation,
-                "Mithra",
-                20000,
-                0.28f,
-                20,
-                1200,
-                1600
-        );
-    }
-
-    public EventMithra(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

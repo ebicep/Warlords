@@ -9,33 +9,7 @@ import org.bukkit.Location;
 public class EventNarmerAcolyte extends AbstractMob implements BossMinionMob {
 
     public EventNarmerAcolyte(Location spawnLocation) {
-        super(spawnLocation,
-                "Acolyte of Narmer",
-                5000,
-                0.35f,
-                0,
-                540,
-                765
-        );
-    }
-
-    public EventNarmerAcolyte(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

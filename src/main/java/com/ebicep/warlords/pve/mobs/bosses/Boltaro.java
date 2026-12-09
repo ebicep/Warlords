@@ -31,33 +31,7 @@ public class Boltaro extends AbstractMob implements BossMob {
     private Listener listener;
 
     public Boltaro(Location spawnLocation) {
-        super(spawnLocation,
-                "Boltaro",
-                12500,
-                0.475f,
-                20,
-                350,
-                500
-        );
-    }
-
-    public Boltaro(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

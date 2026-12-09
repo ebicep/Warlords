@@ -56,35 +56,7 @@ public class Siltstalker extends AbstractMob implements ChampionMob {
     private static final ItemStack AIR = new ItemStack(Material.AIR);
 
     public Siltstalker(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Siltstalker",
-                5800,
-                0.28f,
-                10,
-                375,
-                575
-        );
-    }
-
-    public Siltstalker(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -18,35 +18,7 @@ import javax.annotation.Nonnull;
 public class FireSplitter extends AbstractMob implements EliteMob {
 
     public FireSplitter(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Fire Splitter",
-                8000,
-                0.32f,
-                10,
-                600,
-                900
-        );
-    }
-
-    public FireSplitter(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

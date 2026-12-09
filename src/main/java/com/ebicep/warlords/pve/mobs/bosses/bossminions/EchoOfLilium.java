@@ -16,35 +16,7 @@ import org.bukkit.Sound;
 public class EchoOfLilium extends AbstractMob implements BossMinionMob {
 
     public EchoOfLilium(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Echo of Lilium",
-                15000,
-                0.36f,
-                20,
-                450,
-                650
-        );
-    }
-
-    public EchoOfLilium(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

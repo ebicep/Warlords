@@ -8,11 +8,7 @@ import org.bukkit.Location;
 public class GraveKnight extends AbstractMob implements IntermediateMob {
 
     public GraveKnight(Location spawnLocation) {
-        this(spawnLocation, "Grave Knight", 6500, .28f, 8, 380, 520);
-    }
-
-    public GraveKnight(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

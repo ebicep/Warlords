@@ -47,35 +47,7 @@ public class Torment extends AbstractMob implements BossMob {
     private boolean preventMarking = false;
 
     public Torment(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Torment",
-                130000,
-                0.18f,
-                20,
-                2400,
-                3600
-        );
-    }
-
-    public Torment(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

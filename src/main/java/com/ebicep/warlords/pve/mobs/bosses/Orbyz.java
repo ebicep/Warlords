@@ -49,35 +49,7 @@ public class Orbyz extends AbstractMob implements BossMob {
     private boolean preventRelic = false;
 
     public Orbyz(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Orbyz",
-                160000,
-                0.3f,
-                30,
-                1200,
-                2000
-        );
-    }
-
-    public Orbyz(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

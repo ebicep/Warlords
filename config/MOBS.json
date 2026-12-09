@@ -1003,8 +1003,8 @@
         "max_health": 5000,
         "walk_speed": 0.0,
         "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "min_melee_damage": 150.0,
+        "max_melee_damage": 250.0
       },
       "TD_ZOMBIE": {
         "name": "Zombie",

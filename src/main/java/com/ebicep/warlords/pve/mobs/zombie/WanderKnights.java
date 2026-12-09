@@ -9,35 +9,7 @@ import org.bukkit.Location;
 public class WanderKnights extends AbstractMob implements IntermediateMob {
 
     public WanderKnights(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Wander Knights",
-                5000,
-                0.335f,
-                10,
-                200,
-                300
-        );
-    }
-
-    public WanderKnights(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

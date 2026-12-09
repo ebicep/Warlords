@@ -36,26 +36,8 @@ public class EchoOfGradient extends AbstractMob implements BossMob {
     private boolean cracked = false;
 
     public EchoOfGradient(Location spawnLocation) {
-        this(spawnLocation, "Echo of Gradient", 45000, 0.4f, 20, 750, 1000);
-    }
-
-    public EchoOfGradient(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Load()
         );
     }

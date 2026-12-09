@@ -46,32 +46,7 @@ public class EventNarmer extends AbstractMob implements BossMob {
     private float hpDamageIncrease = 1;
 
     public EventNarmer(Location spawnLocation) {
-        this(spawnLocation,
-                "Narmer",
-                16000,
-                0,
-                20,
-                1600,
-                2000
-        );
-    }
-
-    public EventNarmer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new GroundShred()
         );
     }

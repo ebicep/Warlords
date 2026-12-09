@@ -36,36 +36,9 @@ public class Enavurite extends AbstractMob implements ChampionMob {
     private CustomBat leashEntity = null;
 
     public Enavurite(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Enavurite",
-                10525,
-                0.24f,
-                5,
-                550,
-                775
-        );
-    }
-
-    public Enavurite(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
-                15,
-                250
-        );
+        super(spawnLocation);
+        this.meleeCritChance = 15;
+        this.meleeCritMultiplier = 250;
     }
 
     @Override

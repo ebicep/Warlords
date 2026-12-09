@@ -251,35 +251,7 @@ public class EarthwardenTower extends AbstractTower implements Upgradeable.Path2
     public static class TDTowerEarthwarden extends TowerDefenseTowerMob {
 
         public TDTowerEarthwarden(Location spawnLocation) {
-            this(
-                    spawnLocation,
-                    "Earthwarden",
-                    2000,
-                    .3f,
-                    0,
-                    250,
-                    250
-            );
-        }
-
-        public TDTowerEarthwarden(
-                Location spawnLocation,
-                String name,
-                int maxHealth,
-                float walkSpeed,
-                float damageResistance,
-                float minMeleeDamage,
-                float maxMeleeDamage
-        ) {
-            super(
-                    spawnLocation,
-                    name,
-                    maxHealth,
-                    walkSpeed,
-                    damageResistance,
-                    minMeleeDamage,
-                    maxMeleeDamage
-            );
+            super(spawnLocation);
         }
 
         @Override

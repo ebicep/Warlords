@@ -47,25 +47,7 @@ public class Narmer extends AbstractMob implements BossMob {
     private int acolyteDeathTickWindow = 0;
 
     public Narmer(Location spawnLocation) {
-        this(spawnLocation, "Narmer", 16000, 0.16f, 20, 1600, 2000);
-    }
-
-    public Narmer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new FlameBurst(AbstractAbilityBuilder.create("narmerFlameBurst").pve()),
                 new GroundShred()
         );

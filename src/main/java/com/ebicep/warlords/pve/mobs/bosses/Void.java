@@ -46,26 +46,8 @@ public class Void extends AbstractMob implements BossMob {
     private PrismGuard prismGuard = null;
 
     public Void(Location spawnLocation) {
-        this(spawnLocation, "Void", 100000, 0.24f, 20, 3000, 4000);
-    }
-
-    public Void(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new GroundShred(),
                 new SpawnSouls(AbstractAbilityBuilder.create("voidSpawnSouls").pve()) {
                     @Override

@@ -1,6 +1,5 @@
 package com.ebicep.warlords.database.repositories.config;
 
-import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import org.bson.Document;
@@ -88,25 +87,6 @@ public class MobsConfig implements ConfigManager.Config {
             return;
         }
         ChatUtils.MessageType.CONFIG.sendErrorMessage("Missing Mobs: " + missingMob.stream().map(Mob::name).collect(Collectors.joining(", ")));
-        ChatUtils.MessageType.CONFIG.sendMessage("Automatically adding mobs to config...");
-        try {
-            Document missingMobsDocument = new Document();
-            missingMob.forEach(value -> {
-                AbstractMob mob = value.createMobLegacy.apply(null);
-                Document mobObject = new Document()
-                        .append("name", value.name = mob.getName())
-                        .append("max_health", value.maxHealth = mob.getMaxHealth())
-                        .append("walk_speed", value.walkSpeed = mob.getWalkSpeed())
-                        .append("damage_resistance", value.damageResistance = mob.getPlayerClass().getDamageResistance())
-                        .append("min_melee_damage", value.minMeleeDamage = mob.getMinMeleeDamage())
-                        .append("max_melee_damage", value.maxMeleeDamage = mob.getMaxMeleeDamage());
-                missingMobsDocument.put(value.name(), mobObject);
-            });
-            ChatUtils.MessageType.CONFIG.sendMessage("Missing mobs to add: " + missingMobsDocument.toJson());
-        } catch (Exception e) {
-            ChatUtils.MessageType.CONFIG.sendErrorMessage("Problem writing missing mobs config");
-            ChatUtils.MessageType.CONFIG.sendErrorMessage(e);
-        }
     }
 
 }

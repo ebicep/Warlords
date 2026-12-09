@@ -8,35 +8,7 @@ import org.bukkit.Location;
 public class Stray extends AbstractMob implements BasicMob {
 
     public Stray(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Stray",
-                1000,
-                0.4f,
-                0,
-                500,
-                1000
-        );
-    }
-
-    public Stray(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
 

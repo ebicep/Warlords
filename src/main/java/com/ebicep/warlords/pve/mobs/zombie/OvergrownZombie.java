@@ -9,35 +9,7 @@ import org.bukkit.Location;
 public class OvergrownZombie extends AbstractMob implements EliteMob {
 
     public OvergrownZombie(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Overgrown",
-                12000,
-                0.36f,
-                0,
-                700,
-                900
-        );
-    }
-
-    public OvergrownZombie(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

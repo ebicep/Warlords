@@ -41,25 +41,7 @@ public class Mithra extends AbstractMob implements BossMob {
     private boolean preventBarrage = false;
 
     public Mithra(Location spawnLocation) {
-        this(spawnLocation, "Echo of Mithra", 20000, 0.28f, 20, 1200, 1600);
-    }
-
-    public Mithra(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new FlameBurst(AbstractAbilityBuilder.create("mithraFlameBurst").pve()),
                 new SpawnMobAbility(AbstractAbilityBuilder.create("mithraSpawnArachnoVeneratus").pve(), Mob.ARACHNO_VENERATUS) {
                     @Override

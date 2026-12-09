@@ -31,48 +31,17 @@ public class NineCrystal extends AbstractMob implements BossMinionMob {
     private SpecType spec;
     private TextDisplay holo;
 
+    public NineCrystal(Location spawnLocation) {
+        super(spawnLocation);
+    }
+
     public NineCrystal(Location spawnLocation, SpecType spec) {
         super(
                 spawnLocation,
                 LegacyComponentSerializer.legacySection().serialize(Component.text(spec.name(), spec.getTextColor(), TextDecoration.BOLD)),
-                Mob.NINE_CRYSTAL.maxHealth,
-                Mob.NINE_CRYSTAL.walkSpeed,
-                Mob.NINE_CRYSTAL.damageResistance,
-                Mob.NINE_CRYSTAL.minMeleeDamage,
-                Mob.NINE_CRYSTAL.maxMeleeDamage
+                Mob.NINE_CRYSTAL.maxHealth
         );
         this.spec = spec;
-    }
-
-    public NineCrystal(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Pylon",
-                2500,
-                0,
-                0,
-                0,
-                0
-        );
-    }
-
-    public NineCrystal(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
     }
 
     @Override

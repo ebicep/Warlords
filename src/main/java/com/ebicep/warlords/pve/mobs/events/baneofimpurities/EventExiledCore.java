@@ -14,34 +14,6 @@ public class EventExiledCore extends AbstractEventCore {
     public EventExiledCore(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Exiled Core",
-                400000,
-                45,
-                new RandomCollection<Mob>()
-                        .add(0.2, Mob.EXTREME_ZEALOT)
-                        .add(0.2, Mob.ZOMBIE_SWORDSMAN)
-                        .add(0.2, Mob.SLIME_GUARD)
-                        .add(0.4, Mob.ZOMBIE_LAMENT)
-        );
-    }
-
-    public EventExiledCore(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 45,
                 new RandomCollection<Mob>()
                         .add(0.2, Mob.EXTREME_ZEALOT)

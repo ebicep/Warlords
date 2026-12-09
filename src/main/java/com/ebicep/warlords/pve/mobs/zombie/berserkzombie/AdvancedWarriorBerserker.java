@@ -20,34 +20,8 @@ import org.bukkit.Particle;
 public class AdvancedWarriorBerserker extends AbstractBerserkZombie implements AdvancedMob {
 
     public AdvancedWarriorBerserker(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Warrior Berserker",
-                7000,
-                0.43f,
-                20,
-                450,
-                600
-        );
-    }
-
-    public AdvancedWarriorBerserker(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new BerserkerZombieWoundingStrike()
         );
         Value.RangedValueCritable strikeDamage = woundingStrike.getDamageValues().getStrikeDamage();

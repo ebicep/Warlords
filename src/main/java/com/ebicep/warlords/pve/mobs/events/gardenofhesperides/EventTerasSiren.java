@@ -17,27 +17,7 @@ public class EventTerasSiren extends AbstractMob implements BossMinionMob, Teras
     private EventCronus cronus;
 
     public EventTerasSiren(Location spawnLocation) {
-        this(spawnLocation, "Teras Siren", 4100, 0.6f, 0, 250, 350);
-    }
-
-    public EventTerasSiren(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -41,35 +41,7 @@ public class LanternDredger extends AbstractMob implements ChampionMob {
     private int blackoutCastTicks = 0;
 
     public LanternDredger(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Lantern Dredger",
-                11000,
-                0.12f,
-                10,
-                700,
-                1200
-        );
-    }
-
-    public LanternDredger(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

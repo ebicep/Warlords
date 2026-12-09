@@ -78,8 +78,8 @@ public abstract class AbstractMob implements Mob {
     protected final float walkSpeed;
     protected final float minMeleeDamage;
     protected final float maxMeleeDamage;
-    protected final float meleeCritChance;
-    protected final float meleeCritMultiplier;
+    protected float meleeCritChance = 0;
+    protected float meleeCritMultiplier = 100;
     protected Location spawnLocation;
     protected NPC npc;
     protected EntityEquipment equipment;
@@ -92,55 +92,34 @@ public abstract class AbstractMob implements Mob {
     @Nonnull
     protected MobPlayerClass playerClass;
 
-    public AbstractMob(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        this(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
-                0,
-                100,
-                abilities
-        );
+    /**
+     * Uses the name and stats in the mob config. To change stats for a single mob, modify its {@link WarlordsNPC} in {@link #onSpawn(PveOption)}.
+     */
+    protected AbstractMob(Location spawnLocation, AbstractAbility... abilities) {
+        com.ebicep.warlords.pve.mobs.Mob config = getMobRegistry();
+        this.spawnLocation = spawnLocation;
+        this.name = config.name;
+        this.maxHealth = config.maxHealth;
+        this.walkSpeed = config.walkSpeed;
+        this.minMeleeDamage = config.minMeleeDamage;
+        this.maxMeleeDamage = config.maxMeleeDamage;
+        this.equipment = config.equipment;
+        this.playerClass = new MobPlayerClass(this.name, this.maxHealth, config.damageResistance, abilities);
     }
 
-    public AbstractMob(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            float meleeCritChance,
-            float meleeCritMultiplier,
-            AbstractAbility... abilities
-    ) {
+    /**
+     * Uses the stats in the mob config, except for the name and max health.
+     */
+    protected AbstractMob(Location spawnLocation, String name, int maxHealth, AbstractAbility... abilities) {
+        com.ebicep.warlords.pve.mobs.Mob config = getMobRegistry();
         this.spawnLocation = spawnLocation;
         this.name = name;
-        com.ebicep.warlords.pve.mobs.Mob mobRegistry = getMobRegistry();
-        if (mobRegistry != null) {
-            this.equipment = mobRegistry.equipment;
-        }
         this.maxHealth = maxHealth;
-        this.walkSpeed = walkSpeed;
-        this.minMeleeDamage = minMeleeDamage;
-        this.maxMeleeDamage = maxMeleeDamage;
-        this.meleeCritChance = meleeCritChance;
-        this.meleeCritMultiplier = meleeCritMultiplier;
-        this.playerClass = new MobPlayerClass(name, maxHealth, damageResistance, abilities);
+        this.walkSpeed = config.walkSpeed;
+        this.minMeleeDamage = config.minMeleeDamage;
+        this.maxMeleeDamage = config.maxMeleeDamage;
+        this.equipment = config.equipment;
+        this.playerClass = new MobPlayerClass(this.name, this.maxHealth, config.damageResistance, abilities);
     }
 
     public abstract com.ebicep.warlords.pve.mobs.Mob getMobRegistry();

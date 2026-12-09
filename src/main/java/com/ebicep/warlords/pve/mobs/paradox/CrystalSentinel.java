@@ -16,27 +16,7 @@ import javax.annotation.Nonnull;
 public class CrystalSentinel extends AbstractMob implements IntermediateMob {
 
     public CrystalSentinel(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Crystal Sentinel",
-                5500,
-                0.26f,
-                20,
-                400,
-                600
-        );
-    }
-
-    public CrystalSentinel(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

@@ -94,34 +94,7 @@ public class Lilium extends AbstractMob implements BossMob {
     private boolean arenaSplitActive = false;
 
     public Lilium(Location spawnLocation) {
-        super(spawnLocation,
-                "Fragmented Lilium",
-                280000,
-                0.38f,
-                30,
-                450,
-                600
-        );
-    }
-
-    public Lilium(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

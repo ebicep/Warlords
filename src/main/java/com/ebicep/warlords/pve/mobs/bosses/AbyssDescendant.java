@@ -40,19 +40,7 @@ public class AbyssDescendant extends DescendantBoss {
     private Location eclipseCenter;
 
     public AbyssDescendant(Location spawnLocation) {
-        this(spawnLocation, "Abyss Descendant", 110000, 0.3f, 30, 750, 1000);
-    }
-
-    public AbyssDescendant(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

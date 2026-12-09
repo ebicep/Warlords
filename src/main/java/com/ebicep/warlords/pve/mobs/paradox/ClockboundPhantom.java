@@ -16,27 +16,7 @@ import javax.annotation.Nonnull;
 public class ClockboundPhantom extends AbstractMob implements IntermediateMob {
 
     public ClockboundPhantom(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Clockbound Phantom",
-                5800,
-                0.30f,
-                10,
-                500,
-                700
-        );
-    }
-
-    public ClockboundPhantom(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

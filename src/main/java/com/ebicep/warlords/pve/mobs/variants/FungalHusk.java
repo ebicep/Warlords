@@ -8,11 +8,7 @@ import org.bukkit.Location;
 public class FungalHusk extends AbstractMob implements BasicMob {
 
     public FungalHusk(Location spawnLocation) {
-        this(spawnLocation, "Fungal Husk", 3400, .26f, 5, 200, 300);
-    }
-
-    public FungalHusk(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

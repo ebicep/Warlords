@@ -36,17 +36,8 @@ public abstract class TowerDefenseTowerMob extends AbstractMob implements Mob {
     private WarlordsTower spawner;
     private TDTroopType troopType = TDTroopType.DEFAULT;
 
-    public TowerDefenseTowerMob(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+    public TowerDefenseTowerMob(Location spawnLocation, AbstractAbility... abilities) {
+        super(spawnLocation, abilities);
     }
 
     @Override

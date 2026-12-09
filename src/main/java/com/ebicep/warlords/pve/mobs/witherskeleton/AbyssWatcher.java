@@ -41,35 +41,7 @@ public class AbyssWatcher extends AbstractMob implements ChampionMob, Listener {
     private int watchCooldownTicks = INITIAL_WATCH_DELAY_TICKS;
 
     public AbyssWatcher(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Abyss Watcher",
-                11000,
-                0.01f,
-                10,
-                350,
-                500
-        );
-    }
-
-    public AbyssWatcher(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

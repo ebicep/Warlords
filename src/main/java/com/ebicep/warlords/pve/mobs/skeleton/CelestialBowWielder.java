@@ -19,33 +19,6 @@ public class CelestialBowWielder extends AbstractMob implements AdvancedMob {
     public CelestialBowWielder(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Celestial Bow Wielder",
-                8000,
-                0.25f,
-                10,
-                600,
-                900,
-                new Fireball(AbstractAbilityBuilder.create("celestialBowWielderFireball").pve())
-        );
-    }
-
-    public CelestialBowWielder(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("celestialBowWielderFireball").pve())
         );
     }

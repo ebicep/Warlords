@@ -21,25 +21,7 @@ public class FuriousSoul extends AbstractMob implements BossMinionMob {
     private float maxHPPercent = .01f;
 
     public FuriousSoul(Location spawnLocation) {
-        this(spawnLocation, "Furious Soul", 1500, 0.45f, 3, 500, 600);
-    }
-
-    public FuriousSoul(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new RemoveTarget(AbstractAbilityBuilder.create("furiousSoulRemoveTarget").pve())
         );
     }

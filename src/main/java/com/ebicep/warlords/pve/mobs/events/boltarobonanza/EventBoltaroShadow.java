@@ -25,54 +25,16 @@ public class EventBoltaroShadow extends AbstractMob implements BossMinionMob {
     private boolean forceSplit = false;
     private int split;
 
-    public EventBoltaroShadow(Location spawnLocation, int split) {
-        this(spawnLocation,
-                Mob.EVENT_BOLTARO_SHADOW.name,
-                Mob.EVENT_BOLTARO_SHADOW.maxHealth,
-                Mob.EVENT_BOLTARO_SHADOW.walkSpeed,
-                Mob.EVENT_BOLTARO_SHADOW.damageResistance,
-                Mob.EVENT_BOLTARO_SHADOW.minMeleeDamage,
-                Mob.EVENT_BOLTARO_SHADOW.maxMeleeDamage,
-                split
-        );
-    }
-
     public EventBoltaroShadow(Location spawnLocation) {
-        this(spawnLocation, "Shadow Boltaro", 8000, 0.42f, 10, 200, 400);
+        this(spawnLocation, 0);
     }
 
-    public EventBoltaroShadow(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            int split
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
+    public EventBoltaroShadow(Location spawnLocation, int split) {
+        super(
+                spawnLocation,
                 new Fireball(AbstractAbilityBuilder.create("shadowBoltaroFireball").pve().cooldown(MathUtils.generateRandomValueBetweenInclusive(4, 8)))
         );
         this.split = split;
-    }
-
-    public EventBoltaroShadow(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        this(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, 0);
     }
 
     @Override

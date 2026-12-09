@@ -44,34 +44,7 @@ public class Physira extends AbstractMob implements BossMob {
     private BossAbilityPhase phaseThree;
 
     public Physira(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Physira",
-                8000000,
-                0,
-                0,
-                3000,
-                4000
-        );
-    }
-
-    public Physira(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -23,34 +23,8 @@ import java.util.function.Consumer;
 public class SkeletalArcher extends AbstractMob implements EliteMob {
 
     public SkeletalArcher(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Skeletal Archer",
-                5000,
-                0f,
-                10,
-                0,
-                0
-        );
-    }
-
-    public SkeletalArcher(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("skeletalArcherFireball").pve())
         );
     }

@@ -16,19 +16,7 @@ import org.bukkit.Location;
 public class SoulReaver extends AbstractMob implements BossMinionMob {
 
     public SoulReaver(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Soul Reaver",
-                5000,
-                0.3f,
-                10,
-                600,
-                800
-        );
-    }
-
-    public SoulReaver(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

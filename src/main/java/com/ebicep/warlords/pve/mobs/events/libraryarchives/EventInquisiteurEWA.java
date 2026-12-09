@@ -8,34 +8,8 @@ import org.bukkit.Location;
 public class EventInquisiteurEWA extends EventInquisiteur {
 
     public EventInquisiteurEWA(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Inquisiteur-EWA",
-                540000,
-                0.38f,
-                15,
-                0,
-                0
-        );
-    }
-
-    public EventInquisiteurEWA(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new WoundingStrikeBerserker(AbstractAbilityBuilder.create("inquisiteurEwaWoundingStrikeBerserker").pve()) {{
                     this.setPveMasterUpgrade2(true);
                 }},

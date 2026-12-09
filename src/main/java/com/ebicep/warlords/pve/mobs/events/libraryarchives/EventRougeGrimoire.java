@@ -1,7 +1,6 @@
 package com.ebicep.warlords.pve.mobs.events.libraryarchives;
 
 import com.ebicep.warlords.abilities.internal.Ability;
-import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.pve.mobs.Mob;
 import net.citizensnpcs.trait.SkinTrait;
 import org.bukkit.Location;
@@ -12,28 +11,7 @@ import java.util.Set;
 public class EventRougeGrimoire extends EventGrimoire {
 
     public EventRougeGrimoire(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Rouge Grimoire",
-                12000,
-                0.21f,
-                5,
-                350,
-                500
-        );
-    }
-
-    public EventRougeGrimoire(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+        super(spawnLocation);
     }
 
     @Override

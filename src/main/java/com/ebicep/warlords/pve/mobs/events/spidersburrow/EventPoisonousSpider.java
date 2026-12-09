@@ -22,33 +22,6 @@ public class EventPoisonousSpider extends AbstractMob implements BossMinionMob, 
     public EventPoisonousSpider(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Poisonous Spider",
-                4000,
-                .55f,
-                0,
-                750,
-                850,
-                new PoisonNear()
-        );
-    }
-
-    public EventPoisonousSpider(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new PoisonNear()
         );
     }

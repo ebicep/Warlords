@@ -46,33 +46,6 @@ public class Chronarch extends AbstractMob implements BossMob {
     public Chronarch(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Chronarch",
-                80000,
-                0.30f,
-                20,
-                900,
-                1200,
-                createAbilities()
-        );
-    }
-
-    public Chronarch(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 createAbilities()
         );
     }

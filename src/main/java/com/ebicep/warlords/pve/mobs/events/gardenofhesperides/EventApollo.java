@@ -28,26 +28,8 @@ import java.util.List;
 public class EventApollo extends AbstractMob implements BossMob, LesserGod {
 
     public EventApollo(Location spawnLocation) {
-        this(spawnLocation, "Apollo", 20000, 0, 10, 450, 600);
-    }
-
-    public EventApollo(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new PoisonArrow(),
                 new SpawnMobAbility(AbstractAbilityBuilder.create("apolloSpawnSkeletalEntropy").pve().startCooldown(10), Mob.SKELETAL_ENTROPY) {
                     @Override

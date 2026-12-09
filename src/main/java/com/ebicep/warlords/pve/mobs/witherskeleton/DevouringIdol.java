@@ -48,35 +48,7 @@ public class DevouringIdol extends AbstractMob implements ChampionMob, Listener 
     private int pulseCooldownTicks = 0;
 
     public DevouringIdol(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Devouring Idol",
-                10000,
-                0,
-                20,
-                0,
-                0
-        );
-    }
-
-    public DevouringIdol(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

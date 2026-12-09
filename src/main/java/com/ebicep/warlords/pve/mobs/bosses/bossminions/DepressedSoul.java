@@ -20,25 +20,7 @@ public class DepressedSoul extends AbstractMob implements BossMinionMob {
     private int reduceSpeedTickDuration = 40;
 
     public DepressedSoul(Location spawnLocation) {
-        this(spawnLocation, "Depressed Soul", 2500, 0.32f, 5, 300, 400);
-    }
-
-    public DepressedSoul(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new RemoveTarget(AbstractAbilityBuilder.create("depressedSoulRemoveTarget").pve())
         );
     }

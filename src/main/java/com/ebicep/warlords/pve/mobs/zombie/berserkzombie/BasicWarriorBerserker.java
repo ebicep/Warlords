@@ -7,34 +7,8 @@ import org.bukkit.Location;
 public class BasicWarriorBerserker extends AbstractBerserkZombie implements BasicMob {
 
     public BasicWarriorBerserker(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Warrior Berserker",
-                2800,
-                0.38f,
-                0,
-                200,
-                300
-        );
-    }
-
-    public BasicWarriorBerserker(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new BerserkerZombieWoundingStrike()
         );
     }

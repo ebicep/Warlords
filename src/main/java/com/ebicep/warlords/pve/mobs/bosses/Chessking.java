@@ -32,25 +32,7 @@ public class Chessking extends AbstractMob implements BossMob {
     private static final int MAX_SLIMY_CHESS = 30;
 
     public Chessking(Location spawnLocation) {
-        this(spawnLocation, "Chessking", 16000, 0.3f, 20, 0, 0);
-    }
-
-    public Chessking(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Belch(),
                 new SpawnMobAbility(AbstractAbilityBuilder.create("chesskingSpawnSlimeGuard").pve().startCooldown(5), Mob.SLIME_GUARD) {
                     @Override

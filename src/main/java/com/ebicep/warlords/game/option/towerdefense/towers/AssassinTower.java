@@ -154,35 +154,7 @@ public class AssassinTower extends AbstractTower implements Upgradeable.Path2 {
         private boolean rangeAttack;
 
         public TDTowerAssassin(Location spawnLocation) {
-            this(
-                    spawnLocation,
-                    "Assassin",
-                    1000,
-                    .3f,
-                    0,
-                    200,
-                    200
-            );
-        }
-
-        public TDTowerAssassin(
-                Location spawnLocation,
-                String name,
-                int maxHealth,
-                float walkSpeed,
-                float damageResistance,
-                float minMeleeDamage,
-                float maxMeleeDamage
-        ) {
-            super(
-                    spawnLocation,
-                    name,
-                    maxHealth,
-                    walkSpeed,
-                    damageResistance,
-                    minMeleeDamage,
-                    maxMeleeDamage
-            );
+            super(spawnLocation);
         }
 
         @Override

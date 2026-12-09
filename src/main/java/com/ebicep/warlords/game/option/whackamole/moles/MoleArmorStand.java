@@ -23,19 +23,9 @@ public class MoleArmorStand extends AbstractMob implements PlayerMob {
     }};
 
     public MoleArmorStand(Location spawnLocation) {
-        super(spawnLocation, "", 100, 0, 0, 0, 0);
-    }
-
-    public MoleArmorStand(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, 0, 0);
+        super(spawnLocation);
+        this.meleeCritChance = 0;
+        this.meleeCritMultiplier = 0;
     }
 
     @Override

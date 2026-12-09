@@ -12,35 +12,7 @@ import org.bukkit.Particle;
 public class IvoryRonin extends AbstractMob implements IntermediateMob {
 
     public IvoryRonin(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Ivory Ronin",
-                4500,
-                0.34f,
-                5,
-                320,
-                480
-        );
-    }
-
-    public IvoryRonin(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

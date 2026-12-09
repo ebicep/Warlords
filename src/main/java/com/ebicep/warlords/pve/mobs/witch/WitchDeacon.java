@@ -26,33 +26,6 @@ public class WitchDeacon extends AbstractMob implements IntermediateMob {
     public WitchDeacon(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Witch Deacon",
-                3500,
-                0.05f,
-                10,
-                0,
-                0,
-                new WitchBuff()
-        );
-    }
-
-    public WitchDeacon(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new WitchBuff()
         );
     }

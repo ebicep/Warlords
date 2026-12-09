@@ -16,39 +16,11 @@ public class EggSac extends AbstractMob implements BossMinionMob {
     public static final ItemStack EGG_SAC_ITEM = new ItemStack(Material.DRAGON_EGG);
 
     public EggSac(Location spawnLocation) {
-        this(spawnLocation, "Egg Sac", 10000, 0, 0, 0, 0);
+        super(spawnLocation);
     }
 
     public EggSac(Location spawnLocation, int maxHealth) {
-        this(
-                spawnLocation,
-                Mob.MITHRA_EGG_SAC.name,
-                maxHealth,
-                Mob.MITHRA_EGG_SAC.walkSpeed,
-                Mob.MITHRA_EGG_SAC.damageResistance,
-                Mob.MITHRA_EGG_SAC.minMeleeDamage,
-                Mob.MITHRA_EGG_SAC.maxMeleeDamage
-        );
-    }
-
-    public EggSac(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation, Mob.MITHRA_EGG_SAC.name, maxHealth);
     }
 
     @Override

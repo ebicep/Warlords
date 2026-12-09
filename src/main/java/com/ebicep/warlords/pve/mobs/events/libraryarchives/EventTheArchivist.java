@@ -23,34 +23,8 @@ public class EventTheArchivist extends AbstractMob implements BossMob, Unsilenca
     private int grimoireDeathCounter = 0;
 
     public EventTheArchivist(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "The Archivist",
-                125000,
-                0.24f,
-                30,
-                0,
-                0
-        );
-    }
-
-    public EventTheArchivist(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new CripplingStrike(AbstractAbilityBuilder.create("theArchivistCripplingStrike").pve()) {{
                     this.pveMasterUpgrade = true;
                 }},

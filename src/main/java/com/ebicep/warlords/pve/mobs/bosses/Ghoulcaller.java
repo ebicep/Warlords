@@ -40,25 +40,7 @@ public class Ghoulcaller extends AbstractMob implements BossMob {
     }};
 
     public Ghoulcaller(Location spawnLocation) {
-        this(spawnLocation, "Ghoulcaller", 16000, 0.42f, 5, 277, 416);
-    }
-
-    public Ghoulcaller(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new GhoulcallersFury(),
                 new SpawnSouls(AbstractAbilityBuilder.create("ghoulcallerSpawnSouls").pve())
         );

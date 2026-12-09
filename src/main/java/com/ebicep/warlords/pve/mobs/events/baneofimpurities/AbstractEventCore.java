@@ -31,28 +31,8 @@ public abstract class AbstractEventCore extends AbstractMob implements BossMob, 
     private final int killTime;
     private final RandomCollection<Mob> summonList;
 
-    public AbstractEventCore(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            int killTime,
-            RandomCollection<Mob> summonList
-    ) {
-        this(spawnLocation, name, maxHealth, 0, 0, 0, 0, killTime, summonList);
-    }
-
-    public AbstractEventCore(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            int killTime,
-            RandomCollection<Mob> summonList
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+    public AbstractEventCore(Location spawnLocation, int killTime, RandomCollection<Mob> summonList) {
+        super(spawnLocation);
         this.killTime = killTime;
         this.summonList = summonList;
     }

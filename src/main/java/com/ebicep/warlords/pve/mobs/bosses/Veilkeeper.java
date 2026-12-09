@@ -35,34 +35,7 @@ public class Veilkeeper extends AbstractMob implements BossMob {
     private PairedSequenceAbility pairedSequenceAbility;
 
     public Veilkeeper(Location spawnLocation) {
-        super(spawnLocation,
-                "Veilkeeper",
-                320000,
-                0,
-                30,
-                1200,
-                2000
-        );
-    }
-
-    public Veilkeeper(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

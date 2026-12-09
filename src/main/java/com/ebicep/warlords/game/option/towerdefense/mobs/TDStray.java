@@ -1,6 +1,5 @@
 package com.ebicep.warlords.game.option.towerdefense.mobs;
 
-import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.events.player.ingame.WarlordsDamageHealingEvent;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.instances.type.CustomInstanceFlags;
@@ -12,28 +11,7 @@ import org.bukkit.Location;
 public class TDStray extends TowerDefenseMob implements BasicMob {
 
     public TDStray(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Stray",
-                150,
-                .3f,
-                0,
-                100,
-                100
-        );
-    }
-
-    public TDStray(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+        super(spawnLocation);
     }
 
     @Override

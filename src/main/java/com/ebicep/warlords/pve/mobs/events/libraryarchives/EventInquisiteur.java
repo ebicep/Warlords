@@ -32,17 +32,8 @@ public abstract class EventInquisiteur extends AbstractMob implements BossMob {
 
     private int killingBlowTickCooldown = 0;
 
-    public EventInquisiteur(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+    public EventInquisiteur(Location spawnLocation, AbstractAbility... abilities) {
+        super(spawnLocation, abilities);
     }
 
     @Override

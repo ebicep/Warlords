@@ -44,41 +44,6 @@ public class Illumina extends AbstractMob implements BossMob {
 
     public Illumina(Location spawnLocation) {
         super(spawnLocation,
-                "Illumina",
-                90000,
-                0.33f,
-                25,
-                2000,
-                3000,
-                new Bramble(),
-                new BrambleSlowness(),
-                new SpawnMobAbility(AbstractAbilityBuilder.create("illuminaSpawnSkeletalSorcerer").pve(), Mob.SKELETAL_SORCERER) {
-                    @Override
-                    public int getSpawnAmount() {
-                        long playerCount = pveOption.getGame().warlordsPlayers().count();
-                        DifficultyIndex difficulty = pveOption.getDifficulty();
-                        return (int) (difficulty == DifficultyIndex.EXTREME ? playerCount / 2 + 1 : playerCount);
-                    }
-                }
-        );
-    }
-
-    public Illumina(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Bramble(),
                 new BrambleSlowness(),
                 new SpawnMobAbility(AbstractAbilityBuilder.create("illuminaSpawnSkeletalSorcerer").pve(), Mob.SKELETAL_SORCERER) {

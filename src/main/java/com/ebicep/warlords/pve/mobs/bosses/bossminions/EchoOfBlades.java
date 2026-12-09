@@ -22,19 +22,7 @@ public class EchoOfBlades extends AbstractMob implements BossMinionMob {
     private Location mapCenter;
 
     public EchoOfBlades(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Echo of Blades",
-                7000,
-                0.25f,
-                10,
-                1200,
-                1500
-        );
-    }
-
-    public EchoOfBlades(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

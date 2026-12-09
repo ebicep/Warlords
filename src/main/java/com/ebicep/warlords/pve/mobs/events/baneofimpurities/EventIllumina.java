@@ -52,32 +52,6 @@ public class EventIllumina extends AbstractMob implements BossMob {
 
     public EventIllumina(Location spawnLocation) {
         super(spawnLocation,
-                "Illumina",
-                525000,
-                0.33f,
-                0,
-                950,
-                1350,
-                new Illumina.BrambleSlowness()
-        );
-    }
-
-    public EventIllumina(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Illumina.BrambleSlowness()
         );
     }

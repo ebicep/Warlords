@@ -47,62 +47,11 @@ public class BoundArcher extends AbstractMob implements EliteMob {
     private boolean retreating;
 
     public BoundArcher(Location spawnLocation) {
-        this(spawnLocation, "Bound Archer", 4500, .09f, 0, 150, 250);
+        this(spawnLocation, null);
     }
 
     public BoundArcher(Location spawnLocation, @Nullable Soulbinder owner) {
-        this(
-                spawnLocation,
-                Mob.BOUND_ARCHER.name,
-                Mob.BOUND_ARCHER.maxHealth,
-                Mob.BOUND_ARCHER.walkSpeed,
-                Mob.BOUND_ARCHER.damageResistance,
-                Mob.BOUND_ARCHER.minMeleeDamage,
-                Mob.BOUND_ARCHER.maxMeleeDamage,
-                owner
-        );
-    }
-
-    public BoundArcher(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        this(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
-                null
-        );
-    }
-
-    public BoundArcher(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            @Nullable Soulbinder owner
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
         this.owner = owner;
     }
 

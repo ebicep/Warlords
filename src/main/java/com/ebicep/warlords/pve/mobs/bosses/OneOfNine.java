@@ -81,34 +81,7 @@ public class OneOfNine extends AbstractMob implements BossMob {
     private boolean preventDamagePhase = false;
 
     public OneOfNine(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "One of Nine",
-                200000,
-                0.2f,
-                40,
-                3000,
-                5000
-        );
-    }
-
-    public OneOfNine(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override
