@@ -78,8 +78,8 @@ public abstract class AbstractMob implements Mob {
     protected final float walkSpeed;
     protected final float minMeleeDamage;
     protected final float maxMeleeDamage;
-    protected float meleeCritChance = 0;
-    protected float meleeCritMultiplier = 100;
+    protected final float meleeCritChance;
+    protected final float meleeCritMultiplier;
     protected Location spawnLocation;
     protected NPC npc;
     protected EntityEquipment equipment;
@@ -103,6 +103,8 @@ public abstract class AbstractMob implements Mob {
         this.walkSpeed = config.walkSpeed;
         this.minMeleeDamage = config.minMeleeDamage;
         this.maxMeleeDamage = config.maxMeleeDamage;
+        this.meleeCritChance = config.meleeCritChance;
+        this.meleeCritMultiplier = config.meleeCritMultiplier;
         this.equipment = config.equipment;
         this.playerClass = new MobPlayerClass(this.name, this.maxHealth, config.damageResistance, abilities);
     }
@@ -118,6 +120,8 @@ public abstract class AbstractMob implements Mob {
         this.walkSpeed = config.walkSpeed;
         this.minMeleeDamage = config.minMeleeDamage;
         this.maxMeleeDamage = config.maxMeleeDamage;
+        this.meleeCritChance = config.meleeCritChance;
+        this.meleeCritMultiplier = config.meleeCritMultiplier;
         this.equipment = config.equipment;
         this.playerClass = new MobPlayerClass(this.name, this.maxHealth, config.damageResistance, abilities);
     }

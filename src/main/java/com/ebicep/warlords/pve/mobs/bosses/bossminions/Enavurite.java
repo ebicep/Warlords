@@ -37,8 +37,6 @@ public class Enavurite extends AbstractMob implements ChampionMob {
 
     public Enavurite(Location spawnLocation) {
         super(spawnLocation);
-        this.meleeCritChance = 15;
-        this.meleeCritMultiplier = 250;
     }
 
     @Override

@@ -604,7 +604,9 @@
         "walk_speed": 0.38,
         "damage_resistance": 15.0,
         "min_melee_damage": 525.0,
-        "max_melee_damage": 725.0
+        "max_melee_damage": 725.0,
+        "melee_crit_chance": 45.0,
+        "melee_crit_multiplier": 245.0
       },
       "ENAVURITE": {
         "name": "Enavurite",
@@ -612,7 +614,9 @@
         "walk_speed": 0.24,
         "damage_resistance": 5.0,
         "min_melee_damage": 550.0,
-        "max_melee_damage": 775.0
+        "max_melee_damage": 775.0,
+        "melee_crit_chance": 15.0,
+        "melee_crit_multiplier": 250.0
       },
       "VANISHING_ENAVURITE": {
         "name": "Vanishing Enavurite",
@@ -620,7 +624,9 @@
         "walk_speed": 0.24,
         "damage_resistance": 5.0,
         "min_melee_damage": 550.0,
-        "max_melee_damage": 775.0
+        "max_melee_damage": 775.0,
+        "melee_crit_chance": 45.0,
+        "melee_crit_multiplier": 265.0
       },
       "EVENT_BOLTARO": {
         "name": "Boltaro",

@@ -26,8 +26,6 @@ public class CursedPsion extends AbstractMob implements BossMinionMob, Unimmobil
 
     public CursedPsion(Location spawnLocation) {
         super(spawnLocation);
-        this.meleeCritChance = 45;
-        this.meleeCritMultiplier = 245;
     }
 
     @Override

@@ -24,8 +24,6 @@ public class MoleArmorStand extends AbstractMob implements PlayerMob {
 
     public MoleArmorStand(Location spawnLocation) {
         super(spawnLocation);
-        this.meleeCritChance = 0;
-        this.meleeCritMultiplier = 0;
     }
 
     @Override

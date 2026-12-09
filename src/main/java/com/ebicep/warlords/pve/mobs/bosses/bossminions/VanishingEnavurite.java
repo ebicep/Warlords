@@ -20,8 +20,6 @@ public class VanishingEnavurite extends AbstractMob implements ChampionMob, Unst
 
     public VanishingEnavurite(Location spawnLocation) {
         super(spawnLocation);
-        this.meleeCritChance = 45;
-        this.meleeCritMultiplier = 265;
     }
 
     @Override

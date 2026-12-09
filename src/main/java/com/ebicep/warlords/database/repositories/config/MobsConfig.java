@@ -48,6 +48,11 @@ public class MobsConfig implements ConfigManager.Config {
                 mob.minMeleeDamage = minMeleeNum != null ? minMeleeNum.floatValue() : 0f;
                 Number maxMeleeNum = mobConfig.get("max_melee_damage", Number.class);
                 mob.maxMeleeDamage = maxMeleeNum != null ? maxMeleeNum.floatValue() : 0f;
+                // optional, most mobs use the defaults
+                Number critChanceNum = mobConfig.get("melee_crit_chance", Number.class);
+                mob.meleeCritChance = critChanceNum != null ? critChanceNum.floatValue() : Mob.DEFAULT_MELEE_CRIT_CHANCE;
+                Number critMultiplierNum = mobConfig.get("melee_crit_multiplier", Number.class);
+                mob.meleeCritMultiplier = critMultiplierNum != null ? critMultiplierNum.floatValue() : Mob.DEFAULT_MELEE_CRIT_MULTIPLIER;
             } catch (IllegalArgumentException | NullPointerException e) {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage("Mob " + mobEnumName + " does not exist!");
             } catch (Exception e) {

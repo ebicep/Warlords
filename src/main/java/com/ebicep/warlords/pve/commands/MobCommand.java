@@ -241,6 +241,10 @@ public class MobCommand extends BaseCommand {
             mobObject.addProperty("damage_resistance", value.damageResistance);
             mobObject.addProperty("min_melee_damage", value.minMeleeDamage);
             mobObject.addProperty("max_melee_damage", value.maxMeleeDamage);
+            if (value.meleeCritChance != Mob.DEFAULT_MELEE_CRIT_CHANCE || value.meleeCritMultiplier != Mob.DEFAULT_MELEE_CRIT_MULTIPLIER) {
+                mobObject.addProperty("melee_crit_chance", value.meleeCritChance);
+                mobObject.addProperty("melee_crit_multiplier", value.meleeCritMultiplier);
+            }
             jsonObject.add(value.name(), mobObject);
         }
         Gson gson = new GsonBuilder().setPrettyPrinting().create();

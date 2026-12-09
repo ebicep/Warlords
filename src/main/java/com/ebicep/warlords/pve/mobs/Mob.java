@@ -1380,6 +1380,8 @@ public enum Mob {
     ;
 
     public static final Mob[] VALUES = values();
+    public static final float DEFAULT_MELEE_CRIT_CHANCE = 0;
+    public static final float DEFAULT_MELEE_CRIT_MULTIPLIER = 100;
     public static final Mob[] BASIC = {
             ZOMBIE_LANCER, BASIC_WARRIOR_BERSERKER, SKELETAL_MAGE, PIG_DISCIPLE, SLIMY_ANOMALY,
             ARACHNO_VENARI, IVORY_KNIGHT,
@@ -1560,6 +1562,8 @@ public enum Mob {
     public float damageResistance;
     public float minMeleeDamage;
     public float maxMeleeDamage;
+    public float meleeCritChance = DEFAULT_MELEE_CRIT_CHANCE;
+    public float meleeCritMultiplier = DEFAULT_MELEE_CRIT_MULTIPLIER;
 
     Mob(
             EntityType entityType,

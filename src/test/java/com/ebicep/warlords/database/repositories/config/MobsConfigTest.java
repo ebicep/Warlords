@@ -20,6 +20,7 @@ class MobsConfigTest {
 
     private static final Pattern MOB = Pattern.compile("^ {4}([A-Z0-9_]+)\\(\\s*EntityType\\.", Pattern.MULTILINE);
     private static final Set<String> FIELDS = Set.of("name", "max_health", "walk_speed", "damage_resistance", "min_melee_damage", "max_melee_damage");
+    private static final Set<String> OPTIONAL_FIELDS = Set.of("melee_crit_chance", "melee_crit_multiplier");
 
     @Test
     void configHasEveryMob() throws IOException {
@@ -31,7 +32,11 @@ class MobsConfigTest {
         Document config = BundledConfigs.get("MOBS").get("pve", Document.class);
 
         assertEquals(mobs, new TreeSet<>(config.keySet()));
-        config.forEach((name, mob) -> assertEquals(FIELDS, ((Document) mob).keySet(), name));
+        config.forEach((name, mob) -> {
+            Set<String> fields = new TreeSet<>(((Document) mob).keySet());
+            fields.removeAll(OPTIONAL_FIELDS);
+            assertEquals(FIELDS, fields, name);
+        });
     }
 
 }
