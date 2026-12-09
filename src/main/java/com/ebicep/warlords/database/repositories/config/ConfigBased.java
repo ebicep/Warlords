@@ -40,6 +40,10 @@ public interface ConfigBased {
         return getConfig().getMapValue(getConfigNamespaces(), getPrefix() + getConfigFieldName() + "." + fieldName, clazz);
     }
 
+    default <T> Map<String, T> getMapValue(String fieldName, Class<T> clazz, boolean optionalField) {
+        return getConfig().getMapValue(getConfigNamespaces(), getPrefix() + getConfigFieldName() + "." + fieldName, clazz, optionalField);
+    }
+
     interface ConfigDescription extends ConfigBased {
 
         default List<Component> getDescriptionLore() {
