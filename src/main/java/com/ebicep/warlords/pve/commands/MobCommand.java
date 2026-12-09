@@ -236,14 +236,14 @@ public class MobCommand extends BaseCommand {
         for (Mob value : Mob.VALUES) {
             JsonObject mobObject = new JsonObject();
             mobObject.addProperty("name", value.name);
-            mobObject.addProperty("max_health", value.maxHealth);
-            mobObject.addProperty("walk_speed", value.walkSpeed);
-            mobObject.addProperty("damage_resistance", value.damageResistance);
-            mobObject.addProperty("min_melee_damage", value.minMeleeDamage);
-            mobObject.addProperty("max_melee_damage", value.maxMeleeDamage);
+            mobObject.addProperty("maxHealth", value.maxHealth);
+            mobObject.addProperty("walkSpeed", value.walkSpeed);
+            mobObject.addProperty("damageResistance", value.damageResistance);
+            mobObject.addProperty("minMeleeDamage", value.minMeleeDamage);
+            mobObject.addProperty("maxMeleeDamage", value.maxMeleeDamage);
             if (value.meleeCritChance != Mob.DEFAULT_MELEE_CRIT_CHANCE || value.meleeCritMultiplier != Mob.DEFAULT_MELEE_CRIT_MULTIPLIER) {
-                mobObject.addProperty("melee_crit_chance", value.meleeCritChance);
-                mobObject.addProperty("melee_crit_multiplier", value.meleeCritMultiplier);
+                mobObject.addProperty("meleeCritChance", value.meleeCritChance);
+                mobObject.addProperty("meleeCritMultiplier", value.meleeCritMultiplier);
             }
             jsonObject.add(value.name(), mobObject);
         }

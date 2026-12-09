@@ -38,20 +38,20 @@ public class MobsConfig implements ConfigManager.Config {
             try {
                 Mob mob = Mob.valueOf(mobEnumName);
                 mob.name = mobConfig.getString("name");
-                Number maxHealthNum = mobConfig.get("max_health", Number.class);
+                Number maxHealthNum = mobConfig.get("maxHealth", Number.class);
                 mob.maxHealth = maxHealthNum != null ? maxHealthNum.intValue() : 0;
-                Number walkSpeedNum = mobConfig.get("walk_speed", Number.class);
+                Number walkSpeedNum = mobConfig.get("walkSpeed", Number.class);
                 mob.walkSpeed = walkSpeedNum != null ? walkSpeedNum.floatValue() : 0f;
-                Number drNum = mobConfig.get("damage_resistance", Number.class);
+                Number drNum = mobConfig.get("damageResistance", Number.class);
                 mob.damageResistance = drNum != null ? drNum.floatValue() : 0f;
-                Number minMeleeNum = mobConfig.get("min_melee_damage", Number.class);
+                Number minMeleeNum = mobConfig.get("minMeleeDamage", Number.class);
                 mob.minMeleeDamage = minMeleeNum != null ? minMeleeNum.floatValue() : 0f;
-                Number maxMeleeNum = mobConfig.get("max_melee_damage", Number.class);
+                Number maxMeleeNum = mobConfig.get("maxMeleeDamage", Number.class);
                 mob.maxMeleeDamage = maxMeleeNum != null ? maxMeleeNum.floatValue() : 0f;
                 // optional, most mobs use the defaults
-                Number critChanceNum = mobConfig.get("melee_crit_chance", Number.class);
+                Number critChanceNum = mobConfig.get("meleeCritChance", Number.class);
                 mob.meleeCritChance = critChanceNum != null ? critChanceNum.floatValue() : Mob.DEFAULT_MELEE_CRIT_CHANCE;
-                Number critMultiplierNum = mobConfig.get("melee_crit_multiplier", Number.class);
+                Number critMultiplierNum = mobConfig.get("meleeCritMultiplier", Number.class);
                 mob.meleeCritMultiplier = critMultiplierNum != null ? critMultiplierNum.floatValue() : Mob.DEFAULT_MELEE_CRIT_MULTIPLIER;
             } catch (IllegalArgumentException | NullPointerException e) {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage("Mob " + mobEnumName + " does not exist!");

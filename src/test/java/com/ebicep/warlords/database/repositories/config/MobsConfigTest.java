@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class MobsConfigTest {
 
     private static final Pattern MOB = Pattern.compile("^ {4}([A-Z0-9_]+)\\(\\s*EntityType\\.", Pattern.MULTILINE);
-    private static final Set<String> FIELDS = Set.of("name", "max_health", "walk_speed", "damage_resistance", "min_melee_damage", "max_melee_damage");
-    private static final Set<String> OPTIONAL_FIELDS = Set.of("melee_crit_chance", "melee_crit_multiplier");
+    private static final Set<String> FIELDS = Set.of("name", "maxHealth", "walkSpeed", "damageResistance", "minMeleeDamage", "maxMeleeDamage");
+    private static final Set<String> OPTIONAL_FIELDS = Set.of("meleeCritChance", "meleeCritMultiplier");
 
     @Test
     void configHasEveryMob() throws IOException {
