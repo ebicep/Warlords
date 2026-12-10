@@ -650,9 +650,13 @@
             "HEALTH": 60,
             "REGEN": 20
           },
-          "description": "Kills have a {{blue;%}} chance to summon an allied mob for {{ticks}}.",
-          "summonChance": 20,
-          "duration": 30
+          "description": "After killing {{blue}} enemies, summon a Grave that releases {{blue}} allied mobs every {{ticks}} to fight for you for {{ticks}}. The Grave lasts {{ticks}} and has a {{ticks}} cooldown.",
+          "killsRequired": 20,
+          "mobsPerRelease": 2,
+          "releaseIntervalSeconds": 10,
+          "graveDurationSeconds": 30,
+          "mobDurationSeconds": 30,
+          "cooldownSeconds": 30
         },
         "summoner": {
           "tier": "LEGENDARY",
@@ -667,9 +671,12 @@
             "HEALTH": 40,
             "REGEN": 20
           },
-          "description": "Your summoned mobs deal {{damage;%}} more damage and have {{speed;%}} more speed. Summons are guaranteed to be Aspects.",
-          "minionDamage": 40,
-          "minionSpeed": 50
+          "description": "Your summoned mobs deal {{damage;%}} more damage, have {{speed;%}} more speed and last {{ticks}} longer. Gain {{energy}} energy per second for each allied mob on the field (max {{blue}} mobs).",
+          "minionDamage": 20,
+          "minionSpeed": 20,
+          "summonDurationBonusSeconds": 15,
+          "energyPerSecondPerMob": 0.3,
+          "maxMobs": 20
         },
         "crownOfThorns": {
           "tier": "LEGENDARY",

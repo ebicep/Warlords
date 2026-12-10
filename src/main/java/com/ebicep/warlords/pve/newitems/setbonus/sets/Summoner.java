@@ -6,29 +6,35 @@ import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
-import com.ebicep.warlords.pve.mobs.Aspect;
 import com.ebicep.warlords.pve.newitems.setbonus.BaseSet;
 import com.ebicep.warlords.pve.newitems.setbonus.SetBonus;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 
-import java.util.Collections;
 import java.util.List;
 
 public class Summoner extends BaseSet {
 
     private static int configuredMinionDamage;
     private static int configuredMinionSpeed;
+    private static int configuredSummonDurationBonusSeconds;
 
     private int minionDamage;
     private int minionSpeed;
+    private int summonDurationBonusSeconds;
+    private float energyPerSecondPerMob;
+    private int maxMobs;
+
+    public static int getSummonDurationTicks(WarlordsPlayer owner, int baseTicks) {
+        if (owner == null || !owner.getCooldownManager().hasCooldown(Summoner.class)) {
+            return baseTicks;
+        }
+        return baseTicks + configuredSummonDurationBonusSeconds * 20;
+    }
 
     public static void applyToSummon(AbstractMob mob, WarlordsPlayer owner) {
         if (mob == null || owner == null || !owner.getCooldownManager().hasCooldown(Summoner.class)) {
             return;
-        }
-        if (mob.getAspect() == null) {
-            mob.setAspect(Aspect.getRandomAspect(Collections.emptyList()));
         }
         WarlordsNPC npc = mob.getWarlordsNPC();
         if (npc == null) {
@@ -47,10 +53,6 @@ public class Summoner extends BaseSet {
         WarlordsNPC npc = mob.getWarlordsNPC();
         if (npc == null || npc.isDead()) {
             return;
-        }
-        Aspect aspect = mob.getAspect();
-        if (aspect != null && !npc.getCooldownManager().hasCooldown(Aspect.class)) {
-            aspect.apply(npc);
         }
         if (!npc.getCooldownManager().hasCooldown(Summoner.class)) {
             float damageMultiplier = 1 + configuredMinionDamage / 100f;
@@ -83,8 +85,12 @@ public class Summoner extends BaseSet {
         super.init();
         this.minionDamage = getValue("minionDamage", int.class);
         this.minionSpeed = getValue("minionSpeed", int.class);
+        this.summonDurationBonusSeconds = getValue("summonDurationBonusSeconds", int.class);
+        this.energyPerSecondPerMob = getValue("energyPerSecondPerMob", float.class);
+        this.maxMobs = getValue("maxMobs", int.class);
         configuredMinionDamage = minionDamage;
         configuredMinionSpeed = minionSpeed;
+        configuredSummonDurationBonusSeconds = summonDurationBonusSeconds;
     }
 
     @Override
@@ -99,7 +105,7 @@ public class Summoner extends BaseSet {
 
     @Override
     public List<Object> getVariables() {
-        return List.of(minionDamage, minionSpeed);
+        return List.of(minionDamage, minionSpeed, (float) summonDurationBonusSeconds, energyPerSecondPerMob, maxMobs);
     }
 
     public class Bonus implements SetBonus.Bonus {
@@ -116,7 +122,22 @@ public class Summoner extends BaseSet {
                     cooldownManager -> {
                     },
                     false
-            ));
+            ).addModifier(Modifier.ENERGY_GAIN_PER_TICK, energyGainPerTick -> {
+                long alliedMobs = Math.min(
+                        maxMobs,
+                        warlordsPlayer.getGame()
+                                      .warlordsNPCs()
+                                      .filter(warlordsPlayer::isTeammateAlive)
+                                      .count()
+                );
+                if (alliedMobs > 0) {
+                    energyGainPerTick.addModifier(
+                            FloatModifiable.ModifierType.ADDITIVE,
+                            getName(),
+                            energyPerSecondPerMob * alliedMobs / 20f
+                    );
+                }
+            }));
         }
 
     }

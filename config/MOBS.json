@@ -1711,6 +1711,30 @@
         "minMeleeDamage": 450.0,
         "maxMeleeDamage": 700.0
       },
+      "REQUIEM_IMPAIR_GUARDIAN": {
+        "name": "Impair Guardian",
+        "maxHealth": 6000,
+        "walkSpeed": 0.0,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0
+      },
+      "REQUIEM_ALLEVIATION_GUARDIAN": {
+        "name": "Alleviation Guardian",
+        "maxHealth": 6000,
+        "walkSpeed": 0.0,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0
+      },
+      "REQUIEM_FORTIFY_GUARDIAN": {
+        "name": "Fortify Guardian",
+        "maxHealth": 6000,
+        "walkSpeed": 0.0,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0
+      },
       "ANCIENT_DYNASTY": {
         "name": "Ancient Dynasty",
         "maxHealth": 10000,

@@ -280,24 +280,14 @@
         },
         "requiem": {
           "name": "Requiem",
-          "description": "Every {{upgrade;s}} summon a random assortment of mobs to fight for you for {{ticks}}. Shift for {{ticks}} to remove all summoned mobs.",
+          "description": "Tap shift to cycle between three stationary guardians and summon the selected one for {{ticks}}. Can be triggered every {{ticks}}.\n\nImpair Guardian: Hits the 2 closest enemies within 10 blocks for 500 - 800 damage (+0.5% of their max health) every 2 seconds.\n\nAlleviation Guardian: Heals 3 allies within 6 blocks for 4% of their missing health every 2 seconds.\n\nFortify Guardian: Pulls enemies within 8 blocks towards it every 5 seconds.",
           "meleeDamageMin": 160,
           "meleeDamageMax": 180,
           "critChance": 20,
           "critMultiplier": 175,
           "healthBonus": 800,
           "speedBonus": 8,
-          "spawnLimit": 12,
-          "cooldownSeconds": 60,
-          "cooldownSecondsPerLevel": -5,
-          "summonDurationSeconds": 90,
-          "shiftTicks": 20,
-          "spawnAmountWeights": {
-            "4": 2,
-            "5": 2,
-            "6": 1,
-            "7": 1
-          }
+          "summonDurationSeconds": 45
         },
         "stalwart": {
           "name": "Stalwart",

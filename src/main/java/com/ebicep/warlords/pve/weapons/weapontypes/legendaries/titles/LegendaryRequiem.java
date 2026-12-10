@@ -1,55 +1,40 @@
 package com.ebicep.warlords.pve.weapons.weapontypes.legendaries.titles;
 
+import com.ebicep.warlords.abilities.internal.AbstractAbility;
+import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.events.player.ingame.WarlordsDeathEvent;
-import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.option.pve.PveOption;
+import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
-import com.ebicep.warlords.pve.DifficultyIndex;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.newitems.setbonus.sets.Summoner;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
-import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.PassiveCounter;
-import com.ebicep.warlords.util.bukkit.HeadUtils;
-import com.ebicep.warlords.util.java.RandomCollection;
 import com.ebicep.warlords.util.warlords.GameRunnable;
-import com.ebicep.warlords.util.warlords.Utils;
-import org.bukkit.Material;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.title.Title;
+import net.kyori.adventure.util.Ticks;
 import org.bukkit.Sound;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.entity.Player;
 import org.springframework.data.annotation.Transient;
 
-import java.util.*;
+import javax.annotation.Nonnull;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
-public class LegendaryRequiem extends AbstractLegendaryWeapon implements PassiveCounter {
+public class LegendaryRequiem extends AbstractLegendaryWeapon {
 
     @Transient
     private int summonDurationSeconds;
     @Transient
-    private int shiftTicks;
-
+    private GuardianType selected = GuardianType.IMPAIR;
     @Transient
-    private RandomCollection<Integer> spawnAmounts;
-    public static final HashMap<DifficultyIndex, Mob> DIFFICULTY_SPAWNS = new HashMap<>() {{
-        put(DifficultyIndex.EASY, Mob.REQUIEM_GUARDIAN);
-        put(DifficultyIndex.NORMAL, Mob.REQUIEM_GUARDIAN);
-        put(DifficultyIndex.HARD, Mob.REQUIEM_GUARDIAN);
-        put(DifficultyIndex.EXTREME, Mob.REQUIEM_GUARDIAN);
-        put(DifficultyIndex.ENDLESS, Mob.REQUIEM_GUARDIAN);
-    }};
-    public static final ItemStack CHESTPLATE = com.ebicep.warlords.util.warlords.Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 255, 200, 0);
-    public static final ItemStack LEGGINGS = com.ebicep.warlords.util.warlords.Utils.applyColorTo(Material.LEATHER_LEGGINGS, 255, 200, 0);
-    public static final ItemStack BOOTS = com.ebicep.warlords.util.warlords.Utils.applyColorTo(Material.LEATHER_BOOTS, 255, 200, 0);
-    @Transient
-    private int spawnLimit;
-    @Transient
-    private int cooldownSeconds;
-    @Transient
-    private int cooldownSecondsPerLevel;
-
-    @Transient
-    private int counter = 0;
+    private LegendaryRequiemAbility ability;
 
     public LegendaryRequiem() {
     }
@@ -65,116 +50,48 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon implements Passive
     @Override
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
-        this.counter = 0;
+        selected = GuardianType.IMPAIR;
 
-        DifficultyIndex difficulty = pveOption.getDifficulty();
+        new GameRunnable(player.getGame()) {
 
-        Game game = player.getGame();
-        int cooldown = (cooldownSeconds + cooldownSecondsPerLevel * getTitleLevel()) * 20;
-
-        new GameRunnable(game) {
-
-            final HashSet<AbstractMob> allSpawnedMobs = new HashSet<>();
-            int ticksElapsed = -1;
-            int shiftTickTime = 0;
+            boolean wasSneaking = false;
 
             @Override
             public void run() {
-                ticksElapsed++;
-                counter = (ticksElapsed % cooldown) / 20;
-                if (player.isDead()) {
-                    return;
-                }
-                if (player.isSneaking()) {
-                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, .5f + .05f * shiftTickTime);
-                    shiftTickTime++;
-                    if (shiftTickTime == shiftTicks) {
-                        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 2);
-                        allSpawnedMobs.forEach(mob -> {
-                            if (pveOption.getMobs().contains(mob)) {
-                                mob.getWarlordsNPC().die(mob.getWarlordsNPC(), WarlordsDeathEvent.DeathInfoBuilder.create().setForced(true));
-                                pveOption.despawnMob(mob);
-                            }
-                        });
-                        allSpawnedMobs.clear();
-                        shiftTickTime = -20;
+                boolean sneaking = player.isSneaking();
+                if (sneaking && !wasSneaking && !player.isDead()) {
+                    selected = selected.next();
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 1.5f);
+                    if (player.getEntity() instanceof Player p) {
+                        p.showTitle(Title.title(
+                                Component.text(selected.name, selected.color),
+                                Component.empty(),
+                                Title.Times.times(Ticks.duration(0), Ticks.duration(30), Ticks.duration(10))
+                        ));
                     }
-                } else {
-                    shiftTickTime = 0;
                 }
-                if (ticksElapsed % cooldown != 0) {
-                    return;
-                }
-                int spawnAmount = spawnAmounts.next();
-                int alliedNPCs = (int) game.warlordsNPCs()
-                                           .filter(warlordsNPC -> warlordsNPC.isTeammate(player))
-                                           .count();
-                if (alliedNPCs + spawnAmount > spawnLimit) {
-                    spawnAmount = spawnLimit - alliedNPCs;
-                }
-                if (spawnAmount <= 0) {
-                    return;
-                }
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1, 2);
-                HashSet<AbstractMob> spawnedMobs = new HashSet<>();
-                for (int i = 0; i < spawnAmount; i++) {
-                    AbstractMob mob = DIFFICULTY_SPAWNS.getOrDefault(difficulty, Mob.REQUIEM_GUARDIAN).createMob(player.getLocation());
-                    updateMobEquipment(mob, player);
-                    allSpawnedMobs.add(mob);
-                    spawnedMobs.add(mob);
-                    if (player.getTeam() == null) {
-                        return;
-                    }
-                    Summoner.applyToSummon(mob, player);
-                    pveOption.spawnNewMob(mob, player.getTeam());
-                    Summoner.applyToSummon(mob, player);
-                }
-                new GameRunnable(game) {
-                    @Override
-                    public void run() {
-                        spawnedMobs.forEach(mob -> {
-                            if (pveOption.getMobs().contains(mob)) {
-                                mob.getWarlordsNPC().die(mob.getWarlordsNPC(), WarlordsDeathEvent.DeathInfoBuilder.create().setForced(true));
-                                pveOption.despawnMob(mob);
-                            }
-                        });
-                        spawnedMobs.clear();
-                    }
-                }.runTaskLater(20 * summonDurationSeconds);
+                wasSneaking = sneaking;
             }
-        }.runTaskTimer(100, 0);
+        }.runTaskTimer(20, 0);
     }
 
-    private static void updateMobEquipment(AbstractMob mob, WarlordsPlayer player) {
-        mob.setEquipment(new Utils.SimpleEntityEquipment(
-                HeadUtils.getHead(player.getUuid()),
-                CHESTPLATE,
-                LEGGINGS,
-                BOOTS,
-                mob.getEquipment().getItemInMainHand(),
-                mob.getEquipment().getItemInOffHand()
-        ));
-        mob.updateEquipment();
+    @Override
+    public void cleanup() {
+        super.cleanup();
+        ability = null;
     }
 
     @Override
     protected void loadConfig() {
         super.loadConfig();
-        spawnLimit = getValue("spawnLimit", int.class);
-        cooldownSeconds = getValue("cooldownSeconds", int.class);
-        cooldownSecondsPerLevel = getValue("cooldownSecondsPerLevel", int.class);
         summonDurationSeconds = getValue("summonDurationSeconds", int.class);
-        shiftTicks = getValue("shiftTicks", int.class);
-        spawnAmounts = new RandomCollection<>();
-        getMapValue("spawnAmountWeights", double.class).forEach((amount, weight) -> spawnAmounts.add(weight, Integer.parseInt(amount)));
     }
 
     @Override
     public List<Object> getPassiveEffectVariables(int titleLevel) {
         return List.of(
-                cooldownSeconds + cooldownSecondsPerLevel * titleLevel,
                 (float) summonDurationSeconds,
-                shiftTicks
+                ConfigManager.ABILITIES_CONFIG.getValue(List.of("weapon"), "requiem.cooldown", float.class)
         );
     }
 
@@ -184,7 +101,82 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon implements Passive
     }
 
     @Override
-    public int getCounter() {
-        return (cooldownSeconds + cooldownSecondsPerLevel * getTitleLevel()) - counter;
+    public LegendaryRequiemAbility getAbility() {
+        return ability;
+    }
+
+    @Override
+    public void resetAbility() {
+        ability = new LegendaryRequiemAbility();
+    }
+
+    public enum GuardianType {
+        IMPAIR("Impair Guardian", Mob.REQUIEM_IMPAIR_GUARDIAN, NamedTextColor.RED),
+        ALLEVIATION("Alleviation Guardian", Mob.REQUIEM_ALLEVIATION_GUARDIAN, NamedTextColor.GREEN),
+        FORTIFY("Fortify Guardian", Mob.REQUIEM_FORTIFY_GUARDIAN, NamedTextColor.GRAY),
+
+        ;
+
+        private static final GuardianType[] VALUES = values();
+
+        public final String name;
+        public final Mob mob;
+        public final TextColor color;
+
+        GuardianType(String name, Mob mob, TextColor color) {
+            this.name = name;
+            this.mob = mob;
+            this.color = color;
+        }
+
+        public GuardianType next() {
+            return VALUES[(ordinal() + 1) % VALUES.length];
+        }
+    }
+
+    class LegendaryRequiemAbility extends AbstractAbility {
+
+        public LegendaryRequiemAbility() {
+            super(AbstractAbilityBuilder.create("requiem").weapon());
+        }
+
+        @Override
+        protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {
+            if (!(wp instanceof WarlordsPlayer player) || player.getTeam() == null) {
+                return false;
+            }
+            Optional<PveOption> optionalPveOption = player.getGame().getOption(PveOption.class).stream().findFirst();
+            if (optionalPveOption.isEmpty()) {
+                return false;
+            }
+            PveOption pveOption = optionalPveOption.get();
+            GuardianType guardianType = selected;
+            AbstractMob mob = guardianType.mob.createMob(player.getLocation());
+            Summoner.applyToSummon(mob, player);
+            pveOption.spawnNewMob(mob, player.getTeam());
+            Summoner.applyToSummon(mob, player);
+
+            int durationTicks = Summoner.getSummonDurationTicks(player, summonDurationSeconds * 20);
+            player.playSound(player.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 1, 1.2f);
+            player.sendMessage(Component.text("You summoned an ", NamedTextColor.GRAY)
+                                        .append(Component.text(guardianType.name, guardianType.color))
+                                        .append(Component.text(" for " + durationTicks / 20 + " seconds!", NamedTextColor.GRAY)));
+
+            new GameRunnable(player.getGame()) {
+                @Override
+                public void run() {
+                    if (pveOption.getMobs().contains(mob)) {
+                        mob.getWarlordsNPC().die(mob.getWarlordsNPC(), WarlordsDeathEvent.DeathInfoBuilder.create().setForced(true));
+                        pveOption.despawnMob(mob);
+                    }
+                }
+            }.runTaskLater(durationTicks);
+            return true;
+        }
+
+        @Override
+        public List<Object> getDescriptionVariables() {
+            return List.of((float) summonDurationSeconds);
+        }
     }
 }

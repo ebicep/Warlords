@@ -450,6 +450,16 @@ public enum Mob {
             new ItemStack(Material.SHIELD)
     )
     ),
+    REQUIEM_IMPAIR_GUARDIAN(EntityType.SKELETON, RequiemImpairGuardian.class, RequiemImpairGuardian::new, new Utils.SimpleEntityEquipment(
+            SkullUtils.getSkullFrom(SkullID.PURPLE_KNIGHT),
+            Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 255, 104, 255),
+            Utils.applyColorTo(Material.LEATHER_LEGGINGS, 250, 104, 190),
+            Utils.applyColorTo(Material.LEATHER_BOOTS, 250, 104, 190),
+            new ItemStack(Material.BOW)
+    )
+    ),
+    REQUIEM_ALLEVIATION_GUARDIAN(EntityType.EVOKER, RequiemAlleviationGuardian.class, RequiemAlleviationGuardian::new, null),
+    REQUIEM_FORTIFY_GUARDIAN(EntityType.IRON_GOLEM, RequiemFortifyGuardian.class, RequiemFortifyGuardian::new, null),
     ANCIENT_DYNASTY(EntityType.VINDICATOR, AncientDynasty.class, AncientDynasty::new, new Utils.SimpleEntityEquipment(
             null,
             Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 255, 255, 255),

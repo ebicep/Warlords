@@ -3692,6 +3692,12 @@
         "description": "+{{energy}} energy per second for {{ticks}}.",
         "cooldown": 30,
         "energyCost": 0
+      },
+      "requiem": {
+        "name": "Requiem",
+        "description": "Summon your selected guardian for {{ticks}}. Tap shift to cycle between Impair, Alleviation and Fortify.",
+        "cooldown": 90,
+        "energyCost": 0
       }
     }
   }
