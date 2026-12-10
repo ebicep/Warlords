@@ -15,35 +15,7 @@ public class ZombieRaider extends AbstractMob implements AdvancedMob {
     private int knockbackResistance = 20;
 
     public ZombieRaider(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Zombie Raider",
-                9500,
-                0.35f,
-                0,
-                650,
-                850
-        );
-    }
-
-    public ZombieRaider(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

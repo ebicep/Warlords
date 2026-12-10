@@ -32,19 +32,7 @@ public class UmbraDescendant extends DescendantBoss {
     private boolean ringActive;
 
     public UmbraDescendant(Location spawnLocation) {
-        this(spawnLocation, "Umbra Descendant", 70000, 0.3f, 20, 800, 1000);
-    }
-
-    public UmbraDescendant(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

@@ -9,27 +9,7 @@ import org.bukkit.Location;
 public class ArachnoVeneratus extends AbstractMob implements BossMinionMob {
 
     public ArachnoVeneratus(Location spawnLocation) {
-        this(spawnLocation, "Arachno Veneratus", 3000, 0.45f, 5, 350, 500);
-    }
-
-    public ArachnoVeneratus(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

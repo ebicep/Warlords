@@ -18,26 +18,8 @@ public abstract class AbstractBerserkZombie extends AbstractMob {
 
     protected final BerserkerZombieWoundingStrike woundingStrike;
 
-    public AbstractBerserkZombie(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            BerserkerZombieWoundingStrike woundingStrike
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
-                woundingStrike
-        );
+    public AbstractBerserkZombie(Location spawnLocation, BerserkerZombieWoundingStrike woundingStrike) {
+        super(spawnLocation, woundingStrike);
         this.woundingStrike = woundingStrike;
     }
 

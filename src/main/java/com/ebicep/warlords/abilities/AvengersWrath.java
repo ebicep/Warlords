@@ -78,9 +78,6 @@ public class AvengersWrath extends AbstractAbility implements OrangeAbilityIcon,
                     stats.targetsStruckDuringWrath++;
                     data.targetsStruckDuringWrath++;
                     EnumSet<InstanceFlags> flags = EnumSet.of(InstanceFlags.AVENGER_WRATH_STRIKE);
-                    if (event.getFlags().contains(InstanceFlags.STRIKE_IN_CONS)) {
-                        flags.add(InstanceFlags.STRIKE_IN_CONS);
-                    }
                     if (pveMasterUpgrade2) {
                         warlordsEntity.addInstance(InstanceBuilder
                                 .damage()

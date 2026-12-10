@@ -18,27 +18,7 @@ import javax.annotation.Nonnull;
 public class AmethystGuard extends AbstractMob implements IntermediateMob {
 
     public AmethystGuard(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Amethyst Guard",
-                4000,
-                0.32f,
-                10,
-                300,
-                500
-        );
-    }
-
-    public AmethystGuard(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

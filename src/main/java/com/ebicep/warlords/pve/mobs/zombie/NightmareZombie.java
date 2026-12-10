@@ -20,35 +20,7 @@ import javax.annotation.Nonnull;
 public class NightmareZombie extends AbstractMob implements ChampionMob {
 
     public NightmareZombie(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Nightmare",
-                1600,
-                0.6f,
-                0,
-                1200,
-                1600
-        );
-    }
-
-    public NightmareZombie(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

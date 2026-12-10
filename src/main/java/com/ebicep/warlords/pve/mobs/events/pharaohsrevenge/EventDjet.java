@@ -24,33 +24,6 @@ public class EventDjet extends AbstractMob implements BossMinionMob {
 
     public EventDjet(Location spawnLocation) {
         super(spawnLocation,
-                "Djet",
-                9000,
-                0.32f,
-                10,
-                930,
-                1210,
-                new FlameBurst(AbstractAbilityBuilder.create("djetFlameBurst").pve()),
-                new SilenceCrippleAll()
-        );
-    }
-
-    public EventDjet(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new FlameBurst(AbstractAbilityBuilder.create("djetFlameBurst").pve()),
                 new SilenceCrippleAll()
         );

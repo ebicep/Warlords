@@ -18,35 +18,7 @@ import javax.annotation.Nonnull;
 public class ZombieSwordsman extends AbstractMob implements IntermediateMob {
 
     public ZombieSwordsman(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Swordsman",
-                4000,
-                0.32f,
-                10,
-                300,
-                500
-        );
-    }
-
-    public ZombieSwordsman(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -13,31 +13,11 @@ import org.bukkit.Location;
 public class CryoPod extends AbstractMob implements PlayerMob, NoTargetAbilities {
 
     public CryoPod(Location spawnLocation) {
-        this(spawnLocation, "Cryopod", 20000, 0, 0, 0, 0);
+        super(spawnLocation);
     }
 
     public CryoPod(Location spawnLocation, String playerName) {
-        this(spawnLocation, playerName + "'s Cryopod", 20000, 0, 0, 0, 0);
-    }
-
-    public CryoPod(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation, playerName + "'s Cryopod", Mob.CRYOPOD.maxHealth);
     }
 
     @Override

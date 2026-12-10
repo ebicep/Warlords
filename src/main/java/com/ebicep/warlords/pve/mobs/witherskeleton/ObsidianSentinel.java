@@ -13,19 +13,7 @@ import org.bukkit.Location;
 public class ObsidianSentinel extends AbstractMob implements ChampionMob {
 
     public ObsidianSentinel(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Obsidian Sentinel",
-                8000,
-                0.25f,
-                20,
-                500,
-                700
-        );
-    }
-
-    public ObsidianSentinel(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

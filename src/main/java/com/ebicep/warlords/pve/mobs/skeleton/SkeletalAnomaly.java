@@ -13,35 +13,7 @@ import org.bukkit.Location;
 public class SkeletalAnomaly extends AbstractMob implements EliteMob {
 
     public SkeletalAnomaly(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Skeletal Anomaly",
-                10000,
-                0.42f,
-                0,
-                500,
-                700
-        );
-    }
-
-    public SkeletalAnomaly(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

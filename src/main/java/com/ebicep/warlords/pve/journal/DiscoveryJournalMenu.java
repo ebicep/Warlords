@@ -8,6 +8,7 @@ import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.util.bukkit.ComponentUtils;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import com.ebicep.warlords.util.bukkit.WordWrap;
+import com.ebicep.warlords.util.chat.DescriptionBuilder;
 import com.ebicep.warlords.util.java.NumberFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -327,18 +328,28 @@ public final class DiscoveryJournalMenu {
 
         String name = MobDiscovery.getDisplayName(mob);
         List<Component> lore = new ArrayList<>();
-        lore.add(Component.text("Health: ", NamedTextColor.GRAY)
-                          .append(Component.text(NumberFormat.addCommaAndRound(mob.maxHealth), NamedTextColor.RED)));
-        lore.add(Component.text("Walk Speed: ", NamedTextColor.GRAY)
-                          .append(Component.text(NumberFormat.formatOptionalHundredths(mob.walkSpeed * 20) + " blocks/s", NamedTextColor.YELLOW)));
-        lore.add(Component.text("Damage Resistance: ", NamedTextColor.GRAY)
-                          .append(Component.text(NumberFormat.formatOptionalHundredths(mob.damageResistance) + "%", NamedTextColor.GOLD)));
-        lore.add(Component.text("Melee Damage: ", NamedTextColor.GRAY)
-                          .append(Component.text(
-                                  NumberFormat.addCommaAndRound(mob.minMeleeDamage) + " - " + NumberFormat.addCommaAndRound(mob.maxMeleeDamage),
-                                  NamedTextColor.YELLOW
-                          )));
-        lore.add(Component.empty());
+        if (mob.maxHealth != 0) {
+            lore.add(Component.text("Health: ", NamedTextColor.GRAY)
+                              .append(Component.text(NumberFormat.addCommaAndRound(mob.maxHealth), NamedTextColor.RED)));
+        }
+        if (mob.walkSpeed != 0) {
+            lore.add(Component.text("Walk Speed: ", NamedTextColor.GRAY)
+                              .append(Component.text(NumberFormat.formatOptionalHundredths(mob.walkSpeed * 20) + " blocks/s", NamedTextColor.WHITE)));
+        }
+        if (mob.damageResistance != 0) {
+            lore.add(Component.text("Damage Resistance: ", NamedTextColor.GRAY)
+                              .append(Component.text(NumberFormat.formatOptionalHundredths(mob.damageResistance) + "%", DescriptionBuilder.COLOR_BROWN)));
+        }
+        if (mob.minMeleeDamage != 0 || mob.maxMeleeDamage != 0) {
+            lore.add(Component.text("Melee Damage: ", NamedTextColor.GRAY)
+                              .append(Component.text(
+                                      NumberFormat.addCommaAndRound(mob.minMeleeDamage) + " - " + NumberFormat.addCommaAndRound(mob.maxMeleeDamage),
+                                      NamedTextColor.RED
+                              )));
+        }
+        if (!lore.isEmpty()) {
+            lore.add(Component.empty());
+        }
         lore.add(Component.text("Times slain: ", NamedTextColor.GRAY)
                           .append(Component.text(NumberFormat.addCommas(MobDiscovery.getKills(databasePlayer, mob)), NamedTextColor.YELLOW)));
         lore.add(Component.text("Times died: ", NamedTextColor.GRAY)

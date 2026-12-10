@@ -23,33 +23,6 @@ public class SlimyChess extends AbstractMob implements ChampionMob {
     public SlimyChess(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Slimy Chess",
-                10000,
-                0.1f,
-                30,
-                0,
-                0,
-                new Blob()
-        );
-    }
-
-    public SlimyChess(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Blob()
         );
     }

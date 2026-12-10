@@ -14,32 +14,11 @@ import org.bukkit.inventory.ItemStack;
 public class Decoy extends AbstractMob implements PlayerMob {
 
     public Decoy(Location spawnLocation) {
-        this(spawnLocation, "Decoy", 5000, 0, 0, 0, 0);
+        super(spawnLocation);
     }
-
-    public Decoy(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
-    }
-
 
     public Decoy(Location spawnLocation, String playerName, ItemStack helmet, ItemStack chestplate, ItemStack leggings, ItemStack boots, ItemStack weapon) {
-        this(spawnLocation, playerName + "'s Decoy", 5000, 0, 0, 0, 0);
+        super(spawnLocation, playerName + "'s Decoy", Mob.DECOY.maxHealth);
         this.equipment = new Utils.SimpleEntityEquipment(
                 helmet,
                 chestplate,

@@ -2,6 +2,7 @@ package com.ebicep.warlords.pve.newitems.setbonus.sets;
 
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.abilities.internal.CanReduceCooldowns;
+import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
@@ -9,6 +10,7 @@ import com.ebicep.warlords.pve.newitems.setbonus.BaseSet;
 import com.ebicep.warlords.pve.newitems.setbonus.SetBonus;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 
+import java.util.Comparator;
 import java.util.List;
 
 public class Voidcarver extends BaseSet {
@@ -55,10 +57,11 @@ public class Voidcarver extends BaseSet {
                     (cooldown, ticks) -> PlayerFilter
                             .entitiesAround(warlordsPlayer, radius, radius, radius)
                             .aliveTeammatesOfExcludingSelf(warlordsPlayer)
+                            .filter(ally -> getApplyingWearer(ally) == warlordsPlayer)
                             .forEach(ally -> {
                                 for (AbstractAbility ability : ally.getSpec().getAbilities()) {
                                     if (ability instanceof CanReduceCooldowns) {
-                                        return;
+                                        continue;
                                     }
                                     float extraCooldownReduction = ability
                                             .getCooldownReductionPerTick()
@@ -67,6 +70,16 @@ public class Voidcarver extends BaseSet {
                                 }
                             })
             ));
+        }
+
+        private WarlordsEntity getApplyingWearer(WarlordsEntity ally) {
+            return PlayerFilter
+                    .entitiesAround(ally, radius, radius, radius)
+                    .aliveTeammatesOfExcludingSelf(ally)
+                    .stream()
+                    .filter(wearer -> wearer.getCooldownManager().hasCooldown(Voidcarver.class))
+                    .min(Comparator.comparing(WarlordsEntity::getUuid))
+                    .orElse(null);
         }
 
     }

@@ -16,7 +16,6 @@ import com.ebicep.warlords.pve.DifficultyIndex;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.bosses.Illumina;
-import com.ebicep.warlords.pve.mobs.irongolem.GolemApprentice;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.java.RandomCollection;
@@ -53,32 +52,6 @@ public class EventIllumina extends AbstractMob implements BossMob {
 
     public EventIllumina(Location spawnLocation) {
         super(spawnLocation,
-                "Illumina",
-                525000,
-                0.33f,
-                0,
-                950,
-                1350,
-                new Illumina.BrambleSlowness()
-        );
-    }
-
-    public EventIllumina(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Illumina.BrambleSlowness()
         );
     }
@@ -105,7 +78,7 @@ public class EventIllumina extends AbstractMob implements BossMob {
         prismGuard.init(prismGuard.getBuilder());
 
         for (int i = 0; i < (2 * option.getGame().warlordsPlayers().count()); i++) {
-            option.spawnNewMob(new GolemApprentice(spawnLocation));
+            option.spawnNewMob(Mob.GOLEM_APPRENTICE.createMob(spawnLocation));
         }
 
         warlordsNPC.getCooldownManager().removeCooldown(DamageCheck.class, false);
@@ -231,7 +204,7 @@ public class EventIllumina extends AbstractMob implements BossMob {
 
                 if (countdown.get() <= 0 && damageToDeal.get() > 0) {
                     for (int i = 0; i < (2 * option.getGame().warlordsPlayers().count()); i++) {
-                        option.spawnNewMob(new GolemApprentice(spawnLocation));
+                        option.spawnNewMob(Mob.GOLEM_APPRENTICE.createMob(spawnLocation));
                     }
 
                     FireWorkEffectPlayer.playFirework(warlordsNPC.getLocation(), FireworkEffect.builder()

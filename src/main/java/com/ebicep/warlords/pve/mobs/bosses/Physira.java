@@ -44,34 +44,7 @@ public class Physira extends AbstractMob implements BossMob {
     private BossAbilityPhase phaseThree;
 
     public Physira(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Physira",
-                8000000,
-                0,
-                0,
-                3000,
-                4000
-        );
-    }
-
-    public Physira(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override
@@ -100,9 +73,9 @@ public class Physira extends AbstractMob implements BossMob {
                 crystalLoc.setX(loc.getX() + Math.sin(angle) * 20);
                 crystalLoc.setZ(loc.getZ() + cos(angle) * 20);
                 NineCrystal crystal = new NineCrystal(crystalLoc, SpecType.VALUES[j % 3]);
+                pveOption.spawnNewMob(crystal, Team.RED);
                 pylons.add(crystal.getWarlordsNPC());
                 Bukkit.broadcast(Component.text("pylons: " + pylons.get(j)));
-                pveOption.spawnNewMob(crystal, Team.RED);
             }
 
             listener = new Listener() {

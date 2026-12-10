@@ -9,35 +9,7 @@ import org.bukkit.Location;
 public class CelestialOpus extends AbstractMob implements EliteMob {
 
     public CelestialOpus(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Celestial Opus",
-                9000,
-                0.35f,
-                10,
-                800,
-                1000
-        );
-    }
-
-    public CelestialOpus(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

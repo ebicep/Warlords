@@ -21,6 +21,11 @@ public interface SetBonus extends ConfigBased.ConfigDescription, NewItemRerollCo
     }
 
     @Override
+    default boolean isRerollCostOptional() {
+        return true;
+    }
+
+    @Override
     default ConfigManager.Config getConfig() {
         return ConfigManager.NEW_ITEMS_CONFIG;
     }

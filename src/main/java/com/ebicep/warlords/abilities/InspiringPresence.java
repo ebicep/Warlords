@@ -86,8 +86,8 @@ public class InspiringPresence extends AbstractAbility implements OrangeAbilityI
         );
         presenceCooldown.addModifier(Modifier.ON_INCOMING_DAMAGE, (event, currentDamageValue, isCrit) -> {
                     if (pveMasterUpgrade2) {
-                        boolean isReflectionDamage = event.getFlags().add(InstanceFlags.REFLECTIVE_DAMAGE);
-                        int energyAmount = isReflectionDamage ? master2Int("energyPerHit") : master2Int("energyPerReflectedHit");
+                        boolean isReflectionDamage = event.getFlags().contains(InstanceFlags.REFLECTIVE_DAMAGE);
+                        int energyAmount = isReflectionDamage ? master2Int("energyPerReflectedHit") : master2Int("energyPerHit");
                         wp.addEnergy(wp, "Resilient Presence", energyAmount);
                         teammatesNear.forEach(teammate -> teammate.addEnergy(teammate, "Resilient Presence", energyAmount));
                     }

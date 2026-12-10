@@ -1,5 +1,6 @@
 package com.ebicep.warlords.game.gamemodes;
 
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.database.repositories.games.GamesCollections;
 import com.ebicep.warlords.database.repositories.games.pojos.DatabaseGameBase;
 import com.ebicep.warlords.events.game.WarlordsGameTriggerWinEvent;
@@ -62,6 +63,11 @@ public class EffigyTrials implements Mode {
                 new EffigyChargeManager(100, 150, 250)
         ));
         return options;
+    }
+
+    @Override
+    public List<String> getNamespaces() {
+        return ConfigManager.PVE_NAMESPACES;
     }
 
     @Override

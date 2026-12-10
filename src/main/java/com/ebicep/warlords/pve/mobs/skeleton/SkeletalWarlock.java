@@ -21,33 +21,6 @@ public class SkeletalWarlock extends AbstractMob implements IntermediateMob {
     public SkeletalWarlock(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Skeletal Warlock",
-                2200,
-                0.05f,
-                0,
-                0,
-                0,
-                new Fireball(AbstractAbilityBuilder.create("skeletalWarlockFireball").pve())
-        );
-    }
-
-    public SkeletalWarlock(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("skeletalWarlockFireball").pve())
         );
     }

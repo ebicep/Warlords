@@ -21,35 +21,7 @@ public class ZombieEnd extends AbstractMob implements EliteMob {
     private OrbitingItemManager orbitingItemManager;
 
     public ZombieEnd(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "End",
-                10000,
-                0.3f,
-                20,
-                500,
-                700
-        );
-    }
-
-    public ZombieEnd(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

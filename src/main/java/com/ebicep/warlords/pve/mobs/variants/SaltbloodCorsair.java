@@ -8,11 +8,7 @@ import org.bukkit.Location;
 public class SaltbloodCorsair extends AbstractMob implements BasicMob {
 
     public SaltbloodCorsair(Location spawnLocation) {
-        this(spawnLocation, "Saltblood Corsair", 2800, .31f, 0, 180, 270);
-    }
-
-    public SaltbloodCorsair(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

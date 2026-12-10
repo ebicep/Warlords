@@ -3,1480 +3,2015 @@
     "$oid": "68ba1d97404419454ff78788"
   },
   "type": "MOBS",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "data": {
     "pve": {
       "ZOMBIE_LANCER": {
         "name": "Zombie Lancer",
-        "max_health": 2800,
-        "walk_speed": 0.32,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 300.0
+        "maxHealth": 2800,
+        "walkSpeed": 0.32,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 300.0
       },
       "BASIC_WARRIOR_BERSERKER": {
         "name": "Warrior Berserker",
-        "max_health": 2800,
-        "walk_speed": 0.32,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 300.0
+        "maxHealth": 2800,
+        "walkSpeed": 0.32,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 300.0,
+        "description": "It uses Wounding Strike."
       },
       "SKELETAL_MAGE": {
         "name": "Skeletal Mage",
-        "max_health": 1600,
-        "walk_speed": 0.05,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 1600,
+        "walkSpeed": 0.05,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It shoots fireballs at players."
       },
       "PIG_DISCIPLE": {
         "name": "Pig Disciple",
-        "max_health": 2800,
-        "walk_speed": 0.38,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 250.0,
-        "max_melee_damage": 350.0
+        "maxHealth": 2800,
+        "walkSpeed": 0.38,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 250.0,
+        "maxMeleeDamage": 350.0
       },
       "SLIMY_ANOMALY": {
         "name": "Slimy Anomaly",
-        "max_health": 3000,
-        "walk_speed": 0.15,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 3000,
+        "walkSpeed": 0.15,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "When it dies, it explodes and damages nearby players with Shimmer."
       },
       "ARACHNO_VENARI": {
         "name": "Arachno Venari",
-        "max_health": 2200,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 2200,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 450.0
       },
       "HOUND": {
         "name": "Hound",
-        "max_health": 900,
-        "walk_speed": 0.5,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 600.0,
-        "max_melee_damage": 800.0
+        "maxHealth": 900,
+        "walkSpeed": 0.5,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 600.0,
+        "maxMeleeDamage": 800.0
       },
       "INTERMEDIATE_WARRIOR_BERSERKER": {
         "name": "Warrior Berserker",
-        "max_health": 4000,
-        "walk_speed": 0.45,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 4000,
+        "walkSpeed": 0.45,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 500.0,
+        "description": "It uses Wounding Strike and stays Berserked at all times, which also makes it take extra damage."
       },
       "SKELETAL_WARLOCK": {
         "name": "Skeletal Warlock",
-        "max_health": 2200,
-        "walk_speed": 0.05,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 2200,
+        "walkSpeed": 0.05,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It shoots fireballs at players."
       },
       "PIG_SHAMAN": {
         "name": "Pig Shaman",
-        "max_health": 4000,
-        "walk_speed": 0.25,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 300.0
+        "maxHealth": 4000,
+        "walkSpeed": 0.25,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 300.0,
+        "description": "It periodically heals nearby allies."
       },
       "PIG_ALLEVIATOR": {
         "name": "Pig Alleviator",
-        "max_health": 6000,
-        "walk_speed": 0.2,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 400.0
+        "maxHealth": 6000,
+        "walkSpeed": 0.2,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 400.0,
+        "description": "It periodically heals nearby allies."
       },
       "WITCH_DEACON": {
         "name": "Witch Deacon",
-        "max_health": 3500,
-        "walk_speed": 0.05,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 3500,
+        "walkSpeed": 0.05,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It speeds up nearby allies. Hitting her shortens your ability cooldowns."
       },
       "BLAZING_KINDLE": {
         "name": "Blazing Kindle",
-        "max_health": 4000,
-        "walk_speed": 0.0,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 200.0
+        "maxHealth": 4000,
+        "walkSpeed": 0.0,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 200.0,
+        "description": "It unleashes Kindle Wave, a burst of fire that damages nearby players."
       },
       "SNOWMAN": {
         "name": "Snowman",
-        "max_health": 4500,
-        "walk_speed": 0.2,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 4500,
+        "walkSpeed": 0.2,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It throws exploding snowballs that strip part of every shield they hit and launch players away."
       },
       "WANDER_KNIGHTS": {
         "name": "Wander Knights",
-        "max_health": 5000,
-        "walk_speed": 0.335,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 300.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.335,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 300.0
       },
       "ZOMBIE_SWORDSMAN": {
         "name": "Zombie Swordsman",
-        "max_health": 4000,
-        "walk_speed": 0.35,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 4000,
+        "walkSpeed": 0.35,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 500.0,
+        "description": "Its melee hits drain energy."
       },
       "ZOMBIE_LAMENT": {
         "name": "Zombie Lament",
-        "max_health": 3500,
-        "walk_speed": 0.32,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 3500,
+        "walkSpeed": 0.32,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 500.0,
+        "description": "Its melee hits drain energy."
       },
       "ILLUMINATION": {
         "name": "Illumination",
-        "max_health": 4000,
-        "walk_speed": 0.15,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 4000,
+        "walkSpeed": 0.15,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It grants Last Stand to nearby allies. When it dies, it explodes and deals Blight damage."
       },
       "GOLEM_APPRENTICE": {
         "name": "Golem Apprentice",
-        "max_health": 5000,
-        "walk_speed": 0.38,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 400.0,
-        "max_melee_damage": 600.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.38,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 400.0,
+        "maxMeleeDamage": 600.0,
+        "description": "Its melee hits knock enemies into the air."
       },
       "SCRUPULOUS_ZOMBIE": {
         "name": "Scrupulous Zombie",
-        "max_health": 8000,
-        "walk_speed": 0.28,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 1200.0,
-        "max_melee_damage": 1600.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.28,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 1200.0,
+        "maxMeleeDamage": 1600.0
       },
       "SLIME_GUARD": {
         "name": "Slime Guard",
-        "max_health": 6000,
-        "walk_speed": 0.35,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 500.0,
-        "max_melee_damage": 700.0
+        "maxHealth": 6000,
+        "walkSpeed": 0.35,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 700.0,
+        "description": "Its melee hits apply a heavy slow."
       },
       "CELESTIAL_BOW_WIELDER": {
         "name": "Celestial Bow Wielder",
-        "max_health": 8000,
-        "walk_speed": 0.25,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 600.0,
-        "max_melee_damage": 900.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.25,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 600.0,
+        "maxMeleeDamage": 900.0,
+        "description": "It shoots fireballs and takes far less damage from melee attacks."
       },
       "ZOMBIE_VANGUARD": {
         "name": "Zombie Vanguard",
-        "max_health": 7000,
-        "walk_speed": 0.35,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 500.0,
-        "max_melee_damage": 700.0
+        "maxHealth": 7000,
+        "walkSpeed": 0.35,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 700.0,
+        "description": "Its melee hits slow enemies."
       },
       "ADVANCED_WARRIOR_BERSERKER": {
         "name": "Warrior Berserker",
-        "max_health": 7000,
-        "walk_speed": 0.35,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 450.0,
-        "max_melee_damage": 600.0
+        "maxHealth": 7000,
+        "walkSpeed": 0.35,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 600.0,
+        "description": "It uses Wounding Strike, stays Berserked at all times, and heals itself with Blood Lust."
       },
       "VOID_ZOMBIE": {
         "name": "Zombie Singularity",
-        "max_health": 11000,
-        "walk_speed": 0.1,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 1500.0,
-        "max_melee_damage": 2000.0
+        "maxHealth": 11000,
+        "walkSpeed": 0.1,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 1500.0,
+        "maxMeleeDamage": 2000.0,
+        "description": "It pulses Void Shred, which damages and slows nearby players."
       },
       "ZOMBIE_KNIGHT": {
         "name": "Zombie Knight",
-        "max_health": 7000,
-        "walk_speed": 0.3,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 1000.0,
-        "max_melee_damage": 1300.0
+        "maxHealth": 7000,
+        "walkSpeed": 0.3,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 1000.0,
+        "maxMeleeDamage": 1300.0,
+        "description": "It shortens nearby players' weapon cooldowns."
       },
       "SLIMY_CHESS": {
         "name": "Slimy Chess",
-        "max_health": 10000,
-        "walk_speed": 0.1,
-        "damage_resistance": 30.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 10000,
+        "walkSpeed": 0.1,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It uses Blob to drain energy and slow nearby players."
       },
       "ZOMBIE_RAIDER": {
         "name": "Zombie Raider",
-        "max_health": 9500,
-        "walk_speed": 0.38,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 650.0,
-        "max_melee_damage": 850.0
+        "maxHealth": 9500,
+        "walkSpeed": 0.38,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 650.0,
+        "maxMeleeDamage": 850.0,
+        "description": "It is immune to debuffs and highly resistant to knockback."
       },
       "WANDER_WALKER": {
         "name": "Zombie Raider",
-        "max_health": 8500,
-        "walk_speed": 0.31,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 600.0,
-        "max_melee_damage": 750.0
+        "maxHealth": 8500,
+        "walkSpeed": 0.31,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 600.0,
+        "maxMeleeDamage": 750.0,
+        "description": "At low health, it recovers health, gains speed, and resists knockback."
       },
       "SKELETAL_ENTROPY": {
         "name": "Skeletal Entropy",
-        "max_health": 3000,
-        "walk_speed": 0.05,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 3000,
+        "walkSpeed": 0.05,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It shoots fireballs at players."
       },
       "FIRE_SPLITTER": {
         "name": "Fire Splitter",
-        "max_health": 8000,
-        "walk_speed": 0.35,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 600.0,
-        "max_melee_damage": 900.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.35,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 600.0,
+        "maxMeleeDamage": 900.0
       },
       "CELESTIAL_SWORD_WIELDER": {
         "name": "Celestial Sword Wielder",
-        "max_health": 8000,
-        "walk_speed": 0.25,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 600.0,
-        "max_melee_damage": 900.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.25,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 600.0,
+        "maxMeleeDamage": 900.0,
+        "description": "It takes far less damage from projectiles."
       },
       "CELESTIAL_OPUS": {
         "name": "Celestial Opus",
-        "max_health": 9000,
-        "walk_speed": 0.35,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 800.0,
-        "max_melee_damage": 1000.0
+        "maxHealth": 9000,
+        "walkSpeed": 0.35,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 800.0,
+        "maxMeleeDamage": 1000.0
       },
       "RIFT_WALKER": {
         "name": "Rift Walker",
-        "max_health": 9000,
-        "walk_speed": 0.3,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 800.0,
-        "max_melee_damage": 1000.0
+        "maxHealth": 9000,
+        "walkSpeed": 0.3,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 800.0,
+        "maxMeleeDamage": 1000.0,
+        "description": "It periodically gains a burst of speed, clears slow effects from itself, and knocks players back when it hits."
       },
       "OVERGROWN_ZOMBIE": {
         "name": "Overgrown Zombie",
-        "max_health": 12000,
-        "walk_speed": 0.38,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 700.0,
-        "max_melee_damage": 900.0
+        "maxHealth": 12000,
+        "walkSpeed": 0.38,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 700.0,
+        "maxMeleeDamage": 900.0
       },
       "SKELETAL_PYROMANCER": {
         "name": "Skeletal Pyromancer",
-        "max_health": 5000,
-        "walk_speed": 0.05,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.05,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It casts Fireball and Flame Burst."
       },
       "SKELETAL_ANOMALY": {
         "name": "Skeletal Anomaly",
-        "max_health": 10000,
-        "walk_speed": 0.38,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 500.0,
-        "max_melee_damage": 700.0
+        "maxHealth": 10000,
+        "walkSpeed": 0.38,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 700.0,
+        "description": "Its melee hits knock players back and Cripple them."
       },
       "SKELETAL_MESMER": {
         "name": "Skeletal Mesmer",
-        "max_health": 5500,
-        "walk_speed": 0.05,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 5500,
+        "walkSpeed": 0.05,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It casts Fireball, Flame Burst, and Void Shred."
       },
       "CREEPY_BOMBER": {
         "name": "Creepy Bomber",
-        "max_health": 1000,
-        "walk_speed": 0.5,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.5,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It explodes when players get close. It also takes less damage from projectiles."
       },
       "SKELETAL_ARCHER": {
         "name": "Skeletal Archer",
-        "max_health": 5000,
-        "walk_speed": 0.0,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.0,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It rides a mount, flees from players, and shoots fireballs while running."
       },
       "NIGHTMARE_ZOMBIE": {
         "name": "Nightmare Zombie",
-        "max_health": 1600,
-        "walk_speed": 0.6,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 1200.0,
-        "max_melee_damage": 1600.0
+        "maxHealth": 1600,
+        "walkSpeed": 0.6,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 1200.0,
+        "maxMeleeDamage": 1600.0,
+        "description": "It reflects projectile damage, strips buffs when it hits, and cannot be knocked back."
       },
       "PIG_PARTICLE": {
         "name": "Pig Particle",
-        "max_health": 8000,
-        "walk_speed": 0.2,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 450.0,
-        "max_melee_damage": 600.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.2,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 600.0,
+        "description": "It heals nearby allies and uses Prism Guard."
       },
       "EXTREME_ZEALOT": {
         "name": "Extreme Zealot",
-        "max_health": 6000,
-        "walk_speed": 0.4,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 500.0,
-        "max_melee_damage": 750.0
+        "maxHealth": 6000,
+        "walkSpeed": 0.4,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 750.0,
+        "description": "Its melee hits slow enemies."
       },
       "SMART_SKELETON": {
         "name": "Smart Skeleton",
-        "max_health": 8000,
-        "walk_speed": 0.25,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 600.0,
-        "max_melee_damage": 900.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.25,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 600.0,
+        "maxMeleeDamage": 900.0,
+        "description": "It strafes while shooting fireballs."
       },
       "SKELETAL_SORCERER": {
         "name": "Skeletal Sorcerer",
-        "max_health": 8000,
-        "walk_speed": 0.3,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 800.0,
-        "max_melee_damage": 1000.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.3,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 800.0,
+        "maxMeleeDamage": 1000.0,
+        "description": "It shoots fireballs, applies Blighted Scorch as damage over time, and wounds players with melee attacks. It cannot be knocked back or slowed."
       },
       "BOLTARO": {
         "name": "Boltaro",
-        "max_health": 12500,
-        "walk_speed": 0.425,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 12500,
+        "walkSpeed": 0.425,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 500.0,
+        "description": "Boltaro starts by summoning Exiled Apostates. He then uses Multi Hit, a chain of three rapid melee strikes that knock players back, with the last hit dealing true damage. Around half health, he splits: the original boss dies and is replaced by Shadow Boltaros and more Exiled Apostates. The fight then becomes a swarm of shadows instead of a single target."
       },
       "GHOULCALLER": {
         "name": "Ghoulcaller",
-        "max_health": 16000,
-        "walk_speed": 0.4,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 277.0,
-        "max_melee_damage": 416.0
+        "maxHealth": 16000,
+        "walkSpeed": 0.4,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 277.0,
+        "maxMeleeDamage": 416.0,
+        "description": "Ghoulcaller fills the arena with Tormented Souls and other souls that punish whoever hits them. His melee attack, Soul Shackles, silences you and nearby allies. From time to time he uses Fury, an area attack that hits much harder if the party has not been attacking him. Clear souls when the floor gets crowded, and deal damage to him between Fury casts."
       },
       "NARMER": {
         "name": "Narmer",
-        "max_health": 16000,
-        "walk_speed": 0.16,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 1600.0,
-        "max_melee_damage": 2000.0
-      },
-      "KEYSTONE": {
-        "name": "Keystone",
-        "max_health": 16000,
-        "walk_speed": 0.22,
-        "damage_resistance": 18.0,
-        "min_melee_damage": 750.0,
-        "max_melee_damage": 1000.0
+        "maxHealth": 16000,
+        "walkSpeed": 0.16,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 1600.0,
+        "maxMeleeDamage": 2000.0,
+        "description": "Narmer mixes Flame Burst with Ground Shred quakes that knock players away. He continually summons Zombie Lancers and Acolytes, and fallen minions can heal him. Below 40% health he becomes immune until all Acolytes are dead. Clear them, but not too quickly: killing several in a short window triggers Death Wish, a massive blast across the arena. Space out Acolyte kills, then finish him."
       },
       "MITHRA": {
         "name": "Echo of Mithra",
-        "max_health": 20000,
-        "walk_speed": 0.28,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 1200.0,
-        "max_melee_damage": 1600.0
+        "maxHealth": 20000,
+        "walkSpeed": 0.28,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 1200.0,
+        "maxMeleeDamage": 1600.0,
+        "description": "Echo of Mithra knocks players into the air with Virtue Strike, then slows herself to fire Flame Burst barrages. Hibernating Egg Sacs hatch Arachno Veneratus if they are not destroyed in time, so break them early. At about 70% and 35% health she locks in place for Immolation, an expanding flame ring that damages players and heals her. Dodge the ring, clear eggs and spiders, then resume damage."
       },
       "ZENITH": {
         "name": "Zenith",
-        "max_health": 26000,
-        "walk_speed": 0.32,
-        "damage_resistance": 25.0,
-        "min_melee_damage": 1800.0,
-        "max_melee_damage": 2500.0
+        "maxHealth": 26000,
+        "walkSpeed": 0.32,
+        "damageResistance": 25.0,
+        "minMeleeDamage": 1800.0,
+        "maxMeleeDamage": 2500.0,
+        "description": "Zenith opens with Armageddon lightning rings, Cleanse blasts, Thunder Clouds, and Legionnaire summons that heal him. His melee Uppercuts are a multi-hit knockback combo. Thunder Line Barrages also sweep the floor between casts. In Endless, health thresholds unlock Shattering Chains phases and a final enrage that speeds him up and halves incoming damage. Spread out for storms, interrupt Legionnaire healing, and deal heavy damage before enrage."
       },
       "MAGMATIC_OOZE": {
         "name": "Magmatic Ooze",
-        "max_health": 70000,
-        "walk_speed": 0.25,
-        "damage_resistance": 30.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 200.0
+        "maxHealth": 70000,
+        "walkSpeed": 0.25,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 200.0,
+        "description": "Six Magmatic Oozes stack as a mounted tower. Riders deal reduced damage until the stack breaks. Each ooze fires Fiery Projectiles, uses Flaming Slams, and has a Heat Aura. The lead ooze lays Molten Fissures that turn the floor into magma, which deals ticking true damage if you stand on it. When one dies, the others unmount and speed up. Spread out and kill the stack pieces without standing on magma."
       },
       "ILLUMINA": {
         "name": "Illumina",
-        "max_health": 90000,
-        "walk_speed": 0.33,
-        "damage_resistance": 25.0,
-        "min_melee_damage": 2000.0,
-        "max_melee_damage": 3000.0
+        "maxHealth": 90000,
+        "walkSpeed": 0.33,
+        "damageResistance": 25.0,
+        "minMeleeDamage": 2000.0,
+        "maxMeleeDamage": 3000.0,
+        "description": "Illumina roots groups of players with Bramble and slows them with Bramble Slowness. She summons Skeletal Sorcerers and opens with Golem Apprentices. At key health thresholds she starts timed Damage Checks: deal enough damage before the timer ends, or Vampiric Leash drains the party and Death Ray nearly kills everyone while she heals. Later phases add Nightmare Zombies. Deal heavy damage during Damage Checks and clear extra enemies between them."
       },
       "VOID": {
         "name": "Void",
-        "max_health": 100000,
-        "walk_speed": 0.24,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 3000.0,
-        "max_melee_damage": 4000.0
+        "maxHealth": 100000,
+        "walkSpeed": 0.24,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 3000.0,
+        "maxMeleeDamage": 4000.0,
+        "description": "Void shreds the ground, spawns souls, and drops Thunder Clouds between Armageddon-style lightning waves. At high health he uses Augmented Immolation, which expands flame across the floor. Mid-fight he demands large timed Damage Checks with Golem Apprentice spawns. If you fail, the party is crushed. A second immolation and a harder Damage Check follow, and near death he summons Boltaros. Save cooldowns for Damage Checks and stay off the flame floors."
       },
       "TORMENT": {
         "name": "Torment",
-        "max_health": 135000,
-        "walk_speed": 0.3,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 1600.0,
-        "max_melee_damage": 2000.0
+        "maxHealth": 135000,
+        "walkSpeed": 0.3,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 1600.0,
+        "maxMeleeDamage": 2000.0,
+        "description": "Torment only takes full damage from players who have Damage Check. Without it, your hits are heavily reduced. Soul Fire pulses and Tormenting Mark force a marked player to stay away from allies, and Souls of Gradient make that mark worse. During health phases, he pulls everyone into Whispers suction zones of true damage, spawns Celestial Opus, and later marks a Divine Protector whose aura shields nearby allies while Torment rains Divine Punishment. Keep Damage Check up, draw marked players away from the group, and protect the chosen player."
       },
       "ORBYZ": {
         "name": "Orbyz",
-        "max_health": 160000,
-        "walk_speed": 0.28,
-        "damage_resistance": 30.0,
-        "min_melee_damage": 1200.0,
-        "max_melee_damage": 2000.0
+        "maxHealth": 160000,
+        "walkSpeed": 0.28,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 1200.0,
+        "maxMeleeDamage": 2000.0,
+        "description": "Orbyz permanently slows anyone nearby and periodically uses Blizzard Impendus to slow and damage the group. He takes very little damage unless someone holds the Empowering Relic and shares Empowering Allies, so pick up relics and stay near the holder. Frost Veils spawn, Heavenly Spears rain ice, and health phases fire rotating radial lasers or long spear barrages. Stay mobile for spears and lasers, rotate the relic, and deal damage while allies are buffed."
       },
       "ONE_OF_NINE": {
         "name": "One of Nine",
-        "max_health": 200000,
-        "walk_speed": 0.25,
-        "damage_resistance": 40.0,
-        "min_melee_damage": 1200.0,
-        "max_melee_damage": 2500.0
+        "maxHealth": 200000,
+        "walkSpeed": 0.25,
+        "damageResistance": 40.0,
+        "minMeleeDamage": 1200.0,
+        "maxMeleeDamage": 2500.0,
+        "description": "One of Nine is mostly immune and reflects damage taken outside short vulnerability windows. Wait for the marked vulnerable halo before dealing heavy damage. One of Nine has a Reaving Blades aura, shielding him from close combat. He ocassionaly chasing orbs that punish standing still. Later phases bring laser barrages with Rift Walkers, a timed Nine Crystal check that kills the party with Valerian Death if it fails, spinning walls with meteors, triple lasers, and then arena collapse. Kill Echo of Blades and Soul Reavers, and only deal heavy damage during damage windows."
       },
       "LILIUM": {
         "name": "Fragmented Lilium",
-        "max_health": 240000,
-        "walk_speed": 0.38,
-        "damage_resistance": 30.0,
-        "min_melee_damage": 450.0,
-        "max_melee_damage": 600.0
+        "maxHealth": 240000,
+        "walkSpeed": 0.38,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 600.0,
+        "description": "Lilium's Petal Crystals reduce the damage she takes until they are destroyed. Rose Gardens, Bouquet barrages, and blade waltzes force constant movement. Liliath Enigmas make her fully invulnerable while they are alive, so kill them immediately. Later phases include crystal shields, Enigma traps, sky conduit platform sequences, arena splits with Echoes, champion protectors during spear rain, and Crystalline Petal extras. Clear crystals and Enigmas first, then deal damage between dances."
       },
       "VEILKEEPER": {
         "name": "Veilkeeper",
-        "max_health": 1500000,
-        "walk_speed": 0.24,
-        "damage_resistance": 30.0,
-        "min_melee_damage": 1500.0,
-        "max_melee_damage": 2000.0
+        "maxHealth": 1500000,
+        "walkSpeed": 0.24,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 1500.0,
+        "maxMeleeDamage": 2000.0,
+        "description": "???"
       },
       "VANGUARD": {
         "name": "Vanguard",
-        "max_health": 800000,
-        "walk_speed": 0.25,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 2000.0,
-        "max_melee_damage": 2500.0
+        "maxHealth": 800000,
+        "walkSpeed": 0.25,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 2000.0,
+        "maxMeleeDamage": 2500.0,
+        "description": "???"
       },
       "ENAVURIS": {
         "name": "Enavuris",
-        "max_health": 95000,
-        "walk_speed": 0.475,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 745.0,
-        "max_melee_damage": 985.0
+        "maxHealth": 95000,
+        "walkSpeed": 0.475,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 745.0,
+        "maxMeleeDamage": 985.0,
+        "description": "Enavuris cannot be silenced or stunned. He volleys Ender Stones that damage, teleport, silence, and cut your outgoing damage. Imprisonment locks a player in an obsidian cage with further silence and weakened damage. Enavurites and Vanishing Enavurites also join the fight. Free caged allies quickly, dodge stone volleys, and clear extras so the boss does not overwhelm the party."
       },
       "CHESSKING": {
         "name": "Chessking",
-        "max_health": 16000,
-        "walk_speed": 0.3,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 16000,
+        "walkSpeed": 0.3,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Chessking belches heavy slime around him and floods the map with Slime Guards and Slimy Chess. There is a cap on how many extra slimes can spawn. Projectile hits heal him through Blob Heal, so favor melee and abilities over bows. As his health drops, he shrinks, gains speed and jump, tightens Belch range, and spawns faster. Kill the extra slimes, avoid feeding him projectiles, and finish the smaller, quicker form."
       },
       "BOLTARO_SHADOW": {
         "name": "Shadow Boltaro",
-        "max_health": 6000,
-        "walk_speed": 0.4,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 400.0
+        "maxHealth": 6000,
+        "walkSpeed": 0.42,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 400.0,
+        "description": "Its melee hits knock players back."
       },
       "BOLTARO_EXLIED": {
         "name": "Exiled Apostate",
-        "max_health": 4000,
-        "walk_speed": 0.3,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 250.0
+        "maxHealth": 4000,
+        "walkSpeed": 0.3,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 250.0,
+        "description": "It shoots fireballs at players."
       },
       "TORMENTED_SOUL": {
         "name": "Tormented Soul",
-        "max_health": 2000,
-        "walk_speed": 0.35,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 214.0,
-        "max_melee_damage": 338.0
+        "maxHealth": 2000,
+        "walkSpeed": 0.35,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 214.0,
+        "maxMeleeDamage": 338.0,
+        "description": "When it is hit, it increases the attacker's ability cooldowns. It also periodically loses its current target."
       },
       "DEPRESSED_SOUL": {
         "name": "Depressed Soul",
-        "max_health": 2500,
-        "walk_speed": 0.32,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 400.0
+        "maxHealth": 2500,
+        "walkSpeed": 0.32,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 400.0,
+        "description": "When it is hit, it slows the attacker. It also periodically loses its current target."
       },
       "FURIOUS_SOUL": {
         "name": "Furious Soul",
-        "max_health": 1500,
-        "walk_speed": 0.45,
-        "damage_resistance": 3.0,
-        "min_melee_damage": 500.0,
-        "max_melee_damage": 600.0
+        "maxHealth": 1500,
+        "walkSpeed": 0.45,
+        "damageResistance": 3.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 600.0,
+        "description": "When it is hit, it reflects a portion of the attacker's maximum health as true damage. It also periodically loses its current target."
       },
       "VOLTAIC_SOUL": {
         "name": "Voltaic Soul",
-        "max_health": 3000,
-        "walk_speed": 0.37,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 3000,
+        "walkSpeed": 0.37,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 450.0,
+        "description": "When it is hit, it drains energy. On death, it explodes with Static Shock. It also periodically loses its current target."
       },
       "AGONIZED_SOUL": {
         "name": "Agonized Soul",
-        "max_health": 2000,
-        "walk_speed": 0.35,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 300.0
+        "maxHealth": 2000,
+        "walkSpeed": 0.35,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 300.0,
+        "description": "When it is hit, it shortens the attacker's ability and buff durations. It also periodically loses its current target."
       },
       "NARMER_ACOLYTE": {
         "name": "Acolyte of Narmer",
-        "max_health": 5000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 540.0,
-        "max_melee_damage": 765.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.35,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 540.0,
+        "maxMeleeDamage": 765.0,
+        "description": "Killing it near Narmer can trigger Death Wish. It also periodically loses its current target."
       },
       "NARMERS_DEATH_CHARGE": {
         "name": "Narmer's Death Charge",
-        "max_health": 2000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 2000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It primes itself, then explodes for massive damage when players or Acolytes get close."
       },
       "ZENITH_LEGIONNAIRE": {
         "name": "Zenith Legionnaire",
-        "max_health": 4400,
-        "walk_speed": 0.3,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 1000.0,
-        "max_melee_damage": 1500.0
+        "maxHealth": 4400,
+        "walkSpeed": 0.3,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 1000.0,
+        "maxMeleeDamage": 1500.0,
+        "description": "It heals Zenith with Remedy and knocks players back with melee attacks."
       },
       "SOUL_OF_GRADIENT": {
         "name": "Soul of Gradient",
-        "max_health": 25000,
-        "walk_speed": 0.15,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 2000.0,
-        "max_melee_damage": 2500.0
+        "maxHealth": 13000,
+        "walkSpeed": 0.15,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 2000.0,
+        "maxMeleeDamage": 2500.0,
+        "description": "Its Tormenting Mark heavily damages players who have Damage Check. It also periodically loses its current target."
       },
       "MITHRA_EGG_SAC": {
         "name": "Egg Sac",
-        "max_health": 10000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 10000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "This stationary egg hatches spiders if it is not destroyed in time."
       },
       "ARACHNO_VENERATUS": {
         "name": "Arachno Veneratus",
-        "max_health": 3000,
-        "walk_speed": 0.4,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 3000,
+        "walkSpeed": 0.45,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 500.0
       },
       "CURSED_PSION": {
         "name": "Cursed Psion",
-        "max_health": 11500,
-        "walk_speed": 0.38,
-        "damage_resistance": 15.0,
-        "min_melee_damage": 525.0,
-        "max_melee_damage": 725.0
+        "maxHealth": 11500,
+        "walkSpeed": 0.38,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 525.0,
+        "maxMeleeDamage": 725.0,
+        "meleeCritChance": 45.0,
+        "meleeCritMultiplier": 245.0,
+        "description": "Players near any Psion are shrouded in Darkness. Its critical melee hits stun players in Darkness, and its other hits give it a burst of speed. It cannot be knocked back or immobilized."
       },
       "ENAVURITE": {
         "name": "Enavurite",
-        "max_health": 10525,
-        "walk_speed": 0.24,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 550.0,
-        "max_melee_damage": 775.0
+        "maxHealth": 10525,
+        "walkSpeed": 0.24,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 550.0,
+        "maxMeleeDamage": 775.0,
+        "meleeCritChance": 15.0,
+        "meleeCritMultiplier": 250.0,
+        "description": "It is leashed to Enavuris, and its melee attacks heal the boss. It is immune to Crippling Strike."
       },
       "VANISHING_ENAVURITE": {
         "name": "Vanishing Enavurite",
-        "max_health": 12525,
-        "walk_speed": 0.24,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 550.0,
-        "max_melee_damage": 775.0
+        "maxHealth": 12525,
+        "walkSpeed": 0.24,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 550.0,
+        "maxMeleeDamage": 775.0,
+        "meleeCritChance": 45.0,
+        "meleeCritMultiplier": 265.0,
+        "description": "It stays invisible and moves faster until it takes damage. Critical hits force Enavuris to target that player. It cannot be stunned."
       },
       "EVENT_BOLTARO": {
         "name": "Boltaro",
-        "max_health": 12500,
-        "walk_speed": 0.425,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 12500,
+        "walkSpeed": 0.425,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 500.0,
+        "description": "Event Boltaro uses the same Multi Hit melee knockback combo as his dungeon counterpart. He does not open with Exiled Apostates. Instead, near half health he splits into two Event Boltaro Shadows. Finish the shadows after the split, because the original will not remain as a single target."
       },
       "EVENT_BOLTARO_SHADOW": {
         "name": "Shadow Boltaro",
-        "max_health": 8000,
-        "walk_speed": 0.42,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 400.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.42,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 400.0,
+        "description": "It shoots fireballs, knocks players back, and can split into stronger copies on death."
       },
       "EVENT_NARMER": {
         "name": "Narmer",
-        "max_health": 16000,
-        "walk_speed": 0.0,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 1600.0,
-        "max_melee_damage": 2000.0
+        "maxHealth": 16000,
+        "walkSpeed": 0.0,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 1600.0,
+        "maxMeleeDamage": 2000.0,
+        "description": "Event Narmer is rooted in place and opens with either Djer or Djet, plus Acolytes, Berserkers, and Lancers. He is immune while the ancestor lives, then becomes immune again below 40% health while Acolytes remain. Ally deaths heal him, and killing Acolytes too quickly still risks Death Wish. Kill the ancestor first, space out Acolyte deaths, and endure Ground Shred quakes."
       },
       "EVENT_NARMER_ACOLYTE": {
         "name": "Acolyte of Narmer",
-        "max_health": 5000,
-        "walk_speed": 0.35,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 540.0,
-        "max_melee_damage": 765.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.35,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 540.0,
+        "maxMeleeDamage": 765.0,
+        "description": "Killing it near Narmer can trigger Death Wish. It also periodically loses its current target."
       },
       "EVENT_NARMER_DJER": {
         "name": "Djer",
-        "max_health": 9000,
-        "walk_speed": 0.32,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 1100.0,
-        "max_melee_damage": 1310.0
+        "maxHealth": 9000,
+        "walkSpeed": 0.32,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 1100.0,
+        "maxMeleeDamage": 1310.0,
+        "description": "It uses Ground Shred. Below 75% health, it gains resistance and immunity to many knockbacks."
       },
       "EVENT_NARMER_DJET": {
         "name": "Djet",
-        "max_health": 9000,
-        "walk_speed": 0.32,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 930.0,
-        "max_melee_damage": 1210.0
+        "maxHealth": 9000,
+        "walkSpeed": 0.32,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 930.0,
+        "maxMeleeDamage": 1210.0,
+        "description": "It uses Flame Burst along with arena-wide silence and Cripple. Below 75% health, it gains damage resistance."
       },
       "EVENT_MITHRA": {
         "name": "Mithra",
-        "max_health": 20000,
-        "walk_speed": 0.28,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 1200.0,
-        "max_melee_damage": 1600.0
+        "maxHealth": 20000,
+        "walkSpeed": 0.28,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 1200.0,
+        "maxMeleeDamage": 1600.0,
+        "description": "Event Mithra uses Virtue Strike on the group, then at 75% health enters Entangled. She stuns herself behind cobwebs while Egg Sacs hatch. During Entangled, almost all damage is blocked except Ground Slam, so slam the webs and smash sacs before they hatch Poisonous Spiders that heal her. Afterward she enrages, and later Immolation expands flame across the floor. Slam during Entangled, break eggs, then deal damage during the enrage."
       },
       "EVENT_MITHRA_FORSAKEN_FROST": {
         "name": "Forsaken Respite",
-        "max_health": 2700,
-        "walk_speed": 0.45,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 2700,
+        "walkSpeed": 0.45,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 450.0,
+        "description": "It periodically slows all players."
       },
       "EVENT_MITHRA_FORSAKEN_FOLIAGE": {
         "name": "Forsaken Respite",
-        "max_health": 2700,
-        "walk_speed": 0.45,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 2700,
+        "walkSpeed": 0.45,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 450.0,
+        "description": "It fights with Earthliving Weapon active."
       },
       "EVENT_MITHRA_FORSAKEN_SHRIEKER": {
         "name": "Forsaken Respite",
-        "max_health": 2700,
-        "walk_speed": 0.45,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 2700,
+        "walkSpeed": 0.45,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 450.0,
+        "description": "It blinds nearby players."
       },
       "EVENT_MITHRA_FORSAKEN_RESPITE": {
         "name": "Forsaken Respite",
-        "max_health": 2700,
-        "walk_speed": 0.45,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 2700,
+        "walkSpeed": 0.45,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 450.0,
+        "description": "It applies Leech to all players."
       },
       "EVENT_MITHRA_FORSAKEN_CRUOR": {
         "name": "Forsaken Respite",
-        "max_health": 2700,
-        "walk_speed": 0.45,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 2700,
+        "walkSpeed": 0.45,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 450.0,
+        "description": "It applies Wounding to all players."
       },
       "EVENT_MITHRA_FORSAKEN_DEGRADER": {
         "name": "Forsaken Respite",
-        "max_health": 2700,
-        "walk_speed": 0.45,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 2700,
+        "walkSpeed": 0.45,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 450.0,
+        "description": "Its melee hits Cripple players."
       },
       "EVENT_MITHRA_FORSAKEN_APPARITION": {
         "name": "Forsaken Apparition",
-        "max_health": 2700,
-        "walk_speed": 0.45,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 300.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 2700,
+        "walkSpeed": 0.45,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 300.0,
+        "maxMeleeDamage": 450.0,
+        "description": "On the first hit, it turns invisible and gains extra damage and resistance."
       },
       "EVENT_MITHRA_POISONOUS_SPIDER": {
         "name": "Poisonous Spider",
-        "max_health": 4000,
-        "walk_speed": 0.55,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 750.0,
-        "max_melee_damage": 850.0
+        "maxHealth": 4000,
+        "walkSpeed": 0.55,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 750.0,
+        "maxMeleeDamage": 850.0,
+        "description": "It poisons all players."
       },
       "EVENT_MITHRA_EGG_SAC": {
         "name": "Egg Sac",
-        "max_health": 10000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 10000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "This stationary egg hatches Poisonous Spiders and heals Mithra if it is left unbroken."
       },
       "EVENT_ILLUSION_CORE": {
         "name": "Illusion Core",
-        "max_health": 200000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 200000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Illusion Core is a stationary timed bomb with a 30-second fuse. It periodically blinds and slows the party with Chaos while summoning basic enemies each second. Kill it before the timer ends, or Core Explosion deals massive true damage to everyone. Ignore extra enemies if needed. The timer is the real threat."
       },
       "EVENT_EXILED_CORE": {
         "name": "Exiled Core",
-        "max_health": 400000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 400000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Exiled Core works like Illusion Core, but with a longer 45-second fuse and tougher mid-tier summons. Chaos still blinds and slows on a cycle while the countdown ticks. Deal damage to the core quickly. Failing the timer ends in the same lethal Core Explosion."
       },
       "EVENT_CALAMITY_CORE": {
         "name": "Exiled Core",
-        "max_health": 300000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 300000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Calamity Core has the longest fuse at 60 seconds and summons elite packs while Chaos debuffs the party. Stay on the core and only stop to fight extra enemies when you must. Finish before Core Explosion deals true damage to everyone."
       },
       "EVENT_ILLUMINA": {
         "name": "Illumina",
-        "max_health": 525000,
-        "walk_speed": 0.33,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 950.0,
-        "max_melee_damage": 1350.0
+        "maxHealth": 525000,
+        "walkSpeed": 0.33,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 950.0,
+        "maxMeleeDamage": 1350.0,
+        "description": "Event Illumina slows players with Bramble Slowness, can use Prism Guard, and opens with Golem Apprentices. At 70%, 40%, and 10% health she runs timed Damage Checks. Deal the required damage or die to the drain and Death Ray. Between checks she periodically spawns elite mixes. Deal heavy damage during every Damage Check and keep the floor clear enough to move."
       },
       "EVENT_APOLLO": {
         "name": "Apollo",
-        "max_health": 20000,
-        "walk_speed": 0.0,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 450.0,
-        "max_melee_damage": 600.0
+        "maxHealth": 20000,
+        "walkSpeed": 0.0,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 600.0,
+        "description": "Apollo stays rooted and opens by surrounding himself with Skeletal Mesmers, then keeps summoning Skeletal Entropy. Poison Arrow links to a player, applies strong Leech, and deals direct damage. Kill Mesmers early, cleanse or outheal Leech, and deal damage to Apollo between arrow casts."
       },
       "EVENT_ARES": {
         "name": "Ares",
-        "max_health": 25500,
-        "walk_speed": 0.4,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 680.0,
-        "max_melee_damage": 740.0
+        "maxHealth": 25500,
+        "walkSpeed": 0.4,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 680.0,
+        "maxMeleeDamage": 740.0,
+        "description": "Ares is an aggressive God of War whose melee always Pierces and applies heavy Wounding. He continually summons Intermediate and Advanced Warrior Berserkers and opens with a ring of Advanced Berserkers. Cut down the warrior swarm so you are not overwhelmed, then focus Ares through the wounding pressure."
       },
       "EVENT_PROMETHEUS": {
         "name": "Prometheus",
-        "max_health": 30000,
-        "walk_speed": 0.33,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 730.0,
-        "max_melee_damage": 870.0
+        "maxHealth": 30000,
+        "walkSpeed": 0.33,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 730.0,
+        "maxMeleeDamage": 870.0,
+        "description": "Prometheus opens with Illumination extras and fights with Burst of Flames plus fireballs. If any player stands more than 20 blocks away, he winds up a Barrage of Flames. Stay in range or lure it out safely. At half health he summons a ring of Fire Splitters. Stay loosely grouped in melee range, kill Illumination and Splitters, and deal damage after barrages."
       },
       "EVENT_ATHENA": {
         "name": "Athena",
-        "max_health": 35000,
-        "walk_speed": 0.33,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 820.0,
-        "max_melee_damage": 930.0
+        "maxHealth": 35000,
+        "walkSpeed": 0.33,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 820.0,
+        "maxMeleeDamage": 930.0,
+        "description": "Athena is fully invulnerable while any other mob lives. Linked enchant particles show the shield. She continually summons Vanguards, Lancers, and other zombies, and uses Shockwave across the arena. Below 25% health, Shockwave cools down much faster. Clear every extra enemy before damaging her, then finish through the faster Shockwaves."
       },
       "EVENT_CRONUS": {
         "name": "Cronus",
-        "max_health": 42500,
-        "walk_speed": 0.2,
-        "damage_resistance": 25.0,
-        "min_melee_damage": 920.0,
-        "max_melee_damage": 1000.0
+        "maxHealth": 42500,
+        "walkSpeed": 0.2,
+        "damageResistance": 25.0,
+        "minMeleeDamage": 920.0,
+        "maxMeleeDamage": 1000.0,
+        "description": "Cronus opens with Teras Cyclops, Minotaur, Siren, and Dryad packs and pulses piercing Heavenly Damage. Near 30% health he Rejuvenates with repeated Ground Slams and self-heals, then permanently increases Heavenly Damage and speed. Kill the Teras before the heal phase if you can. Interrupt or outpace the rejuvenation, and expect a stronger Cronus afterward."
       },
       "EVENT_ZEUS": {
         "name": "Zeus",
-        "max_health": 250000,
-        "walk_speed": 0.33,
-        "damage_resistance": 30.0,
-        "min_melee_damage": 825.0,
-        "max_melee_damage": 946.0
+        "maxHealth": 250000,
+        "walkSpeed": 0.33,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 825.0,
+        "maxMeleeDamage": 946.0,
+        "description": "Zeus uses piercing Lightning Bolt, Chain Lightning, Lightning Rod damage buffs, and Healing Rain. When Hades dies, Zeus steals a large heal. When Poseidon dies, Lightning Rod hits harder. Killing blows grant him temporary speed. Coordinate the trio so you do not feed Zeus free power, and deal heavy damage when Lightning Rod and Healing Rain are down."
       },
       "EVENT_POSEIDON": {
         "name": "Poseidon",
-        "max_health": 225000,
-        "walk_speed": 0.33,
-        "damage_resistance": 25.0,
-        "min_melee_damage": 725.0,
-        "max_melee_damage": 846.0
+        "maxHealth": 225000,
+        "walkSpeed": 0.33,
+        "damageResistance": 25.0,
+        "minMeleeDamage": 725.0,
+        "maxMeleeDamage": 846.0,
+        "description": "Poseidon cripples players with multi-target Earthen Spikes, hurls Boulders, uses Ground Slam, and uses Last Stand. When Hades dies, Poseidon heals. When Zeus dies, Boulder damage increases. He also gains speed on killing blows. Keep spikes and boulders away from the group, and time the trio kill order so Poseidon does not grow too strong."
       },
       "EVENT_HADES": {
         "name": "Hades",
-        "max_health": 185000,
-        "walk_speed": 0.33,
-        "damage_resistance": 25.0,
-        "min_melee_damage": 524.0,
-        "max_melee_damage": 607.0
+        "maxHealth": 185000,
+        "walkSpeed": 0.33,
+        "damageResistance": 25.0,
+        "minMeleeDamage": 524.0,
+        "maxMeleeDamage": 607.0,
+        "description": "Hades casts Fallen Souls, Incendiary Curse, and Undying Army, and his melee applies Leech. If Zeus or Poseidon dies and his resurrection is ready, he raises them at half health after a dig animation, with a two-minute cooldown. Killing blows speed him up. Deal damage to Hades during the cooldown window, or kill the trio close together so he cannot resurrect them."
       },
       "EVENT_TERAS_MINOTAUR": {
         "name": "Teras Minotaur",
-        "max_health": 2800,
-        "walk_speed": 0.38,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 400.0,
-        "max_melee_damage": 600.0
+        "maxHealth": 2800,
+        "walkSpeed": 0.38,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 400.0,
+        "maxMeleeDamage": 600.0,
+        "description": "It uses Ground Slam."
       },
       "EVENT_TERAS_CYCLOPS": {
         "name": "Teras Cyclops",
-        "max_health": 3500,
-        "walk_speed": 0.4,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 550.0,
-        "max_melee_damage": 650.0
+        "maxHealth": 3500,
+        "walkSpeed": 0.4,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 550.0,
+        "maxMeleeDamage": 650.0,
+        "description": "Its melee hits launch enemies with heavy knockback."
       },
       "EVENT_TERAS_SIREN": {
         "name": "Teras Siren",
-        "max_health": 4100,
-        "walk_speed": 0.6,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 250.0,
-        "max_melee_damage": 350.0
+        "maxHealth": 4100,
+        "walkSpeed": 0.6,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 250.0,
+        "maxMeleeDamage": 350.0,
+        "description": "It is immune to projectile damage."
       },
       "EVENT_TERAS_DRYAD": {
         "name": "Teras Dryad",
-        "max_health": 3600,
-        "walk_speed": 0.25,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 450.0
+        "maxHealth": 3600,
+        "walkSpeed": 0.25,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 450.0,
+        "description": "It periodically heals nearby allies."
       },
       "EVENT_UNPUBLISHED_GRIMOIRE": {
         "name": "Unpublished Grimoire",
-        "max_health": 3500,
-        "walk_speed": 0.38,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 375.0,
-        "max_melee_damage": 575.0
+        "maxHealth": 3500,
+        "walkSpeed": 0.38,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 375.0,
+        "maxMeleeDamage": 575.0
       },
       "EVENT_EMBELLISHED_GRIMOIRE": {
         "name": "Embellished Grimoire",
-        "max_health": 5000,
-        "walk_speed": 0.38,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 550.0,
-        "max_melee_damage": 685.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.38,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 550.0,
+        "maxMeleeDamage": 685.0
       },
       "EVENT_SCRIPTED_GRIMOIRE": {
         "name": "Scripted Grimoire",
-        "max_health": 6500,
-        "walk_speed": 0.21,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 150.0,
-        "max_melee_damage": 250.0
+        "maxHealth": 6500,
+        "walkSpeed": 0.21,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 150.0,
+        "maxMeleeDamage": 250.0,
+        "description": "While it is alive, it upgrades the abilities other Grimoires cast."
       },
       "EVENT_ROUGE_GRIMOIRE": {
         "name": "Rouge Grimoire",
-        "max_health": 12000,
-        "walk_speed": 0.21,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 12000,
+        "walkSpeed": 0.21,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 500.0,
+        "description": "It periodically casts random offensive player abilities."
       },
       "EVENT_VIOLETTE_GRIMOIRE": {
         "name": "Violette Grimoire",
-        "max_health": 12000,
-        "walk_speed": 0.38,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 12000,
+        "walkSpeed": 0.38,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 500.0,
+        "description": "It periodically casts random mobility and support player abilities."
       },
       "EVENT_BLEUE_GRIMOIRE": {
         "name": "Rouge Grimoire",
-        "max_health": 12000,
-        "walk_speed": 0.38,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 12000,
+        "walkSpeed": 0.38,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 500.0,
+        "description": "It periodically casts random defensive and healing player abilities."
       },
       "EVENT_ORANGE_GRIMOIRE": {
         "name": "Orange Grimoire",
-        "max_health": 12000,
-        "walk_speed": 0.38,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 12000,
+        "walkSpeed": 0.38,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 500.0,
+        "description": "It periodically casts random ultimate-style player abilities."
       },
       "EVENT_NECRONOMICON_GRIMOIRE": {
         "name": "Necronomicon Grimoire",
-        "max_health": 10000,
-        "walk_speed": 0.0,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 10000,
+        "walkSpeed": 0.0,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It locks onto a player with a laser and Smites them for near-lethal true damage."
       },
       "EVENT_THE_ARCHIVIST": {
         "name": "The Archivist",
-        "max_health": 125000,
-        "walk_speed": 0.24,
-        "damage_resistance": 25.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 125000,
+        "walkSpeed": 0.24,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "The Archivist uses Crippling Strike, Chain Lightning, Ground Slam, Prism Guard, and Inferno, and cannot be silenced. Each ability he casts permanently reduces his maximum health. Every four Grimoire deaths grant him more damage resistance, up to a cap, and incoming critical hits against him are reduced. Force him to cast abilities, then kill Grimoires carefully so you do not make him too resistant too quickly."
       },
       "EVENT_INQUISITEUR_EWA": {
         "name": "Inquisiteur-EWA",
-        "max_health": 540000,
-        "walk_speed": 0.38,
-        "damage_resistance": 15.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 540000,
+        "walkSpeed": 0.38,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Inquisiteur-EWA fights with a Berserker kit: Wounding Strike, Incendiary Curse, Ground Slam, Blood Lust, and Inferno. He opens with Golems, Shamans, and Swordsmen, then periodically spawns color Grimoires, Scripted Grimoires, and Necronomicon lasers. If too many extras are alive, he uses Killing Blow on all of them and stacks damage reduction. Keep the extra enemy count under control, interrupt Necronomicon targets, and deal damage during safe windows."
       },
       "EVENT_INQUISITEUR_EGA": {
         "name": "Inquisiteur-EGA",
-        "max_health": 515000,
-        "walk_speed": 0.38,
-        "damage_resistance": 15.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 515000,
+        "walkSpeed": 0.38,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Inquisiteur-EGA uses a Defender and Crusader mix: Righteous Strike, Freezing Breath, Ground Slam, Mystical Barrier, and Inspiring Presence. He has the same Grimoire and Necronomicon spawn pattern and Killing Blow rule as his siblings. If too many extras live, he gains stacked damage reduction. Control spawns, break barriers, and focus the boss when the floor is clear."
       },
       "EVENT_INQUISITEUR_VPA": {
         "name": "Inquisiteur-VPA",
-        "max_health": 480000,
-        "walk_speed": 0.38,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 480000,
+        "walkSpeed": 0.38,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Inquisiteur-VPA uses an Aquamancer kit: Impaling Strike, Water Breath, Vitality Liquor, Sanctified Beacon, and Healing Rain. Expect the same Grimoire and Necronomicon cadence, and the same Killing Blow purge that stacks damage reduction if extras overrun the room. Clear beacons and rain windows, call out Necronomicon lasers, and never let the extra enemy count spike into a free Killing Blow."
       },
       "TEST_DUMMY": {
         "name": "TestDummy",
-        "max_health": 10000000,
-        "walk_speed": 0.2,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 10000000,
+        "walkSpeed": 0.2,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "A training dummy. It spawns at half health and cannot be knocked back."
       },
       "CRYOPOD": {
         "name": "Cryopod",
-        "max_health": 20000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 20000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "When it appears, nearby enemies switch their target to it."
       },
       "DECOY": {
         "name": "Decoy",
-        "max_health": 5000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It stands still and draws the attention of nearby enemies."
       },
       "ANIMUS": {
         "name": "Animus",
-        "max_health": 5000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 150.0,
+        "maxMeleeDamage": 250.0,
+        "description": "A copy of its owner, wearing their gear and moving at their speed, with half of a player's maximum health. If its owner has Judgement Strike, it uses it too. Enemies cannot target it."
       },
       "TD_ZOMBIE": {
         "name": "Zombie",
-        "max_health": 1000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_SKELETON": {
         "name": "Skeleton",
-        "max_health": 500,
-        "walk_speed": 0.25,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 200.0
+        "maxHealth": 500,
+        "walkSpeed": 0.25,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 200.0
       },
       "TD_TOWER_AVENGER": {
         "name": "Avenger",
-        "max_health": 1000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_TOWER_PROTECTOR": {
         "name": "Protector",
-        "max_health": 1500,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 50.0,
-        "max_melee_damage": 50.0
+        "maxHealth": 1500,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 50.0,
+        "maxMeleeDamage": 50.0
       },
       "TD_TOWER_DEFENDER": {
         "name": "Defender",
-        "max_health": 2000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 25.0,
-        "max_melee_damage": 25.0
+        "maxHealth": 2000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 25.0,
+        "maxMeleeDamage": 25.0
       },
       "TD_TOWER_REVENANT": {
         "name": "Revenant",
-        "max_health": 250,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 25.0,
-        "max_melee_damage": 25.0
+        "maxHealth": 250,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 25.0,
+        "maxMeleeDamage": 25.0
       },
       "TD_TOWER_SPIRITGUARD": {
         "name": "Spritguard",
-        "max_health": 1000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_TOWER_EARTHWARDEN": {
         "name": "Earthwarden",
-        "max_health": 2000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 250.0,
-        "max_melee_damage": 250.0
+        "maxHealth": 2000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 250.0,
+        "maxMeleeDamage": 250.0
       },
       "TD_TOWER_ASSASSIN": {
         "name": "Assassin",
-        "max_health": 1000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 200.0,
-        "max_melee_damage": 200.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 200.0
       },
       "WHACK_A_MOLE_ARMOR_STAND": {
         "name": "",
-        "max_health": 100,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 100,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "A stationary Whack-a-Mole target. Some spawn with extra health."
       },
       "TD_ZOMBIE_BABY": {
         "name": "Zombie",
-        "max_health": 35,
-        "walk_speed": 0.5,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 35,
+        "walkSpeed": 0.5,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_ZOMBIE_VILLAGER": {
         "name": "Zombie Villager",
-        "max_health": 50,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 50,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_HUSK": {
         "name": "Husk",
-        "max_health": 150,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 150,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_STRAY": {
         "name": "Stray",
-        "max_health": 150,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 150,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_SPIDER": {
         "name": "Spider",
-        "max_health": 80,
-        "walk_speed": 0.5,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 80,
+        "walkSpeed": 0.5,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_CAVE_SPIDER": {
         "name": "Cave Spider",
-        "max_health": 60,
-        "walk_speed": 0.5,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 60,
+        "walkSpeed": 0.5,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_SILVERFISH": {
         "name": "Silverfish",
-        "max_health": 25,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 25,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_ENDERMITE": {
         "name": "Endermite",
-        "max_health": 50,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 50,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_WITCH": {
         "name": "Witch",
-        "max_health": 400,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 400,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_ENDERMAN": {
         "name": "Enderman",
-        "max_health": 600,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 600,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_WITHER_SKELETON": {
         "name": "Wither Skeleton",
-        "max_health": 1000,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_GHAST": {
         "name": "Ghast",
-        "max_health": 1000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_BLAZE": {
         "name": "Blaze",
-        "max_health": 400,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 400,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_PIGLIN": {
         "name": "Piglin",
-        "max_health": 200,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 200,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_ZOMBIFIED_PIGLIN": {
         "name": "Zombified Piglin",
-        "max_health": 200,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 200,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_PIGLIN_BRUTE": {
         "name": "Piglin Brute",
-        "max_health": 800,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 800,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_HOGLIN": {
         "name": "Hoglin",
-        "max_health": 600,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 600,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_ZOGLIN": {
         "name": "Zoglin",
-        "max_health": 600,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 600,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_EVOKER": {
         "name": "Evoker",
-        "max_health": 1500,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1500,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_VINDICATOR": {
         "name": "Vindicator",
-        "max_health": 1000,
-        "walk_speed": 0.5,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.5,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_PILLAGER": {
         "name": "Pillager",
-        "max_health": 400,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 400,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_RAVAGER": {
         "name": "Ravager",
-        "max_health": 1200,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1200,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_ILLUSIONER": {
         "name": "Illusioner",
-        "max_health": 1000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_VEX": {
         "name": "Vex",
-        "max_health": 100,
-        "walk_speed": 0.5,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 100,
+        "walkSpeed": 0.5,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_CREEPER": {
         "name": "Creeper",
-        "max_health": 1000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_CREEPER_CHARGED": {
         "name": "Creeper",
-        "max_health": 1000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_SLIME": {
         "name": "Slime",
-        "max_health": 2500,
-        "walk_speed": 0.2,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 2500,
+        "walkSpeed": 0.2,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_MAGMA_CUBE": {
         "name": "Magma Cube",
-        "max_health": 4000,
-        "walk_speed": 0.2,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 4000,
+        "walkSpeed": 0.2,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_PHANTOM": {
         "name": "Phantom",
-        "max_health": 200,
-        "walk_speed": 0.4,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 200,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_DROWNED": {
         "name": "Drowned",
-        "max_health": 1200,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 1200,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_GUARDIAN": {
         "name": "Guardian",
-        "max_health": 800,
-        "walk_speed": 0.2,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 800,
+        "walkSpeed": 0.2,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_ELDER_GUARDIAN": {
         "name": "Elder Guardian",
-        "max_health": 6000,
-        "walk_speed": 0.2,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 6000,
+        "walkSpeed": 0.2,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_WARDEN": {
         "name": "Warden",
-        "max_health": 8000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_ENDER_DRAGON": {
         "name": "Ender Dragon",
-        "max_health": 8000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 8000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_WITHER": {
         "name": "Wither",
-        "max_health": 10000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 10000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TD_GIANT": {
         "name": "Giant",
-        "max_health": 12000,
-        "walk_speed": 0.3,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 100.0,
-        "max_melee_damage": 100.0
+        "maxHealth": 12000,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 100.0,
+        "maxMeleeDamage": 100.0
       },
       "TRICKSTER_DUMMY": {
         "name": "Decoy",
-        "max_health": 5000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It stands still and draws the attention of nearby enemies."
       },
       "PHYSIRA": {
         "name": "Physira",
-        "max_health": 10000,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 3000.0,
-        "max_melee_damage": 4000.0
+        "maxHealth": 10000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 3000.0,
+        "maxMeleeDamage": 4000.0,
+        "description": "???"
       },
       "ECHO_OF_BLADES": {
         "name": "Echo of Blades",
-        "max_health": 7000,
-        "walk_speed": 0.25,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 1200.0,
-        "max_melee_damage": 1500.0
+        "maxHealth": 7000,
+        "walkSpeed": 0.25,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 1200.0,
+        "maxMeleeDamage": 1500.0,
+        "description": "It periodically heals One of Nine and grants it damage reduction."
       },
       "SOUL_REAVER": {
         "name": "Soul Reaver",
-        "max_health": 5000,
-        "walk_speed": 0.3,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 600.0,
-        "max_melee_damage": 800.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.3,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 600.0,
+        "maxMeleeDamage": 800.0
       },
       "NINE_CRYSTAL": {
         "name": "Pylon",
-        "max_health": 2200,
-        "walk_speed": 0.0,
-        "damage_resistance": 0.0,
-        "min_melee_damage": 0.0,
-        "max_melee_damage": 0.0
+        "maxHealth": 2500,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Each crystal is tied to a role: Damage, Tank, or Healer. Players of that role deal triple damage to it, while everyone else deals greatly reduced damage. It cannot be knocked back."
       },
       "FROST_VEIL": {
         "name": "Frost Veil",
-        "max_health": 2800,
-        "walk_speed": 0.35,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 500.0,
-        "max_melee_damage": 800.0
+        "maxHealth": 2500,
+        "walkSpeed": 0.35,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 800.0
       },
       "CHRONO_WARDEN": {
         "name": "Chrono Warden",
-        "max_health": 10000,
-        "walk_speed": 0.28,
-        "damage_resistance": 15.0,
-        "min_melee_damage": 350.0,
-        "max_melee_damage": 500.0
+        "maxHealth": 10000,
+        "walkSpeed": 0.28,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 500.0,
+        "description": "Its melee hits slow players."
       },
       "AMETHYST_GUARD": {
         "name": "Amethyst Guard",
-        "max_health": 5000,
-        "walk_speed": 0.32,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 500.0,
-        "max_melee_damage": 800.0
+        "maxHealth": 5000,
+        "walkSpeed": 0.32,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 800.0,
+        "description": "Its melee hits drain energy."
       },
       "CRYSTAL_SENTINEL": {
         "name": "Crystal Sentinel",
-        "max_health": 6500,
-        "walk_speed": 0.26,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 500.0,
-        "max_melee_damage": 700.0
+        "maxHealth": 6500,
+        "walkSpeed": 0.26,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 700.0,
+        "description": "Its melee hits slow players."
       },
       "PARADOX_SHADE": {
         "name": "Paradox Shade",
-        "max_health": 9000,
-        "walk_speed": 0.42,
-        "damage_resistance": 5.0,
-        "min_melee_damage": 450.0,
-        "max_melee_damage": 600.0
+        "maxHealth": 9000,
+        "walkSpeed": 0.42,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 600.0
       },
       "CLOCKBOUND_PHANTOM": {
         "name": "Clockbound Phantom",
-        "max_health": 12000,
-        "walk_speed": 0.3,
-        "damage_resistance": 10.0,
-        "min_melee_damage": 450.0,
-        "max_melee_damage": 700.0
+        "maxHealth": 12000,
+        "walkSpeed": 0.3,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 700.0,
+        "description": "Its melee hits shorten the duration of your active ability effects."
       },
       "CHRONARCH": {
         "name": "Chronarch",
-        "max_health": 100000,
-        "walk_speed": 0.3,
-        "damage_resistance": 20.0,
-        "min_melee_damage": 1400.0,
-        "max_melee_damage": 2000.0
+        "maxHealth": 100000,
+        "walkSpeed": 0.3,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 1400.0,
+        "maxMeleeDamage": 2000.0,
+        "description": "Chronarch resists knockback with his Clockwork Frame and pulses Mainspring damage on nearby players. Pendulum knocks players back and slows them. Cogburst telegraphs clock-hand beams, so step off the hands before they strike. He summons Clockbound Phantoms throughout the fight. Below 65% health, Overclock speeds him up and adds Chrono Wardens. Below 30% health, Twelve Chimes expands ringing circles; leave the circle each chime. Clear phantoms and stay off the clock hands."
+      },
+      "IVORY_KNIGHT": {
+        "name": "Ivory Knight",
+        "maxHealth": 3000,
+        "walkSpeed": 0.31,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 220.0,
+        "maxMeleeDamage": 320.0
+      },
+      "BRINEBOUND": {
+        "name": "Brinebound",
+        "maxHealth": 2600,
+        "walkSpeed": 0.3,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 230.0,
+        "maxMeleeDamage": 320.0
+      },
+      "SALTBLOOD_CORSAIR": {
+        "name": "Saltblood Corsair",
+        "maxHealth": 2800,
+        "walkSpeed": 0.31,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 180.0,
+        "maxMeleeDamage": 270.0
+      },
+      "FUNGAL_HUSK": {
+        "name": "Fungal Husk",
+        "maxHealth": 3400,
+        "walkSpeed": 0.26,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 200.0,
+        "maxMeleeDamage": 300.0
+      },
+      "FROSTBONE_STALKER": {
+        "name": "Frostbone Stalker",
+        "maxHealth": 2400,
+        "walkSpeed": 0.32,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 180.0,
+        "maxMeleeDamage": 260.0
+      },
+      "IVORY_RONIN": {
+        "name": "Ivory Ronin",
+        "maxHealth": 4500,
+        "walkSpeed": 0.34,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 320.0,
+        "maxMeleeDamage": 480.0
+      },
+      "GRAVE_KNIGHT": {
+        "name": "Grave Knight",
+        "maxHealth": 6500,
+        "walkSpeed": 0.28,
+        "damageResistance": 8.0,
+        "minMeleeDamage": 380.0,
+        "maxMeleeDamage": 520.0
+      },
+      "ASHEN_PHYSICIAN": {
+        "name": "Ashen Physician",
+        "maxHealth": 5200,
+        "walkSpeed": 0.3,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 340.0,
+        "maxMeleeDamage": 480.0
+      },
+      "VEILED_CULTIST": {
+        "name": "Veiled Cultist",
+        "maxHealth": 5800,
+        "walkSpeed": 0.32,
+        "damageResistance": 5.0,
+        "minMeleeDamage": 360.0,
+        "maxMeleeDamage": 500.0
+      },
+      "SUNKEN_DELVER": {
+        "name": "Sunken Delver",
+        "maxHealth": 7200,
+        "walkSpeed": 0.24,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 420.0,
+        "maxMeleeDamage": 570.0
+      },
+      "PALE_SERAPH": {
+        "name": "Pale Seraph",
+        "maxHealth": 6500,
+        "walkSpeed": 0.32,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 650.0
+      },
+      "DUNE_JACKAL": {
+        "name": "Dune Jackal",
+        "maxHealth": 12000,
+        "walkSpeed": 0.33,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 650.0,
+        "maxMeleeDamage": 850.0
+      },
+      "ROTVEIL_MARAUDER": {
+        "name": "Rotveil Marauder",
+        "maxHealth": 14500,
+        "walkSpeed": 0.27,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 750.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "REQUIEM_GUARDIAN": {
+        "name": "Requiem Guardian",
+        "maxHealth": 6000,
+        "walkSpeed": 0.3,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 700.0
+      },
+      "ANCIENT_DYNASTY": {
+        "name": "Ancient Dynasty",
+        "maxHealth": 10000,
+        "walkSpeed": 0.4,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "BOUND_ARCHER": {
+        "name": "Bound Archer",
+        "maxHealth": 4500,
+        "walkSpeed": 0.09,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 150.0,
+        "maxMeleeDamage": 250.0,
+        "description": "It keeps its distance and fires Soul Arrows that damage and slow players. While it is alive, its Soulbinder is immune to damage."
+      },
+      "OBSIDIAN_SENTINEL": {
+        "name": "Obsidian Sentinel",
+        "maxHealth": 8000,
+        "walkSpeed": 0.25,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 700.0
+      },
+      "SANDSTRIDER_WRAITH": {
+        "name": "Sandstrider Wraith",
+        "maxHealth": 10000,
+        "walkSpeed": 0.32,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 260.0,
+        "maxMeleeDamage": 380.0
+      },
+      "ZOMBIE_END": {
+        "name": "End",
+        "maxHealth": 10000,
+        "walkSpeed": 0.3,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 700.0,
+        "description": "Every 2 seconds, it damages and heavily slows players right next to it. Its melee hits also slow players."
+      },
+      "ENDERMAN_ANOMALY": {
+        "name": "Taine",
+        "maxHealth": 12000,
+        "walkSpeed": 0.36,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 400.0,
+        "maxMeleeDamage": 600.0,
+        "description": "Taine teleports around the map and can kidnap a nearby player. Its melee hits also slow you."
+      },
+      "ZOMBIE_WARPED": {
+        "name": "Warped Guardian",
+        "maxHealth": 11000,
+        "walkSpeed": 0.28,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 600.0,
+        "maxMeleeDamage": 800.0,
+        "description": "Its melee hits slow players."
+      },
+      "SKELETON_END": {
+        "name": "Sculk Huntsman",
+        "maxHealth": 8000,
+        "walkSpeed": 0.05,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It casts Poisonous Hex, and its melee hits slow players."
+      },
+      "SOVEREIGN_GUARDIAN": {
+        "name": "Sovereign Guardian",
+        "maxHealth": 11000,
+        "walkSpeed": 0.75,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 1200.0,
+        "maxMeleeDamage": 1600.0,
+        "description": "It freezes in place while any player is looking at it."
+      },
+      "ABYSS_WATCHER": {
+        "name": "Abyss Watcher",
+        "maxHealth": 11000,
+        "walkSpeed": 0.01,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 350.0,
+        "maxMeleeDamage": 500.0,
+        "description": "It watches a player and punishes them for casting too many abilities."
+      },
+      "LANTERN_DREDGER": {
+        "name": "Lantern Dredger",
+        "maxHealth": 11000,
+        "walkSpeed": 0.12,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 700.0,
+        "maxMeleeDamage": 1200.0,
+        "description": "Lantern Glow grants nearby allies 30% damage reduction. Blackout blinds players inside the aura."
+      },
+      "BARNACLE_BRUTE": {
+        "name": "Barnacle Brute",
+        "maxHealth": 6000,
+        "walkSpeed": 0.18,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 650.0,
+        "description": "It hooks the farthest player, pulls them in, and slows them."
+      },
+      "SILTSTALKER": {
+        "name": "Siltstalker",
+        "maxHealth": 5800,
+        "walkSpeed": 0.28,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 375.0,
+        "maxMeleeDamage": 575.0,
+        "description": "It submerges, becomes untargetable, then emerges behind a player. The follow-up hit Weakens that player."
+      },
+      "VOID_JAILER": {
+        "name": "Void Jailer",
+        "maxHealth": 8000,
+        "walkSpeed": 0.14,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 700.0,
+        "maxMeleeDamage": 800.0,
+        "description": "It seals a player in a Void Prison. Allies must damage the Jailer to break it. The trapped player deals reduced damage and is punished for leaving the circle."
+      },
+      "SOULBINDER": {
+        "name": "Soulbinder",
+        "maxHealth": 12000,
+        "walkSpeed": 0.12,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 250.0,
+        "maxMeleeDamage": 400.0,
+        "description": "It is immune to damage while its Bound Archers are alive. Killing the archers exposes it for a short time before it summons a new set."
+      },
+      "DEVOURING_IDOL": {
+        "name": "Devouring Idol",
+        "maxHealth": 10000,
+        "walkSpeed": 0.0,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It does not move. Nearby ability casts charge its Energy. At 100% Energy, it pulses heavy damage to players and shields nearby allied mobs."
+      },
+      "ECHO_OF_GRADIENT": {
+        "name": "Echo of Gradient",
+        "maxHealth": 45000,
+        "walkSpeed": 0.4,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 750.0,
+        "maxMeleeDamage": 1000.0,
+        "description": "Echo of Gradient stacks Wedge with each melee hit. At four stacks, Settle deals heavy damage and Seated slows her. Wedge falls off if she stops hitting you. Below half health she cracks, and two stacks are enough to Settle. Load targets the healthiest player, deals heavy damage, and heals her."
+      },
+      "CENTURION": {
+        "name": "Centurion",
+        "maxHealth": 350000,
+        "walkSpeed": 0.3,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 1000.0,
+        "maxMeleeDamage": 1500.0,
+        "description": "???"
+      },
+      "RAID_MITHRA": {
+        "name": "⋆୨୧˚ Mithra ˚୨୧⋆",
+        "maxHealth": 11000000,
+        "walkSpeed": 0.18,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 1200.0,
+        "maxMeleeDamage": 1600.0,
+        "description": "???"
+      },
+      "UMBRA_DESCENDANT": {
+        "name": "Umbra Descendant",
+        "maxHealth": 70000,
+        "walkSpeed": 0.3,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 800.0,
+        "maxMeleeDamage": 1000.0,
+        "description": "Umbra Descendant alternates between Dusk Ring, a telegraphed blast around itself, and Descent Mark, a telegraphed strike where a player is standing. Below half health, both come faster and the ring grows wider."
+      },
+      "ABYSS_DESCENDANT": {
+        "name": "Abyss Descendant",
+        "maxHealth": 110000,
+        "walkSpeed": 0.3,
+        "damageResistance": 30.0,
+        "minMeleeDamage": 750.0,
+        "maxMeleeDamage": 1000.0,
+        "description": "Abyss Descendant alternates between Falling Dark, which marks three spots on the ground that explode after a short delay, and Abyssal Grasp, a telegraphed pull that damages and slows everyone within 15 blocks. At 60% and 30% health it casts Eclipse, which damages every player outside a small circle of light."
+      },
+      "CRYSTALLINE_PETAL": {
+        "name": "Crystalline Petal",
+        "maxHealth": 3000,
+        "walkSpeed": 0.35,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0,
+        "description": "Its melee hits knock players back."
+      },
+      "ECHO_OF_LILIUM": {
+        "name": "Echo of Lilium",
+        "maxHealth": 15000,
+        "walkSpeed": 0.36,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 450.0,
+        "maxMeleeDamage": 650.0,
+        "description": "Every 10 seconds, it knocks back nearby players and deals true damage with Echo of Cuts. Every 20 seconds, it performs Lilium's Blade Waltz."
+      },
+      "SKY_CRYSTAL": {
+        "name": "Crystal",
+        "maxHealth": 4000,
+        "walkSpeed": 0.0,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0
+      },
+      "PETAL_CRYSTAL": {
+        "name": "Petal Legacy",
+        "maxHealth": 9000,
+        "walkSpeed": 0.0,
+        "damageResistance": 10.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Every few seconds, it heals Lilium."
+      },
+      "LILIATH_ENIGMA": {
+        "name": "Liliath Engima",
+        "maxHealth": 3000,
+        "walkSpeed": 0.0,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "Each Enigma is bound to one player, whose name floats above it, and only that player can damage it. Its health depends on that player's role, and it periodically fires laser barrages. It cannot be knocked back."
+      },
+      "GHOUL": {
+        "name": "Ghoul",
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "FALLEN_GHOUL": {
+        "name": "Fallen Ghoul",
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "STRAY": {
+        "name": "Stray",
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "FALLEN_STRAY": {
+        "name": "Fallen Stray",
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "ENHANCER_MECHAN": {
+        "name": "Enhancer Mechan",
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "SPECTRAL_THIEF": {
+        "name": "Spectral Thief",
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "LURKING_SLIME": {
+        "name": "Lurking Slime",
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "DESECRATED_PALADIN": {
+        "name": "Desecrated Paladin",
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
+      },
+      "UNDEAD_WARRIOR": {
+        "name": "Undead Warrior",
+        "maxHealth": 1000,
+        "walkSpeed": 0.4,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 500.0,
+        "maxMeleeDamage": 1000.0
       }
     }
   }

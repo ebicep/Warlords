@@ -18,35 +18,7 @@ import javax.annotation.Nonnull;
 public class EndermanAnomaly extends AbstractMob implements ChampionMob {
 
     public EndermanAnomaly(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Taine",
-                12000,
-                0.36f,
-                20,
-                400,
-                600
-        );
-    }
-
-    public EndermanAnomaly(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

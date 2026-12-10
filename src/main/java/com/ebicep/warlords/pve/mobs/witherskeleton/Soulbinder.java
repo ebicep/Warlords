@@ -38,35 +38,7 @@ public class Soulbinder extends AbstractMob implements ChampionMob {
     private boolean exposed = false;
 
     public Soulbinder(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Soulbinder",
-                12000,
-                0.12f,
-                15,
-                250,
-                400
-        );
-    }
-
-    public Soulbinder(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

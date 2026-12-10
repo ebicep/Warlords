@@ -14,27 +14,7 @@ import org.bukkit.Location;
 public class EventTerasCyclops extends AbstractMob implements BossMinionMob, Teras {
 
     public EventTerasCyclops(Location spawnLocation) {
-        this(spawnLocation, "Teras Cyclops", 3500, 0.4f, 10, 550, 650);
-    }
-
-    public EventTerasCyclops(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

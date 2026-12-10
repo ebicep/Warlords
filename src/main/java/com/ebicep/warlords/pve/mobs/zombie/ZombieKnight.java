@@ -22,33 +22,6 @@ public class ZombieKnight extends AbstractMob implements EliteMob {
     public ZombieKnight(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Void Knight",
-                7000,
-                0.3f,
-                10,
-                1000,
-                1300,
-                new ReduceWeaponCooldowns()
-        );
-    }
-
-    public ZombieKnight(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new ReduceWeaponCooldowns()
         );
     }

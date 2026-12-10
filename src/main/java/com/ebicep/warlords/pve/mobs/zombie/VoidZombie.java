@@ -26,34 +26,6 @@ public class VoidZombie extends AbstractMob implements EliteMob {
     public VoidZombie(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Singularity",
-                11000,
-                0.1f,
-                0,
-                1500,
-                2000,
-                new VoidShred(),
-                new AdvancedVoidShred(AbstractAbilityBuilder.create("zombieSingularityAdvancedVoidShred").pve(), 200, 300, -70, voidRadius, 10)
-        );
-    }
-
-    public VoidZombie(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new VoidShred(),
                 new AdvancedVoidShred(AbstractAbilityBuilder.create("zombieSingularityAdvancedVoidShred").pve(), 200, 300, -70, voidRadius, 10)
         );

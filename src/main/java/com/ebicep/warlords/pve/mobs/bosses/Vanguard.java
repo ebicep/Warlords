@@ -15,34 +15,7 @@ import org.bukkit.Location;
 public class Vanguard extends AbstractMob implements BossMob {
 
     public Vanguard(Location spawnLocation) {
-        super(spawnLocation,
-                "Vanguard",
-                400000,
-                0.25f,
-                20,
-                5000,
-                8000
-        );
-    }
-
-    public Vanguard(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

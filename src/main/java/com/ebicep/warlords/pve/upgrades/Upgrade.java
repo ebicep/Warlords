@@ -76,7 +76,8 @@ public class Upgrade {
 
     public List<Component> getDescription(NamedTextColor textColor) {
         if (descriptionSupplier != null) {
-            return WordWrap.wrap(descriptionSupplier.get().color(textColor), 150);
+            // color each line after wrapping, WordWrap only keeps the style of the innermost components
+            return WordWrap.wrap(descriptionSupplier.get(), 150).stream().map(line -> line.color(textColor)).toList();
         }
         return WordWrap.wrap(Component.text(description, textColor), 150);
     }

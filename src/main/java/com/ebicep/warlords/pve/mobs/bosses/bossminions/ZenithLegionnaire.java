@@ -25,32 +25,6 @@ public class ZenithLegionnaire extends AbstractMob implements BossMinionMob {
 
     public ZenithLegionnaire(Location spawnLocation) {
         super(spawnLocation,
-                "Zenith Legionnaire",
-                4400,
-                0.32f,
-                10,
-                1000,
-                1500,
-                new Remedy()
-        );
-    }
-
-    public ZenithLegionnaire(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Remedy()
         );
     }

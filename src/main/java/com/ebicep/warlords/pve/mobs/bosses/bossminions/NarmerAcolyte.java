@@ -11,25 +11,7 @@ import org.bukkit.Location;
 public class NarmerAcolyte extends AbstractMob implements BossMinionMob {
 
     public NarmerAcolyte(Location spawnLocation) {
-        this(spawnLocation, "Acolyte of Narmer", 5000, 0.35f, 0, 540, 765);
-    }
-
-    public NarmerAcolyte(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new RemoveTarget(AbstractAbilityBuilder.create("acolyteOfNarmerRemoveTarget").pve())
         );
     }

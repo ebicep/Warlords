@@ -17,35 +17,7 @@ import javax.annotation.Nonnull;
 public class TestDummy extends AbstractMob implements PlayerMob, NoTarget {
 
     public TestDummy(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "TestDummy",
-                10_000_000,
-                0,
-                0,
-                0,
-                0
-        );
-    }
-
-    public TestDummy(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
 

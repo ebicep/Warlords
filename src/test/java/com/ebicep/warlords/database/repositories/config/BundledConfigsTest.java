@@ -49,13 +49,13 @@ class BundledConfigsTest {
     void missingUpgradeSectionsAreAdded() {
         Document loadedMaster = Document.parse("{\"damage\": 5}");
         Map<String, Document> entries = new HashMap<>(Map.of("fireball", new Document("master", loadedMaster)));
-        Document bundled = Document.parse("{\"treeA\": {}, \"master\": {\"damage\": 1}, \"master2\": {}, \"runOnce\": {}}");
+        Document bundled = Document.parse("{\"treeA\": {}, \"master\": {\"damage\": 1}, \"master2\": {}, \"extends\": {}}");
 
         List<String> missing = UpgradeTreesConfig.addMissing(entries, Map.of("fireball", bundled, "frostbolt", bundled));
 
         assertEquals(List.of("fireball.master2", "fireball.treeA", "frostbolt"), missing.stream().sorted().toList());
         assertSame(loadedMaster, entries.get("fireball").get("master"));
-        assertFalse(entries.get("fireball").containsKey("runOnce"));
+        assertFalse(entries.get("fireball").containsKey("extends"));
         assertSame(bundled, entries.get("frostbolt"));
     }
 

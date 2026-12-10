@@ -3,7 +3,7 @@
     "$oid": "6822a41ad59313d3e3cdee81"
   },
   "type": "ABILITIES",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "data": {
     "pvp": {
       "arcaneShield": {
@@ -442,6 +442,7 @@
         "weaponDamage": 240,
         "maxHits": 1,
         "guaranteedHits": 1,
+        "radius": 6,
         "healingValues": {
           "earthlivingHealing": {
             "min": 132,
@@ -1540,6 +1541,7 @@
         "description": "Throw a short range elixir bottle. The bottle will shatter upon impact, healing nearby allies for {{heal}} health and damaging nearby enemies for {{damage}} damage and inflicting them with {{dark_green:LEECH}}. The projectile will form a small puddle that heals allies for {{heal}} health every {{ticks}}. Lasts {{ticks}}.",
         "cooldown": 9,
         "energyCost": 70,
+        "maxCharges": 1,
         "puddleRadius": 5,
         "puddleTickDuration": 80,
         "puddleHealIntervalTicks": 20,
@@ -1972,6 +1974,258 @@
       }
     },
     "pve": {
+      "avengersStrike": {
+        "damageValues": {
+          "strikeDamage": {
+            "min": 445,
+            "max": 595,
+            "critChance": 25,
+            "critMultiplier": 185
+          }
+        }
+      },
+      "contagiousFacade": {
+        "stacksGranted": 3
+      },
+      "cripplingStrike": {
+        "damageValues": {
+          "strikeDamage": {
+            "min": 445,
+            "max": 615,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "crusadersStrike": {
+        "damageValues": {
+          "strikeDamage": {
+            "min": 405,
+            "max": 550,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "deathsDebt": {
+        "delayedDamageTaken": 50
+      },
+      "earthlivingWeapon": {
+        "radius": 8
+      },
+      "fortifyingHex": {
+        "maxEnemiesHit": 2,
+        "maxAlliesHit": 3,
+        "damageValues": {
+          "hexDamage": {
+            "min": 305,
+            "max": 410,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "guardianBeam": {
+        "shieldValues": [
+          600,
+          1200,
+          2400
+        ],
+        "damageValues": {
+          "beamDamage": {
+            "min": 355,
+            "max": 475,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "healingRain": {
+        "cooldown": 48
+      },
+      "impalingStrike": {
+        "leechAmount": 14,
+        "damageValues": {
+          "strikeDamage": {
+            "min": 400,
+            "max": 525,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "incendiaryCurse": {
+        "energyCost": 40,
+        "blindDurationInTicks": 30,
+        "damageValues": {
+          "curseDamage": {
+            "min": 365,
+            "max": 495,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "intervene": {
+        "maxTargets": 2
+      },
+      "judgementStrike": {
+        "damageIncreaseHealthThreshold": 90,
+        "damageValues": {
+          "strikeDamage": {
+            "min": 365,
+            "max": 495,
+            "critChance": 20,
+            "critMultiplier": 185
+          }
+        }
+      },
+      "mercifulHex": {
+        "maxAlliesHit": 3,
+        "maxEnemiesHit": 3,
+        "damageValues": {
+          "hexDamage": {
+            "min": 205,
+            "max": 280,
+            "critChance": 20,
+            "critMultiplier": 180
+          }
+        },
+        "healingValues": {
+          "hexHealing": {
+            "min": 270,
+            "max": 365,
+            "critChance": 20,
+            "critMultiplier": 180
+          },
+          "hexSelfHealing": {
+            "min": 235,
+            "max": 315,
+            "critChance": 20,
+            "critMultiplier": 180
+          },
+          "hexDOTHealing": {
+            "min": 33,
+            "max": 44
+          }
+        }
+      },
+      "orderOfEviscerate": {
+        "vulnerableDamageBonus": 30
+      },
+      "poisonousHex": {
+        "maxEnemiesHit": 4,
+        "damageValues": {
+          "hexDamage": {
+            "min": 305,
+            "max": 410,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "prismGuard": {
+        "tickDuration": 120,
+        "projectileDamageReduction": 75,
+        "maxHealing": 7200
+      },
+      "protectorsStrike": {
+        "damageValues": {
+          "strikeDamage": {
+            "min": 320,
+            "max": 435,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "rayOfLight": {
+        "healingValues": {
+          "rayHealing": {
+            "min": 495,
+            "max": 670,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "remedicChains": {
+        "damageValues": {
+          "bonusDamage": {
+            "value": 100
+          }
+        }
+      },
+      "righteousStrike": {
+        "damageValues": {
+          "strikeDamage": {
+            "min": 390,
+            "max": 520,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "soothingElixir": {
+        "maxCharges": 2
+      },
+      "soulbinding": {
+        "allyCooldownReduction": 0.5
+      },
+      "soulfireBeam": {
+        "damageValues": {
+          "damageMultipliers": [
+            1.0,
+            1.25,
+            1.5,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "beamDamage": {
+            "min": 420,
+            "max": 565,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "soulSwitch": {
+        "cooldown": 22
+      },
+      "spiritLink": {
+        "damageValues": {
+          "linkDamage": {
+            "min": 330,
+            "max": 445,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "vitalityConcoction": {
+        "tickDuration": 30
+      },
+      "woundingStrikeBerserker": {
+        "damageValues": {
+          "strikeDamage": {
+            "min": 645,
+            "max": 860,
+            "critChance": 20,
+            "critMultiplier": 175
+          }
+        }
+      },
+      "woundingStrikeDefender": {
+        "damageValues": {
+          "strikeDamage": {
+            "min": 510,
+            "max": 685,
+            "critChance": 25,
+            "critMultiplier": 180
+          }
+        }
+      },
       "acolyteOfNarmerRemoveTarget": {
         "name": "Remove Target",
         "cooldown": 10,
@@ -2139,6 +2393,7 @@
         "maxAllies": 2,
         "weaponDamage": 240,
         "maxHits": 1,
+        "radius": 6,
         "healingValues": {
           "earthlivingHealing": {
             "min": 132,
@@ -2580,6 +2835,8 @@
         "projectileWidth": 0.24,
         "projectileSpeed": 1.65,
         "maxDistance": 200,
+        "critChancePerBlock": 25,
+        "maxBonusCritChance": 25,
         "hitTeammates": false,
         "damageValues": {
           "flameBurstDamage": {
@@ -2628,6 +2885,8 @@
         "acceleration": 1.0275,
         "projectileWidth": 0.24,
         "projectileSpeed": 1.65,
+        "critChancePerBlock": 25,
+        "maxBonusCritChance": 25,
         "maxDistance": 200,
         "hitTeammates": false,
         "damageValues": {
@@ -2931,6 +3190,8 @@
         "acceleration": 1.0275,
         "projectileWidth": 0.24,
         "projectileSpeed": 1.65,
+        "critChancePerBlock": 25,
+        "maxBonusCritChance": 25,
         "maxDistance": 200,
         "hitTeammates": false,
         "damageValues": {

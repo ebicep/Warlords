@@ -18,33 +18,6 @@ public class SmartSkeleton extends AbstractMob implements ChampionMob {
     public SmartSkeleton(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Smart Skeleton",
-                8000,
-                0.25f,
-                10,
-                600,
-                900,
-                new Fireball(AbstractAbilityBuilder.create("smartSkeletonFireball").pve())
-        );
-    }
-
-    public SmartSkeleton(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("smartSkeletonFireball").pve())
         );
     }

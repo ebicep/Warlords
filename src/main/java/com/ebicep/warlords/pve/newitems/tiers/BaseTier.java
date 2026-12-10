@@ -24,7 +24,7 @@ public abstract class BaseTier implements ItemTier {
         this.weight = getValue("weight", int.class);
         this.bonusAttributes = getValue("bonusAttributes", int.class);
         init(this);
-        Map<String, Long> craftMap = getMapValue("craftCost", long.class);
+        Map<String, Long> craftMap = getMapValue("craftCost", long.class, true);
         Map<Spendable, Long> craftCostMap = new LinkedHashMap<>();
         if (craftMap != null) {
             for (Map.Entry<String, Long> entry : craftMap.entrySet()) {

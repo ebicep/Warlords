@@ -26,25 +26,7 @@ public class VoltaicSoul extends AbstractMob implements BossMinionMob {
     private int hitBuildUp = 0;
 
     public VoltaicSoul(Location spawnLocation) {
-        this(spawnLocation, "Voltaic Soul", 3000, 0.43f, 0, 350, 450);
-    }
-
-    public VoltaicSoul(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new RemoveTarget(AbstractAbilityBuilder.create("voltaicSoulRemoveTarget").pve())
         );
     }

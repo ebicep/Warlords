@@ -8,35 +8,7 @@ import org.bukkit.Location;
 public class UndeadWarrior extends AbstractMob implements BossMob {
 
     public UndeadWarrior(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Undead Warrior",
-                1000,
-                0.4f,
-                0,
-                500,
-                1000
-        );
-    }
-
-    public UndeadWarrior(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
 

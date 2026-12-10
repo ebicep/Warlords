@@ -15,35 +15,7 @@ import java.util.Random;
 public class CrystallinePetal extends AbstractMob implements BossMinionMob {
 
     public CrystallinePetal(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Crystalline Petal",
-                3000,
-                0.35f,
-                0,
-                500,
-                1000
-        );
-    }
-
-    public CrystallinePetal(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -41,35 +41,7 @@ public class BarnacleBrute extends AbstractMob implements ChampionMob {
     private int gripTicksLeft = 0;
 
     public BarnacleBrute(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Barnacle Brute",
-                6000,
-                0.18f,
-                10,
-                450,
-                650
-        );
-    }
-
-    public BarnacleBrute(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

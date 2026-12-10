@@ -179,35 +179,7 @@ public class RevenantTower extends AbstractTower implements Upgradeable.Path2, L
         private boolean increasedEHP;
 
         public TDTowerRevenant(Location spawnLocation) {
-            this(
-                    spawnLocation,
-                    "Revenant",
-                    250,
-                    .3f,
-                    0,
-                    25,
-                    25
-            );
-        }
-
-        public TDTowerRevenant(
-                Location spawnLocation,
-                String name,
-                int maxHealth,
-                float walkSpeed,
-                float damageResistance,
-                float minMeleeDamage,
-                float maxMeleeDamage
-        ) {
-            super(
-                    spawnLocation,
-                    name,
-                    maxHealth,
-                    walkSpeed,
-                    damageResistance,
-                    minMeleeDamage,
-                    maxMeleeDamage
-            );
+            super(spawnLocation);
         }
 
         @Override

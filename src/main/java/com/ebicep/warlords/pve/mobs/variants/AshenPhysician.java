@@ -8,11 +8,7 @@ import org.bukkit.Location;
 public class AshenPhysician extends AbstractMob implements IntermediateMob {
 
     public AshenPhysician(Location spawnLocation) {
-        this(spawnLocation, "Ashen Physician", 5200, .30f, 5, 340, 480);
-    }
-
-    public AshenPhysician(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

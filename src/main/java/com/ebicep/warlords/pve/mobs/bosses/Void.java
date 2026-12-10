@@ -19,7 +19,6 @@ import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.abilities.AbstractPveAbility;
 import com.ebicep.warlords.pve.mobs.abilities.SpawnSouls;
 import com.ebicep.warlords.pve.mobs.abilities.ThunderCloudAbility;
-import com.ebicep.warlords.pve.mobs.irongolem.GolemApprentice;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
@@ -47,26 +46,8 @@ public class Void extends AbstractMob implements BossMob {
     private PrismGuard prismGuard = null;
 
     public Void(Location spawnLocation) {
-        this(spawnLocation, "Void", 100000, 0.24f, 20, 3000, 4000);
-    }
-
-    public Void(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new GroundShred(),
                 new SpawnSouls(AbstractAbilityBuilder.create("voidSpawnSouls").pve()) {
                     @Override
@@ -153,7 +134,7 @@ public class Void extends AbstractMob implements BossMob {
             preventArmageddon = true;
             timedDamage(option, playerCount, difficulty == DifficultyIndex.EXTREME ? 13000 : 15000, 11);
             for (int i = 0; i < spawnAmount; i++) {
-                option.spawnNewMob(new GolemApprentice(loc));
+                option.spawnNewMob(Mob.GOLEM_APPRENTICE.createMob(loc));
             }
         }
 
@@ -168,14 +149,14 @@ public class Void extends AbstractMob implements BossMob {
             preventArmageddon = true;
             timedDamage(option, playerCount, difficulty == DifficultyIndex.EXTREME ? 21000 : 25000, 16);
             for (int i = 0; i < spawnAmount; i++) {
-                option.spawnNewMob(new GolemApprentice(loc));
+                option.spawnNewMob(Mob.GOLEM_APPRENTICE.createMob(loc));
             }
         }
 
         if (warlordsNPC.getCurrentHealth() < (warlordsNPC.getMaxHealth() * 0.1f) && !boltaroPhaseTrigger) {
             boltaroPhaseTrigger = true;
             for (int i = 0; i < 3; i++) {
-                option.spawnNewMob(new Boltaro(loc));
+                option.spawnNewMob(Mob.BOLTARO.createMob(loc));
             }
         }
 
@@ -350,7 +331,7 @@ public class Void extends AbstractMob implements BossMob {
 
                 if (countdown.get() <= 0 && damageToDeal.get() > 0) {
                     for (int i = 0; i < (2 * option.getGame().warlordsPlayers().count()); i++) {
-                        option.spawnNewMob(new GolemApprentice(spawnLocation));
+                        option.spawnNewMob(Mob.GOLEM_APPRENTICE.createMob(spawnLocation));
                     }
 
                     EffectUtils.playFirework(warlordsNPC.getLocation(), FireworkEffect.builder()

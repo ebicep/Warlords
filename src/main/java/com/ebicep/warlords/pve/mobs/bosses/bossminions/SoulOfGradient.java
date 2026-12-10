@@ -29,33 +29,6 @@ public class SoulOfGradient extends AbstractMob implements BossMinionMob {
 
     public SoulOfGradient(Location spawnLocation) {
         super(spawnLocation,
-                "Soul of Gradient",
-                13000,
-                0.15f,
-                0,
-                2000,
-                2500,
-                new RemoveTarget(AbstractAbilityBuilder.create("soulOfGradientRemoveTarget").pve()),
-                new TormentingMark()
-        );
-    }
-
-    public SoulOfGradient(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new RemoveTarget(AbstractAbilityBuilder.create("soulOfGradientRemoveTarget").pve()),
                 new TormentingMark()
         );

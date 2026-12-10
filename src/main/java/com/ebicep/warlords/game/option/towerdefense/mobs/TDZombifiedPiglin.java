@@ -1,6 +1,5 @@
 package com.ebicep.warlords.game.option.towerdefense.mobs;
 
-import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.game.option.pve.PveOption;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
@@ -16,28 +15,7 @@ import java.util.Collections;
 public class TDZombifiedPiglin extends TowerDefenseMob implements BasicMob {
 
     public TDZombifiedPiglin(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Zombified Piglin",
-                200,
-                .4f,
-                0,
-                100,
-                100
-        );
-    }
-
-    public TDZombifiedPiglin(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+        super(spawnLocation);
     }
 
     @Override

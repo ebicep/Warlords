@@ -13,33 +13,6 @@ public class SkeletalMage extends AbstractMob implements BasicMob {
     public SkeletalMage(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Skeletal Mage",
-                1600,
-                0.05f,
-                0,
-                0,
-                0,
-                new Fireball(AbstractAbilityBuilder.create("skeletalMageFireball").pve())
-        );
-    }
-
-    public SkeletalMage(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("skeletalMageFireball").pve())
         );
     }

@@ -20,33 +20,6 @@ public class PigShaman extends AbstractMob implements IntermediateMob {
     public PigShaman(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Pig Shaman",
-                4000,
-                0.25f,
-                10,
-                200,
-                300,
-                new PigZombieHealing(AbstractAbilityBuilder.create("pigAlleviatorZombifaction").pve(), 6)
-        );
-    }
-
-    public PigShaman(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new PigZombieHealing(AbstractAbilityBuilder.create("pigAlleviatorZombifaction").pve(), 6)
         );
     }

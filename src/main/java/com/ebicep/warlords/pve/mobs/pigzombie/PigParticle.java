@@ -24,34 +24,6 @@ public class PigParticle extends AbstractMob implements ChampionMob {
     public PigParticle(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Pig Particle",
-                8000,
-                0.2f,
-                10,
-                450,
-                600,
-                new VoidHealing(),
-                new PrismGuard(AbstractAbilityBuilder.create("pigParticlePrismGuard").pve())
-        );
-    }
-
-    public PigParticle(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new VoidHealing(),
                 new PrismGuard(AbstractAbilityBuilder.create("pigParticlePrismGuard").pve())
         );
@@ -59,7 +31,7 @@ public class PigParticle extends AbstractMob implements ChampionMob {
 
     @Override
     public Mob getMobRegistry() {
-        return Mob.PIG_ALLEVIATOR;
+        return Mob.PIG_PARTICLE;
     }
 
     @Override

@@ -23,26 +23,8 @@ import java.util.List;
 public class EventAres extends AbstractMob implements BossMob, LesserGod {
 
     public EventAres(Location spawnLocation) {
-        this(spawnLocation, "Ares", 25500, .4f, 20, 680, 740);
-    }
-
-    public EventAres(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new SpawnMobAbility(AbstractAbilityBuilder.create("aresSpawnIntermediateWarriorBerserker").pve().startCooldown(10), Mob.INTERMEDIATE_WARRIOR_BERSERKER) {
                     @Override
                     public AbstractMob createMob(@Nonnull WarlordsEntity wp) {

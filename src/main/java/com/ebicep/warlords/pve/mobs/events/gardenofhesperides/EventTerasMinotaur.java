@@ -10,26 +10,8 @@ import org.bukkit.Location;
 public class EventTerasMinotaur extends AbstractMob implements BossMinionMob, Teras {
 
     public EventTerasMinotaur(Location spawnLocation) {
-        this(spawnLocation, "Teras Minotaur", 2800, 0.38f, 10, 400, 600);
-    }
-
-    public EventTerasMinotaur(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new GroundSlamBerserker(AbstractAbilityBuilder.create("terasMinotaurGroundSlamBerserker").pve().startCooldown(5))
         );
     }

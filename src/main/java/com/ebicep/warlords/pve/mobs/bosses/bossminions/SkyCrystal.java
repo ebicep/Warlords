@@ -23,48 +23,12 @@ public class SkyCrystal extends AbstractMob implements BossMinionMob {
 
     private TextDisplay holo;
 
-    public SkyCrystal(Location spawnLocation, String label) {
-        super(
-                spawnLocation,
-                ChatColor.BOLD + label,
-                4000,
-                0f,
-                20,
-                0,
-                0
-        );
-    }
-
     public SkyCrystal(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Crystal",
-                4000,
-                0,
-                20,
-                0,
-                0
-        );
+        super(spawnLocation);
     }
 
-    public SkyCrystal(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+    public SkyCrystal(Location spawnLocation, String label) {
+        super(spawnLocation, ChatColor.BOLD + label, Mob.SKY_CRYSTAL.maxHealth);
     }
 
     @Override

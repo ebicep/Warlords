@@ -20,32 +20,6 @@ public class TormentedSoul extends AbstractMob implements BossMinionMob {
 
     public TormentedSoul(Location spawnLocation) {
         super(spawnLocation,
-                "Tormented Soul",
-                2000,
-                0.38f,
-                0,
-                214,
-                338,
-                new RemoveTarget(AbstractAbilityBuilder.create("tormentedSoulRemoveTarget").pve())
-        );
-    }
-
-    public TormentedSoul(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new RemoveTarget(AbstractAbilityBuilder.create("tormentedSoulRemoveTarget").pve())
         );
     }

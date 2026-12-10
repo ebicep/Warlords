@@ -15,33 +15,6 @@ public class EventForsakenFoliage extends AbstractMob implements BossMinionMob, 
     public EventForsakenFoliage(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Forsaken Respite",
-                2700,
-                0.45f,
-                0,
-                300,
-                450,
-                new EarthlivingWeapon(AbstractAbilityBuilder.create("forsakenRespiteEarthlivingWeapon").pve().startFullCooldown())
-        );
-    }
-
-    public EventForsakenFoliage(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new EarthlivingWeapon(AbstractAbilityBuilder.create("forsakenRespiteEarthlivingWeapon").pve().startFullCooldown())
         );
     }

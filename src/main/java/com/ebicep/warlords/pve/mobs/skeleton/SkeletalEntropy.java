@@ -20,33 +20,6 @@ public class SkeletalEntropy extends AbstractMob implements AdvancedMob {
     public SkeletalEntropy(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Skeletal Entropy",
-                3000,
-                0.05f,
-                10,
-                0,
-                0,
-                new Fireball(AbstractAbilityBuilder.create("skeletalEntropyFireball").pve())
-        );
-    }
-
-    public SkeletalEntropy(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("skeletalEntropyFireball").pve())
         );
     }

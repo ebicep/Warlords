@@ -22,7 +22,6 @@ import com.ebicep.warlords.player.ingame.motionsystem.speed.BaseToWalkingSpeedVa
 import com.ebicep.warlords.player.ingame.motionsystem.speed.MaxSpeedReductionValueModifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
-import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.weapons.AbstractWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.util.bukkit.HeadUtils;
@@ -102,6 +101,21 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
     protected AbstractWeapon weapon;
     private int stunTicks = 0;
     private float previousHealth = 1;
+    private int clicks = 0;
+    private final long clickTrackingStart = System.currentTimeMillis();
+
+    public void incrementClicks() {
+        clicks++;
+    }
+
+    public int getClicks() {
+        return clicks;
+    }
+
+    public double getAverageClicksPerSecond() {
+        double seconds = (System.currentTimeMillis() - clickTrackingStart) / 1000d;
+        return seconds <= 0 ? 0 : clicks / seconds;
+    }
 
     public WarlordsPlayer() {
         super();
@@ -119,9 +133,6 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
                 Permissions.isSupporter(databasePlayer)
         );
         resetAbilityTree();
-        if (isInPve()) {
-            abilityTree.getUpgradeBranches().forEach(AbstractUpgradeBranch::runOnce);
-        }
     }
 
     public void resetAbilityTree() {
@@ -168,9 +179,6 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
         );
 
         resetAbilityTree();
-        if (isInPve()) {
-            abilityTree.getUpgradeBranches().forEach(AbstractUpgradeBranch::runOnce);
-        }
 
         updatePlayerReference(player.getPlayer());
         updateEntity();

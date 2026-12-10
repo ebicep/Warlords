@@ -26,35 +26,6 @@ public class SkeletalMesmer extends AbstractMob implements EliteMob {
     public SkeletalMesmer(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Skeletal Mesmer",
-                5500,
-                0.05f,
-                10,
-                0,
-                0,
-                new Fireball(AbstractAbilityBuilder.create("skeletalMesmerFireball").pve()),
-                new FlameBurst(AbstractAbilityBuilder.create("skeletalMesmerFlameBurst").pve()),
-                new AdvancedVoidShred(AbstractAbilityBuilder.create("skeletalMesmerAdvancedVoidShred").pve(), 450, 900, -30, voidRadius, 20)
-        );
-    }
-
-    public SkeletalMesmer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("skeletalMesmerFireball").pve()),
                 new FlameBurst(AbstractAbilityBuilder.create("skeletalMesmerFlameBurst").pve()),
                 new AdvancedVoidShred(AbstractAbilityBuilder.create("skeletalMesmerAdvancedVoidShred").pve(), 450, 900, -30, voidRadius, 20)

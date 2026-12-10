@@ -243,10 +243,6 @@ public class GuardianBeam extends AbstractBeam<GuardianBeam, GuardianBeam.Guardi
         this.runeTimerIncrease = runeTimerIncrease;
     }
 
-    public void setShieldValues(List<Integer> shieldValues) {
-        this.shieldValues = shieldValues;
-    }
-
     public static class GuardianBeamShield extends Shield {
 
         private final float shieldValue;

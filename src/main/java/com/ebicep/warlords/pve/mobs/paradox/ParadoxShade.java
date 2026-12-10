@@ -17,27 +17,7 @@ import javax.annotation.Nonnull;
 public class ParadoxShade extends AbstractMob implements IntermediateMob {
 
     public ParadoxShade(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Paradox Shade",
-                6000,
-                0.42f,
-                10,
-                400,
-                550
-        );
-    }
-
-    public ParadoxShade(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

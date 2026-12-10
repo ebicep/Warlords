@@ -18,35 +18,7 @@ import javax.annotation.Nonnull;
 public class ScrupulousZombie extends AbstractMob implements EliteMob {
 
     public ScrupulousZombie(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Scrupulous Zombie",
-                8000,
-                0.28f,
-                0,
-                1200,
-                1600
-        );
-    }
-
-    public ScrupulousZombie(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

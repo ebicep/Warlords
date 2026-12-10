@@ -20,35 +20,7 @@ import javax.annotation.Nonnull;
 public class GolemApprentice extends AbstractMob implements AdvancedMob {
 
     public GolemApprentice(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Apprentice",
-                5000,
-                0.32f,
-                20,
-                400,
-                600
-        );
-    }
-
-    public GolemApprentice(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

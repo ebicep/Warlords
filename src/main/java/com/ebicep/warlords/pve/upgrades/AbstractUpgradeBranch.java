@@ -1,15 +1,10 @@
 package com.ebicep.warlords.pve.upgrades;
 
 import com.ebicep.warlords.Warlords;
-import com.ebicep.warlords.abilities.internal.Ability;
-import com.ebicep.warlords.abilities.internal.AbstractAbility;
-import com.ebicep.warlords.abilities.internal.Duration;
-import com.ebicep.warlords.abilities.internal.HitBox;
-import com.ebicep.warlords.abilities.internal.Splash;
-import com.ebicep.warlords.abilities.internal.Value;
+import com.ebicep.warlords.abilities.internal.*;
+import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.database.repositories.config.UpgradeTreesConfig;
-import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayerPvE;
 import com.ebicep.warlords.events.player.ingame.pve.WarlordsUpgradeUnlockEvent;
@@ -86,22 +81,6 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         this.itemName = ability.getName();
     }
 
-
-    /**
-     * Applies the config entry's "runOnce" stats, the changes every PvE player gets without buying anything.
-     * Also called on branches that never had {@link #loadConfig()} called.
-     */
-    public void runOnce() {
-        Document entry = getConfigEntry();
-        if (entry == null) {
-            return;
-        }
-        if (slots.isEmpty()) {
-            registerAllSlots();
-        }
-        applyStats(UpgradeSlot.RUN_ONCE, getSlotValues(entry, "runOnce", getConfigKey()));
-    }
-
     // ---------------------------------------------------------------------------------------------
     // Config (UPGRADE_TREES)
     // ---------------------------------------------------------------------------------------------
@@ -134,7 +113,8 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
             return;
         }
         Document defaults = ConfigManager.UPGRADE_TREES_CONFIG.getDefaults();
-        registerAllSlots();
+        registerDefaultSlots();
+        registerSlots();
 
         maxUpgrades = getInt(defaults, "maxUpgrades", maxUpgrades);
         upgradesRequiredForMaster = getInt(defaults, "upgradesRequiredForMaster", upgradesRequiredForMaster);
@@ -160,16 +140,10 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
         }
     }
 
-    private void registerAllSlots() {
-        slots.clear();
-        registerDefaultSlots();
-        registerSlots();
-    }
-
     /**
      * Register slots that config can reference beyond the defaults (cooldownReduction, cooldown, energyCost, splashRadius, hitboxRadius, duration).
      * Use {@link #damageSlot}, {@link #healingSlot} and {@link #slot} with {@link UpgradeSlot#stat} for plain fields.
-     * Values only "stats" and "runOnce" change use {@link #statSlot}, {@link #intStatSlot} and {@link #addSlot}, which have no tier name or line.
+     * Values only "stats" change use {@link #statSlot}, {@link #intStatSlot} and {@link #addSlot}, which have no tier name or line.
      */
     protected void registerSlots() {
 
@@ -184,7 +158,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     }
 
     /**
-     * For values only "stats" and "runOnce" change, so there is no tier to name or describe.
+     * For values only "stats" change, so there is no tier to name or describe.
      */
     protected final void slot(String key, Supplier<UpgradeSlot> slot) {
         slot(key, null, null, slot);
@@ -258,7 +232,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
     private void registerDefaultSlots() {
         // only for tiers, where positive means less cooldown
         slot("cooldownReduction", UpgradeCategory.COOLDOWN, "{v} Cooldown Reduction", () -> UpgradeSlot.modifier(ability.getCooldown(), -1));
-        // only for "stats" and "runOnce", which change the cooldown itself
+        // only for "stats", which change the cooldown itself
         addSlot("cooldown", ability.getCooldown());
         addSlot("energyCost", UpgradeCategory.ENERGY, "{v} Energy Cost", ability.getEnergyCost());
         if (ability instanceof Splash splash) {
@@ -386,17 +360,6 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
 
     private static int getInt(Document document, String key, int defaultValue) {
         return document.get(key) instanceof Number value ? value.intValue() : defaultValue;
-    }
-
-    /**
-     * Passes the list of numbers at the path to the setter. If it's missing the ability keeps its own values.
-     */
-    protected final void setConfigFloats(String path, Consumer<List<Float>> setter) {
-        if (UpgradeTreesConfig.getPath(getConfigEntry(), path) instanceof List<?> list) {
-            setter.accept(new ArrayList<>(list.stream().map(value -> ((Number) value).floatValue()).toList()));
-            return;
-        }
-        ChatUtils.MessageType.CONFIG.sendErrorMessage("Upgrade tree " + getConfigKey() + "." + path + ": expected a list of numbers");
     }
 
     public void openUpgradeBranchMenu() {
@@ -764,9 +727,7 @@ public abstract class AbstractUpgradeBranch<T extends AbstractAbility> {
                     Component.empty()
             );
         }
-        for (Component component : upgrade.getDescription()) {
-            itemBuilder.addLore(component.color(upgrade.isUnlocked() ? NamedTextColor.RED : NamedTextColor.DARK_GRAY));
-        }
+        itemBuilder.addLore(upgrade.getDescription());
         if (stopAtDescription) {
             return itemBuilder;
         }

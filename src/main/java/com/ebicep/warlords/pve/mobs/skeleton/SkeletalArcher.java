@@ -3,7 +3,6 @@ package com.ebicep.warlords.pve.mobs.skeleton;
 import com.ebicep.customentities.nms.pve.pathfindergoals.NPCFleeWarlordsEntityGoal;
 import com.ebicep.customentities.npc.NPCManager;
 import com.ebicep.warlords.abilities.Fireball;
-import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.abilities.internal.AbstractAbilityBuilder;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.Team;
@@ -24,29 +23,10 @@ import java.util.function.Consumer;
 public class SkeletalArcher extends AbstractMob implements EliteMob {
 
     public SkeletalArcher(Location spawnLocation) {
-        this(
+        super(
                 spawnLocation,
-                "Skeletal Archer",
-                5000,
-                0f,
-                10,
-                0,
-                0,
                 new Fireball(AbstractAbilityBuilder.create("skeletalArcherFireball").pve())
         );
-    }
-
-    public SkeletalArcher(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
     }
 
     @Override

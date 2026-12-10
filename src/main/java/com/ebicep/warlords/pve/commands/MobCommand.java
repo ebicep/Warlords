@@ -24,7 +24,6 @@ import com.google.gson.JsonObject;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.GameMode;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.io.File;
@@ -234,16 +233,21 @@ public class MobCommand extends BaseCommand {
     @Subcommand("tojson")
     public void toJson(Player player, @Optional String fileName) {
         JsonObject jsonObject = new JsonObject();
-        Location location = player.getLocation();
         for (Mob value : Mob.VALUES) {
             JsonObject mobObject = new JsonObject();
-            AbstractMob mob = value.createMobLegacy.apply(location.add(200, 100, 200));
-            mobObject.addProperty("name", mob.getName());
-            mobObject.addProperty("max_health", mob.getMaxHealth());
-            mobObject.addProperty("walk_speed", mob.getWalkSpeed());
-            mobObject.addProperty("damage_resistance", mob.getPlayerClass().getDamageResistance());
-            mobObject.addProperty("min_melee_damage", mob.getMinMeleeDamage());
-            mobObject.addProperty("max_melee_damage", mob.getMaxMeleeDamage());
+            mobObject.addProperty("name", value.name);
+            mobObject.addProperty("maxHealth", value.maxHealth);
+            mobObject.addProperty("walkSpeed", value.walkSpeed);
+            mobObject.addProperty("damageResistance", value.damageResistance);
+            mobObject.addProperty("minMeleeDamage", value.minMeleeDamage);
+            mobObject.addProperty("maxMeleeDamage", value.maxMeleeDamage);
+            if (value.meleeCritChance != Mob.DEFAULT_MELEE_CRIT_CHANCE || value.meleeCritMultiplier != Mob.DEFAULT_MELEE_CRIT_MULTIPLIER) {
+                mobObject.addProperty("meleeCritChance", value.meleeCritChance);
+                mobObject.addProperty("meleeCritMultiplier", value.meleeCritMultiplier);
+            }
+            if (!value.description.isEmpty()) {
+                mobObject.addProperty("description", value.description);
+            }
             jsonObject.add(value.name(), mobObject);
         }
         Gson gson = new GsonBuilder().setPrettyPrinting().create();

@@ -1,7 +1,6 @@
 package com.ebicep.warlords.pve.mobs.events.libraryarchives;
 
 import com.ebicep.warlords.Warlords;
-import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.game.option.pve.PveOption;
 import com.ebicep.warlords.player.general.SpecType;
@@ -41,28 +40,7 @@ public class EventNecronomiconGrimoire extends AbstractMob implements BossMinion
     private Laser.GuardianLaser laser;
 
     public EventNecronomiconGrimoire(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Necronomicon Grimoire",
-                10000,
-                0f,
-                10,
-                0,
-                0
-        );
-    }
-
-    public EventNecronomiconGrimoire(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+        super(spawnLocation);
     }
 
     @Override
