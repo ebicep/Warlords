@@ -72,10 +72,9 @@ public class AvengerStrikeBranch extends AbstractUpgradeBranch<AvengersStrike> {
                                                              .stream()
                                                              .count();
                             float oldModifier = modifier.getModifier();
-                            if (enemiesNearBy >= ability.master2Value("enemyThreshold") && oldModifier != speedPercent) {
-                                modifier.setModifier(speedPercent);
-                            } else if (oldModifier != 0) {
-                                modifier.setModifier(0);
+                            float targetModifier = enemiesNearBy < ability.master2Value("enemyThreshold") ? speedPercent : 0;
+                            if (oldModifier != targetModifier) {
+                                modifier.setModifier(targetModifier);
                             }
                         }
                     }

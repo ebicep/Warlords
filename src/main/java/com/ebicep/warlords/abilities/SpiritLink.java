@@ -539,7 +539,7 @@ public class SpiritLink extends AbstractChain<SpiritLink, SpiritLink.SpiritLinkS
             }
 
             if (!damagedJudge && !damagedAlly) {
-                target.addSpeedModifier(judge, "Court of Spirits", masterValue("slowPercent"), masterInt("slowTicks"));
+                target.addSpeedModifier(judge, "Court of Spirits", -masterValue("slowPercent"), masterInt("slowTicks"));
                 EffectUtils.displayParticle(
                         Particle.SMOKE,
                         target.getLocation().clone().add(0, 1.2, 0),

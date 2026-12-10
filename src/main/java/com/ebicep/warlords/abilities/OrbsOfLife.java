@@ -267,7 +267,7 @@ public class OrbsOfLife extends AbstractAbility implements BlueAbilityIcon, Dura
     }
 
     private void healPlayer(WarlordsEntity teammateToHeal, @Nonnull WarlordsEntity wp, float orbHeal) {
-        teammateToHeal.addInstance(InstanceBuilder.healing().ability(this).source(wp).value(orbHeal).flag(InstanceFlags.CAN_OVERHEAL_OTHERS, pveMasterUpgrade2));
+        teammateToHeal.addInstance(InstanceBuilder.healing().ability(this).source(wp).value(orbHeal).flag(InstanceFlags.CAN_OVERHEAL_OTHERS, pveMasterUpgrade));
         if (pveMasterUpgrade) {
             Overheal.giveOverHeal(wp, teammateToHeal);
         }

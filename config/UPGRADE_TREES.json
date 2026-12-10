@@ -1544,7 +1544,7 @@
             "poolDecay": { "multiply": 0.1 },
             "energyConvertPercent": { "multiply": 1.5 }
           },
-          "poolKeptPercent": 40
+          "poolKeptPercent": 80
         },
         "master2": {
           "name": "Remembrance",
