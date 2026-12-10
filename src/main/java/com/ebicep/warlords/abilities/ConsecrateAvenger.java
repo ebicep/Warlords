@@ -157,7 +157,7 @@ public class ConsecrateAvenger extends AbstractConsecrate implements Damages<Con
                     speed.setTicksLeft(0);
                 },
                 false,
-                tickDuration,
+                getDurationTicks(),
                 Collections.singletonList((cooldown, ticksLeft, ticksElapsed) -> {
                     if (ticksElapsed % 5 == 0) {
                         circleEffect.playEffects();

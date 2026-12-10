@@ -33,35 +33,7 @@ public class Weaver extends AbstractMob implements ChampionMob {
     private int threadTicks = 0;
 
     public Weaver(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Weaver",
-                15000,
-                0.1f,
-                15,
-                400,
-                600
-        );
-    }
-
-    public Weaver(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

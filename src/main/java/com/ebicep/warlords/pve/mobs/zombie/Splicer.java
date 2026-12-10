@@ -39,35 +39,7 @@ public class Splicer extends AbstractMob implements ChampionMob {
     private int drainTicks = 0;
 
     public Splicer(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Splicer",
-                12000,
-                0.2f,
-                20,
-                500,
-                700
-        );
-    }
-
-    public Splicer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

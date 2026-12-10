@@ -70,6 +70,7 @@ public class NPCManager {
                 createTreasureHuntVendorNPC();
                 //createAscendantWeaponNPC();
                 //createTutorialGuideNPC();
+                createDiscoveryGuideNPC();
                 createMainLobbySetupNPC();
                 registerTrait(ReadyUpOption.ReadyUpTrait.class, "ReadyUpTrait");
                 ChatUtils.MessageType.GAME.sendMessage("Done adding game join NPCs");
@@ -507,6 +508,23 @@ public class NPCManager {
 
         Location location = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 11.5, 81, 155.5, 180, 0);
         npc.spawn(location);
+    }
+
+    public static void createDiscoveryGuideNPC() {
+        registerTrait(DiscoveryGuideTrait.class, "DiscoveryGuideTrait");
+
+        NPC npc = NPC_REGISTRY.createNPC(EntityType.VILLAGER, "discovery-guide");
+        npc.getOrAddTrait(VillagerProfession.class).setProfession(Villager.Profession.LIBRARIAN);
+        npc.addTrait(DiscoveryGuideTrait.class);
+
+        LookClose lookClose = npc.getOrAddTrait(LookClose.class);
+        lookClose.setPerPlayer(true);
+        lookClose.toggle();
+
+        npc.data().set(NPC.Metadata.VILLAGER_BLOCK_TRADES, true);
+        npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
+
+        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 11.5, 81, 155.5, 180, 0));
     }
 
     public static void createMainLobbySetupNPC() {

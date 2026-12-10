@@ -2012,6 +2012,22 @@
         "damageResistance": 0.0,
         "minMeleeDamage": 500.0,
         "maxMeleeDamage": 1000.0
+      },
+      "WEAVER": {
+        "name": "Weaver",
+        "maxHealth": 15000,
+        "walkSpeed": 0.25,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 400.0,
+        "maxMeleeDamage": 800.0
+      },
+      "SPLICER": {
+        "name": "Splicer",
+        "maxHealth": 12000,
+        "walkSpeed": 0.32,
+        "damageResistance": 20.0,
+        "minMeleeDamage": 400.0,
+        "maxMeleeDamage": 800.0
       }
     }
   }
