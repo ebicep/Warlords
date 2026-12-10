@@ -97,7 +97,7 @@ public class AdventCalendarMenu {
         ItemBuilder itemBuilder;
         NamedTextColor nameColor;
         if (AdventCalendar.isClaimed(databasePlayer, reward)) {
-            itemBuilder = new ItemBuilder(Material.LIME_STAINED_GLASS_PANE);
+            itemBuilder = new ItemBuilder(Material.GREEN_STAINED_GLASS_PANE);
             nameColor = NamedTextColor.GREEN;
             lore.add(Component.text("Claimed", NamedTextColor.GREEN));
         } else if (AdventCalendar.isExpired()) {
