@@ -26,6 +26,16 @@ public class RequiemFortifyGuardian extends AbstractRequiemGuardian {
     }
 
     @Override
+    protected int getRadius() {
+        return RADIUS;
+    }
+
+    @Override
+    protected Particle getThemeParticle() {
+        return Particle.CRIT;
+    }
+
+    @Override
     protected int getPulseIntervalTicks() {
         return PULSE_INTERVAL_TICKS;
     }

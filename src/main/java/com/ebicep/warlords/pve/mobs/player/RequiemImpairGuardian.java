@@ -31,13 +31,23 @@ public class RequiemImpairGuardian extends AbstractRequiemGuardian {
     }
 
     @Override
+    protected int getRadius() {
+        return RADIUS;
+    }
+
+    @Override
+    protected Particle getThemeParticle() {
+        return Particle.SOUL_FIRE_FLAME;
+    }
+
+    @Override
     protected int getPulseIntervalTicks() {
         return PULSE_INTERVAL_TICKS;
     }
 
     @Override
     protected void pulse() {
-        Location from = warlordsNPC.getLocation().add(0, 1.5, 0);
+        Location from = warlordsNPC.getLocation().add(0, .5, 0);
         PlayerFilter.entitiesAround(warlordsNPC, RADIUS, RADIUS, RADIUS)
                     .aliveEnemiesOf(warlordsNPC)
                     .closestFirst(warlordsNPC)
@@ -51,7 +61,7 @@ public class RequiemImpairGuardian extends AbstractRequiemGuardian {
                                 .source(warlordsNPC)
                                 .value(damage)
                         );
-                        EffectUtils.playParticleLinkAnimation(target.getLocation().add(0, 1, 0), from, Particle.SOUL_FIRE_FLAME);
+                        EffectUtils.playParticleLinkAnimation(target.getLocation(), from, Particle.SOUL_FIRE_FLAME);
                     });
         Utils.playGlobalSound(warlordsNPC.getLocation(), Sound.ENTITY_SKELETON_SHOOT, 2, .6f);
     }

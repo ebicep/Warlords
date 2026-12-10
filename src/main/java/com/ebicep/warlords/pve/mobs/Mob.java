@@ -458,7 +458,14 @@ public enum Mob {
             new ItemStack(Material.BOW)
     )
     ),
-    REQUIEM_ALLEVIATION_GUARDIAN(EntityType.EVOKER, RequiemAlleviationGuardian.class, RequiemAlleviationGuardian::new, null),
+    REQUIEM_ALLEVIATION_GUARDIAN(EntityType.ARMOR_STAND, RequiemAlleviationGuardian.class, RequiemAlleviationGuardian::new, new Utils.SimpleEntityEquipment(
+            RequiemAlleviationGuardian.ALTAR_ITEM,
+            null,
+            null,
+            null,
+            null
+    )
+    ),
     REQUIEM_FORTIFY_GUARDIAN(EntityType.IRON_GOLEM, RequiemFortifyGuardian.class, RequiemFortifyGuardian::new, null),
     ANCIENT_DYNASTY(EntityType.VINDICATOR, AncientDynasty.class, AncientDynasty::new, new Utils.SimpleEntityEquipment(
             null,
