@@ -402,8 +402,7 @@
           "damagePerWave": 10000,
           "cooldownReductionSeconds": 0.3,
           "meleeDelayTicks": 6,
-          "meleeDelayDurationTicks": 100,
-          "knockbackReductionPercent": 50
+          "meleeDelayDurationTicks": 100
         },
         "master2": {
           "name": "Death Parade",
