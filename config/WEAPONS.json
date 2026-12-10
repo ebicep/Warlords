@@ -280,7 +280,7 @@
         },
         "requiem": {
           "name": "Requiem",
-          "description": "Tap shift to cycle between three stationary guardians and summon the selected one for {{ticks}}. Can be triggered every {{ticks}}.\n\nImpair Guardian: Hits the 2 closest enemies within 10 blocks for 500 - 800 damage (+0.5% of their max health) every 2 seconds.\n\nAlleviation Guardian: Heals 3 allies within 6 blocks for 4% of their missing health every 2 seconds.\n\nFortify Guardian: Pulls enemies within 8 blocks towards it every 5 seconds.",
+          "description": "Tap shift to cycle between three stationary guardians and summon the selected one for {{ticks}}. Can be triggered every {{ticks}}.\n\nImpair Guardian: A sentry that shoots the 2 closest enemies within 10 blocks for 500 - 800 damage (+0.5% of their max health) every 2 seconds. Does not shoot when no enemies are in range.\n\nAlleviation Guardian: Heals 3 allies within 6 blocks for 4% of their missing health every 2 seconds.\n\nFortify Guardian: Allies within 8 blocks take 15% less damage. Enemies within 8 blocks lose 1% damage resistance every second they stay in range.",
           "meleeDamageMin": 160,
           "meleeDamageMax": 180,
           "critChance": 20,
