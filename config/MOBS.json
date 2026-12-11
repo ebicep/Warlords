@@ -449,6 +449,7 @@
       },
       "MAGMATIC_OOZE": {
         "name": "Magmatic Ooze",
+        "hidden": true,
         "maxHealth": 70000,
         "walkSpeed": 0.25,
         "damageResistance": 30.0,
@@ -530,6 +531,7 @@
       },
       "ENAVURIS": {
         "name": "Enavuris",
+        "hidden": true,
         "maxHealth": 95000,
         "walkSpeed": 0.475,
         "damageResistance": 20.0,
@@ -620,6 +622,7 @@
       },
       "NARMERS_DEATH_CHARGE": {
         "name": "Narmer's Death Charge",
+        "hidden": true,
         "maxHealth": 2000,
         "walkSpeed": 0.0,
         "damageResistance": 0.0,
@@ -1505,6 +1508,7 @@
       },
       "PHYSIRA": {
         "name": "Physira",
+        "hidden": true,
         "maxHealth": 10000,
         "walkSpeed": 0.0,
         "damageResistance": 0.0,
@@ -1881,6 +1885,7 @@
       },
       "UMBRA_DESCENDANT": {
         "name": "Umbra Descendant",
+        "hidden": true,
         "maxHealth": 70000,
         "walkSpeed": 0.3,
         "damageResistance": 20.0,
@@ -1890,6 +1895,7 @@
       },
       "ABYSS_DESCENDANT": {
         "name": "Abyss Descendant",
+        "hidden": true,
         "maxHealth": 110000,
         "walkSpeed": 0.3,
         "damageResistance": 30.0,
