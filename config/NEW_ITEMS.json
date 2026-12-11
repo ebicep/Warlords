@@ -372,71 +372,71 @@
           "bonusAttributes": 4,
           "bonusAttributeRanges": {
             "CC": {
-              "min": 2,
-              "max": 8
+              "min": 1,
+              "max": 3
             },
             "CM": {
-              "min": 4,
-              "max": 12
+              "min": 2,
+              "max": 10
             },
             "DAMAGE": {
-              "min": 2,
-              "max": 8
+              "min": 1,
+              "max": 6
             },
             "BOSS_DAMAGE": {
-              "min": 4,
-              "max": 12
+              "min": 2,
+              "max": 10
             },
             "EPH": {
               "min": 1,
               "max": 3
             },
             "HEALING": {
-              "min": 2,
-              "max": 8
+              "min": 1,
+              "max": 6
             },
             "MAX_ENERGY": {
               "min": 5,
-              "max": 20
+              "max": 40
             },
             "SPEED": {
               "min": 2,
-              "max": 8
+              "max": 10
             },
             "THORNS": {
-              "min": 6,
-              "max": 12
+              "min": 5,
+              "max": 20
             }
           },
           "rerollCost": {
             "1": {
-              "ETHEREUM_CRYSTAL": 5,
-              "ASCENDANT_SHARD": 3,
+              "ETHEREUM_CRYSTAL": 30,
+              "ASCENDANT_SHARD": 5,
               "ZENITH_STAR": 2
             },
             "2": {
-              "ETHEREUM_CRYSTAL": 6,
-              "ASCENDANT_SHARD": 4,
-              "ZENITH_STAR": 3
+              "ETHEREUM_CRYSTAL": 40,
+              "ASCENDANT_SHARD": 5,
+              "ZENITH_STAR": 2
             },
             "3": {
-              "ETHEREUM_CRYSTAL": 7,
+              "ETHEREUM_CRYSTAL": 50,
               "ASCENDANT_SHARD": 5,
-              "ZENITH_STAR": 4
+              "ZENITH_STAR": 2
             }
           },
           "lockScrollRerollCost": {
             "1": {
               "ITEM_LOCK_SCROLL": 1,
-              "LEGEND_FRAGMENTS": 10000
+              "LEGEND_FRAGMENTS": 8000
             },
             "2": {
               "ITEM_LOCK_SCROLL": 1,
-              "LEGEND_FRAGMENTS": 11000
+              "LEGEND_FRAGMENTS": 8000
             },
             "3": {
               "ITEM_LOCK_SCROLL": 1,
-              "LEGEND_FRAGMENTS": 12000
+              "LEGEND_FRAGMENTS": 8000
             }
           }
         }

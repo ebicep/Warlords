@@ -36,7 +36,13 @@ public class Shield implements Listener {
                 .mapToDouble(Shield::getShieldHealth)
                 .sum();
         totalShieldHealth += shield.getShieldHealth();
-        warlordsEntity.giveAbsorption((float) (totalShieldHealth / warlordsEntity.getMaxHealth() * 40));
+        giveScaledAbsorption(warlordsEntity, totalShieldHealth);
+    }
+
+    private static final double MAX_ABSORPTION = 40;
+
+    private static void giveScaledAbsorption(WarlordsEntity warlordsEntity, double totalShieldHealth) {
+        warlordsEntity.giveAbsorption(Math.min(MAX_ABSORPTION, totalShieldHealth / warlordsEntity.getMaxHealth() * 40));
     }
 
     private String name;
@@ -61,7 +67,7 @@ public class Shield implements Listener {
                 .filterCooldownClassAndMapToObjectsOfClass(Shield.class)
                 .mapToDouble(Shield::getShieldHealth)
                 .sum();
-        warlordsEntity.giveAbsorption((float) (totalShieldHealth / warlordsEntity.getMaxHealth() * 40));
+        giveScaledAbsorption(warlordsEntity, totalShieldHealth);
     }
 
     public void setOnHealthChanged(@Nullable Runnable onHealthChanged) {

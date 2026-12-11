@@ -5,7 +5,6 @@ import com.ebicep.warlords.abilities.internal.icon.PurpleAbilityIcon;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
-import com.ebicep.warlords.player.ingame.cooldowns.CooldownFilter;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
@@ -180,11 +179,7 @@ public class ShadowStep extends AbstractAbility implements
                     cooldownManager -> {},
                     master2Int("critDurationTicks")
             );
-            int stacks = new CooldownFilter<>(wp, RegularCooldown.class)
-                    .filterCooldownClass(ShadowDash.class)
-                    .stream()
-                    .mapToInt(cd -> ((ShadowDash) cd.getCooldownObject()).getEnemiesHit())
-                    .sum();
+            int stacks = data.getEnemiesHit();
             cooldown.addModifier(Modifier.MODIFY_OUTGOING_CRIT_CHANCE, (event, currentCritChance) -> {
                 currentCritChance.addModifier(FloatModifiable.ModifierType.ADDITIVE, "Shadow Dash", master2Value("critPerEnemyPercent") * stacks);
             });

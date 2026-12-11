@@ -223,10 +223,7 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
                                 }
                         );
                         nearBy.getCooldownManager().addCooldown(enemyCooldown);
-                        if (pveMasterUpgrade2) {
-                            if (nearBy instanceof WarlordsNPC npc && npc.getMob() instanceof BossLike) {
-                                return;
-                            }
+                        if (pveMasterUpgrade2 && !(nearBy instanceof WarlordsNPC npc && npc.getMob() instanceof BossLike)) {
                             nearBy.getSpeed().removeModifier(name);
                             nearBy.addSpeedModifier(wp, name, -master2Value("slowPercent"), 9999);
                         }

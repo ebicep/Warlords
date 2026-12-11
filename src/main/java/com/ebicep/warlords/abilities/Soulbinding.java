@@ -325,7 +325,7 @@ public class Soulbinding extends AbstractAbility implements PurpleAbilityIcon, D
 
         PlayerFilter.entitiesAround(origin, master2Value("waveRadius"))
                 .aliveEnemiesOf(owner)
-                .forEach(enemy -> enemy.addSpeedModifier(owner, "Chain of Custody", master2Value("slowPercent"), master2Int("slowTicks")));
+                .forEach(enemy -> enemy.addSpeedModifier(owner, "Chain of Custody", -master2Value("slowPercent"), master2Int("slowTicks")));
     }
 
     private void reduceCustodyAllyCooldowns(WarlordsEntity ally) {

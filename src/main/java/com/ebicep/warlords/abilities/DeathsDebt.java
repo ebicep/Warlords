@@ -275,9 +275,6 @@ public class DeathsDebt extends AbstractTotem implements Duration, AbilityStats<
                 }
         );
         wp.getCooldownManager().addCooldown(spiritsRespiteCooldown);
-        if (pveMasterUpgrade) {
-            wp.addKnockbackModifier(wp, "Rite of the Unpaid", -masterValue("knockbackReductionPercent"), spiritsRespiteCooldown);
-        }
     }
 
     @Override
