@@ -9,7 +9,8 @@
       "honorifics": true,
       "honorificsDisplay": true,
       "freezeBlindness": false,
-      "freezeRestoreMomentum": true
+      "freezeRestoreMomentum": true,
+      "gameLeaderboards": false
     },
     "npcs": {
       "supply-drop": true

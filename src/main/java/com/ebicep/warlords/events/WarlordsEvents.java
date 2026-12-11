@@ -19,6 +19,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePl
 import com.ebicep.warlords.database.repositories.player.pojos.general.FutureMessage;
 import com.ebicep.warlords.events.player.DatabasePlayerFirstLoadEvent;
 import com.ebicep.warlords.events.player.ingame.WarlordsDamageHealingFinalEvent;
+import com.ebicep.warlords.leaderboards.GameLeaderboards;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.option.pvp.MountOption;
 import com.ebicep.warlords.game.GameAddon;
@@ -261,7 +262,8 @@ public class WarlordsEvents implements Listener {
             }
             CustomScoreboard.applyLobbyPlayerNameToOthers(player);
             ExperienceManager.giveExperienceBar(player);
-            if (StatsLeaderboardManager.loaded) {
+            // the new boards show themselves on join, but the game holograms below still need setting
+            if (StatsLeaderboardManager.loaded || GameLeaderboards.isRunning()) {
                 new BukkitRunnable() {
                     @Override
                     public void run() {

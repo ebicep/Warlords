@@ -5,6 +5,7 @@ import com.ebicep.warlords.database.configuration.ApplicationConfiguration;
 import com.ebicep.warlords.database.leaderboards.PlayerLeaderboardInfo;
 import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
+import com.ebicep.warlords.leaderboards.GameLeaderboards;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.database.repositories.events.GameEventsService;
 import com.ebicep.warlords.database.repositories.events.pojos.DatabaseGameEvent;
@@ -120,6 +121,10 @@ public class DatabaseManager {
 
         WeeklyBlessings.loadAllWeeklyBlessings();
 
+        // the new boards replace the old ones, whose start-up load of every player is skipped
+        if (GameLeaderboards.enabledAtStartup()) {
+            StatsLeaderboardManager.enabled = false;
+        }
         if (!StatsLeaderboardManager.enabled) {
             DatabaseGameEvent.startGameEvent();
         }
@@ -135,6 +140,10 @@ public class DatabaseManager {
                     DatabaseTiming.checkTimings();
                     GuildManager.init();
                     GuildLeaderboardManager.recalculateAllLeaderboards();
+                    // after guilds, so boards show guild tags
+                    if (GameLeaderboards.enabledAtStartup()) {
+                        GameLeaderboards.start();
+                    }
                 })
                 .delay(20, TimeUnit.SECONDS)
                 .sync(() -> {

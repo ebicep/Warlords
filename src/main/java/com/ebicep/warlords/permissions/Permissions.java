@@ -186,6 +186,18 @@ public enum Permissions {
         return getPermission(databasePlayer).prefixColor;
     }
 
+    /**
+     * The name color for a player's stored permissions, for players who aren't online or loaded.
+     */
+    public static NamedTextColor getColor(List<String> permissions) {
+        for (Permissions value : VALUES) {
+            if (value == SUPPORTER ? isSupporterPermissionList(permissions) : permissions.contains(value.permission)) {
+                return value.prefixColor;
+            }
+        }
+        return DEFAULT.prefixColor;
+    }
+
     public static boolean isAdmin(Player player) {
         return player.hasPermission(ADMIN.permission);
     }
