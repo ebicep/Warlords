@@ -4,6 +4,10 @@ import org.bukkit.Location;
 
 import static com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager.MAIN_LOBBY;
 
+/**
+ * @deprecated Replaced by the {@code com.ebicep.warlords.leaderboards} package, which shows boards the site worker ranks. Kept until that system replaces this one; don't build on it.
+ */
+@Deprecated
 public class StatsLeaderboardLocations {
 
     public static final Location STATS_GAME_TYPE_SWITCH_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, -44.5, 83, 172.5);

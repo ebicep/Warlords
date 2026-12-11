@@ -18,7 +18,10 @@ import java.util.function.Predicate;
  * <p>ALL
  * <p>Comps
  * <p>Pubs
+ *
+ * @deprecated Replaced by the {@code com.ebicep.warlords.leaderboards} package, which shows boards the site worker ranks. Kept until that system replaces this one; don't build on it.
  */
+@Deprecated
 public class StatsLeaderboardCategory<
         DatabaseGameT extends DatabaseGameBase<DatabaseGamePlayerT>,
         DatabaseGamePlayerT extends DatabaseGamePlayerBase,

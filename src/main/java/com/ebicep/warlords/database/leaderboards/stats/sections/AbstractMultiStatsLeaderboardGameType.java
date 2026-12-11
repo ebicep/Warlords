@@ -18,7 +18,10 @@ import static com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardLo
  * Different gamemodes
  * <p>ALL
  * <p>CTF
+ *
+ * @deprecated Replaced by the {@code com.ebicep.warlords.leaderboards} package, which shows boards the site worker ranks. Kept until that system replaces this one; don't build on it.
  */
+@Deprecated
 public abstract class AbstractMultiStatsLeaderboardGameType<
         StatsWarlordsClassesT extends StatsWarlordsClasses<DatabaseGameT, DatabaseGamePlayerT, StatsT, SpecsT>,
         DatabaseGameT extends DatabaseGameBase<DatabaseGamePlayerT>,

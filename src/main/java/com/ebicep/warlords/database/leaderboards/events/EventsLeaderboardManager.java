@@ -11,6 +11,10 @@ import org.bukkit.entity.Player;
 import java.util.Collection;
 import java.util.HashMap;
 
+/**
+ * @deprecated Replaced by the {@code com.ebicep.warlords.leaderboards} package, which shows boards the site worker ranks. Kept until that system replaces this one; don't build on it.
+ */
+@Deprecated
 public class EventsLeaderboardManager {
 
     public static final HashMap<EventLeaderboard, String> EVENT_LEADERBOARDS = new HashMap<>();

@@ -28,6 +28,10 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+/**
+ * @deprecated Replaced by the {@code com.ebicep.warlords.leaderboards} package, which shows boards the site worker ranks. Kept until that system replaces this one; don't build on it.
+ */
+@Deprecated
 public class StatsLeaderboard {
 
     public static final int MAX_PAGES = 3;

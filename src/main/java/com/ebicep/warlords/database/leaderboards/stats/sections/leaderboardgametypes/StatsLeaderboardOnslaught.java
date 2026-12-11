@@ -19,6 +19,10 @@ import java.util.function.Function;
 import static com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardLocations.LEAD_5;
 import static com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardLocations.UPPER_CENTER_1;
 
+/**
+ * @deprecated Replaced by the {@code com.ebicep.warlords.leaderboards} package, which shows boards the site worker ranks. Kept until that system replaces this one; don't build on it.
+ */
+@Deprecated
 class MultiStatsLeaderboardCategoryOnslaught extends MultiStatsLeaderboardCategory<OnslaughtStatsWarlordsClasses,
         DatabaseGamePvEOnslaught,
         DatabaseGamePlayerPvEOnslaught,
@@ -35,6 +39,10 @@ class MultiStatsLeaderboardCategoryOnslaught extends MultiStatsLeaderboardCatego
     }
 }
 
+/**
+ * @deprecated Replaced by the {@code com.ebicep.warlords.leaderboards} package, which shows boards the site worker ranks. Kept until that system replaces this one; don't build on it.
+ */
+@Deprecated
 public class StatsLeaderboardOnslaught extends AbstractMultiStatsLeaderboardGameType<
         OnslaughtStatsWarlordsClasses,
         DatabaseGamePvEOnslaught,
