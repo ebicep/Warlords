@@ -146,17 +146,21 @@ public class DatabaseManager {
                     ChatUtils.MessageType.GUILD_SERVICE.sendMessage("Stored " + GuildManager.GUILDS.size() + " guilds in " + (System.nanoTime() - guildStart) / 1000000 + "ms");
                     DatabaseTiming.checkTimings();
                     GuildManager.init();
-                    // after guilds, as an event that has ended gives guilds their rewards when it starts
-                    if (!StatsLeaderboardManager.enabled) {
-                        DatabaseGameEvent.startGameEvent();
-                    }
                     GuildLeaderboardManager.recalculateAllLeaderboards();
                     // after guilds, so boards show guild tags
                     if (GameLeaderboards.enabledAtStartup()) {
                         GameLeaderboards.start();
                     }
                 })
-                .delay(20, TimeUnit.SECONDS)
+                // in ticks, as the lobby game clears the lobby's entities a second after startup, and the event's NPC with them
+                .delay(20 * 10)
+                .sync(() -> {
+                    // after guilds, as an event that has ended gives guilds their rewards when it starts
+                    if (!StatsLeaderboardManager.enabled) {
+                        DatabaseGameEvent.startGameEvent();
+                    }
+                })
+                .delay(10, TimeUnit.SECONDS)
                 .sync(() -> {
                     if (!StatsLeaderboardManager.enabled) {
                         DatabaseTiming.checkLeaderboardResets();
