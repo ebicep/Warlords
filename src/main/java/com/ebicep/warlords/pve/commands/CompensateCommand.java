@@ -48,6 +48,11 @@ import static com.ebicep.warlords.menu.Menu.MENU_CLOSE;
 @CommandPermission("group.administrator")
 public class CompensateCommand extends BaseCommand {
 
+    /**
+     * More than this doesn't fit on screen, and items can't have over 256 lines of lore
+     */
+    private static final int MAX_LISTED_PLAYERS = 25;
+
     public static void openCompensateMenu(Player player, LinkedHashMap<Spendable, Long> compensation, List<CompensatedPlayer> compensatedPlayers) {
         if (compensatedPlayers == null || compensatedPlayers.isEmpty()) {
             ChatChannels.sendDebugMessage(player, Component.text("No players to compensate!", NamedTextColor.RED));
@@ -139,10 +144,7 @@ public class CompensateCommand extends BaseCommand {
         menu.setItem(5, 5,
                 new ItemBuilder(Material.CHEST)
                         .name(Component.text("All Players", NamedTextColor.GREEN))
-                        .lore(compensatedPlayers.stream()
-                                                .map(compensatedPlayer -> Component.text(" - ", NamedTextColor.GRAY)
-                                                                                   .append(Component.text(compensatedPlayer.name(), NamedTextColor.AQUA)))
-                                                .collect(Component.toComponent(Component.empty())))
+                        .lore(getPlayerListLore(compensatedPlayers))
                         .get(),
                 (m, e) -> {
                     openCompensateMenu(player, compensation, new ArrayList<>(compensatedPlayers));
@@ -196,6 +198,19 @@ public class CompensateCommand extends BaseCommand {
                 }
         );
         menu.openForPlayer(player);
+    }
+
+    private static List<Component> getPlayerListLore(List<CompensatedPlayer> compensatedPlayers) {
+        List<Component> lore = new ArrayList<>();
+        compensatedPlayers.stream()
+                          .limit(MAX_LISTED_PLAYERS)
+                          .forEach(compensatedPlayer -> lore.add(Component.text(" - ", NamedTextColor.GRAY)
+                                                                          .append(Component.text(compensatedPlayer.name(), NamedTextColor.AQUA))));
+        int unlisted = compensatedPlayers.size() - lore.size();
+        if (unlisted > 0) {
+            lore.add(Component.text(" ... and " + unlisted + " more", NamedTextColor.GRAY));
+        }
+        return lore;
     }
 
     public static void compensate(Player player, LinkedHashMap<Spendable, Long> compensation, List<CompensatedPlayer> compensatedPlayers, String title) {
