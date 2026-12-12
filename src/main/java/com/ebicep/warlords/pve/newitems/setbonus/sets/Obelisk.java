@@ -14,13 +14,13 @@ import java.util.List;
 
 public class Obelisk extends BaseSet {
 
-    private int bossDamageIncreasePercent;
+    private float bossDamageMultiplier;
     private int bossDamageTakenReductionPercent;
 
     @Override
     public void init() {
         super.init();
-        this.bossDamageIncreasePercent = getValue("bossDamageIncreasePercent", int.class);
+        this.bossDamageMultiplier = getValue("bossDamageMultiplier", float.class);
         this.bossDamageTakenReductionPercent = getValue("bossDamageTakenReductionPercent", int.class);
     }
 
@@ -36,7 +36,7 @@ public class Obelisk extends BaseSet {
 
     @Override
     public List<Object> getVariables() {
-        return List.of(bossDamageIncreasePercent, bossDamageTakenReductionPercent);
+        return List.of(bossDamageMultiplier, bossDamageTakenReductionPercent);
     }
 
     public class Bonus implements SetBonus.Bonus {
@@ -56,9 +56,9 @@ public class Obelisk extends BaseSet {
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                 if (event.getWarlordsEntity() instanceof WarlordsNPC npc && npc.getMob() instanceof BossLike) {
                     currentDamageValue.addModifier(
-                            FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
+                            FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
                             getName(),
-                            bossDamageIncreasePercent / 100f
+                            bossDamageMultiplier
                     );
                 }
             }).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {

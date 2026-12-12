@@ -699,8 +699,8 @@
             "CDR": 2,
             "REGEN": 15
           },
-          "description": "Increase the damage you deal against bosses by {{damage;%}}. Additionally, take {{damage;%}} less damage from boss attacks.",
-          "bossDamageIncreasePercent": 25,
+          "description": "Deal {{damage;x}} damage against bosses. Additionally, take {{damage;%}} less damage from boss attacks.",
+          "bossDamageMultiplier": 1.25,
           "bossDamageTakenReductionPercent": 15
         },
         "sanguineous": {
