@@ -1,5 +1,6 @@
 package com.ebicep.warlords.database.leaderboards.stats.sections.leaderboardgametypes;
 
+import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboard;
 import com.ebicep.warlords.database.leaderboards.stats.sections.AbstractMultiStatsLeaderboardGameType;
 import com.ebicep.warlords.database.leaderboards.stats.sections.MultiStatsLeaderboardCategory;
@@ -14,8 +15,6 @@ import com.ebicep.warlords.util.java.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
-
-import static com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager.MAIN_LOBBY_SPAWN;
 
 /**
  * @deprecated Replaced by the {@code com.ebicep.warlords.leaderboards} package, which shows boards the site worker ranks. Kept until that system replaces this one; don't build on it.
@@ -101,7 +100,7 @@ public class StatsLeaderboardPvE extends AbstractMultiStatsLeaderboardGameType<
     public void addExtraLeaderboards(MultiStatsLeaderboardCategoryPvE statsLeaderboardCategory) {
         List<StatsLeaderboard> statsLeaderboards = statsLeaderboardCategory.getLeaderboards();
 
-        statsLeaderboards.add(new StatsLeaderboard("Masterworks Fair Wins", MAIN_LOBBY_SPAWN,
+        statsLeaderboards.add(new StatsLeaderboard("Masterworks Fair Wins", LobbyWorld.SPAWN,
                 databasePlayer -> ((DatabasePlayerPvE) statsLeaderboardCategory.getStatFunction().apply(databasePlayer)).getMasterworksFairEntries().stream()
                                                                                                                         .filter(masterworksFairEntry -> masterworksFairEntry.getPlacement() == 1)
                                                                                                                         .count(),
@@ -113,7 +112,7 @@ public class StatsLeaderboardPvE extends AbstractMultiStatsLeaderboardGameType<
                 databasePlayer -> !(statsLeaderboardCategory.getStatFunction().apply(databasePlayer) instanceof DatabasePlayerPvE),
                 true
         ));
-        statsLeaderboards.add(new StatsLeaderboard("Average Masterworks Fair Placement", MAIN_LOBBY_SPAWN,
+        statsLeaderboards.add(new StatsLeaderboard("Average Masterworks Fair Placement", LobbyWorld.SPAWN,
                 databasePlayer -> {
                     List<MasterworksFairEntry> masterworksFairEntries = ((DatabasePlayerPvE) statsLeaderboardCategory.getStatFunction().apply(databasePlayer))
                             .getMasterworksFairEntries();
@@ -142,7 +141,7 @@ public class StatsLeaderboardPvE extends AbstractMultiStatsLeaderboardGameType<
             if (value.getPlayerEntries == null) {
                 continue;
             }
-            statsLeaderboards.add(new StatsLeaderboard("Masterworks Fair " + value.name + " Wins", MAIN_LOBBY_SPAWN,
+            statsLeaderboards.add(new StatsLeaderboard("Masterworks Fair " + value.name + " Wins", LobbyWorld.SPAWN,
                     databasePlayer -> ((DatabasePlayerPvE) statsLeaderboardCategory.getStatFunction().apply(databasePlayer)).getMasterworksFairEntries()
                                                                                                                             .stream()
                                                                                                                             .filter(masterworksFairEntry -> masterworksFairEntry.getRarity() == value && masterworksFairEntry.getPlacement() == 1)
@@ -155,7 +154,7 @@ public class StatsLeaderboardPvE extends AbstractMultiStatsLeaderboardGameType<
                     databasePlayer -> !(statsLeaderboardCategory.getStatFunction().apply(databasePlayer) instanceof DatabasePlayerPvE),
                     true
             ));
-            statsLeaderboards.add(new StatsLeaderboard("Average Masterworks Fair " + value.name + " Placement", MAIN_LOBBY_SPAWN,
+            statsLeaderboards.add(new StatsLeaderboard("Average Masterworks Fair " + value.name + " Placement", LobbyWorld.SPAWN,
                     databasePlayer -> {
                         List<MasterworksFairEntry> masterworksFairEntries = ((DatabasePlayerPvE) statsLeaderboardCategory.getStatFunction()
                                                                                                                          .apply(databasePlayer))

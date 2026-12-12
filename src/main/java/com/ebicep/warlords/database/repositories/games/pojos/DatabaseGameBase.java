@@ -3,6 +3,7 @@ package com.ebicep.warlords.database.repositories.games.pojos;
 import co.aikar.commands.CommandIssuer;
 import co.aikar.taskchain.TaskChain;
 import com.ebicep.holograms.*;
+import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.abilities.internal.Ability;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
@@ -10,7 +11,6 @@ import com.ebicep.warlords.abilities.internal.AbstractAbilityStats;
 import com.ebicep.warlords.achievements.Achievement;
 import com.ebicep.warlords.achievements.types.TieredAchievements;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.PlayerLeaderboardInfo;
 import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.games.GamesCollections;
@@ -54,16 +54,16 @@ import static com.ebicep.warlords.util.chat.ChatChannels.sendDebugMessage;
 
 public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
 
-    public static final Location LAST_GAME_STATS_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, 26.5, 83, 184.5, 150, 0);
-    public static final Location TOP_DAMAGE_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, 37.5, 82, 181.5, 90, 0);
-    public static final Location TOP_HEALING_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, 32.5, 82, 188.5, 135, 0);
-    public static final Location TOP_ABSORBED_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, 25.5, 82, 193.5, 180, 0);
-    public static final Location TOP_DHP_PER_MINUTE_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, -3.5, 82, 184.5, -150, 0);
-    public static final Location TOP_DAMAGE_ON_CARRIER_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, -14.5, 83, 181.5, -90, 0);
-    public static final Location TOP_HEALING_ON_CARRIER_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, -9.5, 83, 188.5, -135, 0);
-    public static final Location PLAYER_ABILITY_STATS_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, -2.5, 83, 193.5, 180, 0);
-    public static final Location GAME_SWITCH_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, 16.5, 83, 184.55, 180, 0);
-    public static final Location PLAYER_ABILITY_STATS_SWITCH_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, 6.5, 83, 184.55, 180, 0);
+    public static final Location LAST_GAME_STATS_LOCATION = new Location(LobbyWorld.WORLD, 26.5, 83, 184.5, 150, 0);
+    public static final Location TOP_DAMAGE_LOCATION = new Location(LobbyWorld.WORLD, 37.5, 82, 181.5, 90, 0);
+    public static final Location TOP_HEALING_LOCATION = new Location(LobbyWorld.WORLD, 32.5, 82, 188.5, 135, 0);
+    public static final Location TOP_ABSORBED_LOCATION = new Location(LobbyWorld.WORLD, 25.5, 82, 193.5, 180, 0);
+    public static final Location TOP_DHP_PER_MINUTE_LOCATION = new Location(LobbyWorld.WORLD, -3.5, 82, 184.5, -150, 0);
+    public static final Location TOP_DAMAGE_ON_CARRIER_LOCATION = new Location(LobbyWorld.WORLD, -14.5, 83, 181.5, -90, 0);
+    public static final Location TOP_HEALING_ON_CARRIER_LOCATION = new Location(LobbyWorld.WORLD, -9.5, 83, 188.5, -135, 0);
+    public static final Location PLAYER_ABILITY_STATS_LOCATION = new Location(LobbyWorld.WORLD, -2.5, 83, 193.5, 180, 0);
+    public static final Location GAME_SWITCH_LOCATION = new Location(LobbyWorld.WORLD, 16.5, 83, 184.55, 180, 0);
+    public static final Location PLAYER_ABILITY_STATS_SWITCH_LOCATION = new Location(LobbyWorld.WORLD, 6.5, 83, 184.55, 180, 0);
     public static final List<DatabaseGameBase> previousGames = new ArrayList<>();
     public static final int MAX_GAMES = 5;
     protected static final String DATE_FORMAT = "MM/dd/yyyy HH:mm:ss";
@@ -152,7 +152,7 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
                 previousGames.remove(0);
             }
             previousGames.add(databaseGame);
-            StatsLeaderboardManager.PLAYER_LEADERBOARD_INFOS.values().forEach(PlayerLeaderboardInfo::resetGameHologram);
+            GameHologramSelection.resetAll();
             databaseGame.createHolograms();
 
             if (!game.getAddons().contains(GameAddon.CUSTOM_GAME)) {
@@ -389,8 +389,8 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
                                 Player p = componentModifier.player();
                                 Component component = componentModifier.component();
 
-                                PlayerLeaderboardInfo playerLeaderboardInfo = StatsLeaderboardManager.getPlayerInfo(p);
-                                int currentPlayerIndex = playerLeaderboardInfo.getGameHologramPlayerAbilityStats(this);
+                                GameHologramSelection selection = GameHologramSelection.get(p);
+                                int currentPlayerIndex = selection.getAbilityStatsPlayer(this);
                                 return currentPlayerIndex == finalI ? component.color(NamedTextColor.GREEN) : component;
                             })
                             .build()
@@ -449,9 +449,8 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
         Hologram playerStatsHologram = new Hologram.Builder("playerAbilityStatsPlayer" + exactDate,
                 PLAYER_ABILITY_STATS_LOCATION,
                 p -> {
-                    StatsLeaderboardManager.validatePlayerHolograms(p);
-                    PlayerLeaderboardInfo playerLeaderboardInfo = StatsLeaderboardManager.PLAYER_LEADERBOARD_INFOS.get(p.getUniqueId());
-                    return playerAbilityStats.get(playerLeaderboardInfo.getGameHologramPlayerAbilityStats(this));
+                    GameHologramSelection selection = GameHologramSelection.get(p);
+                    return playerAbilityStats.get(selection.getAbilityStatsPlayer(this));
                 }
         ).build();
         holograms.add(playerStatsHologram);
@@ -465,8 +464,8 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
                     exactDate,
                     location.clone(),
                     p -> {
-                        PlayerLeaderboardInfo playerLeaderboardInfo = StatsLeaderboardManager.getPlayerInfo(p);
-                        int currentPlayerIndex = playerLeaderboardInfo.getGameHologramPlayerAbilityStats(this);
+                        GameHologramSelection selection = GameHologramSelection.get(p);
+                        int currentPlayerIndex = selection.getAbilityStatsPlayer(this);
                         HologramDataText playerDataText;
                         if (finalI == 0) {
                             if (currentPlayerIndex == 0) {
@@ -491,17 +490,16 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
                             if (playerData.size() == 1) {
                                 return false;
                             }
-                            StatsLeaderboardManager.validatePlayerHolograms(player);
-                            PlayerLeaderboardInfo playerLeaderboardInfo = StatsLeaderboardManager.PLAYER_LEADERBOARD_INFOS.get(player.getUniqueId());
-                            int currentPlayerIndex = playerLeaderboardInfo.getGameHologramPlayerAbilityStats(this);
+                            GameHologramSelection selection = GameHologramSelection.get(player);
+                            int currentPlayerIndex = selection.getAbilityStatsPlayer(this);
                             if (finalI == 0) {
-                                playerLeaderboardInfo.setGameHologramPlayerAbilityStats(currentPlayerIndex - 1 < 0 ? playerData.size() - 1 : currentPlayerIndex - 1);
+                                selection.setAbilityStatsPlayer(currentPlayerIndex - 1 < 0 ? playerData.size() - 1 : currentPlayerIndex - 1);
                                 playerAbilityStatsSwitcherHolograms.forEach(hologram -> HologramManager.updateHologram(player, hologram));
                                 HologramManager.updateHologram(player, playerStatsHologram);
                                 return false;
                             }
                             if (finalI == 1 && playerData.size() < 3 || finalI == 2) {
-                                playerLeaderboardInfo.setGameHologramPlayerAbilityStats(currentPlayerIndex + 1 >= playerData.size() ? 0 : currentPlayerIndex + 1);
+                                selection.setAbilityStatsPlayer(currentPlayerIndex + 1 >= playerData.size() ? 0 : currentPlayerIndex + 1);
                                 playerAbilityStatsSwitcherHolograms.forEach(hologram -> HologramManager.updateHologram(player, hologram));
                                 HologramManager.updateHologram(player, playerStatsHologram);
                                 return false;
@@ -595,7 +593,7 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
     }
 
     public static void setGameHologramVisibility(Player player) {
-        int selectedGame = StatsLeaderboardManager.getPlayerInfo(player).getGameHologram();
+        int selectedGame = GameHologramSelection.get(player).getGame();
         for (int i = 0; i < previousGames.size(); i++) {
             DatabaseGameBase<?> databaseGameBase = previousGames.get(i);
             List<Hologram> gameHolograms = databaseGameBase.getHolograms();
@@ -691,8 +689,8 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
             Hologram.Builder builder = new Hologram.Builder("gameSwitcherGame" + finalI,
                     location.clone(),
                     p -> {
-                        PlayerLeaderboardInfo playerLeaderboardInfo = StatsLeaderboardManager.getPlayerInfo(p);
-                        int gameHologram = playerLeaderboardInfo.getGameHologram();
+                        GameHologramSelection selection = GameHologramSelection.get(p);
+                        int gameHologram = selection.getGame();
                         DatabaseGameBase databaseGameBase;
                         TextColor color;
                         int gameNumber;
@@ -731,16 +729,16 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
                             if (previousGames.size() == 1) {
                                 return false;
                             }
-                            PlayerLeaderboardInfo playerLeaderboardInfo = StatsLeaderboardManager.getPlayerInfo(player);
-                            int gameHologram = playerLeaderboardInfo.getGameHologram();
+                            GameHologramSelection selection = GameHologramSelection.get(player);
+                            int gameHologram = selection.getGame();
                             if (finalI == 0) {
-                                playerLeaderboardInfo.setGameHologram(getGameBefore(gameHologram));
+                                selection.setGame(getGameBefore(gameHologram));
                                 gameSwitcherHolograms.forEach(hologram -> HologramManager.updateHologram(player, hologram));
                                 setGameHologramVisibility(player);
                                 return false;
                             }
                             if (finalI == 1 && previousGames.size() < 3 || finalI == 2) {
-                                playerLeaderboardInfo.setGameHologram(getGameAfter(gameHologram));
+                                selection.setGame(getGameAfter(gameHologram));
                                 gameSwitcherHolograms.forEach(hologram -> HologramManager.updateHologram(player, hologram));
                                 setGameHologramVisibility(player);
                                 return false;

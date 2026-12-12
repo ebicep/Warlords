@@ -1,6 +1,7 @@
 package com.ebicep.warlords.database.leaderboards.stats;
 
 import com.ebicep.holograms.*;
+import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.leaderboards.PlayerLeaderboardInfo;
@@ -46,8 +47,7 @@ import java.util.stream.Collectors;
 @Deprecated
 public class StatsLeaderboardManager {
 
-    public static final World MAIN_LOBBY = Bukkit.getWorld("MainLobby");
-    public static final Location MAIN_LOBBY_SPAWN = new Location(MAIN_LOBBY, 11.5, 81, 149.5, 0, 0);
+    public static final World MAIN_LOBBY = LobbyWorld.WORLD;
     public static final Map<UUID, PlayerLeaderboardInfo> PLAYER_LEADERBOARD_INFOS = new ConcurrentHashMap<>();
     public static final Map<GameType, AbstractStatsLeaderboardGameType<?, ?, ?, ?>> STATS_LEADERBOARDS = new HashMap<>() {{
         for (GameType value : GameType.ACTIVE_LEADERBOARDS) {

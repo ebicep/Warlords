@@ -4,6 +4,7 @@ import com.ebicep.holograms.Hologram;
 import com.ebicep.holograms.HologramDataText;
 import com.ebicep.holograms.HologramManager;
 import com.ebicep.holograms.VisibilityType;
+import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.leaderboards.PlayerLeaderboardInfo;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
@@ -43,7 +44,7 @@ public class GuildLeaderboardManager {
             put(value, new TreeSet<>((g1, g2) -> Long.compare(g2.getCoins(value), g1.getCoins(value))));
         }
     }};
-    public static final Location EVENT_LEADERBOARD_LOCATION = new Location(StatsLeaderboardManager.MAIN_LOBBY, -2539.5, 55, 737.5);
+    public static final Location EVENT_LEADERBOARD_LOCATION = new Location(LobbyWorld.WORLD, -2539.5, 55, 737.5);
     public static final List<Hologram> EVENT_LEADERBOARDS = new ArrayList<>();
 
     public static void recalculateAllLeaderboards() {

@@ -1,6 +1,7 @@
 package com.ebicep.warlords.events;
 
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
+import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.abilities.SoulShackle;
 import com.ebicep.warlords.abilities.UndyingArmy;
@@ -210,7 +211,7 @@ public class WarlordsEvents implements Listener {
         player.setFlySpeed(0.15f);
         UUID uuid = player.getUniqueId();
         Location rejoinPoint = Warlords.getRejoinPoint(uuid);
-        boolean isSpawnWorld = Objects.requireNonNull(StatsLeaderboardManager.MAIN_LOBBY).equals(rejoinPoint.getWorld());
+        boolean isSpawnWorld = Objects.requireNonNull(LobbyWorld.WORLD).equals(rejoinPoint.getWorld());
         boolean playerIsInWrongWorld = !player.getWorld().getName().equals(rejoinPoint.getWorld().getName());
         if ((!fromGame && isSpawnWorld) || playerIsInWrongWorld) {
             player.teleport(rejoinPoint);

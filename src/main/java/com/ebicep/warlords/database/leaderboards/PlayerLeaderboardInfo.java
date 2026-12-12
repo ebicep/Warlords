@@ -3,19 +3,14 @@ package com.ebicep.warlords.database.leaderboards;
 import com.ebicep.holograms.Hologram;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboard;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
-import com.ebicep.warlords.database.repositories.games.pojos.DatabaseGameBase;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class PlayerLeaderboardInfo {
 
-    private int gameHologram = Math.max(0, DatabaseGameBase.previousGames.size() - 1);
-    private Map<DatabaseGameBase, Integer> gameHologramPlayerAbilityStats = new HashMap<>();
     @Nonnull
     private StatsLeaderboardManager.GameType statsGameType = StatsLeaderboardManager.GameType.PVE;
     private int statsCategory = 0;
@@ -23,26 +18,6 @@ public class PlayerLeaderboardInfo {
     private PlayersCollections statsTime = PlayersCollections.LIFETIME;
     private List<Hologram> holograms = new ArrayList<>();
     private int page = 0;
-
-    public int getGameHologram() {
-        return gameHologram;
-    }
-
-    public void setGameHologram(int gameHologram) {
-        this.gameHologram = gameHologram;
-    }
-
-    public int getGameHologramPlayerAbilityStats(DatabaseGameBase databaseGameBase) {
-        return gameHologramPlayerAbilityStats.getOrDefault(databaseGameBase, 0);
-    }
-
-    public void setGameHologramPlayerAbilityStats(int abilityStats) {
-        gameHologramPlayerAbilityStats.put(DatabaseGameBase.previousGames.get(gameHologram), abilityStats);
-    }
-
-    public void resetGameHologram() {
-        this.gameHologram = DatabaseGameBase.previousGames.size() - 1;
-    }
 
     @Nonnull
     public StatsLeaderboardManager.GameType getStatsGameType() {

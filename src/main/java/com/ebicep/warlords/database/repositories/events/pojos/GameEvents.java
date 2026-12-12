@@ -2,13 +2,13 @@ package com.ebicep.warlords.database.repositories.events.pojos;
 
 import com.ebicep.customentities.npc.NPCManager;
 import com.ebicep.customentities.npc.traits.GameEventTrait;
+import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.abilities.internal.Ability;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.commands.debugcommands.game.GameStartCommand;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.leaderboards.events.EventLeaderboard;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.DatabaseGamePvEEvent;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltarobonanza.DatabaseGamePvEEventBoltaroBonanza;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltaroslair.DatabaseGamePvEEventBoltaroLair;
@@ -192,7 +192,7 @@ public enum GameEvents {
             EventLeaderboard lairBoard = new EventLeaderboard(
                     eventStart,
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 7.5, 83, 172.5),
+                    new Location(LobbyWorld.WORLD, 7.5, 83, 172.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -211,7 +211,7 @@ public enum GameEvents {
             EventLeaderboard bonanzaBoard = new EventLeaderboard(
                     eventStart,
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 2.5, 83, 167.5),
+                    new Location(LobbyWorld.WORLD, 2.5, 83, 167.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -230,7 +230,7 @@ public enum GameEvents {
             EventLeaderboard totalBoard = new EventLeaderboard(
                     eventStart,
                     "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
+                    new Location(LobbyWorld.WORLD, 18.5, 83, 170.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -441,7 +441,7 @@ public enum GameEvents {
             EventLeaderboard lairBoard = new EventLeaderboard(
                     eventStart,
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 4.5, 83, 170.5),
+                    new Location(LobbyWorld.WORLD, 4.5, 83, 170.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -460,7 +460,7 @@ public enum GameEvents {
             EventLeaderboard totalBoard = new EventLeaderboard(
                     eventStart,
                     "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
+                    new Location(LobbyWorld.WORLD, 18.5, 83, 170.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -650,7 +650,7 @@ public enum GameEvents {
             EventLeaderboard spidersDwellingBoard = new EventLeaderboard(
                     eventStart,
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 4.5, 83, 170.5),
+                    new Location(LobbyWorld.WORLD, 4.5, 83, 170.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -669,7 +669,7 @@ public enum GameEvents {
             EventLeaderboard totalBoard = new EventLeaderboard(
                     eventStart,
                     "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
+                    new Location(LobbyWorld.WORLD, 18.5, 83, 170.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -848,7 +848,7 @@ public enum GameEvents {
             EventLeaderboard borderlineOfIllusionBoard = new EventLeaderboard(
                     eventStart,
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 4.5, 83, 170.5),
+                    new Location(LobbyWorld.WORLD, 4.5, 83, 170.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -867,7 +867,7 @@ public enum GameEvents {
             EventLeaderboard totalBoard = new EventLeaderboard(
                     eventStart,
                     "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
+                    new Location(LobbyWorld.WORLD, 18.5, 83, 170.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -1047,7 +1047,7 @@ public enum GameEvents {
             EventLeaderboard acropolisBoard = new EventLeaderboard(
                     eventStart,
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 7.5, 83, 172.5),
+                    new Location(LobbyWorld.WORLD, 7.5, 83, 172.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -1066,7 +1066,7 @@ public enum GameEvents {
             EventLeaderboard tartarusBoard = new EventLeaderboard(
                     eventStart,
                     "Fastest Win",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 2.5, 83, 167.5),
+                    new Location(LobbyWorld.WORLD, 2.5, 83, 167.5),
                     (databasePlayer, time) -> -databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -1092,7 +1092,7 @@ public enum GameEvents {
             EventLeaderboard totalBoard = new EventLeaderboard(
                     eventStart,
                     "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
+                    new Location(LobbyWorld.WORLD, 18.5, 83, 170.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -1306,7 +1306,7 @@ public enum GameEvents {
             EventLeaderboard grimoiresGraveyardBoard = new EventLeaderboard(
                     eventStart,
                     "Fastest Win",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 7.5, 83, 172.5),
+                    new Location(LobbyWorld.WORLD, 7.5, 83, 172.5),
                     (databasePlayer, time) -> -databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -1332,7 +1332,7 @@ public enum GameEvents {
             EventLeaderboard forgottenCodexBoard = new EventLeaderboard(
                     eventStart,
                     "Fastest Win",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 2.5, 83, 167.5),
+                    new Location(LobbyWorld.WORLD, 2.5, 83, 167.5),
                     (databasePlayer, time) -> -databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -1358,7 +1358,7 @@ public enum GameEvents {
             EventLeaderboard totalBoard = new EventLeaderboard(
                     eventStart,
                     "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
+                    new Location(LobbyWorld.WORLD, 18.5, 83, 170.5),
                     (databasePlayer, time) -> databasePlayer
                             .getPveStats()
                             .getEventStats()
@@ -1629,7 +1629,7 @@ public enum GameEvents {
         npc.addTrait(GameEventTrait.class);
         editNPC(npc);
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 11.5, 81, 166.5, 180, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 11.5, 81, 166.5, 180, 0));
     }
 
     public void editNPC(NPC npc) {

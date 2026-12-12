@@ -2,9 +2,9 @@ package com.ebicep.warlords.database;
 
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.configuration.ApplicationConfiguration;
-import com.ebicep.warlords.database.leaderboards.PlayerLeaderboardInfo;
 import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
+import com.ebicep.warlords.database.repositories.games.pojos.GameHologramSelection;
 import com.ebicep.warlords.leaderboards.GameLeaderboards;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.database.repositories.events.GameEventsService;
@@ -177,7 +177,7 @@ public class DatabaseManager {
                 .syncLast((games) -> {
                     ChatUtils.MessageType.GAME_SERVICE.sendMessage("Loaded Last Games in " + (System.nanoTime() - gameStart) / 1000000 + "ms");
                     DatabaseGameBase.previousGames.addAll(games);
-                    StatsLeaderboardManager.PLAYER_LEADERBOARD_INFOS.values().forEach(PlayerLeaderboardInfo::resetGameHologram);
+                    GameHologramSelection.resetAll();
                     Bukkit.getOnlinePlayers().forEach(DatabaseGameBase::setGameHologramVisibility);
                     DatabaseGameBase.createGameSwitcherHologram();
                     ChatUtils.MessageType.GAME_SERVICE.sendMessage("Set Game Hologram Visibility");
