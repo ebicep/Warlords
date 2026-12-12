@@ -449,7 +449,6 @@
       },
       "MAGMATIC_OOZE": {
         "name": "Magmatic Ooze",
-        "hidden": true,
         "maxHealth": 70000,
         "walkSpeed": 0.25,
         "damageResistance": 30.0,

@@ -66,9 +66,6 @@ public class EventBoltaroShadow extends AbstractMob implements BossMinionMob {
 
         int nextSplit = split + 1;
         option.spawnNewMob(new EventBoltaroShadow(warlordsNPC.getLocation(), nextSplit));
-        if (forceSplit || ThreadLocalRandom.current().nextDouble(0, 1) < (0.85 / nextSplit)) {
-            option.spawnNewMob(new EventBoltaroShadow(warlordsNPC.getLocation(), nextSplit));
-        }
     }
 
     public int getSplit() {
