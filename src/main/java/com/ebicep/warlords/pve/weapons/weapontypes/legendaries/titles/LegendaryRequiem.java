@@ -9,6 +9,7 @@ import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
+import com.ebicep.warlords.pve.mobs.player.AbstractRequiemGuardian;
 import com.ebicep.warlords.pve.newitems.setbonus.sets.Summoner;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.AbstractLegendaryWeapon;
 import com.ebicep.warlords.pve.weapons.weapontypes.legendaries.LegendaryTitles;
@@ -157,6 +158,9 @@ public class LegendaryRequiem extends AbstractLegendaryWeapon {
             Summoner.applyToSummon(mob, player);
 
             int durationTicks = Summoner.getSummonDurationTicks(player, summonDurationSeconds * 20);
+            if (mob instanceof AbstractRequiemGuardian guardian) {
+                guardian.setLifetimeTicks(durationTicks);
+            }
             player.playSound(player.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 1, 1.2f);
             player.sendMessage(Component.text("You summoned an ", NamedTextColor.GRAY)
                                         .append(Component.text(guardianType.name, guardianType.color))

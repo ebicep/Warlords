@@ -451,15 +451,15 @@ public enum Mob {
     )
     ),
     REQUIEM_IMPAIR_GUARDIAN(EntityType.SKELETON, RequiemImpairGuardian.class, RequiemImpairGuardian::new, new Utils.SimpleEntityEquipment(
-            SkullUtils.getSkullFrom(SkullID.PURPLE_KNIGHT),
+            new ItemStack(Material.BEACON),
             Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 255, 104, 255),
             Utils.applyColorTo(Material.LEATHER_LEGGINGS, 250, 104, 190),
             Utils.applyColorTo(Material.LEATHER_BOOTS, 250, 104, 190),
             new ItemStack(Material.BOW)
     )
     ),
-    REQUIEM_ALLEVIATION_GUARDIAN(EntityType.ARMOR_STAND, RequiemAlleviationGuardian.class, RequiemAlleviationGuardian::new, new Utils.SimpleEntityEquipment(
-            RequiemAlleviationGuardian.ALTAR_ITEM,
+    REQUIEM_ALLEVIATION_GUARDIAN(EntityType.WITHER_SKELETON, RequiemAlleviationGuardian.class, RequiemAlleviationGuardian::new, new Utils.SimpleEntityEquipment(
+            new ItemStack(Material.ENCHANTING_TABLE),
             null,
             null,
             null,

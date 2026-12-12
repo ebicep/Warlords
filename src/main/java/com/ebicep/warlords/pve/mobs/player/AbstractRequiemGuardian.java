@@ -2,6 +2,7 @@ package com.ebicep.warlords.pve.mobs.player;
 
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.game.option.pve.PveOption;
+import com.ebicep.warlords.player.ingame.MobHologram;
 import com.ebicep.warlords.player.ingame.motionsystem.KnockbackImmunity;
 import com.ebicep.warlords.player.ingame.motionsystem.MotionModifierBuilder;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
@@ -9,6 +10,8 @@ import com.ebicep.warlords.pve.mobs.flags.NoTarget;
 import com.ebicep.warlords.pve.mobs.flags.NoTargetAbilities;
 import com.ebicep.warlords.pve.mobs.tiers.PlayerMob;
 import com.ebicep.warlords.util.warlords.Utils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -16,9 +19,11 @@ import org.bukkit.Sound;
 public abstract class AbstractRequiemGuardian extends AbstractMob implements PlayerMob, NoTarget, NoTargetAbilities {
 
     private static final int RING_INTERVAL_TICKS = 10;
-    private static final double RING_STEP = 0.7;
+    private static final double RING_STEP = 2;
 
     protected Location groundLocation;
+    private int lifetimeTicks = -1;
+    private int remainingSeconds;
 
     public AbstractRequiemGuardian(Location spawnLocation) {
         super(spawnLocation);
@@ -61,11 +66,32 @@ public abstract class AbstractRequiemGuardian extends AbstractMob implements Pla
         if (warlordsNPC == null || warlordsNPC.isDead() || !warlordsNPC.isActive()) {
             return;
         }
+        updateTimer(ticksElapsed);
         if (ticksElapsed % RING_INTERVAL_TICKS == 0) {
             EffectUtils.drawRing(groundLocation, getRadius(), RING_STEP, getThemeParticle());
         }
         if (ticksElapsed > 0 && ticksElapsed % getPulseIntervalTicks() == 0) {
             pulse();
+        }
+    }
+
+    public void setLifetimeTicks(int lifetimeTicks) {
+        this.lifetimeTicks = lifetimeTicks;
+        this.remainingSeconds = (int) Math.ceil(lifetimeTicks / 20.0);
+        warlordsNPC.getMobHologram().getCustomHologramLines().add(new MobHologram.CustomHologramLine(
+                () -> Component.text(remainingSeconds + "s", NamedTextColor.YELLOW)
+        ));
+        warlordsNPC.getMobHologram().update();
+    }
+
+    private void updateTimer(int ticksElapsed) {
+        if (lifetimeTicks < 0) {
+            return;
+        }
+        int seconds = Math.max(0, (int) Math.ceil((lifetimeTicks - ticksElapsed) / 20.0));
+        if (seconds != remainingSeconds) {
+            remainingSeconds = seconds;
+            warlordsNPC.getMobHologram().update();
         }
     }
 

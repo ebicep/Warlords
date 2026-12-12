@@ -1,21 +1,15 @@
 package com.ebicep.warlords.pve.mobs.player;
 
 import com.ebicep.warlords.effects.EffectUtils;
-import com.ebicep.warlords.game.option.pve.PveOption;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
-import net.citizensnpcs.trait.ArmorStandTrait;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.inventory.ItemStack;
 
 public class RequiemAlleviationGuardian extends AbstractRequiemGuardian {
-
-    public static final ItemStack ALTAR_ITEM = new ItemStack(Material.ENCHANTING_TABLE);
 
     private static final int RADIUS = 6;
     private static final int MAX_TARGETS = 3;
@@ -29,15 +23,6 @@ public class RequiemAlleviationGuardian extends AbstractRequiemGuardian {
     @Override
     public Mob getMobRegistry() {
         return Mob.REQUIEM_ALLEVIATION_GUARDIAN;
-    }
-
-    @Override
-    public void onSpawn(PveOption option) {
-        super.onSpawn(option);
-        ArmorStandTrait armorStandTrait = warlordsNPC.getNpc().getOrAddTrait(ArmorStandTrait.class);
-        armorStandTrait.setVisible(false);
-        armorStandTrait.setGravity(false);
-        warlordsNPC.teleport(warlordsNPC.getLocation().add(0, -1.3, 0));
     }
 
     @Override
@@ -57,7 +42,7 @@ public class RequiemAlleviationGuardian extends AbstractRequiemGuardian {
 
     @Override
     protected void pulse() {
-        Location altarTop = groundLocation.clone().add(0, .5, 0);
+        Location altarTop = groundLocation.clone().add(0, 1.2, 0);
         boolean[] healed = {false};
         PlayerFilter.entitiesAround(groundLocation, RADIUS, RADIUS, RADIUS)
                     .aliveTeammatesOf(warlordsNPC)

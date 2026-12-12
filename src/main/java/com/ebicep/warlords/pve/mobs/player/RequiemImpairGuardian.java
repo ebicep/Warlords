@@ -30,8 +30,8 @@ public class RequiemImpairGuardian extends AbstractRequiemGuardian {
     private static final int MAX_TARGETS = 2;
     private static final float MIN_DAMAGE = 500;
     private static final float MAX_DAMAGE = 800;
-    private static final float MAX_HEALTH_DAMAGE_PERCENT = 0.5f;
-    private static final int PULSE_INTERVAL_TICKS = 40;
+    private static final float MAX_HEALTH_DAMAGE_PERCENT = 1f;
+    private static final int PULSE_INTERVAL_TICKS = 20;
 
     private static final int BOW_COUNT = 4;
     private static final double BOW_ORBIT_RADIUS = 1.2;

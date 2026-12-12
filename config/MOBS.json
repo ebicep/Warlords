@@ -1715,7 +1715,7 @@
         "name": "Impair Guardian",
         "maxHealth": 6000,
         "walkSpeed": 0.0,
-        "damageResistance": 15.0,
+        "damageResistance": 50.0,
         "minMeleeDamage": 0.0,
         "maxMeleeDamage": 0.0
       },
@@ -1723,7 +1723,7 @@
         "name": "Alleviation Guardian",
         "maxHealth": 6000,
         "walkSpeed": 0.0,
-        "damageResistance": 15.0,
+        "damageResistance": 50.0,
         "minMeleeDamage": 0.0,
         "maxMeleeDamage": 0.0
       },
@@ -1731,7 +1731,7 @@
         "name": "Fortify Guardian",
         "maxHealth": 6000,
         "walkSpeed": 0.0,
-        "damageResistance": 15.0,
+        "damageResistance": 50.0,
         "minMeleeDamage": 0.0,
         "maxMeleeDamage": 0.0
       },
