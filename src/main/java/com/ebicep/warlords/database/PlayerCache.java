@@ -185,6 +185,10 @@ public final class PlayerCache {
         return usages.computeIfAbsent(uuid, k -> new Usage(nanoTime.getAsLong(), false));
     }
 
+    long nanosSince(Usage usage) {
+        return nanoTime.getAsLong() - usage.lastUsed;
+    }
+
     /**
      * Saves the player once more before they are evicted, in case something changed without being queued. Players that
      * were never in the database are left out, so that looking someone up doesn't add them to it.

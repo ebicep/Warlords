@@ -43,6 +43,8 @@ public class DatabaseCommand extends BaseCommand {
         for (String line : DatabaseManager.PLAYER_CACHE.describe(DatabaseManager.getPlayersInUse())) {
             ChatChannels.sendDebugMessage(issuer, line);
         }
+        ChatChannels.sendDebugMessage(issuer, "Eviction " + (DatabaseManager.PLAYER_CACHE_EVICTOR.isActive() ? "on" : "off")
+                + ", " + DatabaseManager.PLAYER_CACHE_EVICTOR.evictions() + " evicted since restart");
     }
 
     @Subcommand("printcache")

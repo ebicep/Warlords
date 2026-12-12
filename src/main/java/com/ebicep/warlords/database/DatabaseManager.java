@@ -1,6 +1,7 @@
 package com.ebicep.warlords.database;
 
 import com.ebicep.warlords.Warlords;
+import com.ebicep.warlords.commands.debugcommands.misc.AdminCommand;
 import com.ebicep.warlords.database.configuration.ApplicationConfiguration;
 import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
@@ -23,6 +24,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePl
 import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayerPvE;
 import com.ebicep.warlords.database.repositories.timings.TimingsService;
 import com.ebicep.warlords.database.repositories.timings.pojos.DatabaseTiming;
+import com.ebicep.warlords.featureflags.FeatureFlags;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.GameManager;
 import com.ebicep.warlords.guilds.GuildManager;
@@ -61,6 +63,12 @@ public class DatabaseManager {
 
     public static final PlayerCache PLAYER_CACHE = new PlayerCache(DatabaseUpdater.PLAYER_SAVES, System::nanoTime);
     public static final ConcurrentHashMap<PlayersCollections, ConcurrentHashMap<UUID, DatabasePlayer>> CACHED_PLAYERS = PLAYER_CACHE.players();
+    public static final PlayerCacheEvictor PLAYER_CACHE_EVICTOR = new PlayerCacheEvictor(
+            PLAYER_CACHE,
+            DatabaseManager::canEvictPlayers,
+            DatabaseManager::getPlayersInUse,
+            databasePlayer -> AdminCommand.BYPASSED_PLAYER_CURRENCIES.remove(databasePlayer.getPveStats())
+    );
     public static final DatabasePlayer CACHED_MOB_DATABASEPLAYER = new DatabasePlayer();
 
     public static MongoClient mongoClient;
@@ -164,6 +172,14 @@ public class DatabaseManager {
                 if (DatabaseHealth.isOperational()) {
                     DatabaseUpdater.updatePlayers(playerService);
                 }
+            }
+        }.runTaskTimer(Warlords.getInstance(), 20 * 10, 20 * 10);
+
+        new BukkitRunnable() {
+
+            @Override
+            public void run() {
+                PLAYER_CACHE_EVICTOR.sweep();
             }
         }.runTaskTimer(Warlords.getInstance(), 20 * 10, 20 * 10);
 
@@ -366,6 +382,15 @@ public class DatabaseManager {
             });
         }
         return players;
+    }
+
+    private static boolean canEvictPlayers() {
+        return FeatureFlags.isFeatureEnabled(FeatureFlags.PLAYER_CACHE_EVICTION, null)
+                // the old leaderboards rank whoever is cached
+                && !StatsLeaderboardManager.enabled
+                && playerService != null
+                && DatabaseHealth.isOperational()
+                && !Warlords.getInstance().isDisabling();
     }
 
     /**
