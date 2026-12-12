@@ -10,7 +10,7 @@
       "honorificsDisplay": true,
       "freezeBlindness": false,
       "freezeRestoreMomentum": true,
-      "gameLeaderboards": false,
+      "gameLeaderboards": true,
       "playerCacheEviction": true
     },
     "npcs": {
