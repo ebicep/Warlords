@@ -38,6 +38,13 @@ public class DatabaseCommand extends BaseCommand {
         }
     }
 
+    @Subcommand("cachestats")
+    public void cacheStats(CommandIssuer issuer) {
+        for (String line : DatabaseManager.PLAYER_CACHE.describe(DatabaseManager.getPlayersInUse())) {
+            ChatChannels.sendDebugMessage(issuer, line);
+        }
+    }
+
     @Subcommand("printcache")
     public void printCache(CommandIssuer issuer) {
         for (PlayersCollections value : PlayersCollections.ACTIVE_COLLECTIONS) {

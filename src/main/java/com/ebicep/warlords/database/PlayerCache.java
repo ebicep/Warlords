@@ -7,7 +7,10 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayer
 
 import javax.annotation.Nullable;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -165,10 +168,6 @@ public final class PlayerCache {
         return false;
     }
 
-    public int runningLoads() {
-        return runningLoads.get();
-    }
-
     Set<UUID> cachedPlayers() {
         Set<UUID> uuids = new HashSet<>();
         players.values().forEach(cached -> uuids.addAll(cached.keySet()));
@@ -211,6 +210,24 @@ public final class PlayerCache {
     void forgetUnreachable() {
         evicted.values().forEach(references -> references.values().removeIf(reference -> reference.get() == null));
         usages.keySet().removeIf(uuid -> players.values().stream().noneMatch(cached -> cached.containsKey(uuid)));
+    }
+
+    /**
+     * @param inUse who is online or in a game
+     */
+    public List<String> describe(Set<UUID> inUse) {
+        List<String> lines = new ArrayList<>();
+        for (PlayersCollections collection : PlayersCollections.ACTIVE_COLLECTIONS) {
+            Collection<DatabasePlayer> cached = players.get(collection).values();
+            lines.add(collection.name + ": " + cached.size() + " cached"
+                    + ", " + cached.stream().filter(player -> player.getId() == null).count() + " never saved"
+                    + ", " + saves.queuedCount(collection) + " queued"
+                    + ", " + saves.savingCount(collection) + " saving");
+        }
+        Set<UUID> offline = cachedPlayers();
+        offline.removeAll(inUse);
+        lines.add("Offline players: " + offline.size() + ", loads running: " + runningLoads.get());
+        return lines;
     }
 
     /**

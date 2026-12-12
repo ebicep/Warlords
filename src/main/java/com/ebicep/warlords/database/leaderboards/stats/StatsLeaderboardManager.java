@@ -6,6 +6,7 @@ import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.PlayerCache;
 import com.ebicep.warlords.database.leaderboards.PlayerLeaderboardInfo;
+import com.ebicep.warlords.database.leaderboards.events.EventLeaderboard;
 import com.ebicep.warlords.database.leaderboards.events.EventsLeaderboardManager;
 import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.leaderboards.stats.sections.AbstractStatsLeaderboardGameType;
@@ -19,7 +20,6 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.events.EventMo
 import com.ebicep.warlords.database.repositories.timings.pojos.DatabaseTiming;
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.CustomScoreboard;
-import com.ebicep.warlords.sr.SRCalculator;
 import com.ebicep.warlords.util.bukkit.ComponentBuilder;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.java.TriConsumer;
@@ -81,10 +81,12 @@ public class StatsLeaderboardManager {
 
         getAllLeaderboardCategories().forEach(category -> {
             category.getAllHolograms().forEach(Hologram::deleteHologram);
-            category.getStatsLeaderboards().forEach(statsLeaderboard ->
-                    statsLeaderboard.getSortedTimedHolograms().values().forEach(List::clear)
-            );
+            category.getStatsLeaderboards().forEach(statsLeaderboard -> {
+                statsLeaderboard.getSortedTimedHolograms().values().forEach(List::clear);
+                statsLeaderboard.clearSortedPlayers();
+            });
         });
+        EventsLeaderboardManager.EVENT_LEADERBOARDS.keySet().forEach(EventLeaderboard::clearSortedPlayers);
 
         SWITCHER_HOLOGRAMS.forEach(Hologram::deleteHologram);
         SWITCHER_HOLOGRAMS.clear();
@@ -199,7 +201,6 @@ public class StatsLeaderboardManager {
 
                         DatabaseTiming.checkLeaderboardResets();
                         DatabaseGameEvent.startGameEvent();
-                        SRCalculator.recalculateSR();
 
 //                        createLeaderboardSwitcherHologram();
                     }

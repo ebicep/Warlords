@@ -110,6 +110,13 @@ public class EventLeaderboard {
         sortedTimedPlayers.put(eventTime, databasePlayers);
     }
 
+    /**
+     * Lets go of the players, so they can leave memory.
+     */
+    public void clearSortedPlayers() {
+        sortedTimedPlayers.clear();
+    }
+
     private void createLeaderboard(String eventType, String subTitle) {
         if (!StatsLeaderboardManager.enabled || hidden) {
             return;

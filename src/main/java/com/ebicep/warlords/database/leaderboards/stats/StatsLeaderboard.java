@@ -136,6 +136,19 @@ public class StatsLeaderboard {
         }
         databasePlayers.sort(comparator);
         sortedTimedPlayers.put(collections, databasePlayers);
+        // turned off while sorting
+        if (!StatsLeaderboardManager.enabled) {
+            clearSortedPlayers();
+        }
+    }
+
+    /**
+     * Lets go of the players, so they can leave memory.
+     */
+    public void clearSortedPlayers() {
+        for (PlayersCollections value : PlayersCollections.VALUES) {
+            sortedTimedPlayers.put(value, new ArrayList<>());
+        }
     }
 
     private void createLeaderboard(PlayersCollections collection, String categoryName, String subTitle) {

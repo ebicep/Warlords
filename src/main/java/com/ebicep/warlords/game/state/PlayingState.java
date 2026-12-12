@@ -20,7 +20,6 @@ import com.ebicep.warlords.player.ingame.PlayerStatisticsMinute;
 import com.ebicep.warlords.player.ingame.PlayerStatisticsSecond;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
-import com.ebicep.warlords.sr.SRCalculator;
 import com.ebicep.warlords.util.bukkit.EntitiesUtils;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
@@ -251,9 +250,6 @@ public class PlayingState implements State, TimerDebugAble {
                 ChatUtils.MessageType.GAME_DEBUG.sendMessage("Adding pub/pve game");
                 gameAdded.set(DatabaseGameBase.addGame(game, winEvent, true));
                 ChatUtils.MessageType.GAME_DEBUG.sendMessage("Done adding pub/pve game");
-                if (!com.ebicep.warlords.game.GameMode.isPvE(game.getGameMode())) {
-                    SRCalculator.recalculateSR();
-                }
             }
         } else {
             if (game.getAddons().contains(GameAddon.PRIVATE_GAME) && players.size() >= 6 && timer >= 6000) {
