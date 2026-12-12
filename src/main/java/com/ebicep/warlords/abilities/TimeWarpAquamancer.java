@@ -88,7 +88,7 @@ public class TimeWarpAquamancer extends AbstractTimeWarp {
                                 },
                                 master2Int("healingTicks")
                         ).addModifier(Modifier.MODIFY_OUTGOING_HEALING, (event, currentHealValue) -> {
-                            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("healingPercent") / 100);
+                            currentHealValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, master2Value("healingPercent") / 100);
                                 }
                         ));
                     }

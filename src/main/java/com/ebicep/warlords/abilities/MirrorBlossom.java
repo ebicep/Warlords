@@ -131,8 +131,8 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                             return;
                                         }
                                         if (event.getCause().contains("Judgement")) {
-                                            float multiplier = 1 + Math.min(masterValue("maxDamagePercent"), stacks.get() * masterValue("damagePerHitPercent")) / 100;
-                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, multiplier);
+                                            float multiplier = Math.min(masterValue("maxDamagePercent"), stacks.get() * masterValue("damagePerHitPercent")) / 100;
+                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, multiplier);
                                         }
                                     }));
                                 });

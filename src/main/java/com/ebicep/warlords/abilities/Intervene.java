@@ -162,7 +162,7 @@ public class Intervene extends AbstractAbility implements BlueAbilityIcon, Durat
             }, getDurationTicks()
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                 currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
-                        name, (float) (venes.stream().mapToDouble(InterveneData::getDamagePrevented).sum() / 100 * .01)
+                        name, (float) Math.min(.5, venes.stream().mapToDouble(InterveneData::getDamagePrevented).sum() / 100 * .01)
                 );
                     }
             ));

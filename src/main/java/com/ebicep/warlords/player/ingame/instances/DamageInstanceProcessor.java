@@ -282,7 +282,7 @@ public class DamageInstanceProcessor {
     private void applySpecDamageResistance() {
         FloatModifiable.FloatModifier modifier = damageValue.addModifier(
                 FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                "Spec Damage Resistance",
+                "Passive Damage Resistance",
                 1 - target.getSpec().getDamageResistance() / 100f,
                 contribution -> target.addAbsorbed(Math.max(0, Math.abs(contribution)))
         );

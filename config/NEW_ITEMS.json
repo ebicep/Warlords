@@ -1183,7 +1183,7 @@
           ],
           "attributes": {},
           "description": "Increase your damage by {{damage;%}} but you can no longer land critical hits.",
-          "damageIncreasePercent": 60,
+          "damageIncreasePercent": 75,
           "disableCriticalHits": true
         },
         "ironChains": {
@@ -1280,7 +1280,7 @@
           ],
           "attributes": {},
           "description": "Increase crit multiplier by {{damage;%}} but take {{damage;%}} max health damage per critical hit.",
-          "critMultiplierIncreasePercent": 100,
+          "critMultiplierIncreasePercent": 80,
           "selfDamageOnCritPercentMaxHealth": 5
         },
         "gambler": {

@@ -1016,7 +1016,7 @@
         "name": "Intervene",
         "description": "Protect the target ally, reducing the damage they take by {{damageReduction;%}} and redirecting {{damage;%}} of the damage they would have taken back to you. You can protect the target for a maximum of {{damageReduction}} damage. You must remain within {{blocks}} of each other. Lasts {{ticks}}.\n\nHas an initial cast range of {{blocks}}.",
         "descriptionVariants": {
-          "pve": "Protect up to 2 target allies, reducing the damage they take by {{damageReduction;%}} and redirecting {{damage;%}} of the damage they would have taken back to you. You can protect the target for a maximum of {{damageReduction}} damage. You must remain within {{blocks}} of each other. For every 100 damage prevented, increase your damage by 1%. Lasts {{ticks}}.\n\nHas an initial cast range of {{blocks}}."
+          "pve": "Protect up to 2 target allies, reducing the damage they take by {{damageReduction;%}} and redirecting {{damage;%}} of the damage they would have taken back to you. You can protect the target for a maximum of {{damageReduction}} damage. You must remain within {{blocks}} of each other. For every 100 damage prevented, increase your damage by 1% (max 50%). Lasts {{ticks}}.\n\nHas an initial cast range of {{blocks}}."
         },
         "cooldown": 14,
         "energyCost": 20,
@@ -2041,7 +2041,13 @@
         }
       },
       "healingRain": {
-        "cooldown": 48
+        "cooldown": 48,
+        "damageValues": {
+          "rainStrikeDamage": {
+            "min": 644,
+            "max": 785
+          }
+        }
       },
       "impalingStrike": {
         "leechAmount": 14,

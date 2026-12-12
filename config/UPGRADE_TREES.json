@@ -675,8 +675,8 @@
         },
         "master2": {
           "name": "Augmenting Hex",
-          "description": "Fortifying Hex now explodes on contact, targets hit receive a Weakening Hex stack. Each stack of Weakening Hex on enemies increases damage taken by {{damage;%}} (max {{blue}} stacks).",
-          "damagePerStackPercent": 5,
+          "description": "Fortifying Hex now explodes on contact, targets hit receive a Weakening Hex stack. Each stack of Weakening Hex on enemies makes them take {{damage;x}} damage (max {{blue}} stacks).",
+          "damageTakenMultiplierPerStack": 1.05,
           "maxStacks": 4,
           "hexDurationTicks": 120,
           "explosionRadius": 3
@@ -710,7 +710,7 @@
           },
           "chillDurationTicks": 100,
           "slowPercent": 50,
-          "damageReductionPercent": 40,
+          "damageReductionPercent": 25,
           "explosionRadius": 5,
           "damagePerBlockPercent": 8,
           "maxDamagePercent": 100
@@ -735,11 +735,11 @@
         },
         "master2": {
           "name": "Splintered Ice",
-          "description": "Now fires Icicles, becoming piercing shots, all enemies hit have their movement speed reduced by {{speed;%}} for {{ticks}}.\nAdditionally, enemies hit will take {{damage;%}} more damage from all sources for {{ticks}} (max {{blue}} stacks).",
+          "description": "Now fires Icicles, becoming piercing shots, all enemies hit have their movement speed reduced by {{speed;%}} for {{ticks}}.\nAdditionally, enemies hit will take {{damage;x}} damage from all sources per stack for {{ticks}} (max {{blue}} stacks).",
           "stats": { "splashRadius": { "add": 1.5 } },
           "slowPercent": 35,
           "slowDurationTicks": 40,
-          "damageTakenPercent": 6,
+          "damageTakenMultiplier": 1.06,
           "damageTakenDurationTicks": 60,
           "maxStacks": 3,
           "firstHitDamagePercent": 15
@@ -916,15 +916,15 @@
         },
         "master": {
           "name": "Edifying Radiance",
-          "description": "Avenger's Mark is now AoE.\n\nAdditionally, marked targets take {{damage;%}} more damage from Avenger's Strike and receive strike priority.\nMarked enemies also deal {{damageReduction;%}} less damage.",
-          "strikeDamagePercent": 40,
+          "description": "Avenger's Mark is now AoE.\n\nAdditionally, marked targets take {{damage;x}} damage from Avenger's Strike and receive strike priority.\nMarked enemies also deal {{damageReduction;%}} less damage.",
+          "strikeDamageMultiplier": 1.4,
           "damageReductionPercent": 10,
           "markRadius": 8
         },
         "master2": {
           "name": "Unrivalled Radiance",
-          "description": "Avenger's Mark is now an AoE.\n\nMarked enemies take {{damage;%}} more damage from all sources and receive strike priority.",
-          "damageTakenPercent": 20,
+          "description": "Avenger's Mark is now an AoE.\n\nMarked enemies take {{damage;x}} damage from all sources and receive strike priority.",
+          "damageTakenMultiplier": 1.2,
           "markRadius": 8
         }
       },
@@ -1044,7 +1044,7 @@
           "stats": { "duration": { "add": 5 } },
           "fireballEnergyReduction": 5,
           "damagePerHitPercent": 5,
-          "maxDamagePercent": 30,
+          "maxDamagePercent": 50,
           "burnIntervalTicks": 10
         },
         "master2": {
@@ -1597,7 +1597,7 @@
             "hitboxRadius": { "multiply": 2 },
             "damageReductionPve": { "add": 10 }
           },
-          "critMultiplier": 30,
+          "critMultiplier": 25,
           "knockbackReductionPercent": 50,
           "slowPercent": 30
         }

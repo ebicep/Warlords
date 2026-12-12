@@ -194,7 +194,7 @@ public class RecklessCharge extends AbstractAbility implements RedAbilityIcon, H
                                 },
                                 master2Int("healingReceivedTicks")
                         ).addModifier(Modifier.MODIFY_INCOMING_HEALING, (event, currentHealValue) -> {
-                            currentHealValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("healingReceivedPercent") / 100);
+                            currentHealValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, master2Value("healingReceivedPercent") / 100);
                                 }
                         ));
                         new CooldownFilter<>(otherPlayer, RegularCooldown.class).filter(cd -> cd.getCooldownType() != CooldownTypes.LOW_LEVEL_DEBUFF)

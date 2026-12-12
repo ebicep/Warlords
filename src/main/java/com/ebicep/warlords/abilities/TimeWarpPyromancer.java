@@ -163,8 +163,8 @@ public class TimeWarpPyromancer extends AbstractTimeWarp {
         );
         damageBoost.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     if (pveMasterUpgrade) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                name, convertToMultiplicationDecimal(masterValue("damagePerBlockPercent") * (we.getBlocksTravelled() - startingBlocksTravelled))
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
+                                name, masterValue("damagePerBlockPercent") * (we.getBlocksTravelled() - startingBlocksTravelled) / 100
                         );
                     }
                 }
