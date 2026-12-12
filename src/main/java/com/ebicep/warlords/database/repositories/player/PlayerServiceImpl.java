@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 @Service("playerService")
 public class PlayerServiceImpl implements PlayerService {
@@ -143,6 +144,11 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     public List<DatabasePlayer> find(Query query, PlayersCollections collection) {
         return playerRepository.find(query, collection);
+    }
+
+    @Override
+    public void forEach(Query query, PlayersCollections collection, Consumer<DatabasePlayer> action) {
+        playerRepository.forEach(query, collection, action);
     }
 
     @Override

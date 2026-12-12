@@ -253,7 +253,37 @@ public class DatabaseGameEvent implements Listener {
         getEvent().createNPC();
     }
 
+    /**
+     * Gives everyone who played their rewards, then saves that they were given. If the players can't be loaded nobody gets any,
+     * and they are given the next time the event is started.
+     */
     public void giveRewards() {
+        gaveRewards = true; // now, so loading doesn't start twice
+        Warlords.newChain()
+                .asyncFirst(() -> {
+                    try {
+                        DatabaseManager.loadPlayers(event.getPlayersQuery(getStartDateSecond()), PlayersCollections.LIFETIME);
+                        return true;
+                    } catch (Exception e) {
+                        ChatUtils.MessageType.GAME_EVENTS.sendErrorMessage("Could not load players to give rewards for " + event.name + ", trying again after a restart");
+                        ChatUtils.MessageType.GAME_EVENTS.sendErrorMessage(e);
+                        return false;
+                    }
+                })
+                .syncLast(loaded -> {
+                    if (!loaded) {
+                        gaveRewards = false;
+                        return;
+                    }
+                    giveRewardsToLoadedPlayers();
+                    Warlords.newChain()
+                            .async(() -> DatabaseManager.gameEventsService.update(this))
+                            .execute();
+                })
+                .execute();
+    }
+
+    private void giveRewardsToLoadedPlayers() {
         //player rewards
         List<DatabasePlayer> databasePlayers = DatabaseManager.CACHED_PLAYERS
                 .get(PlayersCollections.LIFETIME)
@@ -284,7 +314,7 @@ public class DatabaseGameEvent implements Listener {
             messages.add(Component.empty());
             messages.add(Component.textOfChildren(
                             Component.text("#" + position + ". ", NamedTextColor.YELLOW),
-                            Component.text(databasePlayer.getName(), NamedTextColor.AQUA),
+                            Component.text(String.valueOf(databasePlayer.getName()), NamedTextColor.AQUA),
                             Component.text(" - ", NamedTextColor.GRAY),
                             Component.text(NumberFormat.addCommas(event.eventsStatsFunction.apply(databasePlayer.getPveStats().getEventStats())
                                                                                            .get(getStartDateSecond())
@@ -342,10 +372,6 @@ public class DatabaseGameEvent implements Listener {
 
     public boolean isGaveRewards() {
         return gaveRewards;
-    }
-
-    public void setGaveRewards(boolean gaveRewards) {
-        this.gaveRewards = gaveRewards;
     }
 
 }

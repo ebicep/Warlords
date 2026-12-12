@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 @Repository
 public interface CustomPlayerRepository {
@@ -33,6 +34,11 @@ public interface CustomPlayerRepository {
     List<DatabasePlayer> findAll(PlayersCollections collection);
 
     List<DatabasePlayer> find(Query query, PlayersCollections collection);
+
+    /**
+     * Runs the action for each player found without holding all of them in memory. Doesn't use or add to the cache.
+     */
+    void forEach(Query query, PlayersCollections collection, Consumer<DatabasePlayer> action);
 
     BulkOperations bulkOps();
 

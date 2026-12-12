@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 @Service
 public interface PlayerService {
@@ -48,6 +49,11 @@ public interface PlayerService {
     List<DatabasePlayer> findAll(PlayersCollections collections);
 
     List<DatabasePlayer> find(Query query, PlayersCollections collection);
+
+    /**
+     * Runs the action for each player found without holding all of them in memory. Doesn't use or add to the cache.
+     */
+    void forEach(Query query, PlayersCollections collection, Consumer<DatabasePlayer> action);
 
     BulkOperations bulkOps();
 

@@ -42,8 +42,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.support.AbstractApplicationContext;
+import org.springframework.data.mongodb.core.query.Query;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -125,9 +127,6 @@ public class DatabaseManager {
         if (GameLeaderboards.enabledAtStartup()) {
             StatsLeaderboardManager.enabled = false;
         }
-        if (!StatsLeaderboardManager.enabled) {
-            DatabaseGameEvent.startGameEvent();
-        }
 
         ChatUtils.MessageType.GUILD_SERVICE.sendMessage("Storing all guilds");
         long guildStart = System.nanoTime();
@@ -139,6 +138,10 @@ public class DatabaseManager {
                     ChatUtils.MessageType.GUILD_SERVICE.sendMessage("Stored " + GuildManager.GUILDS.size() + " guilds in " + (System.nanoTime() - guildStart) / 1000000 + "ms");
                     DatabaseTiming.checkTimings();
                     GuildManager.init();
+                    // after guilds, as an event that has ended gives guilds their rewards when it starts
+                    if (!StatsLeaderboardManager.enabled) {
+                        DatabaseGameEvent.startGameEvent();
+                    }
                     GuildLeaderboardManager.recalculateAllLeaderboards();
                     // after guilds, so boards show guild tags
                     if (GameLeaderboards.enabledAtStartup()) {
@@ -358,6 +361,22 @@ public class DatabaseManager {
             StatPushUp.warmAll(selected);
             return selected;
         });
+    }
+
+    /**
+     * Adds every player found to the cache, so they can be changed without a later join or save overwriting it.
+     * The query has to load whole players, as they are saved whole. Call off the main thread.
+     *
+     * @return the cached players
+     */
+    public static List<DatabasePlayer> loadPlayers(Query query, PlayersCollections collection) {
+        List<DatabasePlayer> players = new ArrayList<>();
+        playerService.forEach(query, collection, databasePlayer -> {
+            if (databasePlayer.getUuid() != null) {
+                players.add(cachePlayer(collection, databasePlayer));
+            }
+        });
+        return players;
     }
 
     private static DatabasePlayer stubPlayer(UUID uuid) {

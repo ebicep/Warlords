@@ -78,6 +78,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -90,6 +92,7 @@ public enum GameEvents {
 
     BOLTARO("Fighter’s Glory",
             Currencies.EVENT_POINTS_BOLTARO,
+            "boltaro",
             DatabasePlayerPvEEventStats::getBoltaroEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -330,6 +333,7 @@ public enum GameEvents {
     },
     NARMER("Pharaoh's Revenge",
             Currencies.EVENT_POINTS_NARMER,
+            "narmer",
             DatabasePlayerPvEEventStats::getNarmerEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -538,6 +542,7 @@ public enum GameEvents {
     },
     MITHRA("Spiders Burrow",
             Currencies.EVENT_POINTS_MITHRA,
+            "mithra",
             DatabasePlayerPvEEventStats::getMithraEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -747,6 +752,7 @@ public enum GameEvents {
     },
     ILLUMINA("The Bane Of Impurities",
             Currencies.EVENT_POINTS_ILLUIMINA,
+            "illumina",
             DatabasePlayerPvEEventStats::getIlluminaEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -945,6 +951,7 @@ public enum GameEvents {
     },
     GARDEN_OF_HESPERIDES("Garden of Hesperides",
             Currencies.EVENT_POINTS_GARDEN_OF_HESPERIDES,
+            "garden_of_hesperides",
             DatabasePlayerPvEEventStats::getGardenOfHesperidesEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -1202,6 +1209,7 @@ public enum GameEvents {
     },
     LIBRARY_ARCHIVES("Library Archives",
             Currencies.EVENT_POINTS_LIBRARY_ARCHIVES,
+            "library_archives",
             DatabasePlayerPvEEventStats::getLibraryArchivesEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -1565,6 +1573,7 @@ public enum GameEvents {
 
     public final String name;
     public final Currencies currency;
+    private final String eventStatsField; // where eventsStatsFunction's stats are in the database
     public final Function<DatabasePlayerPvEEventStats, Map<Long, ? extends EventMode>> eventsStatsFunction; // specific event stats (during a time)
     public final TriFunction<Game, WarlordsGameTriggerWinEvent, Boolean, ? extends DatabaseGamePvEEvent> createDatabaseGame;
     public final List<SpendableBuyShop> shopRewards;
@@ -1572,15 +1581,24 @@ public enum GameEvents {
     GameEvents(
             String name,
             Currencies currency,
+            String eventStatsField,
             Function<DatabasePlayerPvEEventStats, Map<Long, ? extends EventMode>> eventsStatsFunction,
             TriFunction<Game, WarlordsGameTriggerWinEvent, Boolean, ? extends DatabaseGamePvEEvent> createDatabaseGame,
             List<SpendableBuyShop> shopRewards
     ) {
         this.name = name;
         this.currency = currency;
+        this.eventStatsField = eventStatsField;
         this.eventsStatsFunction = eventsStatsFunction;
         this.createDatabaseGame = createDatabaseGame;
         this.shopRewards = shopRewards;
+    }
+
+    /**
+     * @return finds everyone who played the event that started then
+     */
+    public Query getPlayersQuery(long startDateSecond) {
+        return new Query(Criteria.where("pve_stats.event_stats." + eventStatsField + ".events." + startDateSecond).exists(true));
     }
 
     public abstract LinkedHashMap<Spendable, Long> getRewards(int position);

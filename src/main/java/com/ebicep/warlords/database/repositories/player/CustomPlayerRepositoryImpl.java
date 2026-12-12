@@ -20,6 +20,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 @Repository
 public class CustomPlayerRepositoryImpl implements CustomPlayerRepository {
@@ -79,6 +81,13 @@ public class CustomPlayerRepositoryImpl implements CustomPlayerRepository {
     @Override
     public List<DatabasePlayer> find(Query query, PlayersCollections collection) {
         return mongoTemplate.find(query, DatabasePlayer.class, collection.collectionName);
+    }
+
+    @Override
+    public void forEach(Query query, PlayersCollections collection, Consumer<DatabasePlayer> action) {
+        try (Stream<DatabasePlayer> players = mongoTemplate.stream(query, DatabasePlayer.class, collection.collectionName)) {
+            players.forEach(action);
+        }
     }
 
     @Override
