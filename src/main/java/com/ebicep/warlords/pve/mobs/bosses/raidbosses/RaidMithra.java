@@ -69,27 +69,7 @@ public class RaidMithra extends AbstractMob implements RaidBossMob {
     private int chessStep;
 
     public RaidMithra(Location spawnLocation) {
-        this(spawnLocation, "⋆୨୧˚ Mithra ˚୨୧⋆", 11_000_000, 0.18f, 30, 1200, 1600);
-    }
-
-    public RaidMithra(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

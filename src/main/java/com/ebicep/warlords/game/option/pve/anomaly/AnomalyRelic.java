@@ -30,7 +30,7 @@ public class AnomalyRelic extends AbstractMob implements BossMinionMob {
     private Location visualCenter;
 
     public AnomalyRelic(Location location, int objectiveIndex, int maxHealth) {
-        super(location, getRelicName(objectiveIndex), maxHealth, 0, 0, 0, 0);
+        super(location, getRelicName(objectiveIndex), maxHealth);
         this.objectiveIndex = objectiveIndex;
     }
 

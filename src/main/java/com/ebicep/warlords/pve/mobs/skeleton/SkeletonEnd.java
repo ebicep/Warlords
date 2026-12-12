@@ -20,33 +20,6 @@ public class SkeletonEnd extends AbstractMob implements EliteMob {
     public SkeletonEnd(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Sculk Huntsman",
-                8000,
-                0.05f,
-                20,
-                0,
-                0,
-                new PoisonousHex(AbstractAbilityBuilder.create("skeletonEndPoisonousHex").pve())
-        );
-    }
-
-    public SkeletonEnd(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new PoisonousHex(AbstractAbilityBuilder.create("skeletonEndPoisonousHex").pve())
         );
     }

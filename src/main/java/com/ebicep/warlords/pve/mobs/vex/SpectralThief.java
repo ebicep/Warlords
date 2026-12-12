@@ -8,35 +8,7 @@ import org.bukkit.Location;
 public class SpectralThief extends AbstractMob implements EliteMob {
 
     public SpectralThief(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Spectral Thief",
-                1000,
-                0.4f,
-                0,
-                500,
-                1000
-        );
-    }
-
-    public SpectralThief(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
 

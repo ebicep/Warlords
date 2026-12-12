@@ -11,27 +11,7 @@ import org.bukkit.Location;
 public class EventEggSac extends AbstractMob implements BossMinionMob {
 
     public EventEggSac(Location spawnLocation) {
-        this(spawnLocation, "Egg Sac", 10000, 0, 0, 0, 0);
-    }
-
-    public EventEggSac(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -16,35 +16,7 @@ public class EventForsakenApparition extends AbstractMob implements BossMinionMo
     private boolean damaged = false;
 
     public EventForsakenApparition(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Forsaken Apparition",
-                2700,
-                0.45f,
-                0,
-                300,
-                450
-        );
-    }
-
-    public EventForsakenApparition(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

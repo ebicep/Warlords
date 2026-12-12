@@ -16,12 +16,6 @@ public class SoulfireBeamBranch extends AbstractUpgradeBranch<SoulfireBeam> {
     }
 
     @Override
-    public void runOnce() {
-        super.runOnce();
-        setConfigFloats("pveDamageMultipliers", ability.getDamageValues()::setDamageMultipliers);
-    }
-
-    @Override
     protected void registerSlots() {
         damageSlot("beamDamage", ability.getDamageValues().getBeamDamage());
         addSlot("maxDistance", ability.getMaxDistance());

@@ -28,34 +28,6 @@ public class SkeletalSorcerer extends AbstractMob implements ChampionMob {
     public SkeletalSorcerer(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Skeletal Sorcerer",
-                8000,
-                0.3f,
-                10,
-                800,
-                1000,
-                new Fireball(AbstractAbilityBuilder.create("skeletalSorcererFireball").pve()),
-                new BlightedScorch()
-        );
-    }
-
-    public SkeletalSorcerer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("skeletalSorcererFireball").pve()),
                 new BlightedScorch()
         );

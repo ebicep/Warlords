@@ -13,35 +13,7 @@ import org.bukkit.Sound;
 public class SlimeGuard extends AbstractMob implements EliteMob {
 
     public SlimeGuard(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Slime Guard",
-                6000,
-                0.39f,
-                10,
-                500,
-                700
-        );
-    }
-
-    public SlimeGuard(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

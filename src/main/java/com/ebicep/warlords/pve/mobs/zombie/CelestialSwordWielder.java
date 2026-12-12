@@ -15,35 +15,7 @@ import org.bukkit.Location;
 public class CelestialSwordWielder extends AbstractMob implements EliteMob {
 
     public CelestialSwordWielder(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Celestial Sword Wielder",
-                8000,
-                0.25f,
-                10,
-                600,
-                900
-        );
-    }
-
-    public CelestialSwordWielder(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

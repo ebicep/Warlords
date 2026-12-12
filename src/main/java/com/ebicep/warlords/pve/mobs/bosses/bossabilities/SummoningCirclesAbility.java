@@ -4,7 +4,7 @@ import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.option.pve.PveOption;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.FrostVeil;
+import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.bosses.bossminions.SoulReaver;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
@@ -158,7 +158,7 @@ public class SummoningCirclesAbility {
         EffectUtils.displayParticle(Particle.SMOKE, loc, 40, 1, 0.3, 1, 0.05);
 
         for (int i = 0; i < option.playerCount(); i++) {
-            option.spawnNewMob(new FrostVeil(loc.clone().add(0, 1, 0)));
+            option.spawnNewMob(Mob.FROST_VEIL.createMob(loc.clone().add(0, 1, 0)));
         }
     }
 

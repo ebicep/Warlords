@@ -60,6 +60,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -447,6 +448,34 @@ public class WarlordsEvents implements Listener {
         // when egg
         if (heldItemSlot == 0 && itemHeld.getType().name().endsWith("_SPAWN_EGG")) {
             e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerSwingClickTrack(PlayerAnimationEvent e) {
+        if (e.getAnimationType() == PlayerAnimationType.ARM_SWING && Warlords.getPlayer(e.getPlayer()) instanceof WarlordsPlayer warlordsPlayer) {
+            warlordsPlayer.incrementClicks();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerRightClickTrack(PlayerInteractEvent e) {
+        Action action = e.getAction();
+        if (e.getHand() == EquipmentSlot.HAND
+                && (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK)
+                && Warlords.getPlayer(e.getPlayer()) instanceof WarlordsPlayer warlordsPlayer
+        ) {
+            warlordsPlayer.incrementClicks();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerRightClickEntityTrack(PlayerInteractEntityEvent e) {
+        if (!(e instanceof PlayerInteractAtEntityEvent)
+                && e.getHand() == EquipmentSlot.HAND
+                && Warlords.getPlayer(e.getPlayer()) instanceof WarlordsPlayer warlordsPlayer
+        ) {
+            warlordsPlayer.incrementClicks();
         }
     }
 

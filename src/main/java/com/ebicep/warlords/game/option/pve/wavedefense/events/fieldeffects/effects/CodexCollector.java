@@ -65,7 +65,9 @@ public class CodexCollector implements FieldEffect {
                 player.getSpec().getAbilities().clear();
                 for (Ability<?> ability : codexForSpec.abilities) {
                     AbstractAbility abstractAbility = ability.create.get();
+                    abstractAbility.getBuilder().setNamespaces(player.getGame().getNamespace());
                     abstractAbility.init(abstractAbility.getBuilder());
+                    abstractAbility.setInPve(true);
                     player.getSpec().getAbilities().add(abstractAbility);
                 }
                 warlordsPlayer.resetAbilityTree();

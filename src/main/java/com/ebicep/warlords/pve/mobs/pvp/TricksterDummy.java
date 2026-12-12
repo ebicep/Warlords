@@ -26,33 +26,8 @@ public class TricksterDummy extends AbstractMob implements PlayerMob {
 
     private WarlordsEntity warlordsEntity;
 
-    public TricksterDummy(Location spawnLocation) {
-        this(spawnLocation, "Dummy", 1000, 0, 0, 0, 0);
-    }
-
-    public TricksterDummy(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
-    }
-
-
     public TricksterDummy(Location spawnLocation, int health, WarlordsEntity warlordsEntity) {
-        this(spawnLocation, "Dummy", health, 0, 0, 0, 0);
+        super(spawnLocation, "Dummy", health);
         this.warlordsEntity = warlordsEntity;
         this.equipment = new Utils.SimpleEntityEquipment(
                 warlordsEntity.getHelmet(),

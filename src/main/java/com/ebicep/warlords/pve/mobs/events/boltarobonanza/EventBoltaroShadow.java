@@ -25,54 +25,16 @@ public class EventBoltaroShadow extends AbstractMob implements BossMinionMob {
     private boolean forceSplit = false;
     private int split;
 
-    public EventBoltaroShadow(Location spawnLocation, int split) {
-        this(spawnLocation,
-                "Shadow Boltaro",
-                8000,
-                0.42f,
-                10,
-                200,
-                400
-        );
-        this.split = split;
-    }
-
     public EventBoltaroShadow(Location spawnLocation) {
         this(spawnLocation, 0);
     }
 
-    public EventBoltaroShadow(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            int split
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
+    public EventBoltaroShadow(Location spawnLocation, int split) {
+        super(
+                spawnLocation,
                 new Fireball(AbstractAbilityBuilder.create("shadowBoltaroFireball").pve().cooldown(MathUtils.generateRandomValueBetweenInclusive(4, 8)))
         );
         this.split = split;
-    }
-
-    public EventBoltaroShadow(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        this(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, 0);
     }
 
     @Override
@@ -104,9 +66,6 @@ public class EventBoltaroShadow extends AbstractMob implements BossMinionMob {
 
         int nextSplit = split + 1;
         option.spawnNewMob(new EventBoltaroShadow(warlordsNPC.getLocation(), nextSplit));
-        if (forceSplit || ThreadLocalRandom.current().nextDouble(0, 1) < (0.85 / nextSplit)) {
-            option.spawnNewMob(new EventBoltaroShadow(warlordsNPC.getLocation(), nextSplit));
-        }
     }
 
     public int getSplit() {

@@ -10,7 +10,6 @@ import com.ebicep.warlords.pve.bountysystem.BountyUtils;
 import com.ebicep.warlords.pve.bountysystem.costs.WeeklyCost;
 import com.ebicep.warlords.pve.bountysystem.rewards.WeeklyRewardSpendable3;
 import com.ebicep.warlords.pve.bountysystem.trackers.TracksPostGame;
-import com.ebicep.warlords.util.warlords.PlayerFilter;
 
 public class FlawlessV extends AbstractBounty implements TracksPostGame, WeeklyCost, WeeklyRewardSpendable3 {
 
@@ -40,12 +39,7 @@ public class FlawlessV extends AbstractBounty implements TracksPostGame, WeeklyC
         if (!BountyUtils.waveDefenseMatchesDifficulty(game, DifficultyIndex.NORMAL)) {
             return;
         }
-        int totalTeamDeaths = PlayerFilter.playingGame(game)
-                                          .teammatesOf(warlordsPlayer)
-                                          .stream()
-                                          .mapToInt(warlordsEntity -> warlordsEntity.getMinuteStats().total().getDeaths())
-                                          .sum();
-        if (totalTeamDeaths == 0) {
+        if (warlordsPlayer.getMinuteStats().total().getDeaths() == 0) {
             value++;
         }
     }

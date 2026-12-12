@@ -20,25 +20,7 @@ public class AgonizedSoul extends AbstractMob implements BossMinionMob {
     private int cdReduction = 2;
 
     public AgonizedSoul(Location spawnLocation) {
-        this(spawnLocation, "Agonized Soul", 2000, 0.38f, 5, 200, 300);
-    }
-
-    public AgonizedSoul(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new RemoveTarget(AbstractAbilityBuilder.create("agonizedSoulRemoveTarget").pve())
         );
     }

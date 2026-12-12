@@ -17,13 +17,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * Entries live under the "pve" namespace keyed by the ability's config field name (e.g. "fireball").
  * An entry may set "extends" to another entry's key to inherit every field it does not set itself.
- * "treeA", "treeB", "runOnce" and a master's "stats" map slot names to an operation, which also decides how lore shows it:
+ * "treeA", "treeB" and a master's "stats" map slot names to an operation, which also decides how lore shows it:
  * <pre>
  * {"add": 5}          +5   flat, before percents
  * {"addPercent": 5}   +5%  sums with every other percent
  * {"multiply": 2}     2x   multiplies everything, not for tiers, shown as +100% for cooldown
  * {"set": 5}               replaces the value, not for tiers
  * </pre>
+ * Values that differ in PvE without buying anything go in the "pve" namespace of the ABILITIES config.
  * Values that are percents themselves, like a proc chance, use "add" to go from 20% to 25%.
  * Tier amounts can differ per tier, see {@link com.ebicep.warlords.pve.upgrades.UpgradeTierValues}.
  * Positive numbers raise a value and negative ones lower it, so a cheaper energy cost is negative and more cooldown reduction is positive.

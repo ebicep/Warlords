@@ -31,33 +31,6 @@ public class BlazingKindle extends AbstractMob implements IntermediateMob {
     public BlazingKindle(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Blazing Kindle",
-                4000,
-                0,
-                10,
-                100,
-                200,
-                new KindleWave()
-        );
-    }
-
-    public BlazingKindle(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new KindleWave()
         );
     }

@@ -19,36 +19,7 @@ public class VanishingEnavurite extends AbstractMob implements ChampionMob, Unst
     private Enavuris enavuris;
 
     public VanishingEnavurite(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Vanishing Enavurite",
-                12525,
-                0.24f,
-                5,
-                550,
-                775
-        );
-    }
-
-    public VanishingEnavurite(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
-                45,
-                265
-        );
+        super(spawnLocation);
     }
 
     @Override

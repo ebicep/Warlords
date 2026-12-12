@@ -42,32 +42,6 @@ public class EventDjer extends AbstractMob implements BossMinionMob {
 
     public EventDjer(Location spawnLocation) {
         super(spawnLocation,
-                "Djer",
-                9000,
-                0.32f,
-                10,
-                1100,
-                1310,
-                new GroundShred()
-        );
-    }
-
-    public EventDjer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new GroundShred()
         );
     }

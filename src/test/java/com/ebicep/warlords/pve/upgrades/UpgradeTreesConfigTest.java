@@ -138,7 +138,6 @@ class UpgradeTreesConfigTest {
                     assertFalse(UpgradeTierValues.getTierTotals(tier.get(operation)).isEmpty(), location);
                 });
             }
-            assertStatsHaveOneOperation(key + ".runOnce", entry.get("runOnce", new Document()));
             for (String masterKey : List.of("master", "master2")) {
                 assertStatsHaveOneOperation(key + "." + masterKey, entry.get(masterKey, new Document()).get("stats", new Document()));
             }

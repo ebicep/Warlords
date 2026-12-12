@@ -41,26 +41,8 @@ public class EventHades extends AbstractMob implements BossMob, God, ForceGivesE
     private int resurrectionCooldown = 0;
 
     public EventHades(Location spawnLocation) {
-        this(spawnLocation, "Hades", 185000, .33f, 25, 524, 607);
-    }
-
-    public EventHades(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new FallenSouls(AbstractAbilityBuilder.create("hadesFallenSouls").pve().startCooldown(3)),
                 new IncendiaryCurse(AbstractAbilityBuilder.create("hadesIncendiaryCurse").pve().startCooldown(8)) {
                     @Override

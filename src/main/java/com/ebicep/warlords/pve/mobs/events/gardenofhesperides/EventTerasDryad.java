@@ -23,26 +23,8 @@ import java.util.List;
 public class EventTerasDryad extends AbstractMob implements BossMinionMob, Teras {
 
     public EventTerasDryad(Location spawnLocation) {
-        this(spawnLocation, "Teras Dryad", 3600, 0.25f, 0, 350, 450);
-    }
-
-    public EventTerasDryad(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new SpiritHealing()
         );
     }

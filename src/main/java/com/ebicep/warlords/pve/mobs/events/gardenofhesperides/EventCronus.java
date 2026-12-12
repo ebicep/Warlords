@@ -35,26 +35,8 @@ public class EventCronus extends AbstractMob implements BossMob, LesserGod {
     private boolean rejuvenateOver = false;
 
     public EventCronus(Location spawnLocation) {
-        this(spawnLocation, "Cronus", 42500, 0.2f, 25, 920, 1000);
-    }
-
-    public EventCronus(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new HeavenlyDamage()
         );
     }

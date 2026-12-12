@@ -52,32 +52,7 @@ public class Zenith extends AbstractMob implements BossMob {
     private boolean enraged = false;
 
     public Zenith(Location spawnLocation) {
-        this(spawnLocation,
-                "Zenith",
-                26000,
-                0.36f,
-                25,
-                1800,
-                2500
-        );
-    }
-
-    public Zenith(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Armageddon(),
                 new Cleanse(),
                 new SpawnMobAbility(AbstractAbilityBuilder.create("zenithSpawnZenithLegionnaire").pve(), Mob.ZENITH_LEGIONNAIRE) {

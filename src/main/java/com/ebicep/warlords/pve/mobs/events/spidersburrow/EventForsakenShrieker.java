@@ -21,33 +21,6 @@ public class EventForsakenShrieker extends AbstractMob implements BossMinionMob,
     public EventForsakenShrieker(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Forsaken Respite",
-                2700,
-                0.45f,
-                0,
-                300,
-                450,
-                new BlindNear()
-        );
-    }
-
-    public EventForsakenShrieker(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new BlindNear()
         );
     }

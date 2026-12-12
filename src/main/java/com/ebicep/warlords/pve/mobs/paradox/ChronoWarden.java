@@ -15,27 +15,7 @@ import javax.annotation.Nonnull;
 public class ChronoWarden extends AbstractMob implements IntermediateMob {
 
     public ChronoWarden(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Chrono Warden",
-                8500,
-                0.28f,
-                15,
-                350,
-                500
-        );
-    }
-
-    public ChronoWarden(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

@@ -16,34 +16,8 @@ import org.bukkit.Particle;
 public class IntermediateWarriorBerserker extends AbstractBerserkZombie implements IntermediateMob {
 
     public IntermediateWarriorBerserker(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Warrior Berserker",
-                4000,
-                0.494f, //30% more than basic zombie
-                10,
-                300,
-                500
-        );
-    }
-
-    public IntermediateWarriorBerserker(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new BerserkerZombieWoundingStrike()
         );
         Value.RangedValueCritable strikeDamage = woundingStrike.getDamageValues().getStrikeDamage();

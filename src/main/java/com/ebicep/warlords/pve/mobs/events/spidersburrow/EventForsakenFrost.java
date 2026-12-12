@@ -19,33 +19,6 @@ public class EventForsakenFrost extends AbstractMob implements BossMinionMob, Sp
     public EventForsakenFrost(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Forsaken Respite",
-                2700,
-                0.45f,
-                0,
-                300,
-                450,
-                new Frost()
-        );
-    }
-
-    public EventForsakenFrost(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Frost()
         );
     }

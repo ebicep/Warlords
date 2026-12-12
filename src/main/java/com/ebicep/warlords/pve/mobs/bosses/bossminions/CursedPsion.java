@@ -25,36 +25,7 @@ public class CursedPsion extends AbstractMob implements BossMinionMob, Unimmobil
     private static final int STUN_TICKS = 2 * 20;
 
     public CursedPsion(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Cursed Psion",
-                11500,
-                0.38f,
-                15,
-                525,
-                725
-        );
-    }
-
-    public CursedPsion(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
-                45,
-                245
-        );
+        super(spawnLocation);
     }
 
     @Override

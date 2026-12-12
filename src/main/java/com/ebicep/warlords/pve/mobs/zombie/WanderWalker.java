@@ -18,35 +18,7 @@ public class WanderWalker extends AbstractMob implements AdvancedMob {
 
 
     public WanderWalker(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Zombie Raider",
-                8500,
-                0.31f,
-                20,
-                600,
-                750
-        );
-    }
-
-    public WanderWalker(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

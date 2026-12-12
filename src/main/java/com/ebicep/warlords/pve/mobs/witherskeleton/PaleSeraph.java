@@ -12,35 +12,7 @@ import org.bukkit.Particle;
 public class PaleSeraph extends AbstractMob implements AdvancedMob {
 
     public PaleSeraph(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Pale Seraph",
-                6500,
-                0.32f,
-                10,
-                450,
-                650
-        );
-    }
-
-    public PaleSeraph(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

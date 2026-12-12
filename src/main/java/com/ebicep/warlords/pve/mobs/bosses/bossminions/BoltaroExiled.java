@@ -18,25 +18,7 @@ import javax.annotation.Nonnull;
 public class BoltaroExiled extends AbstractMob implements BossMinionMob {
 
     public BoltaroExiled(Location spawnLocation) {
-        this(spawnLocation, "Exiled Apostate", 4000, 0.3f, 5, 200, 250);
-    }
-
-    public BoltaroExiled(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("exiledApostateFireball").pve().cooldown(MathUtils.generateRandomValueBetweenInclusive(6, 12)))
         );
     }

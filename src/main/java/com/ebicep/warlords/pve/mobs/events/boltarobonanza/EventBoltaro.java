@@ -24,33 +24,7 @@ public class EventBoltaro extends AbstractMob implements BossMob {
     private boolean split = false;
 
     public EventBoltaro(Location spawnLocation) {
-        super(spawnLocation,
-                "Boltaro",
-                12500,
-                0.475f,
-                20,
-                350,
-                500
-        );
-    }
-
-    public EventBoltaro(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override
@@ -71,7 +45,7 @@ public class EventBoltaro extends AbstractMob implements BossMob {
     private void split(PveOption option) {
         EffectUtils.playHelixAnimation(warlordsNPC.getLocation(), 6, Particle.SMOKE, 3, 20);
         for (int i = 0; i < 2; i++) {
-            option.spawnNewMob(new EventBoltaroShadow(warlordsNPC.getLocation(), 0));
+            option.spawnNewMob(Mob.EVENT_BOLTARO_SHADOW.createMob(warlordsNPC.getLocation()));
         }
     }
 

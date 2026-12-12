@@ -102,13 +102,6 @@ public class SeismicWaveBerserker extends AbstractSeismicWave implements Damages
                     masterInt("woundingTicks")
             );
         }
-        if (pveMasterUpgrade2) {
-            for (AbstractAbility ability : wp.getAbilities()) {
-                if (ability instanceof LastStand) {
-                    ability.setCurrentCooldown(Math.clamp(ability.getCurrentCooldown() - 0.25f, 0, 2));
-                }
-            }
-        }
         waveTarget.addInstance(InstanceBuilder
                 .damage()
                 .ability(this)

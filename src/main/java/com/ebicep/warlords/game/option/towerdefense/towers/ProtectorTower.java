@@ -152,34 +152,8 @@ public class ProtectorTower extends AbstractTower implements Upgradeable.Path2 {
         private boolean magicResistance;
 
         public TDTowerProtector(Location spawnLocation) {
-            this(
-                    spawnLocation,
-                    "Protector",
-                    1500,
-                    .3f,
-                    0,
-                    50,
-                    50
-            );
-        }
-
-        public TDTowerProtector(
-                Location spawnLocation,
-                String name,
-                int maxHealth,
-                float walkSpeed,
-                float damageResistance,
-                float minMeleeDamage,
-                float maxMeleeDamage
-        ) {
             super(
                     spawnLocation,
-                    name,
-                    maxHealth,
-                    walkSpeed,
-                    damageResistance,
-                    minMeleeDamage,
-                    maxMeleeDamage,
                     new ProtectorsStrike(AbstractAbilityBuilder.create("protectorProtectorsStrike").td())
             );
         }

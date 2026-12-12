@@ -23,33 +23,6 @@ public class RiftWalker extends AbstractMob implements EliteMob {
     public RiftWalker(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Rift Walker",
-                9000,
-                0.33f,
-                10,
-                800,
-                1000,
-                new RiftSpeed()
-        );
-    }
-
-    public RiftWalker(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new RiftSpeed()
         );
     }

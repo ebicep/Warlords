@@ -1,5 +1,6 @@
 package com.ebicep.warlords.game.state;
 
+import co.aikar.commands.CommandIssuer;
 import com.ebicep.warlords.commands.debugcommands.misc.GetPlayerLastAbilityStatsCommand;
 import com.ebicep.warlords.commands.miscellaneouscommands.StreamChaptersCommand;
 import com.ebicep.warlords.database.DatabaseManager;
@@ -32,6 +33,7 @@ import com.ebicep.warlords.pve.mobs.MobDrop;
 import com.ebicep.warlords.pve.weapons.AbstractWeapon;
 import com.ebicep.warlords.pve.weapons.WeaponsPvE;
 import com.ebicep.warlords.pve.weapons.weaponaddons.WeaponScore;
+import com.ebicep.warlords.util.chat.ChatChannels;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.java.Pair;
@@ -98,6 +100,7 @@ public class EndState implements State, TimerDebugAble {
         if (players.isEmpty()) {
             return;
         }
+        sendClicksPerSecondDebug(players);
         sendGlobalMessage(game,
                 Component.text("▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬", NamedTextColor.GREEN, TextDecoration.BOLD),
                 true
@@ -347,6 +350,25 @@ public class EndState implements State, TimerDebugAble {
                 p.sendMessage(message);
             }
         });
+    }
+
+    private void sendClicksPerSecondDebug(List<WarlordsPlayer> players) {
+        TextComponent.Builder message = Component.text("Game " + game.getGameId() + " Average CPS: ", NamedTextColor.LIGHT_PURPLE).toBuilder();
+        List<WarlordsPlayer> sorted = players.stream()
+                                             .sorted(Comparator.comparingDouble(WarlordsPlayer::getAverageClicksPerSecond).reversed())
+                                             .toList();
+        for (int i = 0; i < sorted.size(); i++) {
+            WarlordsPlayer wp = sorted.get(i);
+            message.append(Component.text(wp.getName(), NamedTextColor.AQUA))
+                   .append(Component.text(": ", NamedTextColor.GRAY))
+                   .append(Component.text(NumberFormat.formatOptionalHundredths(wp.getAverageClicksPerSecond()), NamedTextColor.GREEN)
+                                    .hoverEvent(HoverEvent.showText(Component.text("Total Clicks: ", NamedTextColor.WHITE)
+                                                                             .append(Component.text(NumberFormat.addCommaAndRound(wp.getClicks()), NamedTextColor.GREEN)))));
+            if (i != sorted.size() - 1) {
+                message.append(Component.text(", ", NamedTextColor.GRAY));
+            }
+        }
+        ChatChannels.sendDebugMessage((CommandIssuer) null, message.build());
     }
 
     private void showWaveDefenseStats(PveOption pveOption, List<WarlordsPlayer> players) {

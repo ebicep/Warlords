@@ -9,35 +9,7 @@ import org.bukkit.Location;
 public class Hound extends AbstractMob implements IntermediateMob {
 
     public Hound(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Hound",
-                900,
-                0.5f,
-                0,
-                600,
-                800
-        );
-    }
-
-    public Hound(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

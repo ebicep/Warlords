@@ -16,7 +16,6 @@ import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
-import com.ebicep.warlords.pve.mobs.spider.ArachnoVenari;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.chat.ChatUtils;
@@ -42,39 +41,13 @@ import java.util.List;
 public class EventMithra extends AbstractMob implements BossMob {
 
     private static final DecimalFormat TIME_FORMAT = new DecimalFormat("0.0");
-    private final List<EventEggSac> eggSacs = new ArrayList<>();
+    private final List<AbstractMob> eggSacs = new ArrayList<>();
     private boolean entangledStateComplete = false;
     private boolean inEntangledState = false;
     private boolean immolationTriggered = false;
 
     public EventMithra(Location spawnLocation) {
-        super(spawnLocation,
-                "Mithra",
-                20000,
-                0.28f,
-                20,
-                1200,
-                1600
-        );
-    }
-
-    public EventMithra(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override
@@ -97,7 +70,7 @@ public class EventMithra extends AbstractMob implements BossMob {
         super.onSpawn(option);
 
         for (int i = 0; i < (2 * option.getGame().warlordsPlayers().count()); i++) {
-            option.spawnNewMob(new ArachnoVenari(spawnLocation));
+            option.spawnNewMob(Mob.ARACHNO_VENARI.createMob(spawnLocation));
         }
 
         option.getGame().registerEvents(new Listener() {
@@ -201,7 +174,7 @@ public class EventMithra extends AbstractMob implements BossMob {
                     Collections.shuffle(spawnLocations);
                     for (int i = 0; i < playerCount; i++) {
                         Location spawnLocation = spawnLocations.remove(0);
-                        EventEggSac eggSac = new EventEggSac(spawnLocation);
+                        AbstractMob eggSac = Mob.EVENT_MITHRA_EGG_SAC.createMob(spawnLocation);
                         eggSacs.add(eggSac);
                         option.spawnNewMob(eggSac);
                     }
@@ -215,7 +188,7 @@ public class EventMithra extends AbstractMob implements BossMob {
 
                 private void checkUnbrokenEggSacs() {
                     float healthGain = warlordsNPC.getMaxBaseHealth() * .05f;
-                    for (EventEggSac eggSac : eggSacs) {
+                    for (AbstractMob eggSac : eggSacs) {
                         if (!option.getMobs().contains(eggSac)) {
                             continue;
                         }
@@ -224,7 +197,7 @@ public class EventMithra extends AbstractMob implements BossMob {
                         Location location = eggSacWarlordsNPC.getLocation();
                         location.add(0, 1.31, 0);
                         for (int i = 0; i < 3; i++) {
-                            option.spawnNewMob(new EventPoisonousSpider(location));
+                            option.spawnNewMob(Mob.EVENT_MITHRA_POISONOUS_SPIDER.createMob(location));
                         }
                         warlordsNPC.addInstance(InstanceBuilder
                                 .healing()

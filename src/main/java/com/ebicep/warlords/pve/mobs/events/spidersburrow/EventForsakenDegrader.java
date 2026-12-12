@@ -14,35 +14,7 @@ public class EventForsakenDegrader extends AbstractMob implements BossMinionMob,
 
 
     public EventForsakenDegrader(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Forsaken Respite",
-                2700,
-                0.45f,
-                0,
-                300,
-                450
-        );
-    }
-
-    public EventForsakenDegrader(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -15,35 +15,7 @@ import javax.annotation.Nonnull;
 public class ZombieWarped extends AbstractMob implements EliteMob {
 
     public ZombieWarped(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Warped Guardian",
-                11000,
-                0.28f,
-                20,
-                600,
-                800
-        );
-    }
-
-    public ZombieWarped(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

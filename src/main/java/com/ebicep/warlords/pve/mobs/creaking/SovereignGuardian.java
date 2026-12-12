@@ -19,35 +19,7 @@ public class SovereignGuardian extends AbstractMob implements EliteMob {
     private boolean beingWatched;
 
     public SovereignGuardian(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Sovereign Guardian",
-                11000,
-                0.75f,
-                20,
-                1200,
-                1600
-        );
-    }
-
-    public SovereignGuardian(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

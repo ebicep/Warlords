@@ -33,26 +33,8 @@ public class EventPrometheus extends AbstractMob implements BossMob, LesserGod {
     private boolean healthCheck = false;
 
     public EventPrometheus(Location spawnLocation) {
-        this(spawnLocation, "Prometheus", 30000, .33f, 10, 730, 870);
-    }
-
-    public EventPrometheus(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new BurstOfFlames(),
                 new Fireball(AbstractAbilityBuilder.create("prometheusFireball").pve())
         );

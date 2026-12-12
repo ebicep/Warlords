@@ -14,34 +14,6 @@ public class SkeletalPyromancer extends AbstractMob implements EliteMob {
     public SkeletalPyromancer(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Skeletal Pyromancer",
-                5000,
-                0.05f,
-                20,
-                0,
-                0,
-                new Fireball(AbstractAbilityBuilder.create("skeletalPyromancerFireball").pve()),
-                new FlameBurst()
-        );
-    }
-
-    public SkeletalPyromancer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Fireball(AbstractAbilityBuilder.create("skeletalPyromancerFireball").pve()),
                 new FlameBurst()
         );

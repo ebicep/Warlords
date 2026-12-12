@@ -19,33 +19,7 @@ import javax.annotation.Nonnull;
 public class BoltaroShadow extends AbstractMob implements BossMinionMob {
 
     public BoltaroShadow(Location spawnLocation) {
-        super(spawnLocation,
-                "Shadow Boltaro",
-                6000,
-                0.42f,
-                10,
-                200,
-                400
-        );
-    }
-
-    public BoltaroShadow(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

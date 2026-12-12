@@ -37,26 +37,8 @@ import javax.annotation.Nonnull;
 public class EventZeus extends AbstractMob implements BossMob, God, Unsilencable {
 
     public EventZeus(Location spawnLocation) {
-        this(spawnLocation, "Zeus", 250000, .33f, 30, 825, 946);
-    }
-
-    public EventZeus(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new LightningBolt(AbstractAbilityBuilder.create("zeusLightningBolt").pve().startCooldown(3)),
                 new ChainLightning(AbstractAbilityBuilder.create("zeusChainLightning").pve().startCooldown(7)),
                 new ZeusLightningRod(),

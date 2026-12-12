@@ -11,35 +11,7 @@ import org.bukkit.Location;
 public class ExtremeZealot extends AbstractMob implements ChampionMob {
 
     public ExtremeZealot(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Extreme Zealot",
-                6000,
-                0.45f,
-                20,
-                500,
-                750
-        );
-    }
-
-    public ExtremeZealot(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

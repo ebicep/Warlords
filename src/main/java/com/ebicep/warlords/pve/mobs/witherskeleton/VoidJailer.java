@@ -50,35 +50,7 @@ public class VoidJailer extends AbstractMob implements ChampionMob {
     private float prisonDamageTaken = 0;
 
     public VoidJailer(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Void Jailer",
-                8000,
-                0.14f,
-                20,
-                700,
-                800
-        );
-    }
-
-    public VoidJailer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

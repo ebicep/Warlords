@@ -20,6 +20,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
@@ -32,54 +33,16 @@ public class LiliathEngima extends AbstractMob implements BossMinionMob {
     private int nextLaserTick;
     private final Random rand = new Random();
 
-    public LiliathEngima(Location spawnLocation, List<WarlordsEntity> targets) {
-        super(
-                spawnLocation,
-                "Liliath Engima",
-                3000,
-                0,
-                0,
-                0,
-                0
-        );
+    public LiliathEngima(Location spawnLocation) {
+        this(spawnLocation, null);
+    }
+
+    public LiliathEngima(Location spawnLocation, @Nullable List<WarlordsEntity> targets) {
+        super(spawnLocation);
         this.targets = targets == null ? List.of() : List.copyOf(targets);
         if (!this.targets.isEmpty()) {
             this.target = this.targets.get(rand.nextInt(this.targets.size()));
         }
-    }
-
-    public LiliathEngima(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Liliath Engima",
-                3000,
-                0,
-                0,
-                0,
-                0
-        );
-        this.targets = List.of();
-    }
-
-    public LiliathEngima(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
-        this.targets = List.of();
     }
 
     @Override

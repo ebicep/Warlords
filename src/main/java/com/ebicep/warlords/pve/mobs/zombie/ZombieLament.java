@@ -18,35 +18,7 @@ import javax.annotation.Nonnull;
 public class ZombieLament extends AbstractMob implements IntermediateMob {
 
     public ZombieLament(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Lament",
-                3500,
-                0.3f,
-                10,
-                300,
-                500
-        );
-    }
-
-    public ZombieLament(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

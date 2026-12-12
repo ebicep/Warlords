@@ -18,35 +18,7 @@ import javax.annotation.Nonnull;
 public class ZombieVanguard extends AbstractMob implements AdvancedMob {
 
     public ZombieVanguard(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Vanguard",
-                7000,
-                0.38f,
-                10,
-                500,
-                700
-        );
-    }
-
-    public ZombieVanguard(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

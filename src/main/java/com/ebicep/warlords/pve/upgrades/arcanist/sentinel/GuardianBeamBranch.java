@@ -3,8 +3,6 @@ package com.ebicep.warlords.pve.upgrades.arcanist.sentinel;
 import com.ebicep.warlords.abilities.GuardianBeam;
 import com.ebicep.warlords.pve.upgrades.*;
 
-import java.util.ArrayList;
-
 public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
 
     public GuardianBeamBranch(AbilityTree abilityTree, GuardianBeam ability) {
@@ -14,12 +12,6 @@ public class GuardianBeamBranch extends AbstractUpgradeBranch<GuardianBeam> {
             float multiplier = 1 + ability.masterValue("shieldHealthPercent") / 100;
             ability.getShieldValues().replaceAll(shield -> (int) (shield * multiplier));
         };
-    }
-
-    @Override
-    public void runOnce() {
-        super.runOnce();
-        setConfigFloats("pveShieldValues", values -> ability.setShieldValues(new ArrayList<>(values.stream().map(Float::intValue).toList())));
     }
 
     @Override

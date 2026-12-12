@@ -3,7 +3,7 @@
     "$oid": "683bcae0abe670afd54f2396"
   },
   "type": "CLASSES",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "data": {
     "pvp": {
       "pyromancer": {
@@ -350,6 +350,9 @@
           "MIRROR_BLOSSOM",
           "ORDER_OF_EVISCERATE"
         ]
+      },
+      "spiritguard": {
+        "maxHealth": 5830
       }
     }
   }

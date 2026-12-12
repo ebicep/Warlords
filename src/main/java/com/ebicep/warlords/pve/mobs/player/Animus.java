@@ -1,10 +1,11 @@
 package com.ebicep.warlords.pve.mobs.player;
 
 import com.ebicep.warlords.abilities.JudgementStrike;
-import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.game.option.pve.PveOption;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
+import com.ebicep.warlords.player.ingame.motionsystem.MotionModifierBuilder;
+import com.ebicep.warlords.player.ingame.motionsystem.speed.BaseToWalkingSpeedValueModifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.flags.NoTarget;
@@ -28,32 +29,11 @@ public class Animus extends AbstractMob implements PlayerMob, Untargetable, NoTa
     private WarlordsEntity inherited;
 
     public Animus(Location spawnLocation) {
-        this(spawnLocation, "Animus", 5000, 0, 0, 0, 0);
-    }
-
-    public Animus(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+        super(spawnLocation);
     }
 
     public Animus(Location spawnLocation, WarlordsEntity owner, WarlordsEntity inherited) {
-        this(
-                spawnLocation,
-                owner.getName() + "'s Animus",
-                (int) inherited.getMaxHealth() / 2,
-                owner.getSpeed().getLastValue(),
-                0,
-                150,
-                250
-        ); //TODO test speed
+        super(spawnLocation, owner.getName() + "'s Animus", (int) inherited.getMaxHealth() / 2);
         this.owner = owner;
         this.inherited = inherited;
         this.equipment = new Utils.SimpleEntityEquipment(
@@ -97,6 +77,16 @@ public class Animus extends AbstractMob implements PlayerMob, Untargetable, NoTa
         if (warlordsNPC == null || warlordsNPC.isDead()) {
             return;
         }
+
+        // match the owner's speed
+        warlordsNPC.getSpeed().addModifier(new MotionModifierBuilder()
+                .setFrom(warlordsNPC)
+                .setName("BASE")
+                .setModifier(13)
+                .setDuration(-1)
+                .addAddons(new BaseToWalkingSpeedValueModifier(owner.getSpeed().getLastValue())) //TODO test speed
+                .build()
+        );
 
         // copy strike stats
         for (JudgementStrike judgementStrike : owner.getAbilitiesMatching(JudgementStrike.class)) {

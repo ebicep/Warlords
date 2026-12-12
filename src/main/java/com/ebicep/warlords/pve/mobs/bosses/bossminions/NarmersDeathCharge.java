@@ -29,26 +29,7 @@ public class NarmersDeathCharge extends AbstractMob implements BossMinionMob, No
     private MobHologram.CustomHologramLine customHologramLine;
 
     public NarmersDeathCharge(Location spawnLocation) {
-        this(spawnLocation, "Narmer's Death Charge", 2000, 0f, 0, 0, 0);
-    }
-
-    public NarmersDeathCharge(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -30,33 +30,6 @@ public class Illumination extends AbstractMob implements AdvancedMob {
     public Illumination(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Illumination",
-                4000,
-                0.15f,
-                20,
-                0,
-                0,
-                new LastStandNear()
-        );
-    }
-
-    public Illumination(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new LastStandNear()
         );
     }

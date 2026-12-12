@@ -9,35 +9,7 @@ import org.bukkit.Location;
 public class PigDisciple extends AbstractMob implements BasicMob {
 
     public PigDisciple(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Pig Disciple",
-                2800,
-                0.42f,
-                0,
-                250,
-                350
-        );
-    }
-
-    public PigDisciple(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -44,26 +44,8 @@ public class EventAthena extends AbstractMob implements BossMob, LesserGod {
     private boolean healthCheck = false;
 
     public EventAthena(Location spawnLocation) {
-        this(spawnLocation, "Athena", 35000, .33f, 20, 820, 930);
-    }
-
-    public EventAthena(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Shockwave(),
                 new AbstractSpawnMobAbility(AbstractAbilityBuilder.create("athenaSpawnMobs").pve().startCooldown(2)) {
                     private int spawnCounter = 0;

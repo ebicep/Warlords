@@ -40,26 +40,8 @@ import java.util.UUID;
 public class EventPoseidon extends AbstractMob implements BossMob, God, Unsilencable {
 
     public EventPoseidon(Location spawnLocation) {
-        this(spawnLocation, "Poseidon", 225000, .33f, 25, 725, 846);
-    }
-
-    public EventPoseidon(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new EarthenSpike(AbstractAbilityBuilder.create("poseidonEarthenSpike").pve().startCooldown(6)) {
                     @Override
                     protected boolean onActivateInternal(@Nonnull WarlordsEntity wp) {

@@ -65,31 +65,6 @@ public class Enavuris extends AbstractMob implements BossMob, Unsilencable, Unst
 
     public Enavuris(Location spawnLocation) {
         super(spawnLocation,
-                "Enavuris",
-                95000,
-                0.475f, // TODO
-                20,
-                745,
-                985
-        );
-    }
-
-    public Enavuris(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new EnderStones(),
                 new Imprisonment(),
                 new SpawnMobAbility(AbstractAbilityBuilder.create("enavurisSpawnEnavurite").pve(), Mob.ENAVURITE) {

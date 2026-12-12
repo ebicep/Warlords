@@ -18,17 +18,8 @@ public abstract class EventGrimoire extends AbstractMob implements BossMinionMob
 
     private final Map<AbstractAbility, Integer> abilities = new HashMap<>();
 
-    public EventGrimoire(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+    public EventGrimoire(Location spawnLocation, AbstractAbility... abilities) {
+        super(spawnLocation, abilities);
         getAbilities().forEach(ability -> {
             AbstractAbility abstractAbility = ability.create.get();
             abstractAbility.init(abstractAbility.getBuilder());

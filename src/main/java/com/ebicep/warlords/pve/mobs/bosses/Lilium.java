@@ -23,10 +23,7 @@ import com.ebicep.warlords.player.ingame.instances.type.Modifier;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.bosses.bossabilities.*;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.CrystallinePetal;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.EchoOfLilium;
 import com.ebicep.warlords.pve.mobs.bosses.bossminions.LiliathEngima;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.PetalCrystal;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
 import com.ebicep.warlords.util.chat.ChatUtils;
@@ -97,34 +94,7 @@ public class Lilium extends AbstractMob implements BossMob {
     private boolean arenaSplitActive = false;
 
     public Lilium(Location spawnLocation) {
-        super(spawnLocation,
-                "Fragmented Lilium",
-                280000,
-                0.38f,
-                30,
-                450,
-                600
-        );
-    }
-
-    public Lilium(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override
@@ -654,7 +624,7 @@ public class Lilium extends AbstractMob implements BossMob {
                     Location crystalLoc = mapCenter.clone().add(0, 1, 0);
                     crystalLoc.setX(mapCenter.getX() + Math.sin(angle) * 26);
                     crystalLoc.setZ(mapCenter.getZ() + Math.cos(angle) * 26);
-                    PetalCrystal crystal = new PetalCrystal(crystalLoc);
+                    AbstractMob crystal = Mob.PETAL_CRYSTAL.createMob(crystalLoc);
                     pveOption.spawnNewMob(crystal, Team.RED);
                     crystals.add(crystal.getWarlordsNPC().getUuid());
                     Utils.playGlobalSound(crystal.getWarlordsNPC().getLocation(), Sound.ENTITY_ELDER_GUARDIAN_CURSE, 10, 0.5f);
@@ -908,7 +878,7 @@ public class Lilium extends AbstractMob implements BossMob {
         if (players.isEmpty()) {
             return;
         }
-        AbstractMob echo = new EchoOfLilium(arena);
+        AbstractMob echo = Mob.ECHO_OF_LILIUM.createMob(arena);
         pveOption.spawnNewMob(echo);
         if (echo.getWarlordsNPC() != null) {
             echoes.add(echo.getWarlordsNPC().getUuid());
@@ -917,7 +887,7 @@ public class Lilium extends AbstractMob implements BossMob {
 
     private void spawnCrystallinePetals(int count, Location location) {
         for (int i = 0; i < count; i++) {
-            pveOption.spawnNewMob(new CrystallinePetal(location));
+            pveOption.spawnNewMob(Mob.CRYSTALLINE_PETAL.createMob(location));
         }
     }
 

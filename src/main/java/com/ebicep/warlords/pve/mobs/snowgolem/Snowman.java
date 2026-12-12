@@ -12,33 +12,6 @@ public class Snowman extends AbstractMob implements IntermediateMob {
     public Snowman(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Snowman",
-                4500,
-                0.2f,
-                10,
-                0,
-                0,
-                new SnowballBarrage()
-        );
-    }
-
-    public Snowman(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new SnowballBarrage()
         );
     }

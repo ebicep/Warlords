@@ -8,34 +8,8 @@ import org.bukkit.Location;
 public class EventInquisiteurVPA extends EventInquisiteur {
 
     public EventInquisiteurVPA(Location spawnLocation) {
-        this(
-                spawnLocation,
-                "Inquisiteur-VPA",
-                480000,
-                0.38f,
-                10,
-                0,
-                0
-        );
-    }
-
-    public EventInquisiteurVPA(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(
                 spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new ImpalingStrike(AbstractAbilityBuilder.create("inquisiteurVpaImpalingStrike").pve()) {{
                     this.setPveMasterUpgrade(true);
                 }},

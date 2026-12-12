@@ -69,17 +69,17 @@ class UpgradeSlotTest {
     }
 
     @Test
-    void runOnceAndMasterStatsStack() {
+    void masterStatsStack() {
         FloatModifiable damage = new FloatModifiable(100);
-        UpgradeSlot runOnce = UpgradeSlot.modifier(damage, 1);
+        UpgradeSlot otherMaster = UpgradeSlot.modifier(damage, 1);
         UpgradeSlot master = UpgradeSlot.modifier(damage, 1);
-        runOnce.bindTo(UpgradeSlot.RUN_ONCE + "[0].damage");
+        otherMaster.bindTo("master.stats[0].damage");
         master.bindTo("master2.stats[0].damage");
 
         UpgradeSlot tier = UpgradeSlot.modifier(damage, 1);
         tier.bindTo("treeA.damage");
 
-        runOnce.addPercent(30);
+        otherMaster.addPercent(30);
         tier.applyTotal(30, true);
         assertEquals(160f, damage.getCalculatedValue(), 1e-3);
         master.multiply(2);
@@ -90,7 +90,7 @@ class UpgradeSlotTest {
     void addIsFlat() {
         FloatModifiable cooldown = new FloatModifiable(40);
         UpgradeSlot slot = UpgradeSlot.modifier(cooldown, 1);
-        slot.bindTo("runOnce.cooldown");
+        slot.bindTo("master.stats.cooldown");
         slot.add(-6);
         assertEquals(34f, cooldown.getCalculatedValue(), 1e-4);
     }
@@ -118,26 +118,18 @@ class UpgradeSlotTest {
 
     @Test
     void setUsesConfigUnitAndKeepsTiers() {
-        duration("runOnce.duration").set(6);
+        duration("master.stats.duration").set(6);
         duration("treeB.duration").applyTotal(1, false);
         assertEquals(140, ticks.getCalculatedValue());
-    }
-
-    @Test
-    void runOnceMultiplyDoesNotScaleTiers() {
-        duration("runOnce.duration").multiply(1.5f);
-        duration("treeA.duration").applyTotal(1, false);
-        assertEquals(170, ticks.getCalculatedValue());
     }
 
     @Test
     void operationPicksTheModifierType() {
         duration("treeA.duration").applyTotal(1, false);
         duration("treeB.duration").applyTotal(20, true);
-        duration("runOnce.duration").addPercent(30);
-        assertEquals(180, ticks.getCalculatedValue(), 1e-3);
+        assertEquals(144, ticks.getCalculatedValue(), 1e-3);
 
-        duration("master.stats.duration").addPercent(50);
+        duration("master.stats.duration").addPercent(80);
         assertEquals(240, ticks.getCalculatedValue(), 1e-3);
         duration("master2.stats.duration").multiply(2);
         assertEquals(480, ticks.getCalculatedValue(), 1e-3);

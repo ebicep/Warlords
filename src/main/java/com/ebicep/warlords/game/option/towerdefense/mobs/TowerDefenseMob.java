@@ -47,17 +47,8 @@ public abstract class TowerDefenseMob extends AbstractMob {
     private TDMobType mobType = GroundType.DEFAULT;
     private TDBlockingMode blockingMode = Blockable.DEFAULT;
 
-    public TowerDefenseMob(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+    public TowerDefenseMob(Location spawnLocation, AbstractAbility... abilities) {
+        super(spawnLocation, abilities);
     }
 
     @Override

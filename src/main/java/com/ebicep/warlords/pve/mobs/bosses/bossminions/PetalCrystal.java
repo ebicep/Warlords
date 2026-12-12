@@ -21,35 +21,7 @@ import javax.annotation.Nonnull;
 public class PetalCrystal extends AbstractMob implements BossMinionMob {
 
     public PetalCrystal(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Petal Legacy",
-                9000,
-                0,
-                10,
-                0,
-                0
-        );
-    }
-
-    public PetalCrystal(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override

@@ -14,11 +14,12 @@ public interface NewItemRerollCost {
     int MAX_LOCKED_ATTRIBUTES = 1;
 
     default void init(ConfigBased configBased) {
+        boolean optional = isRerollCostOptional();
         Map<Integer, Map<Spendable, Long>> rerollCost = new HashedMap<>();
         Map<Integer, Map<Spendable, Long>> lockScrollRerollCost = new HashedMap<>();
         for (int i = 1; i <= MAX_REROLLS; i++) {
-            Map<String, Long> rerollMap = configBased.getMapValue("rerollCost." + i, long.class);
-            Map<String, Long> lockScrollRerollMap = configBased.getMapValue("lockScrollRerollCost." + i, long.class);
+            Map<String, Long> rerollMap = configBased.getMapValue("rerollCost." + i, long.class, optional);
+            Map<String, Long> lockScrollRerollMap = configBased.getMapValue("lockScrollRerollCost." + i, long.class, optional);
 
             rerollCost.put(i, toSpendableMap(rerollMap));
             lockScrollRerollCost.put(i, toSpendableMap(lockScrollRerollMap));
@@ -36,6 +37,10 @@ public interface NewItemRerollCost {
             }
         }
         return spendableMap;
+    }
+    
+    default boolean isRerollCostOptional() {
+        return false;
     }
 
     Map<Integer, Map<Spendable, Long>> getRerollCost();

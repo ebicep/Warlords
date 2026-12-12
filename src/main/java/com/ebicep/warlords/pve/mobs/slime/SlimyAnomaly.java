@@ -34,33 +34,6 @@ public class SlimyAnomaly extends AbstractMob implements BasicMob {
     public SlimyAnomaly(Location spawnLocation) {
         super(
                 spawnLocation,
-                "Slimy Anomaly",
-                3000,
-                0.2f,
-                20,
-                0,
-                0,
-                new Shimmer()
-        );
-    }
-
-    public SlimyAnomaly(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new Shimmer()
         );
     }

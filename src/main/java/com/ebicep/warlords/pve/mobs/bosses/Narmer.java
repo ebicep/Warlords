@@ -19,10 +19,8 @@ import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.abilities.AbstractPveAbility;
 import com.ebicep.warlords.pve.mobs.abilities.AbstractSpawnMobAbility;
 import com.ebicep.warlords.pve.mobs.abilities.SpawnMobAbility;
-import com.ebicep.warlords.pve.mobs.bosses.bossminions.NarmerAcolyte;
 import com.ebicep.warlords.pve.mobs.flags.DynamicFlags;
 import com.ebicep.warlords.pve.mobs.tiers.BossMob;
-import com.ebicep.warlords.pve.mobs.zombie.ZombieLancer;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
@@ -49,25 +47,7 @@ public class Narmer extends AbstractMob implements BossMob {
     private int acolyteDeathTickWindow = 0;
 
     public Narmer(Location spawnLocation) {
-        this(spawnLocation, "Narmer", 16000, 0.16f, 20, 1600, 2000);
-    }
-
-    public Narmer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
         super(spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage,
                 new FlameBurst(AbstractAbilityBuilder.create("narmerFlameBurst").pve()),
                 new GroundShred()
         );
@@ -147,7 +127,7 @@ public class Narmer extends AbstractMob implements BossMob {
                 }
 
                 for (int i = 0; i < 8; i++) {
-                    ZombieLancer zombieLancer = new ZombieLancer(warlordsNPC.getLocation());
+                    AbstractMob zombieLancer = Mob.ZOMBIE_LANCER.createMob(warlordsNPC.getLocation());
                     option.spawnNewMob(zombieLancer);
                 }
             }
@@ -339,7 +319,7 @@ public class Narmer extends AbstractMob implements BossMob {
 
         @Override
         public AbstractMob createMob(@Nonnull WarlordsEntity wp) {
-            return new NarmerAcolyte(wp.getLocation());
+            return Mob.NARMER_ACOLYTE.createMob(wp.getLocation());
         }
 
         @Override

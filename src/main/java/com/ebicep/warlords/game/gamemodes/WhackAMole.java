@@ -1,5 +1,6 @@
 package com.ebicep.warlords.game.gamemodes;
 
+import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.game.GameAddon;
 import com.ebicep.warlords.game.GameMap;
 import com.ebicep.warlords.game.Team;
@@ -21,6 +22,11 @@ public class WhackAMole implements Mode {
         options.add(new WinAfterTimeoutOption(60, Team.RED));
         options.add(new WeaponOption());
         return options;
+    }
+
+    @Override
+    public List<String> getNamespaces() {
+        return ConfigManager.PVE_NAMESPACES;
     }
 
     @Override

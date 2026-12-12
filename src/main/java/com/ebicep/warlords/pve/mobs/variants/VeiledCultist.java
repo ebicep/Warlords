@@ -8,11 +8,7 @@ import org.bukkit.Location;
 public class VeiledCultist extends AbstractMob implements IntermediateMob {
 
     public VeiledCultist(Location spawnLocation) {
-        this(spawnLocation, "Veiled Cultist", 5800, .32f, 5, 360, 500);
-    }
-
-    public VeiledCultist(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

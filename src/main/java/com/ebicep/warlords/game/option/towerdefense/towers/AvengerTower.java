@@ -149,35 +149,7 @@ public class AvengerTower extends AbstractTower implements Upgradeable.Path2 {
         private boolean trueDamage = false;
 
         public TDTowerAvenger(Location spawnLocation) {
-            this(
-                    spawnLocation,
-                    "Avenger",
-                    1000,
-                    .3f,
-                    0,
-                    100,
-                    100
-            );
-        }
-
-        public TDTowerAvenger(
-                Location spawnLocation,
-                String name,
-                int maxHealth,
-                float walkSpeed,
-                float damageResistance,
-                float minMeleeDamage,
-                float maxMeleeDamage
-        ) {
-            super(
-                    spawnLocation,
-                    name,
-                    maxHealth,
-                    walkSpeed,
-                    damageResistance,
-                    minMeleeDamage,
-                    maxMeleeDamage
-            );
+            super(spawnLocation);
         }
 
         @Override

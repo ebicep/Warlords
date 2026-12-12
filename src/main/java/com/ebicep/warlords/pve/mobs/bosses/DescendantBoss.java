@@ -22,16 +22,8 @@ import java.util.List;
 
 abstract class DescendantBoss extends AbstractMob implements BossMob {
 
-    protected DescendantBoss(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+    protected DescendantBoss(Location spawnLocation) {
+        super(spawnLocation);
     }
 
     @Override

@@ -1,6 +1,5 @@
 package com.ebicep.warlords.database.repositories.config;
 
-import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import org.bson.Document;
@@ -39,16 +38,23 @@ public class MobsConfig implements ConfigManager.Config {
             try {
                 Mob mob = Mob.valueOf(mobEnumName);
                 mob.name = mobConfig.getString("name");
-                Number maxHealthNum = mobConfig.get("max_health", Number.class);
+                Number maxHealthNum = mobConfig.get("maxHealth", Number.class);
                 mob.maxHealth = maxHealthNum != null ? maxHealthNum.intValue() : 0;
-                Number walkSpeedNum = mobConfig.get("walk_speed", Number.class);
+                Number walkSpeedNum = mobConfig.get("walkSpeed", Number.class);
                 mob.walkSpeed = walkSpeedNum != null ? walkSpeedNum.floatValue() : 0f;
-                Number drNum = mobConfig.get("damage_resistance", Number.class);
-                mob.damageResistance = drNum != null ? drNum.intValue() : 0;
-                Number minMeleeNum = mobConfig.get("min_melee_damage", Number.class);
+                Number drNum = mobConfig.get("damageResistance", Number.class);
+                mob.damageResistance = drNum != null ? drNum.floatValue() : 0f;
+                Number minMeleeNum = mobConfig.get("minMeleeDamage", Number.class);
                 mob.minMeleeDamage = minMeleeNum != null ? minMeleeNum.floatValue() : 0f;
-                Number maxMeleeNum = mobConfig.get("max_melee_damage", Number.class);
+                Number maxMeleeNum = mobConfig.get("maxMeleeDamage", Number.class);
                 mob.maxMeleeDamage = maxMeleeNum != null ? maxMeleeNum.floatValue() : 0f;
+                // optional, most mobs use the defaults
+                Number critChanceNum = mobConfig.get("meleeCritChance", Number.class);
+                mob.meleeCritChance = critChanceNum != null ? critChanceNum.floatValue() : Mob.DEFAULT_MELEE_CRIT_CHANCE;
+                Number critMultiplierNum = mobConfig.get("meleeCritMultiplier", Number.class);
+                mob.meleeCritMultiplier = critMultiplierNum != null ? critMultiplierNum.floatValue() : Mob.DEFAULT_MELEE_CRIT_MULTIPLIER;
+                String description = mobConfig.getString("description");
+                mob.description = description != null ? description : "";
             } catch (IllegalArgumentException | NullPointerException e) {
                 ChatUtils.MessageType.CONFIG.sendErrorMessage("Mob " + mobEnumName + " does not exist!");
             } catch (Exception e) {
@@ -87,26 +93,7 @@ public class MobsConfig implements ConfigManager.Config {
         if (missingMob.isEmpty()) {
             return;
         }
-        ChatUtils.MessageType.CONFIG.sendErrorMessage("Missing Mobs: " + missingMob.stream().map(mob -> mob.name).collect(Collectors.joining(", ")));
-        ChatUtils.MessageType.CONFIG.sendMessage("Automatically adding mobs to config...");
-        try {
-            Document missingMobsDocument = new Document();
-            missingMob.forEach(value -> {
-                AbstractMob mob = value.createMobLegacy.apply(null);
-                Document mobObject = new Document()
-                        .append("name", value.name = mob.getName())
-                        .append("max_health", value.maxHealth = mob.getMaxHealth())
-                        .append("walk_speed", value.walkSpeed = mob.getWalkSpeed())
-                        .append("damage_resistance", value.damageResistance = mob.getPlayerClass().getDamageResistance())
-                        .append("min_melee_damage", value.minMeleeDamage = mob.getMinMeleeDamage())
-                        .append("max_melee_damage", value.maxMeleeDamage = mob.getMaxMeleeDamage());
-                missingMobsDocument.put(value.name(), mobObject);
-            });
-            ChatUtils.MessageType.CONFIG.sendMessage("Missing mobs to add: " + missingMobsDocument.toJson());
-        } catch (Exception e) {
-            ChatUtils.MessageType.CONFIG.sendErrorMessage("Problem writing missing mobs config");
-            ChatUtils.MessageType.CONFIG.sendErrorMessage(e);
-        }
+        ChatUtils.MessageType.CONFIG.sendErrorMessage("Missing Mobs: " + missingMob.stream().map(Mob::name).collect(Collectors.joining(", ")));
     }
 
 }

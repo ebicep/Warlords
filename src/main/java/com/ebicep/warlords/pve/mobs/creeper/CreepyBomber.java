@@ -1,6 +1,5 @@
 package com.ebicep.warlords.pve.mobs.creeper;
 
-import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.events.player.ingame.WarlordsDamageHealingEvent;
 import com.ebicep.warlords.events.player.ingame.WarlordsDeathEvent;
@@ -21,20 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class CreepyBomber extends AbstractMob implements EliteMob {
 
     public CreepyBomber(Location spawnLocation) {
-        super(spawnLocation, "Creepy Bomber", 1000, .5f, 0, 0, 0);
-    }
-
-    public CreepyBomber(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage,
-            AbstractAbility... abilities
-    ) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage, abilities);
+        super(spawnLocation);
     }
 
     @Override

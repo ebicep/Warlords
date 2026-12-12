@@ -16,19 +16,7 @@ import org.bukkit.*;
 public class FrostVeil extends AbstractMob implements BossMinionMob {
 
     public FrostVeil(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Frost Veil",
-                2500,
-                0.35f,
-                10,
-                500,
-                800
-        );
-    }
-
-    public FrostVeil(Location spawnLocation, String name, int maxHealth, float walkSpeed, float damageResistance, float minMeleeDamage, float maxMeleeDamage) {
-        super(spawnLocation, name, maxHealth, walkSpeed, damageResistance, minMeleeDamage, maxMeleeDamage);
+        super(spawnLocation);
     }
 
     @Override

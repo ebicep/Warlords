@@ -12,35 +12,7 @@ import org.bukkit.entity.LivingEntity;
 public class ZombieLancer extends AbstractMob implements BasicMob {
 
     public ZombieLancer(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Lancer",
-                2800,
-                0.3f,
-                0,
-                200,
-                300
-        );
-    }
-
-    public ZombieLancer(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
 

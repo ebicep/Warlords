@@ -9,35 +9,7 @@ import org.bukkit.Location;
 public class ArachnoVenari extends AbstractMob implements BasicMob {
 
     public ArachnoVenari(Location spawnLocation) {
-        super(
-                spawnLocation,
-                "Arachno Venari",
-                2200,
-                0.45f,
-                0,
-                300,
-                450
-        );
-    }
-
-    public ArachnoVenari(
-            Location spawnLocation,
-            String name,
-            int maxHealth,
-            float walkSpeed,
-            float damageResistance,
-            float minMeleeDamage,
-            float maxMeleeDamage
-    ) {
-        super(
-                spawnLocation,
-                name,
-                maxHealth,
-                walkSpeed,
-                damageResistance,
-                minMeleeDamage,
-                maxMeleeDamage
-        );
+        super(spawnLocation);
     }
 
     @Override
