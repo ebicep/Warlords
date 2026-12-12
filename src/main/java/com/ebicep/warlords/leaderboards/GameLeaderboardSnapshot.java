@@ -29,13 +29,17 @@ public final class GameLeaderboardSnapshot {
     private final Meta meta;
     private final Map<String, BoardResult> results;
     /**
-     * {@link #viewKey} -> slot -> the board shown there.
+     * {@link #viewKey} -> spot name -> the board shown there.
      */
-    private final Map<String, Map<GameLeaderboardSlot, Board>> boardsBySlot = new HashMap<>();
+    private final Map<String, Map<String, Board>> boardsBySpot = new HashMap<>();
     /**
-     * {@link #viewKey} -> slot -> one text per page.
+     * {@link #viewKey} -> spot name -> one text per page.
      */
-    private final Map<String, Map<GameLeaderboardSlot, HologramDataText[]>> pages = new HashMap<>();
+    private final Map<String, Map<String, HologramDataText[]>> pages = new HashMap<>();
+    /**
+     * Boards naming a spot the layout doesn't have; they are never shown.
+     */
+    private final List<String> unknownSpotBoards = new ArrayList<>();
 
     private GameLeaderboardSnapshot(Meta meta, Map<String, BoardResult> results) {
         this.meta = meta;
@@ -53,19 +57,22 @@ public final class GameLeaderboardSnapshot {
             Map<UUID, Component> guildTags
     ) {
         GameLeaderboardSnapshot snapshot = new GameLeaderboardSnapshot(meta, results);
+        Set<String> spotNames = new HashSet<>();
+        meta.layout().spots().forEach(spot -> spotNames.add(spot.name()));
         for (GameType gameType : meta.gameTypes()) {
             for (Category category : gameType.categories()) {
-                Map<GameLeaderboardSlot, Board> slotBoards = new EnumMap<>(GameLeaderboardSlot.class);
+                Map<String, Board> slotBoards = new HashMap<>();
                 for (Board board : category.boards()) {
-                    GameLeaderboardSlot slot = GameLeaderboardSlot.fromName(board.slot());
-                    if (slot != null) {
-                        slotBoards.put(slot, board);
+                    if (spotNames.contains(board.slot())) {
+                        slotBoards.put(board.slot(), board);
+                    } else {
+                        snapshot.unknownSpotBoards.add(board.key(gameType, category) + " -> " + board.slot());
                     }
                 }
                 for (Window window : meta.windows()) {
                     String viewKey = viewKey(gameType, category, window);
-                    snapshot.boardsBySlot.put(viewKey, slotBoards);
-                    Map<GameLeaderboardSlot, HologramDataText[]> slotPages = new EnumMap<>(GameLeaderboardSlot.class);
+                    snapshot.boardsBySpot.put(viewKey, slotBoards);
+                    Map<String, HologramDataText[]> slotPages = new HashMap<>();
                     slotBoards.forEach((slot, board) -> {
                         BoardResult result = results.get(GameLeaderboards.resultKey(window.key(), board.key(gameType, category)));
                         slotPages.put(slot, buildPages(gameType, category, window, board, result, nameColors, guildTags));
@@ -156,6 +163,10 @@ public final class GameLeaderboardSnapshot {
         return meta.updatedAt();
     }
 
+    public List<String> unknownSpotBoards() {
+        return unknownSpotBoards;
+    }
+
     public int boardCount() {
         return results.size();
     }
@@ -166,12 +177,12 @@ public final class GameLeaderboardSnapshot {
     }
 
     @Nullable
-    public HologramDataText page(GameLeaderboardSelection.Resolved view, GameLeaderboardSlot slot, int page) {
-        Map<GameLeaderboardSlot, HologramDataText[]> slotPages = pages.get(viewKey(view.gameType(), view.category(), view.window()));
+    public HologramDataText page(GameLeaderboardSelection.Resolved view, String spot, int page) {
+        Map<String, HologramDataText[]> slotPages = pages.get(viewKey(view.gameType(), view.category(), view.window()));
         if (slotPages == null) {
             return null;
         }
-        HologramDataText[] boardPages = slotPages.get(slot);
+        HologramDataText[] boardPages = slotPages.get(spot);
         if (boardPages == null) {
             return null;
         }
@@ -179,11 +190,11 @@ public final class GameLeaderboardSnapshot {
     }
 
     /**
-     * The board shown in a slot, or null if the selected category has none there.
+     * The board shown in a spot, or null if the selected category has none there.
      */
     @Nullable
-    public Board board(GameLeaderboardSelection.Resolved view, GameLeaderboardSlot slot) {
-        Map<GameLeaderboardSlot, Board> slotBoards = boardsBySlot.get(viewKey(view.gameType(), view.category(), view.window()));
-        return slotBoards == null ? null : slotBoards.get(slot);
+    public Board board(GameLeaderboardSelection.Resolved view, String spot) {
+        Map<String, Board> slotBoards = boardsBySpot.get(viewKey(view.gameType(), view.category(), view.window()));
+        return slotBoards == null ? null : slotBoards.get(spot);
     }
 }

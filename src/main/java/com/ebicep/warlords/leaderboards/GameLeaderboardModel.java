@@ -21,15 +21,42 @@ public final class GameLeaderboardModel {
     /**
      * The definitions doc. Its {@code updatedAt} changes when a worker sync finishes, because the worker writes it last.
      */
-    public record Meta(Instant updatedAt, List<Window> windows, List<GameType> gameTypes) {
+    public record Meta(Instant updatedAt, List<Window> windows, List<GameType> gameTypes, Layout layout) {
 
         static Meta fromDocument(Document document) {
             Date updatedAt = document.getDate("updatedAt");
             return new Meta(
                     updatedAt == null ? Instant.EPOCH : updatedAt.toInstant(),
                     list(document, "windows", Window::fromDocument),
-                    list(document, "gameTypes", GameType::fromDocument)
+                    list(document, "gameTypes", GameType::fromDocument),
+                    new Layout(list(document, "spots", Spot::fromDocument), list(document, "switchers", Switcher::fromDocument))
             );
+        }
+    }
+
+    /**
+     * Where the holograms go. Records compare by value, so an equal layout means the holograms can stay.
+     */
+    public record Layout(List<Spot> spots, List<Switcher> switchers) {
+    }
+
+    /**
+     * A place a board can be shown. Boards name it in {@link Board#slot()}.
+     */
+    public record Spot(String name, String world, double x, double y, double z) {
+
+        static Spot fromDocument(Document document) {
+            return new Spot(document.getString("name"), document.getString("world"), number(document, "x"), number(document, "y"), number(document, "z"));
+        }
+    }
+
+    /**
+     * Where a switcher stands. {@code kind} is {@code GAME_TYPE}, {@code CATEGORY}, {@code TIME} or {@code PAGE}.
+     */
+    public record Switcher(String kind, String world, double x, double y, double z) {
+
+        static Switcher fromDocument(Document document) {
+            return new Switcher(document.getString("kind"), document.getString("world"), number(document, "x"), number(document, "y"), number(document, "z"));
         }
     }
 
@@ -69,7 +96,7 @@ public final class GameLeaderboardModel {
     }
 
     /**
-     * One board. {@code slot} names the place in the lobby it is shown, see {@link GameLeaderboardSlot}.
+     * One board. {@code slot} is the {@link Spot#name()} of the place it is shown.
      */
     public record Board(String id, String title, String slot, Format format) {
 

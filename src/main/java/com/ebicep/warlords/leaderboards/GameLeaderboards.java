@@ -55,6 +55,11 @@ public final class GameLeaderboards implements Listener {
     private static final AtomicBoolean LOADING = new AtomicBoolean(false);
     private static final GameLeaderboards LISTENER = new GameLeaderboards();
     private static final List<Hologram> HOLOGRAMS = new ArrayList<>();
+    /**
+     * The layout {@link #HOLOGRAMS} were built from, or null before the first load.
+     */
+    @Nullable
+    private static Layout layout;
 
     private static boolean running = false;
     @Nullable
@@ -81,7 +86,7 @@ public final class GameLeaderboards implements Listener {
     }
 
     /**
-     * Creates the holograms and loads the boards. Call on the main thread.
+     * Loads the boards; the first load creates the holograms from the published layout. Call on the main thread.
      */
     public static void start() {
         if (running) {
@@ -93,7 +98,6 @@ public final class GameLeaderboards implements Listener {
         }
         running = true;
         Bukkit.getPluginManager().registerEvents(LISTENER, Warlords.getInstance());
-        HOLOGRAMS.addAll(GameLeaderboardHolograms.create());
         poller = Bukkit.getScheduler().runTaskTimerAsynchronously(Warlords.getInstance(), GameLeaderboards::poll, POLL_TICKS, POLL_TICKS);
         reload();
         ChatUtils.MessageType.LEADERBOARDS.sendMessage("Started game leaderboards");
@@ -112,8 +116,7 @@ public final class GameLeaderboards implements Listener {
             poller.cancel();
             poller = null;
         }
-        HOLOGRAMS.forEach(Hologram::deleteHologram);
-        HOLOGRAMS.clear();
+        clearHolograms();
         SELECTIONS.clear();
         RANKS.clear();
         snapshot = null;
@@ -171,6 +174,16 @@ public final class GameLeaderboards implements Listener {
                     if (!running) {
                         return;
                     }
+                    if (!loaded.meta().layout().equals(layout)) {
+                        // a spot or switcher was added, removed or moved
+                        clearHolograms();
+                        layout = loaded.meta().layout();
+                        HOLOGRAMS.addAll(GameLeaderboardHolograms.create(layout));
+                        ChatUtils.MessageType.LEADERBOARDS.sendMessage("Built " + HOLOGRAMS.size() + " game leaderboard holograms from " +
+                                layout.spots().size() + " spots and " + layout.switchers().size() + " switchers");
+                    }
+                    loaded.unknownSpotBoards().forEach(board ->
+                            ChatUtils.MessageType.LEADERBOARDS.sendErrorMessage("Game leaderboard " + board + " names a spot the layout doesn't define, so it isn't shown"));
                     snapshot = loaded;
                     // players who joined during the load keep the ranks their join loaded
                     ranks.forEach((uuid, playerRanks) -> RANKS.put(uuid, new PlayerRanks(playerRanks)));
@@ -183,6 +196,12 @@ public final class GameLeaderboards implements Listener {
                 ChatUtils.MessageType.LEADERBOARDS.sendErrorMessage(e);
             }
         });
+    }
+
+    private static void clearHolograms() {
+        HOLOGRAMS.forEach(Hologram::deleteHologram);
+        HOLOGRAMS.clear();
+        layout = null;
     }
 
     private static Map<UUID, Component> guildTags() {
