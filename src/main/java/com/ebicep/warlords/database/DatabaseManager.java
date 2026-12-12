@@ -383,6 +383,52 @@ public class DatabaseManager {
         return uuids;
     }
 
+    /**
+     * Runs the action on the main thread once the player is loaded, straight away if they already are. Changing a player
+     * that isn't loaded loses the change, as the loaded one replaces the blank one {@link #getPlayer} gives out meanwhile.
+     * Call on the main thread. The action doesn't run if the player can't be loaded.
+     */
+    public static void withPlayer(UUID uuid, PlayersCollections collection, Consumer<DatabasePlayer> action) {
+        afterLoading(uuid, collection, () -> {
+            if (isLoaded(uuid, collection)) {
+                action.accept(getPlayer(uuid, collection));
+            } else {
+                ChatUtils.MessageType.WARLORDS.sendErrorMessage("Couldn't load " + uuid + " in " + collection + ", a change to them was skipped");
+            }
+        });
+    }
+
+    /**
+     * Same as {@link #withPlayer}, but the action also runs if the player can't be loaded.
+     */
+    public static void afterLoading(UUID uuid, PlayersCollections collection, Runnable action) {
+        if (isLoaded(uuid, collection)) {
+            action.run();
+            return;
+        }
+        Warlords.newChain()
+                .async(() -> {
+                    try {
+                        playerService.findByUUID(uuid, collection, true);
+                    } catch (Exception e) {
+                        ChatUtils.MessageType.WARLORDS.sendErrorMessage(e);
+                    }
+                })
+                .sync(action::run)
+                .execute();
+    }
+
+    /**
+     * Online players count as loaded, as they are loaded while joining.
+     */
+    private static boolean isLoaded(UUID uuid, PlayersCollections collection) {
+        if (!enabled || Bukkit.getPlayer(uuid) != null) {
+            return true;
+        }
+        DatabasePlayer player = PLAYER_CACHE.get(uuid, collection);
+        return player != null && player.getId() != null;
+    }
+
     private static DatabasePlayer stubPlayer(UUID uuid) {
         return new DatabasePlayer(uuid, Bukkit.getOfflinePlayer(uuid).getName());
     }

@@ -1,7 +1,7 @@
 package com.ebicep.warlords.party;
 
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
+import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.game.Team;
 import com.ebicep.warlords.menu.Menu;
 import com.ebicep.warlords.permissions.Permissions;
@@ -140,9 +140,10 @@ public class RegularGamesMenu {
                             UUID uuid = teamPlayer.getUuid();
                             Specializations spec = teamPlayer.getSelectedSpec();
                             OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(uuid);
-                            DatabasePlayer databasePlayer = DatabaseManager.getPlayer(uuid);
-                            databasePlayer.setLastSpec(spec);
-                            DatabaseManager.queueUpdatePlayerAsync(databasePlayer);
+                            DatabaseManager.withPlayer(uuid, PlayersCollections.LIFETIME, databasePlayer -> {
+                                databasePlayer.setLastSpec(spec);
+                                DatabaseManager.queueUpdatePlayerAsync(databasePlayer);
+                            });
                             if (offlinePlayer.getPlayer() != null) {
                                 offlinePlayer.getPlayer().sendMessage(Component.text("---------------------------------------", NamedTextColor.DARK_BLUE));
                                 offlinePlayer.getPlayer().sendMessage(Component.text("Your spec was automatically changed to ", NamedTextColor.GREEN)

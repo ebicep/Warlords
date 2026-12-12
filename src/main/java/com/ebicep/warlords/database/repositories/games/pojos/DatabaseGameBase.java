@@ -10,6 +10,7 @@ import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.abilities.internal.AbstractAbilityStats;
 import com.ebicep.warlords.achievements.Achievement;
 import com.ebicep.warlords.achievements.types.TieredAchievements;
+import com.ebicep.warlords.database.DatabaseHealth;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
@@ -530,7 +531,11 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
         Warlords.newChain()
                 .asyncFirst(() -> {
                     try {
-                        return DatabaseManager.gameService.exists(databaseGame, collection);
+                        boolean exists = DatabaseManager.gameService.exists(databaseGame, collection);
+                        if (exists != databaseGame.isCounted()) {
+                            loadPlayers(databaseGame);
+                        }
+                        return exists;
                     } catch (Exception e) {
                         Warlords.newChain()
                                 .async(() -> DatabaseManager.gameService.createBackup(databaseGame))
@@ -783,7 +788,13 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
         }
         GamesCollections collection = databaseGame.getGameMode().getGamesCollections();
         Warlords.newChain()
-                .asyncFirst(() -> DatabaseManager.gameService.exists(databaseGame, collection))
+                .asyncFirst(() -> {
+                    boolean exists = DatabaseManager.gameService.exists(databaseGame, collection);
+                    if (exists && databaseGame.isCounted()) {
+                        loadPlayers(databaseGame);
+                    }
+                    return exists;
+                })
                 .syncLast(exists -> {
                     //game in the database
                     if (exists) {
@@ -803,6 +814,24 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
                     }
                 })
                 .execute();
+    }
+
+    /**
+     * Loads everyone whose stats the game changes, as those who left may no longer be cached.
+     */
+    private static void loadPlayers(DatabaseGameBase<?> databaseGame) {
+        for (PlayersCollections activeCollection : PlayersCollections.ACTIVE_COLLECTIONS) {
+            if (!activeCollection.shouldUpdate(databaseGame.getExactDate())) {
+                return;
+            }
+            for (DatabaseGamePlayerBase gamePlayer : databaseGame.getBasePlayers()) {
+                UUID uuid = gamePlayer.getUuid();
+                DatabaseManager.playerService.findByUUID(uuid, activeCollection, true);
+                if (!DatabaseHealth.isOperational() && !DatabaseManager.inCache(uuid, activeCollection)) {
+                    throw new IllegalStateException("Couldn't load " + uuid + " in " + activeCollection + " to update their stats");
+                }
+            }
+        }
     }
 
     public static void updatePlayerStatsFromTeam(DatabaseGameBase databaseGame, DatabaseGamePlayerBase gamePlayer, int multiplier) {

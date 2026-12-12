@@ -3,6 +3,7 @@ package com.ebicep.jda;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.commands.miscellaneouscommands.DiscordCommand;
 import com.ebicep.warlords.database.DatabaseManager;
+import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.game.Team;
 import com.ebicep.warlords.party.Party;
@@ -208,16 +209,19 @@ public class BotListener extends ListenerAdapter implements Listener {
                                         }
                                         resetMenu.set(false);
                                     }
-                                    //includes offline players assume they are already cached
-                                    DatabasePlayer databasePlayer = DatabaseManager.getPlayer(uuid);
-                                    if (isBlueTeam) {
-                                        databasePlayer.setWantedTeam(Team.BLUE);
-                                    } else if (isRedTeam) {
-                                        databasePlayer.setWantedTeam(Team.RED);
-                                    }
+                                    //includes offline players
+                                    DatabaseManager.withPlayer(uuid, PlayersCollections.LIFETIME, databasePlayer -> {
+                                        if (isBlueTeam) {
+                                            databasePlayer.setWantedTeam(Team.BLUE);
+                                        } else if (isRedTeam) {
+                                            databasePlayer.setWantedTeam(Team.RED);
+                                        }
+                                        if (!spec.isEmpty()) {
+                                            databasePlayer.setLastSpec(Specializations.getSpecFromName(spec));
+                                            DatabaseManager.queueUpdatePlayerAsync(databasePlayer);
+                                        }
+                                    });
                                     if (!spec.isEmpty()) {
-                                        databasePlayer.setLastSpec(Specializations.getSpecFromName(spec));
-                                        DatabaseManager.queueUpdatePlayerAsync(databasePlayer);
                                         if (!isExperimental) {
                                             if (partyPlayerPair != null) {
                                                 partyPlayerPair.getA()
