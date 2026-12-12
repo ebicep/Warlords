@@ -27,7 +27,18 @@ public class EventsLeaderboardManager {
         if (currentGameEvent == null) {
             return;
         }
-        currentGameEvent.getEvent().addLeaderboards(currentGameEvent, EVENT_LEADERBOARDS);
+        long eventStart = currentGameEvent.getStartDateSecond();
+        currentGameEvent.getEvent().getLeaderboards(eventStart).forEach(board -> EVENT_LEADERBOARDS.put(
+                new EventLeaderboard(
+                        eventStart,
+                        board.title(),
+                        board.location(),
+                        (databasePlayer, time) -> board.value().apply(databasePlayer),
+                        (databasePlayer, time) -> board.text().apply(databasePlayer),
+                        board.excluded()
+                ),
+                board.subtitle()
+        ));
         EVENT_LEADERBOARDS.forEach((eventLeaderboard, s) -> eventLeaderboard.resetHolograms(null, "", s));
         Bukkit.getOnlinePlayers().forEach(EventsLeaderboardManager::resetVisibility);
     }

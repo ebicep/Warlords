@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -71,6 +72,12 @@ public final class GameLeaderboardModel {
     }
 
     public record GameType(String id, String label, String shortName, String subtitle, List<Category> categories) {
+
+        private static final Set<String> PVE_IDS = Set.of("pve", "wd", "ons");
+
+        public boolean isPve() {
+            return PVE_IDS.contains(id);
+        }
 
         static GameType fromDocument(Document document) {
             return new GameType(

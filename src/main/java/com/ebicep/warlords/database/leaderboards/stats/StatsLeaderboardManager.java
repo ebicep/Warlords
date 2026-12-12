@@ -93,8 +93,7 @@ public class StatsLeaderboardManager {
 
         PLAYER_LEADERBOARD_INFOS.values().forEach(PlayerLeaderboardInfo::clearHolograms);
 
-//        EventsLeaderboardManager.clearHolograms();
-//        GuildLeaderboardManager.clearEventBoards();
+        EventsLeaderboardManager.clearHolograms();
 
         ChatUtils.MessageType.LEADERBOARDS.sendMessage("Hard disabled leaderboards and deleted all leaderboard holograms");
     }

@@ -6,13 +6,13 @@ import com.ebicep.holograms.HologramManager;
 import com.ebicep.holograms.VisibilityType;
 import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
-import com.ebicep.warlords.database.leaderboards.PlayerLeaderboardInfo;
 import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.events.pojos.DatabaseGameEvent;
 import com.ebicep.warlords.database.repositories.events.pojos.GameEvents;
 import com.ebicep.warlords.database.repositories.timings.pojos.Timing;
 import com.ebicep.warlords.guilds.Guild;
 import com.ebicep.warlords.guilds.GuildManager;
+import com.ebicep.warlords.leaderboards.GameLeaderboards;
 import com.ebicep.warlords.util.bukkit.ComponentBuilder;
 import com.ebicep.warlords.util.java.NumberFormat;
 import net.kyori.adventure.text.Component;
@@ -66,7 +66,7 @@ public class GuildLeaderboardManager {
 
     public static void resetEventBoards() {
         clearEventBoards();
-        if (!Warlords.hologramsEnabled || !StatsLeaderboardManager.enabled) {
+        if (!Warlords.hologramsEnabled) {
             return;
         }
         DatabaseGameEvent currentGameEvent = DatabaseGameEvent.currentGameEvent;
@@ -92,9 +92,8 @@ public class GuildLeaderboardManager {
                 "guildEventLeaderboardPoints",
                 EVENT_LEADERBOARD_LOCATION,
                 p -> {
-                    PlayerLeaderboardInfo playerInfo = StatsLeaderboardManager.getPlayerInfo(p);
-                    int page = Math.min(playerInfo.getPage(), pageHologramData.size() - 1);
-                    return pageHologramData.get(page);
+                    int page = GameLeaderboards.isRunning() ? GameLeaderboards.selection(p).getPage() : StatsLeaderboardManager.getPlayerInfo(p).getPage();
+                    return pageHologramData.get(Math.min(page, pageHologramData.size() - 1));
                 }
         ).setVisibility(VisibilityType.ALL).build();
         HologramManager.addHologram(board);
@@ -103,11 +102,7 @@ public class GuildLeaderboardManager {
     }
 
     public static void resetVisibility(Player player) {
-        if (!Warlords.hologramsEnabled || !StatsLeaderboardManager.enabled) {
-            return;
-        }
-        StatsLeaderboardManager.validatePlayerHolograms(player);
-        EVENT_LEADERBOARDS.forEach(hologram -> HologramManager.updateHologram(player, hologram));
+        EVENT_LEADERBOARDS.forEach(hologram -> HologramManager.refreshVisibility(player, hologram));
     }
 
     private static HologramDataText getPagedHologramData(GameEvents event, List<Guild> sortedGuilds, int page) {

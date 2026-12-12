@@ -15,6 +15,8 @@ import com.ebicep.warlords.guilds.Guild;
 import com.ebicep.warlords.guilds.GuildManager;
 import com.ebicep.warlords.guilds.GuildPlayer;
 import com.ebicep.warlords.guilds.GuildTag;
+import com.ebicep.warlords.leaderboards.GameLeaderboardSelection;
+import com.ebicep.warlords.leaderboards.GameLeaderboards;
 import com.ebicep.warlords.permissions.Permissions;
 import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.util.java.Pair;
@@ -37,7 +39,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager.*;
 import static com.ebicep.warlords.util.java.NumberFormat.addCommaAndRound;
@@ -54,17 +58,20 @@ public class CustomScoreboard {
             if (loadedPlayer.getPveStats() == databasePlayerPvE) {
                 Player player = Bukkit.getPlayer(loadedPlayer.getUuid());
                 if (player != null && player.getWorld().getName().equalsIgnoreCase("MainLobby")) {
-                    UUID playerUUID = player.getUniqueId();
-                    validatePlayerHolograms(playerUUID);
-                    PlayerLeaderboardInfo playerLeaderboardInfo = PLAYER_LEADERBOARD_INFOS.get(playerUUID);
-                    if (GameType.isPve(playerLeaderboardInfo.getStatsGameType())) {
-                        CustomScoreboard customScoreboard = getPlayerScoreboard(playerUUID);
-                        customScoreboard.givePvESidebar(databasePlayerPvE, false);
+                    if (isPveSelected(player)) {
+                        getPlayerScoreboard(player).givePvESidebar(databasePlayerPvE, false);
                     }
                 }
                 break;
             }
         }
+    }
+
+    private static boolean isPveSelected(Player player) {
+        if (GameLeaderboards.isRunning()) {
+            return GameLeaderboards.isPveSelected(player);
+        }
+        return !StatsLeaderboardManager.enabled || GameType.isPve(getPlayerInfo(player).getStatsGameType());
     }
 
     public static CustomScoreboard getPlayerScoreboard(UUID uuid) {
@@ -362,6 +369,15 @@ public class CustomScoreboard {
             return;
         }
 
+        if (GameLeaderboards.isRunning()) {
+            if (GameLeaderboards.isPveSelected(player)) {
+                givePvESidebar();
+            } else {
+                giveSelectedSidebar(player, GameLeaderboards.resolvedSelection(player));
+            }
+            return;
+        }
+
         if (!StatsLeaderboardManager.enabled) {
             givePvESidebar();
             return;
@@ -413,20 +429,41 @@ public class CustomScoreboard {
         givePvPSidebar("Lifetime", databasePlayer);
     }
 
+    /**
+     * The stats the player is ranked by on the boards they selected, which the server has without loading the player's
+     * stats for that time.
+     */
+    private void giveSelectedSidebar(Player player, GameLeaderboardSelection.Resolved view) {
+        String title = Stream.of(view.gameType().shortName(), view.category().shortName(), view.window().label())
+                             .filter(name -> name != null && !name.isEmpty())
+                             .collect(Collectors.joining("/"));
+        givePvPSidebar(title, boardId -> {
+            Double value = GameLeaderboards.value(player, view, boardId);
+            return value == null ? "N/A" : addCommaAndRound(value);
+        });
+    }
+
     private void giveNASidebar(String title) {
+        givePvPSidebar(title, boardId -> "N/A");
+    }
+
+    /**
+     * @param stat gives the text for a stat, by its id on the new boards
+     */
+    private void givePvPSidebar(String title, UnaryOperator<String> stat) {
         giveNewSideBar(true,
                 Component.text(title, NamedTextColor.GRAY),
                 Component.empty(),
-                Component.text("Kills: ").append(Component.text("N/A", NamedTextColor.GREEN)),
-                Component.text("Assists: ").append(Component.text("N/A", NamedTextColor.GREEN)),
-                Component.text("Deaths: ").append(Component.text("N/A", NamedTextColor.GREEN)),
+                Component.text("Kills: ").append(Component.text(stat.apply("kills"), NamedTextColor.GREEN)),
+                Component.text("Assists: ").append(Component.text(stat.apply("assists"), NamedTextColor.GREEN)),
+                Component.text("Deaths: ").append(Component.text(stat.apply("deaths"), NamedTextColor.GREEN)),
                 Component.empty(),
-                Component.text("Wins: ").append(Component.text("N/A", NamedTextColor.GREEN)),
-                Component.text("Losses: ").append(Component.text("N/A", NamedTextColor.GREEN)),
+                Component.text("Wins: ").append(Component.text(stat.apply("wins"), NamedTextColor.GREEN)),
+                Component.text("Losses: ").append(Component.text(stat.apply("losses"), NamedTextColor.GREEN)),
                 Component.empty(),
-                Component.text("Damage: ").append(Component.text("N/A", NamedTextColor.RED)),
-                Component.text("Healing: ").append(Component.text("N/A", NamedTextColor.DARK_GREEN)),
-                Component.text("Absorbed: ").append(Component.text("N/A", NamedTextColor.GOLD)),
+                Component.text("Damage: ").append(Component.text(stat.apply("damage"), NamedTextColor.RED)),
+                Component.text("Healing: ").append(Component.text(stat.apply("healing"), NamedTextColor.DARK_GREEN)),
+                Component.text("Absorbed: ").append(Component.text(stat.apply("absorbed"), NamedTextColor.GOLD)),
                 Component.empty(),
                 UPDATE_TEXT,
                 VERSION_TEXT

@@ -6,6 +6,7 @@ import com.ebicep.holograms.HologramManager;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseHealth;
 import com.ebicep.warlords.database.DatabaseManager;
+import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.featureflags.FeatureFlags;
 import com.ebicep.warlords.guilds.Guild;
 import com.ebicep.warlords.guilds.GuildManager;
@@ -13,6 +14,7 @@ import com.ebicep.warlords.guilds.GuildPlayer;
 import com.ebicep.warlords.guilds.GuildTag;
 import com.ebicep.warlords.leaderboards.GameLeaderboardModel.*;
 import com.ebicep.warlords.permissions.Permissions;
+import com.ebicep.warlords.player.general.CustomScoreboard;
 import com.ebicep.warlords.util.bukkit.ComponentBuilder;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import net.kyori.adventure.text.Component;
@@ -100,6 +102,7 @@ public final class GameLeaderboards implements Listener {
         Bukkit.getPluginManager().registerEvents(LISTENER, Warlords.getInstance());
         poller = Bukkit.getScheduler().runTaskTimerAsynchronously(Warlords.getInstance(), GameLeaderboards::poll, POLL_TICKS, POLL_TICKS);
         reload();
+        EventLeaderboards.start();
         ChatUtils.MessageType.LEADERBOARDS.sendMessage("Started game leaderboards");
     }
 
@@ -117,6 +120,7 @@ public final class GameLeaderboards implements Listener {
             poller = null;
         }
         clearHolograms();
+        EventLeaderboards.stop();
         SELECTIONS.clear();
         RANKS.clear();
         snapshot = null;
@@ -187,7 +191,13 @@ public final class GameLeaderboards implements Listener {
                     snapshot = loaded;
                     // players who joined during the load keep the ranks their join loaded
                     ranks.forEach((uuid, playerRanks) -> RANKS.put(uuid, new PlayerRanks(playerRanks)));
-                    Bukkit.getOnlinePlayers().forEach(GameLeaderboards::refresh);
+                    Bukkit.getOnlinePlayers().forEach(player -> {
+                        refresh(player);
+                        if (!isPveSelected(player)) {
+                            // shows the ranked stats
+                            CustomScoreboard.getPlayerScoreboard(player).giveMainLobbyScoreboard();
+                        }
+                    });
                     ChatUtils.MessageType.LEADERBOARDS.sendMessage("Loaded " + loaded.boardCount() + " game leaderboards from the sync at " +
                             loaded.updatedAt() + " in " + (System.nanoTime() - start) / 1_000_000 + "ms");
                 });
@@ -229,6 +239,16 @@ public final class GameLeaderboards implements Listener {
         HOLOGRAMS.forEach(hologram -> HologramManager.refreshVisibility(player, hologram));
     }
 
+    /**
+     * Shows a player everything that follows their selection, after it changed.
+     */
+    static void showSelection(Player player) {
+        refresh(player);
+        EventLeaderboards.refresh(player);
+        GuildLeaderboardManager.resetVisibility(player);
+        CustomScoreboard.getPlayerScoreboard(player).giveMainLobbyScoreboard();
+    }
+
     @Nullable
     public static GameLeaderboardSnapshot snapshot() {
         return snapshot;
@@ -245,6 +265,29 @@ public final class GameLeaderboards implements Listener {
     }
 
     /**
+     * Whether the player has a PvE game type selected, as they do until they pick another.
+     */
+    public static boolean isPveSelected(Player player) {
+        GameLeaderboardSelection.Resolved view = resolvedSelection(player);
+        return view == null || view.gameType().isPve();
+    }
+
+    /**
+     * The player's value on a board of a view, or null if they aren't ranked on it or their ranks are loading.
+     */
+    @Nullable
+    public static Double value(Player player, GameLeaderboardSelection.Resolved view, String boardId) {
+        PlayerRanks playerRanks = RANKS.get(player.getUniqueId());
+        for (Board board : view.category().boards()) {
+            if (playerRanks != null && board.id().equals(boardId)) {
+                Rank rank = playerRanks.ranks.get(resultKey(view.window().key(), board.key(view.gameType(), view.category())));
+                return rank == null ? null : rank.value();
+            }
+        }
+        return null;
+    }
+
+    /**
      * The player's own place on the board in a slot, or null if there is no board there or their ranks are loading.
      */
     @Nullable
@@ -257,7 +300,7 @@ public final class GameLeaderboards implements Listener {
         return playerRanks.text.computeIfAbsent(key, k -> {
             Rank rank = playerRanks.ranks.get(k);
             if (rank == null) {
-                return GameLeaderboardSnapshot.textData(Component.text("You aren't on this board yet", NamedTextColor.GRAY));
+                return GameLeaderboardSnapshot.NOT_RANKED;
             }
             Component guildTag = guildTag(player.getUniqueId());
             return GameLeaderboardSnapshot.textData(ComponentBuilder
@@ -275,7 +318,7 @@ public final class GameLeaderboards implements Listener {
     }
 
     @Nullable
-    private static Component guildTag(UUID uuid) {
+    static Component guildTag(UUID uuid) {
         var guildPlayer = GuildManager.getGuildAndGuildPlayerFromPlayer(uuid);
         if (guildPlayer == null || guildPlayer.getA().getTag() == null) {
             return null;

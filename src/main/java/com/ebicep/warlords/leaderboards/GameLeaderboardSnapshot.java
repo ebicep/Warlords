@@ -25,6 +25,7 @@ public final class GameLeaderboardSnapshot {
      * The worker keeps the top 50 of each board.
      */
     public static final int PAGES = 5;
+    static final HologramDataText NOT_RANKED = textData(Component.text("You aren't on this board yet", NamedTextColor.GRAY));
 
     private final Meta meta;
     private final Map<String, BoardResult> results;
@@ -129,11 +130,15 @@ public final class GameLeaderboardSnapshot {
     ) {
         NamedTextColor color = uuid == null ? null : nameColors.get(uuid);
         Component guildTag = uuid == null ? null : guildTags.get(uuid);
+        return playerLine(name, color, guildTag, formatValue(value, format));
+    }
+
+    static Component playerLine(String name, @Nullable NamedTextColor color, @Nullable Component guildTag, String value) {
         return ComponentBuilder.create(name, color == null ? NamedTextColor.AQUA : color)
                                .space()
                                .append(guildTag == null ? Component.empty() : guildTag)
                                .text(" - ", NamedTextColor.GRAY)
-                               .text(formatValue(value, format))
+                               .text(value)
                                .build();
     }
 

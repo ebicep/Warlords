@@ -1,6 +1,7 @@
 package com.ebicep.warlords.leaderboards;
 
 import com.ebicep.holograms.*;
+import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.leaderboards.GameLeaderboardModel.Board;
 import com.ebicep.warlords.leaderboards.GameLeaderboardModel.Category;
 import com.ebicep.warlords.leaderboards.GameLeaderboardModel.GameType;
@@ -202,7 +203,8 @@ final class GameLeaderboardHolograms {
                     T value = options.relative(player, offset);
                     if (value != null) {
                         options.select().accept(player, value);
-                        GameLeaderboards.refresh(player);
+                        // clicks come in off the main thread
+                        Bukkit.getScheduler().runTask(Warlords.getInstance(), () -> GameLeaderboards.showSelection(player));
                     }
                     return false;
                 }, player -> SWITCHER_INTERACT);

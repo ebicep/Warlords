@@ -3,6 +3,7 @@ package com.ebicep.warlords.database.repositories.events.pojos;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.leaderboards.events.EventsLeaderboardManager;
+import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.general.FutureMessage;
@@ -12,6 +13,7 @@ import com.ebicep.warlords.guilds.Guild;
 import com.ebicep.warlords.guilds.GuildManager;
 import com.ebicep.warlords.guilds.GuildPlayer;
 import com.ebicep.warlords.guilds.logs.types.general.GuildLogGameEventReward;
+import com.ebicep.warlords.leaderboards.EventLeaderboards;
 import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
@@ -143,6 +145,8 @@ public class DatabaseGameEvent implements Listener {
                         }
                     }
                     EventsLeaderboardManager.create();
+                    EventLeaderboards.reload();
+                    GuildLeaderboardManager.resetEventBoards();
                 })
                 .execute();
     }
