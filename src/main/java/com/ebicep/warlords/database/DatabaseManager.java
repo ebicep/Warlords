@@ -18,12 +18,13 @@ import com.ebicep.warlords.database.repositories.items.pojos.WeeklyBlessings;
 import com.ebicep.warlords.database.repositories.masterworksfair.MasterworksFairService;
 import com.ebicep.warlords.database.repositories.player.PlayerService;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
-import com.ebicep.warlords.database.repositories.player.pojos.cache.StatPushUp;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayerPatches;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayerPvE;
 import com.ebicep.warlords.database.repositories.timings.TimingsService;
 import com.ebicep.warlords.database.repositories.timings.pojos.DatabaseTiming;
+import com.ebicep.warlords.game.Game;
+import com.ebicep.warlords.game.GameManager;
 import com.ebicep.warlords.guilds.GuildManager;
 import com.ebicep.warlords.player.general.Specializations;
 import com.ebicep.warlords.pve.Currencies;
@@ -46,8 +47,10 @@ import org.springframework.data.mongodb.core.query.Query;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -56,11 +59,8 @@ import java.util.function.Consumer;
 
 public class DatabaseManager {
 
-    public static final ConcurrentHashMap<PlayersCollections, ConcurrentHashMap<UUID, DatabasePlayer>> CACHED_PLAYERS = new ConcurrentHashMap<>() {{
-        for (PlayersCollections value : PlayersCollections.VALUES) {
-            put(value, new ConcurrentHashMap<>());
-        }
-    }};
+    public static final PlayerCache PLAYER_CACHE = new PlayerCache(DatabaseUpdater.PLAYER_SAVES, System::nanoTime);
+    public static final ConcurrentHashMap<PlayersCollections, ConcurrentHashMap<UUID, DatabasePlayer>> CACHED_PLAYERS = PLAYER_CACHE.players();
     public static final DatabasePlayer CACHED_MOB_DATABASEPLAYER = new DatabasePlayer();
 
     public static MongoClient mongoClient;
@@ -313,7 +313,7 @@ public class DatabaseManager {
         if (!enabled) {
             return;
         }
-        DatabaseUpdater.markPlayerForUpdate(databasePlayer, playersCollections);
+        PLAYER_CACHE.queueSave(databasePlayer, playersCollections);
     }
 
     @Nonnull
@@ -347,20 +347,7 @@ public class DatabaseManager {
      * @return the instance that remains in the cache (may differ from {@code candidate})
      */
     public static DatabasePlayer cachePlayer(PlayersCollections collection, DatabasePlayer candidate) {
-        ConcurrentHashMap<UUID, DatabasePlayer> cache = CACHED_PLAYERS.get(collection);
-        UUID uuid = candidate.getUuid();
-        return cache.compute(uuid, (k, existing) -> {
-            DatabasePlayer selected;
-            if (existing == null) {
-                selected = candidate;
-            } else if (existing.getId() == null && candidate.getId() != null) {
-                selected = candidate;
-            } else {
-                selected = existing;
-            }
-            StatPushUp.warmAll(selected);
-            return selected;
-        });
+        return PLAYER_CACHE.cache(collection, candidate);
     }
 
     /**
@@ -371,12 +358,29 @@ public class DatabaseManager {
      */
     public static List<DatabasePlayer> loadPlayers(Query query, PlayersCollections collection) {
         List<DatabasePlayer> players = new ArrayList<>();
-        playerService.forEach(query, collection, databasePlayer -> {
-            if (databasePlayer.getUuid() != null) {
-                players.add(cachePlayer(collection, databasePlayer));
-            }
-        });
+        try (PlayerCache.Load ignored = PLAYER_CACHE.beginLoad()) {
+            playerService.forEach(query, collection, databasePlayer -> {
+                if (databasePlayer.getUuid() != null) {
+                    players.add(cachePlayer(collection, databasePlayer));
+                }
+            });
+        }
         return players;
+    }
+
+    /**
+     * @return everyone online or in a game, including those who left one that is still going
+     */
+    public static Set<UUID> getPlayersInUse() {
+        Set<UUID> uuids = new HashSet<>(Warlords.getPlayers().keySet());
+        Bukkit.getOnlinePlayers().forEach(player -> uuids.add(player.getUniqueId()));
+        for (GameManager.GameHolder holder : Warlords.getGameManager().getGames()) {
+            Game game = holder.getGame();
+            if (game != null) {
+                uuids.addAll(game.getPlayers().keySet());
+            }
+        }
+        return uuids;
     }
 
     private static DatabasePlayer stubPlayer(UUID uuid) {

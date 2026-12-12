@@ -4,6 +4,7 @@ import com.ebicep.holograms.*;
 import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseManager;
+import com.ebicep.warlords.database.PlayerCache;
 import com.ebicep.warlords.database.leaderboards.PlayerLeaderboardInfo;
 import com.ebicep.warlords.database.leaderboards.events.EventsLeaderboardManager;
 import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
@@ -123,43 +124,53 @@ public class StatsLeaderboardManager {
         AtomicInteger loadedBoards = new AtomicInteger();
         long startTime = System.nanoTime();
         for (PlayersCollections value : PlayersCollections.ACTIVE_LEADERBOARD_COLLECTIONS) {
+            PlayerCache.Load load = DatabaseManager.PLAYER_CACHE.beginLoad();
             Warlords.newChain()
-                    .asyncFirst(() -> DatabaseManager.playerService.find(value.getQuery(), value))
+                    .asyncFirst(() -> {
+                        try {
+                            return DatabaseManager.playerService.find(value.getQuery(), value);
+                        } catch (Throwable e) {
+                            load.close();
+                            throw e;
+                        }
+                    })
                     .syncLast((databasePlayers) -> {
-                        ChatUtils.MessageType.LEADERBOARDS.sendMessage("Fetched " + databasePlayers.size() + " " + value.name + " players");
-                        for (DatabasePlayer databasePlayer : databasePlayers) {
-                            if (databasePlayer.getUuid() == null) {
-                                ChatUtils.MessageType.LEADERBOARDS.sendErrorMessage(databasePlayer.getId() + " - " + databasePlayer.getName() + " has a null UUID");
-                                continue;
-                            }
-                            String resolvedName = null;
-                            if (databasePlayer.getName() == null) {
-                                OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(databasePlayer.getUuid());
-                                if (offlinePlayer.getName() != null) {
-                                    resolvedName = offlinePlayer.getName();
+                        try (load) {
+                            ChatUtils.MessageType.LEADERBOARDS.sendMessage("Fetched " + databasePlayers.size() + " " + value.name + " players");
+                            for (DatabasePlayer databasePlayer : databasePlayers) {
+                                if (databasePlayer.getUuid() == null) {
+                                    ChatUtils.MessageType.LEADERBOARDS.sendErrorMessage(databasePlayer.getId() + " - " + databasePlayer.getName() + " has a null UUID");
+                                    continue;
+                                }
+                                String resolvedName = null;
+                                if (databasePlayer.getName() == null) {
+                                    OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(databasePlayer.getUuid());
+                                    if (offlinePlayer.getName() != null) {
+                                        resolvedName = offlinePlayer.getName();
+                                    }
+                                }
+                                DatabasePlayerPvE pveStats = databasePlayer.getPveStats();
+                                DatabaseGameEvent currentGameEvent = DatabaseGameEvent.currentGameEvent;
+                                boolean lessThan20Plays = databasePlayer.getPlays() + pveStats.getPlays() < 20;
+                                EventMode eventMode = currentGameEvent == null ? null : currentGameEvent.getEvent().eventsStatsFunction.apply(pveStats.getEventStats())
+                                                                                                                                       .get(currentGameEvent.getStartDateSecond());
+                                boolean noCurrentEventPlays = currentGameEvent == null || eventMode != null && eventMode.getEventPlays() == 0;
+                                if (value == PlayersCollections.LIFETIME && lessThan20Plays && noCurrentEventPlays) {
+                                    continue;
+                                }
+                                if (value == PlayersCollections.SEASON_12 && lessThan20Plays) {
+                                    continue;
+                                }
+                                DatabasePlayer cached = DatabaseManager.cachePlayer(value, databasePlayer);
+                                if (resolvedName != null && !resolvedName.equals(cached.getName())) {
+                                    cached.setName(resolvedName);
+                                    ChatUtils.MessageType.LEADERBOARDS.sendMessage("Updated Name: " + cached.getName() + " - " + value);
+                                    DatabaseManager.queueUpdatePlayerAsync(cached, value);
                                 }
                             }
-                            DatabasePlayerPvE pveStats = databasePlayer.getPveStats();
-                            DatabaseGameEvent currentGameEvent = DatabaseGameEvent.currentGameEvent;
-                            boolean lessThan20Plays = databasePlayer.getPlays() + pveStats.getPlays() < 20;
-                            EventMode eventMode = currentGameEvent == null ? null : currentGameEvent.getEvent().eventsStatsFunction.apply(pveStats.getEventStats())
-                                                                                                                                   .get(currentGameEvent.getStartDateSecond());
-                            boolean noCurrentEventPlays = currentGameEvent == null || eventMode != null && eventMode.getEventPlays() == 0;
-                            if (value == PlayersCollections.LIFETIME && lessThan20Plays && noCurrentEventPlays) {
-                                continue;
-                            }
-                            if (value == PlayersCollections.SEASON_12 && lessThan20Plays) {
-                                continue;
-                            }
-                            DatabasePlayer cached = DatabaseManager.cachePlayer(value, databasePlayer);
-                            if (resolvedName != null && !resolvedName.equals(cached.getName())) {
-                                cached.setName(resolvedName);
-                                ChatUtils.MessageType.LEADERBOARDS.sendMessage("Updated Name: " + cached.getName() + " - " + value);
-                                DatabaseManager.queueUpdatePlayerAsync(cached, value);
-                            }
+                            resetLeaderboards(value, (GameMode) null);
+                            loadedBoards.getAndIncrement();
                         }
-                        resetLeaderboards(value, (GameMode) null);
-                        loadedBoards.getAndIncrement();
                     }).execute();
         }
 

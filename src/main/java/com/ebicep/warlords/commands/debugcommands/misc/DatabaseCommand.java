@@ -28,13 +28,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DatabaseCommand extends BaseCommand {
 
     @Subcommand("removefromcache")
-    public void removeFromCache(CommandIssuer issuer, String uuid) {
-        for (PlayersCollections value : PlayersCollections.ACTIVE_COLLECTIONS) {
-            ConcurrentHashMap<UUID, DatabasePlayer> cache = DatabaseManager.CACHED_PLAYERS.get(value);
-            if (cache != null) {
-                cache.remove(UUID.fromString(uuid));
-                ChatChannels.sendDebugMessage(issuer, "Removed " + uuid + " from " + value.name() + " cache");
-            }
+    public void removeFromCache(CommandIssuer issuer, UUID uuid) {
+        if (DatabaseManager.getPlayersInUse().contains(uuid)) {
+            ChatChannels.sendDebugMessage(issuer, "Not removed, " + uuid + " is online or in a game");
+        } else if (!DatabaseManager.PLAYER_CACHE.discard(uuid)) {
+            ChatChannels.sendDebugMessage(issuer, "Not removed, " + uuid + " has unsaved changes or players are being loaded. Try again in a few seconds");
+        } else {
+            ChatChannels.sendDebugMessage(issuer, "Removed " + uuid + " from the cache");
         }
     }
 

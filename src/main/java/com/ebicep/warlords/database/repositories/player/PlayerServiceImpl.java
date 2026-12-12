@@ -3,6 +3,7 @@ package com.ebicep.warlords.database.repositories.player;
 
 import com.ebicep.warlords.database.DatabaseHealth;
 import com.ebicep.warlords.database.DatabaseManager;
+import com.ebicep.warlords.database.PlayerCache;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import org.bson.Document;
@@ -16,7 +17,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 @Service("playerService")
@@ -91,8 +91,7 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public Optional<DatabasePlayer> findByUUID(UUID uuid, PlayersCollections collection, boolean allowDbLoad) {
-        ConcurrentHashMap<UUID, DatabasePlayer> cache = DatabaseManager.CACHED_PLAYERS.get(collection);
-        DatabasePlayer cached = cache.get(uuid);
+        DatabasePlayer cached = DatabaseManager.PLAYER_CACHE.get(uuid, collection);
         if (cached != null && cached.getId() != null) {
             return Optional.of(cached);
         }
@@ -111,7 +110,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     private Optional<DatabasePlayer> loadFromDatabase(UUID uuid, PlayersCollections collection, DatabasePlayer cachedStub) {
-        try {
+        try (PlayerCache.Load ignored = DatabaseManager.PLAYER_CACHE.beginLoad()) {
             DatabasePlayer player = playerRepository.findByUUID(uuid, collection).orElse(null);
             if (player != null) {
                 return Optional.of(DatabaseManager.cachePlayer(collection, player));

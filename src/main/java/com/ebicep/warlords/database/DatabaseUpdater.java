@@ -33,10 +33,6 @@ public class DatabaseUpdater {
         PLAYER_SAVES.clearQueue(playersCollections);
     }
 
-    public static void markPlayerForUpdate(DatabasePlayer databasePlayer, PlayersCollections playersCollections) {
-        PLAYER_SAVES.queue(databasePlayer, playersCollections);
-    }
-
     public static int getPendingUpdateCount() {
         return PLAYER_SAVES.pendingCount();
     }
@@ -92,7 +88,7 @@ public class DatabaseUpdater {
         } catch (Exception e) {
             if (DatabaseHealth.isDuplicateKeyFailure(e) && toSave.getId() == null) {
                 playerService.reloadFromDatabase(toSave.getUuid(), collection)
-                             .ifPresent(reloaded -> markPlayerForUpdate(DatabaseManager.cachePlayer(collection, reloaded), collection));
+                             .ifPresent(reloaded -> DatabaseManager.queueUpdatePlayerAsync(DatabaseManager.cachePlayer(collection, reloaded), collection));
                 return true;
             }
             ChatUtils.MessageType.WARLORDS.sendErrorMessage("Error updating player " + toSave.getName() + " in collection " + collection);

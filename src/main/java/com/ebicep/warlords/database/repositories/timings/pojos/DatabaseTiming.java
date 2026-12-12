@@ -201,7 +201,7 @@ public class DatabaseTiming {
                 ChatUtils.MessageType.TIMINGS.sendErrorMessage("Error clearing monthly collection");
             }
             //reloading boards
-            DatabaseManager.CACHED_PLAYERS.get(PlayersCollections.MONTHLY).clear();
+            DatabaseManager.PLAYER_CACHE.clear(PlayersCollections.MONTHLY);
             DatabaseUpdater.clearQueue(PlayersCollections.MONTHLY);
             for (Player player : Bukkit.getOnlinePlayers()) {
                 // Intentional direct .put() after clear(): force-replace stale persisted rows; do not use cachePlayer()
@@ -240,7 +240,7 @@ public class DatabaseTiming {
                 ChatUtils.MessageType.TIMINGS.sendErrorMessage("Error clearing weekly collection");
             }
             //reloading boards
-            DatabaseManager.CACHED_PLAYERS.get(PlayersCollections.WEEKLY).clear();
+            DatabaseManager.PLAYER_CACHE.clear(PlayersCollections.WEEKLY);
             DatabaseUpdater.clearQueue(PlayersCollections.WEEKLY);
             for (Player player : Bukkit.getOnlinePlayers()) {
                 // Intentional direct .put() after clear(): force-replace stale persisted rows; do not use cachePlayer()
@@ -270,7 +270,7 @@ public class DatabaseTiming {
                 ChatUtils.MessageType.TIMINGS.sendErrorMessage("Error clearing daily collection");
             }
             //reloading boards
-            DatabaseManager.CACHED_PLAYERS.get(PlayersCollections.DAILY).clear();
+            DatabaseManager.PLAYER_CACHE.clear(PlayersCollections.DAILY);
             DatabaseUpdater.clearQueue(PlayersCollections.DAILY);
             for (Player player : Bukkit.getOnlinePlayers()) {
                 // Intentional direct .put() after clear(): force-replace stale persisted rows; do not use cachePlayer()
