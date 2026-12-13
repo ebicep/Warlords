@@ -170,8 +170,12 @@ public enum Permissions {
     }
 
     private static Permissions getPermission(DatabasePlayer databasePlayer) {
+        return getPermission(databasePlayer.getPermissions());
+    }
+
+    private static Permissions getPermission(List<String> permissions) {
         for (Permissions value : VALUES) {
-            if (value == SUPPORTER ? isSupporter(databasePlayer) : databasePlayer.getPermissions().contains(value.permission)) {
+            if (value == SUPPORTER ? isSupporterPermissionList(permissions) : permissions.contains(value.permission)) {
                 return value;
             }
         }
@@ -190,12 +194,7 @@ public enum Permissions {
      * The name color for a player's stored permissions, for players who aren't online or loaded.
      */
     public static NamedTextColor getColor(List<String> permissions) {
-        for (Permissions value : VALUES) {
-            if (value == SUPPORTER ? isSupporterPermissionList(permissions) : permissions.contains(value.permission)) {
-                return value.prefixColor;
-            }
-        }
-        return DEFAULT.prefixColor;
+        return getPermission(permissions).prefixColor;
     }
 
     public static boolean isAdmin(Player player) {
