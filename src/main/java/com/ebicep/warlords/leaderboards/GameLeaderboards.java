@@ -181,8 +181,12 @@ public final class GameLeaderboards implements Listener {
                     loaded.unknownSpotBoards().forEach(board ->
                             ChatUtils.MessageType.LEADERBOARDS.sendErrorMessage("Game leaderboard " + board + " names a spot the layout doesn't define, so it isn't shown"));
                     snapshot = loaded;
-                    // players who joined during the load keep the ranks their join loaded
-                    ranks.forEach((uuid, playerRanks) -> RANKS.put(uuid, new PlayerRanks(playerRanks)));
+                    // players who joined during the load keep the ranks their join loaded, those who quit stay forgotten
+                    ranks.forEach((uuid, playerRanks) -> {
+                        if (Bukkit.getPlayer(uuid) != null) {
+                            RANKS.put(uuid, new PlayerRanks(playerRanks));
+                        }
+                    });
                     Bukkit.getOnlinePlayers().forEach(player -> {
                         refresh(player);
                         if (!isPveSelected(player)) {
