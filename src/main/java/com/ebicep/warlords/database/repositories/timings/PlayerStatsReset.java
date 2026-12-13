@@ -13,7 +13,6 @@ import com.ebicep.warlords.util.chat.ChatUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import javax.annotation.Nullable;
 import java.time.Instant;
 
 /**
@@ -32,21 +31,19 @@ public final class PlayerStatsReset {
         reset(Timing.MONTHLY, PlayersCollections.MONTHLY);
         reset(Timing.WEEKLY, PlayersCollections.WEEKLY);
         reset(Timing.DAILY, PlayersCollections.DAILY);
-        // finishes a payout a restart interrupted; one a reset just saved is paid by that reset, and paying twice is guarded
-        WeeklyExperienceAwards.grant(WeeklyExperienceAwards.currentAwardId());
     }
 
     private static void reset(Timing type, PlayersCollections collection) {
         Warlords.newChain()
                 .asyncFirst(() -> clear(type, collection))
-                .syncLast(period -> {
-                    if (period == null) {
-                        return;
+                .syncLast(archived -> {
+                    if (archived) {
+                        resetCache(collection);
+                        ChatUtils.MessageType.TIMINGS.sendMessage("Stored previous " + collection.name.toLowerCase() + " stats");
                     }
-                    resetCache(collection);
-                    ChatUtils.MessageType.TIMINGS.sendMessage("Stored previous " + collection.name.toLowerCase() + " stats");
                     if (collection == PlayersCollections.WEEKLY) {
-                        WeeklyExperienceAwards.grant(WeeklyExperienceAwards.awardId(period));
+                        // pays the winners a clear just saved, or finishes a payout a restart interrupted
+                        WeeklyExperienceAwards.grant(WeeklyExperienceAwards.currentAwardId());
                     }
                 })
                 .execute();
@@ -55,21 +52,20 @@ public final class PlayerStatsReset {
     /**
      * The database side of a reset. Blocks, so call it off the main thread.
      *
-     * @return the period the stats were archived for, even if something failed after that, or null if they weren't
+     * @return whether the stats were archived, even if something failed after that
      */
-    @Nullable
-    private static Instant clear(Timing type, PlayersCollections collection) {
+    private static boolean clear(Timing type, PlayersCollections collection) {
         String name = collection.name.toLowerCase();
         String previous = collection.collectionName + "_Previous";
-        Instant archived = null;
+        boolean archived = false;
         try {
             if (!DatabaseHealth.isOperational()) {
                 ChatUtils.MessageType.TIMINGS.sendErrorMessage("The database is unavailable, clearing " + name + " stats is left for the next restart");
-                return null;
+                return false;
             }
             DatabaseTiming timing = DatabaseManager.timingsService.findByTitle(DatabaseTiming.title(type));
             if (timing == null || !timing.isPlayerStatsResetOwed()) {
-                return null;
+                return false;
             }
             Instant period = timing.getLastReset();
             // only archive stats from before the period. if all there is is newer, the archive was already made and a
@@ -77,7 +73,7 @@ public final class PlayerStatsReset {
             if (DatabaseManager.playerService.hasPlayersCreatedBefore(period.minus(Timing.RESET_ALLOWANCE), collection)) {
                 boolean ranked = collection != PlayersCollections.WEEKLY || WeeklyExperienceAwards.rankAndSave(WeeklyExperienceAwards.awardId(period));
                 DatabaseManager.playerService.renameCollection(collection.collectionName, previous, true);
-                archived = period;
+                archived = true;
                 if (!ranked) {
                     ChatUtils.MessageType.TIMINGS.sendErrorMessage("The weekly winners were not ranked, the stats are in " + previous);
                 }

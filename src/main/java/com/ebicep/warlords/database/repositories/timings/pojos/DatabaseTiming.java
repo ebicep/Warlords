@@ -14,7 +14,6 @@ import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 
 @Document(collection = "Timings")
 public class DatabaseTiming {
@@ -26,23 +25,9 @@ public class DatabaseTiming {
 
     public static void checkTimings() {
         Instant now = Instant.now();
-        checkTiming(Timing.MONTHLY, now, reset -> {
-            if (reset) {
-                resetGuilds(Timing.MONTHLY);
-            }
-        });
-        checkTiming(Timing.WEEKLY, now, reset -> {
-            if (reset) {
-                RESET_WEEKLY.set(true);
-                resetGuilds(Timing.WEEKLY);
-            }
-            IllusionVendorWeeklyShop.loadWeeklyIllusionVendor();
-        });
-        checkTiming(Timing.DAILY, now, reset -> {
-            if (reset) {
-                resetGuilds(Timing.DAILY);
-            }
-        });
+        checkTiming(Timing.MONTHLY, now);
+        checkTiming(Timing.WEEKLY, now);
+        checkTiming(Timing.DAILY, now);
     }
 
     public static String title(Timing type) {
@@ -50,11 +35,9 @@ public class DatabaseTiming {
     }
 
     /**
-     * Saves the new period if one has started since the last reset.
-     *
-     * @param afterwards run on the main thread with whether it reset
+     * Saves the new period if one has started since the last reset, then resets the guilds' stats for it.
      */
-    private static void checkTiming(Timing type, Instant now, Consumer<Boolean> afterwards) {
+    private static void checkTiming(Timing type, Instant now) {
         String title = title(type);
         Warlords.newChain()
                 .asyncFirst(() -> {
@@ -77,7 +60,17 @@ public class DatabaseTiming {
                     ChatUtils.MessageType.TIMINGS.sendMessage(type.name + " information reset");
                     return true;
                 })
-                .syncLast(afterwards::accept)
+                .syncLast(reset -> {
+                    if (reset) {
+                        if (type == Timing.WEEKLY) {
+                            RESET_WEEKLY.set(true);
+                        }
+                        resetGuilds(type);
+                    }
+                    if (type == Timing.WEEKLY) {
+                        IllusionVendorWeeklyShop.loadWeeklyIllusionVendor();
+                    }
+                })
                 .execute();
     }
 
