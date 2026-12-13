@@ -21,8 +21,8 @@ import org.springframework.data.mongodb.core.mapping.Field;
 
 import javax.annotation.Nullable;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 @Document(collection = "Timings")
 public class DatabaseTiming {
@@ -33,121 +33,74 @@ public class DatabaseTiming {
     private static final int NAMESPACE_NOT_FOUND = 26;
 
     public static void checkTimings() {
-        Instant currentDate = Instant.now();
-        //MONTHLY
-        Warlords.newChain()
-                .asyncFirst(() -> DatabaseManager.timingsService.findByTitle("Monthly Stats"))
-                .async(timing -> {
-                    if (timing == null) {
-                        ChatUtils.MessageType.TIMINGS.sendMessage("Could not find Monthly Stats timing in database. Creating new timing.");
-                        DatabaseManager.timingsService.create(new DatabaseTiming("Monthly Stats", DateUtil.getResetDateCurrentMonth(), Timing.MONTHLY));
-                    } else {
-                        Instant currentMonthStart = DateUtil.getResetDateCurrentMonth();
-                        if (currentMonthStart.isAfter(timing.getLastReset())) {
-                            //updating date to current
-                            timing.setLastReset(currentMonthStart);
-                            DatabaseManager.timingsService.update(timing);
-                            ChatUtils.MessageType.TIMINGS.sendMessage("Monthly information reset");
-                            return true;
-                        }
-                    }
-                    return false;
-                })
-                .syncLast((reset) -> {
-                    if (reset) {
-                        RESET_MONTHLY.set(true);
-                        //guilds
-                        for (Guild guild : GuildManager.GUILDS) {
-                            guild.setCoins(Timing.MONTHLY, 0);
-                            guild.setExperience(Timing.MONTHLY, 0);
-                            guild.getPlayers().forEach(guildPlayer -> {
-                                guildPlayer.setCoins(Timing.MONTHLY, 0L);
-                                guildPlayer.setExperience(Timing.MONTHLY, 0);
-                            });
-                            guild.queueUpdate();
-                        }
-                    }
-                })
-                .execute();
-        //WEEKLY
-        Warlords.newChain()
-                .asyncFirst(() -> DatabaseManager.timingsService.findByTitle("Weekly Stats"))
-                .async(timing -> {
-                    if (timing == null) {
-                        ChatUtils.MessageType.TIMINGS.sendMessage("Could not find Weekly Stats timing in database. Creating new timing.");
-                        DatabaseManager.timingsService.create(new DatabaseTiming("Weekly Stats", DateUtil.getResetDateCurrentWeek(), Timing.WEEKLY));
-                    } else {
-                        long minutesBetween = ChronoUnit.MINUTES.between(timing.getLastReset(), currentDate);
-                        ChatUtils.MessageType.TIMINGS.sendMessage("Weekly Reset Time Minute: " + minutesBetween + " > " + (timing.getTiming().minuteDuration - 30));
-                        //30 min buffer so reset fires on the 10 UTC restart
-                        if (minutesBetween > 0 && minutesBetween > timing.getTiming().minuteDuration - 30) {
-                            DarkDescentLeaderboard.awardWeeklyRewards(timing.getLastReset());
-                            //updating date to current
-                            timing.setLastReset(DateUtil.getResetDateCurrentWeek());
-                            DatabaseManager.timingsService.update(timing);
-                            ChatUtils.MessageType.TIMINGS.sendMessage("Weekly information reset");
-                            return true;
-                        }
-                    }
-                    return false;
-                })
-                .syncLast((reset) -> {
-                    if (reset) {
-                        RESET_WEEKLY.set(true);
-                        //guilds
-                        for (Guild guild : GuildManager.GUILDS) {
-                            guild.setCoins(Timing.WEEKLY, 0);
-                            guild.setExperience(Timing.WEEKLY, 0);
-                            guild.getPlayers().forEach(guildPlayer -> {
-                                guildPlayer.setCoins(Timing.WEEKLY, 0L);
-                                guildPlayer.setExperience(Timing.WEEKLY, 0);
-                            });
-                            guild.queueUpdate();
-                        }
-                    }
+        Instant now = Instant.now();
+        checkTiming(Timing.MONTHLY, now, reset -> {
+            if (reset) {
+                RESET_MONTHLY.set(true);
+                resetGuilds(Timing.MONTHLY);
+            }
+        });
+        checkTiming(Timing.WEEKLY, now, reset -> {
+            if (reset) {
+                RESET_WEEKLY.set(true);
+                resetGuilds(Timing.WEEKLY);
+            }
+            IllusionVendorWeeklyShop.loadWeeklyIllusionVendor();
+        });
+        checkTiming(Timing.DAILY, now, reset -> {
+            if (reset) {
+                RESET_DAILY.set(true);
+                resetGuilds(Timing.DAILY);
+            }
+        });
+    }
 
-                    IllusionVendorWeeklyShop.loadWeeklyIllusionVendor();
-                })
-                .execute();
-        //DAILY
+    /**
+     * Saves the new period if one has started since the last reset.
+     *
+     * @param afterwards run on the main thread with whether it reset
+     */
+    private static void checkTiming(Timing type, Instant now, Consumer<Boolean> afterwards) {
+        String title = type.name + " Stats";
         Warlords.newChain()
-                .asyncFirst(() -> DatabaseManager.timingsService.findByTitle("Daily Stats"))
-                .async(timing -> {
+                .asyncFirst(() -> {
+                    DatabaseTiming timing = DatabaseManager.timingsService.findByTitle(title);
                     if (timing == null) {
-                        ChatUtils.MessageType.TIMINGS.sendMessage("Could not find Daily Stats timing in database. Creating new timing.");
-                        DatabaseManager.timingsService.create(new DatabaseTiming("Daily Stats", DateUtil.getResetDateToday(), Timing.DAILY));
-                    } else {
-                        long minutesBetween = ChronoUnit.MINUTES.between(timing.getLastReset(), currentDate);
-                        ChatUtils.MessageType.TIMINGS.sendMessage("Daily Reset Time Minute: " + minutesBetween + " > " + (timing.getTiming().minuteDuration - 10));
-                        //10 min buffer so reset fires on the 10 UTC restart
-                        if (minutesBetween > 0 && minutesBetween > timing.getTiming().minuteDuration - 10) {
-                            //updating date to current
-                            timing.setLastReset(DateUtil.getResetDateToday());
-                            DatabaseManager.timingsService.update(timing);
-                            ChatUtils.MessageType.TIMINGS.sendMessage("Daily information reset");
-                            return true;
-                        }
+                        ChatUtils.MessageType.TIMINGS.sendMessage("Could not find " + title + " timing in database. Creating new timing.");
+                        DatabaseManager.timingsService.create(new DatabaseTiming(title, type.resetPeriodStart(now), type));
+                        return false;
                     }
-                    return false;
-                })
-                .syncLast((reset) -> {
-                    if (reset) {
-                        RESET_DAILY.set(true);
-                        //guilds
-                        for (Guild guild : GuildManager.GUILDS) {
-                            guild.setCoins(Timing.DAILY, 0);
-                            guild.setExperience(Timing.DAILY, 0);
-                            guild.getPlayers().forEach(guildPlayer -> {
-                                guildPlayer.setDailyCoinBonusReceived(false);
-                                guildPlayer.setDailyCoinsConverted(0);
-                                guildPlayer.setCoins(Timing.DAILY, 0L);
-                                guildPlayer.setExperience(Timing.DAILY, 0);
-                            });
-                            guild.queueUpdate();
-                        }
+                    Instant periodStart = type.dueReset(timing.getLastReset(), now);
+                    if (periodStart == null) {
+                        return false;
                     }
+                    if (type == Timing.WEEKLY) {
+                        DarkDescentLeaderboard.awardWeeklyRewards(timing.getLastReset());
+                    }
+                    //updating date to current
+                    timing.setLastReset(periodStart);
+                    DatabaseManager.timingsService.update(timing);
+                    ChatUtils.MessageType.TIMINGS.sendMessage(type.name + " information reset");
+                    return true;
                 })
+                .syncLast(afterwards::accept)
                 .execute();
+    }
+
+    private static void resetGuilds(Timing type) {
+        for (Guild guild : GuildManager.GUILDS) {
+            guild.setCoins(type, 0);
+            guild.setExperience(type, 0);
+            guild.getPlayers().forEach(guildPlayer -> {
+                if (type == Timing.DAILY) {
+                    guildPlayer.setDailyCoinBonusReceived(false);
+                    guildPlayer.setDailyCoinsConverted(0);
+                }
+                guildPlayer.setCoins(type, 0L);
+                guildPlayer.setExperience(type, 0);
+            });
+            guild.queueUpdate();
+        }
     }
 
     public Instant getLastReset() {

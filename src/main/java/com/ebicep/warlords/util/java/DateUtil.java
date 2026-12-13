@@ -146,6 +146,22 @@ public class DateUtil {
         return reset.minusMonths(1).toInstant();
     }
 
+    /**
+     * @param period {@link ChronoUnit#DAYS}, {@link ChronoUnit#WEEKS} or {@link ChronoUnit#MONTHS}
+     * @return The 10 AM UTC start of the period containing the instant. 10:00 itself belongs to the new period
+     */
+    public static Instant getPeriodStart(Instant instant, ChronoUnit period) {
+        // 10 hours earlier, the periods roll at midnight
+        LocalDate date = instant.atZone(ZoneOffset.UTC).minusHours(10).toLocalDate();
+        LocalDate start = switch (period) {
+            case DAYS -> date;
+            case WEEKS -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            case MONTHS -> date.withDayOfMonth(1);
+            default -> throw new IllegalArgumentException("Not a reset period: " + period);
+        };
+        return start.atTime(10, 0).toInstant(ZoneOffset.UTC);
+    }
+
     public static String formatCurrentDateEST(String format) {
         return DateTimeFormatter.ofPattern(format).format(getCurrentDateEST());
     }
