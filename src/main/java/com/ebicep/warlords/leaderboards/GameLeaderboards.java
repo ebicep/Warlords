@@ -210,7 +210,7 @@ public final class GameLeaderboards implements Listener {
         layout = null;
     }
 
-    private static Map<UUID, Component> guildTags() {
+    static Map<UUID, Component> guildTags() {
         Map<UUID, Component> tags = new HashMap<>();
         for (Guild guild : GuildManager.GUILDS) {
             GuildTag tag = guild.getTag();
@@ -314,7 +314,7 @@ public final class GameLeaderboards implements Listener {
     }
 
     @Nullable
-    static Component guildTag(UUID uuid) {
+    private static Component guildTag(UUID uuid) {
         var guildPlayer = GuildManager.getGuildAndGuildPlayerFromPlayer(uuid);
         if (guildPlayer == null || guildPlayer.getA().getTag() == null) {
             return null;

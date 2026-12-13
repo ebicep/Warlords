@@ -154,7 +154,9 @@ public final class EventLeaderboards {
 
     private static void show(DatabaseGameEvent event, List<EventBoard> boards, Map<EventBoard, List<Row>> rows) {
         Map<String, BoardText> loaded = new HashMap<>();
-        boards.forEach(board -> loaded.put(board.subtitle(), boardText(board, rows.get(board))));
+        // guilds are changed on the main thread, so read the tags here
+        Map<UUID, Component> guildTags = GameLeaderboards.guildTags();
+        boards.forEach(board -> loaded.put(board.subtitle(), boardText(board, rows.get(board), guildTags)));
         if (shownEvent != event) {
             clear();
             boards.forEach(EventLeaderboards::addHolograms);
@@ -174,7 +176,7 @@ public final class EventLeaderboards {
         }).setVisibility(VisibilityType.ALL).build());
         HOLOGRAMS.add(new Hologram.Builder(PREFIX + "position_" + name, board.location().clone().add(0, -0.5, 0), player -> {
             BoardText text = texts.get(name);
-            return text == null ? null : text.positions().getOrDefault(player.getUniqueId(), GameLeaderboardSnapshot.NOT_RANKED);
+            return text == null ? null : text.position(player.getUniqueId());
         }).setVisibility(VisibilityType.ALL).build());
         HOLOGRAMS.subList(HOLOGRAMS.size() - 2, HOLOGRAMS.size()).forEach(HologramManager::addHologram);
     }
@@ -183,9 +185,8 @@ public final class EventLeaderboards {
         HOLOGRAMS.forEach(hologram -> HologramManager.refreshVisibility(player, hologram));
     }
 
-    private static BoardText boardText(EventBoard board, List<Row> rows) {
+    private static BoardText boardText(EventBoard board, List<Row> rows, Map<UUID, Component> guildTags) {
         List<HologramDataText> pages = new ArrayList<>();
-        Map<UUID, HologramDataText> positions = new HashMap<>();
         for (int page = 0; page < GameLeaderboardSnapshot.PAGES; page++) {
             ComponentBuilder text = ComponentBuilder.create(board.title(), NamedTextColor.AQUA, TextDecoration.BOLD)
                                                     .newLine(board.subtitle(), NamedTextColor.GRAY);
@@ -194,31 +195,47 @@ public final class EventLeaderboards {
             }
             int from = page * GameLeaderboardSnapshot.PLAYERS_PER_PAGE;
             for (int i = from; i < from + GameLeaderboardSnapshot.PLAYERS_PER_PAGE && i < rows.size(); i++) {
-                text.newLine((i + 1) + ". ", NamedTextColor.YELLOW).append(rows.get(i).line());
+                text.newLine((i + 1) + ". ", NamedTextColor.YELLOW).append(rows.get(i).line(guildTags));
             }
             pages.add(GameLeaderboardSnapshot.textData(text.build()));
         }
+        Map<UUID, Integer> indexes = new HashMap<>();
         for (int i = 0; i < rows.size(); i++) {
-            Row row = rows.get(i);
-            positions.put(row.uuid(), GameLeaderboardSnapshot.textData(
-                    ComponentBuilder.create((i + 1) + ". ", NamedTextColor.YELLOW, TextDecoration.BOLD).append(row.line()).build()
-            ));
+            indexes.put(rows.get(i).uuid(), i);
         }
-        return new BoardText(pages, positions);
+        return new BoardText(pages, rows, indexes, guildTags, new HashMap<>());
     }
 
     record Row(UUID uuid, String name, NamedTextColor color, double value, String text) {
 
-        private Component line() {
-            Component guildTag = GameLeaderboards.guildTag(uuid);
-            return GameLeaderboardSnapshot.playerLine(name, color, guildTag, text);
+        private Component line(Map<UUID, Component> guildTags) {
+            return GameLeaderboardSnapshot.playerLine(name, color, guildTags.get(uuid), text);
         }
     }
 
     /**
-     * @param positions each ranked player's own line
+     * @param indexes   each ranked player's index in the rows
+     * @param positions ranked players' own lines, built as they look at the board
      */
-    private record BoardText(List<HologramDataText> pages, Map<UUID, HologramDataText> positions) {
+    private record BoardText(
+            List<HologramDataText> pages,
+            List<Row> rows,
+            Map<UUID, Integer> indexes,
+            Map<UUID, Component> guildTags,
+            Map<UUID, HologramDataText> positions
+    ) {
+
+        HologramDataText position(UUID uuid) {
+            Integer index = indexes.get(uuid);
+            if (index == null) {
+                return GameLeaderboardSnapshot.NOT_RANKED;
+            }
+            return positions.computeIfAbsent(uuid, k -> GameLeaderboardSnapshot.textData(
+                    ComponentBuilder.create((index + 1) + ". ", NamedTextColor.YELLOW, TextDecoration.BOLD)
+                                    .append(rows.get(index).line(guildTags))
+                                    .build()
+            ));
+        }
     }
 
 }
