@@ -137,4 +137,9 @@ class WeeklyExperienceAwardsTest {
         assertEquals("2026-12-14", WeeklyExperienceAwards.awardId(java.time.LocalDate.of(2026, 12, 14)));
     }
 
+    @Test
+    void theAwardIdOfAPeriodIsItsMonday() {
+        assertEquals("2026-12-14", WeeklyExperienceAwards.awardId(java.time.Instant.parse("2026-12-14T10:00:00Z")));
+    }
+
 }
