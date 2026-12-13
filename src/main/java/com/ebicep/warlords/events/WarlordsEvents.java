@@ -1,6 +1,7 @@
 package com.ebicep.warlords.events;
 
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
+import com.destroystokyo.paper.profile.PlayerProfile;
 import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.abilities.SoulShackle;
@@ -45,6 +46,9 @@ import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.chat.ChatChannels;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
+import io.papermc.paper.connection.PlayerConfigurationConnection;
+import io.papermc.paper.connection.PlayerLoginConnection;
+import io.papermc.paper.event.connection.PlayerConnectionValidateLoginEvent;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -110,19 +114,29 @@ public class WarlordsEvents implements Listener {
     }
 
     @EventHandler
-    public static void onPlayerLogin(PlayerLoginEvent event) {
-        if (event.getResult() != PlayerLoginEvent.Result.ALLOWED) {
+    public static void onValidateLogin(PlayerConnectionValidateLoginEvent event) {
+        // Fires at login and again when configuration finishes, so this must stay free of side effects
+        if (!event.isAllowed()) {
             return;
         }
         if (!DatabaseManager.enabled || DatabaseManager.playerService == null) {
             return;
         }
-        if (!DatabaseHealth.isOperational()) {
-            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, Component.text("Database unavailable, please try again later."));
+        PlayerProfile profile = null;
+        if (event.getConnection() instanceof PlayerLoginConnection loginConnection) {
+            profile = loginConnection.getAuthenticatedProfile();
+        } else if (event.getConnection() instanceof PlayerConfigurationConnection configurationConnection) {
+            profile = configurationConnection.getProfile();
+        }
+        if (profile == null || profile.getId() == null) {
             return;
         }
-        if (!DatabaseManager.inCache(event.getPlayer().getUniqueId(), PlayersCollections.LIFETIME)) {
-            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, Component.text("Unable to load player data. Report this if this issue persists."));
+        if (!DatabaseHealth.isOperational()) {
+            event.kickMessage(Component.text("Database unavailable, please try again later."));
+            return;
+        }
+        if (!DatabaseManager.inCache(profile.getId(), PlayersCollections.LIFETIME)) {
+            event.kickMessage(Component.text("Unable to load player data. Report this if this issue persists."));
         }
     }
 
