@@ -76,14 +76,13 @@ public final class WeeklyExperienceAwards {
             this.experience = experience;
         }
 
-        @Nullable
         static Category fromKey(String key) {
             for (Category category : VALUES) {
                 if (category.key.equals(key)) {
                     return category;
                 }
             }
-            return null;
+            throw new IllegalArgumentException("Unknown weekly experience category: " + key);
         }
     }
 
@@ -207,41 +206,27 @@ public final class WeeklyExperienceAwards {
     }
 
     /**
-     * Reads the winners saved under the id, or null if there are none or the document isn't in this shape, as the
-     * documents from before may be.
+     * Reads the winners saved under an id. None if there is no document; throws if it isn't in the expected shape.
      */
-    @Nullable
     static List<Winner> fromDocument(@Nullable Document document) {
-        if (document == null || !(document.get("winners") instanceof List<?> winnerDocuments)) {
-            return null;
+        if (document == null) {
+            return List.of();
         }
-        List<Winner> winners = new ArrayList<>();
-        for (Object winnerObject : winnerDocuments) {
-            if (!(winnerObject instanceof Document winnerDocument)
-                    || !(winnerDocument.get("uuid") instanceof String uuid)
-                    || !(winnerDocument.get("awards") instanceof List<?> awards)) {
-                return null;
-            }
-            List<Placement> placements = new ArrayList<>();
-            for (Object awardObject : awards) {
-                if (!(awardObject instanceof Document award)
-                        || !(award.get("place") instanceof Number place)
-                        || !(award.get("experience") instanceof Number experience)) {
-                    return null;
-                }
-                Category category = Category.fromKey(award.getString("category"));
-                if (category == null) {
-                    return null;
-                }
-                placements.add(new Placement(category, place.intValue(), experience.intValue()));
-            }
-            try {
-                winners.add(new Winner(UUID.fromString(uuid), winnerDocument.getString("name"), placements));
-            } catch (IllegalArgumentException e) {
-                return null;
-            }
-        }
-        return winners;
+        return document.getList("winners", Document.class)
+                       .stream()
+                       .map(winner -> new Winner(
+                               UUID.fromString(winner.getString("uuid")),
+                               winner.getString("name"),
+                               winner.getList("awards", Document.class)
+                                     .stream()
+                                     .map(award -> new Placement(
+                                             Category.fromKey(award.getString("category")),
+                                             award.get("place", Number.class).intValue(),
+                                             award.get("experience", Number.class).intValue()
+                                     ))
+                                     .toList()
+                       ))
+                       .toList();
     }
 
     static List<Component> messages(Winner winner) {
@@ -299,7 +284,7 @@ public final class WeeklyExperienceAwards {
     private static List<Winner> findUnpaid(String awardId) {
         MongoCollection<Document> collection = DatabaseManager.warlordsDatabase.getCollection(COLLECTION);
         List<Winner> winners = fromDocument(collection.find(Filters.eq("_id", awardId)).first());
-        if (winners == null || winners.isEmpty()) {
+        if (winners.isEmpty()) {
             return List.of();
         }
         // only players that exist and aren't paid; this doesn't load or create anyone

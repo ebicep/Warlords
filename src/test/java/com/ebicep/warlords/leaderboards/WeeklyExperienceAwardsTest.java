@@ -126,10 +126,20 @@ class WeeklyExperienceAwardsTest {
     }
 
     @Test
-    void documentsOfAnotherShapeAreIgnored() {
-        assertNull(WeeklyExperienceAwards.fromDocument(null));
-        assertNull(WeeklyExperienceAwards.fromDocument(new Document("wins", new Document("name", "Wins"))));
-        assertNull(WeeklyExperienceAwards.fromDocument(new Document("winners", List.of(new Document("uuid", "not a uuid").append("awards", List.of())))));
+    void noDocumentNoWinners() {
+        assertTrue(WeeklyExperienceAwards.fromDocument(null).isEmpty());
+    }
+
+    @Test
+    void documentsOfAnotherShapeThrow() {
+        assertThrows(NullPointerException.class, () -> WeeklyExperienceAwards.fromDocument(new Document("wins", new Document("name", "Wins"))));
+        assertThrows(IllegalArgumentException.class, () -> WeeklyExperienceAwards.fromDocument(
+                new Document("winners", List.of(new Document("uuid", "not a uuid").append("awards", List.of())))
+        ));
+        Document unknownCategory = new Document("winners", List.of(new Document("uuid", UUID.randomUUID().toString())
+                .append("awards", List.of(new Document("category", "flags_eaten").append("place", 1).append("experience", 1)))));
+        IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> WeeklyExperienceAwards.fromDocument(unknownCategory));
+        assertEquals("Unknown weekly experience category: flags_eaten", thrown.getMessage());
     }
 
     @Test
