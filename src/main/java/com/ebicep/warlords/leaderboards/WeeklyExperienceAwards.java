@@ -144,7 +144,7 @@ public final class WeeklyExperienceAwards {
     /**
      * The award id of the week a reset moves into.
      */
-    public static String awardId(Instant periodStart) {
+    static String awardId(Instant periodStart) {
         return LocalDate.ofInstant(periodStart, ZoneOffset.UTC).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toString();
     }
 

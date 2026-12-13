@@ -71,7 +71,8 @@ public final class PlayerStatsReset {
             // only archive stats from before the period. if all there is is newer, the archive was already made and a
             // second run mustn't replace it
             if (DatabaseManager.playerService.hasPlayersCreatedBefore(period.minus(Timing.RESET_ALLOWANCE), collection)) {
-                boolean ranked = collection != PlayersCollections.WEEKLY || WeeklyExperienceAwards.rankAndSave(WeeklyExperienceAwards.awardId(period));
+                // saved under the id they are paid from, which a clear left over from an earlier week wouldn't match by its period
+                boolean ranked = collection != PlayersCollections.WEEKLY || WeeklyExperienceAwards.rankAndSave(WeeklyExperienceAwards.currentAwardId());
                 DatabaseManager.playerService.renameCollection(collection.collectionName, previous, true);
                 archived = true;
                 if (!ranked) {
