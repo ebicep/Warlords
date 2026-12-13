@@ -284,7 +284,7 @@ public final class GameLeaderboards implements Listener {
     }
 
     /**
-     * The player's own place on the board in a slot, or null if there is no board there or their ranks are loading.
+     * The player's own place on the board in a slot, or null while their ranks are loading.
      */
     @Nullable
     public static HologramDataText positionText(Player player, GameLeaderboardSelection.Resolved view, Board board) {
@@ -298,16 +298,13 @@ public final class GameLeaderboards implements Listener {
             if (rank == null) {
                 return GameLeaderboardSnapshot.NOT_RANKED;
             }
-            Component guildTag = guildTag(player.getUniqueId());
             return GameLeaderboardSnapshot.textData(ComponentBuilder
                     .create(rank.rank() + ". ", NamedTextColor.YELLOW, TextDecoration.BOLD)
                     .append(GameLeaderboardSnapshot.playerLine(
                             player.getName(),
-                            player.getUniqueId(),
-                            rank.value(),
-                            board.format(),
-                            Map.of(player.getUniqueId(), Permissions.getColor(player)),
-                            guildTag == null ? Map.of() : Map.of(player.getUniqueId(), guildTag)
+                            Permissions.getColor(player),
+                            guildTag(player.getUniqueId()),
+                            GameLeaderboardSnapshot.formatValue(rank.value(), board.format())
                     ))
                     .build());
         });
