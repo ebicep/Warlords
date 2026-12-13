@@ -109,6 +109,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                             .cause("Mirror Blossom")
                                             .source(wp)
                                             .value(damageValues.blossomDamage)
+                                            .flags(InstanceFlags.DOT)
                                     );
                                     enemy.addSpeedModifier(wp, getName(), -slowness, 20 * 2);
 
@@ -161,7 +162,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
             orbit.spawnItems(12);
             orbit.start();
 
-            PlayerFilter.entitiesAround(groundLocation, hitbox, hitbox, hitbox)
+            PlayerFilter.entitiesAround(wp, hitbox, hitbox, hitbox)
                     .aliveEnemiesOf(wp)
                     .forEach(enemy -> {
                         enemy.addInstance(InstanceBuilder

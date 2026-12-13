@@ -157,7 +157,7 @@ public class BarnacleBrute extends AbstractMob implements ChampionMob {
         pull.normalize().multiply(HOOK_PULL_STRENGTH);
         pull.setY(0.2);
 
-        target.getEntity().setVelocity(pull);
+        target.setVelocity("Hookline", pull, false);
     }
 
     private void tickCrushingGrip() {
