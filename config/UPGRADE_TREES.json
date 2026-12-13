@@ -1377,7 +1377,7 @@
           "stats": { "duration": { "add": 4 } },
           "killCooldownReductionSeconds": 4,
           "assistCooldownReductionSeconds": 2,
-          "backstabMultiplierBonus": 0.5
+          "backstabMultiplierBonus": 0.4
         },
         "master2": {
           "name": "Cloaked Engagement",
