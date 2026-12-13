@@ -17,6 +17,7 @@ import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.DatabaseUpdater;
 import com.ebicep.warlords.database.repositories.events.pojos.DatabaseGameEvent;
 import com.ebicep.warlords.events.GeneralEvents;
+import com.ebicep.warlords.events.ServerExceptionListener;
 import com.ebicep.warlords.events.WarlordsEvents;
 import com.ebicep.warlords.game.*;
 import com.ebicep.warlords.game.option.LobbyGameOption;
@@ -357,6 +358,7 @@ public class Warlords extends JavaPlugin {
             }
         }
 
+        getServer().getPluginManager().registerEvents(new ServerExceptionListener(), this);
         getServer().getPluginManager().registerEvents(new WarlordsEvents(), this);
         getServer().getPluginManager().registerEvents(new GeneralEvents(), this);
         GeneralEvents.applyWorldRulesToLoadedWorlds();
