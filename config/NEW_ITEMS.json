@@ -1622,11 +1622,10 @@
             "HEALTH": 20,
             "CDR": 2
           },
-          "description": "Convert {{heal;%}} of your healing into shields for allies, max {{heal;%}} of their maximum health. Shield lasts {{ticks}}. {{ticks}} cooldown.",
-          "healingToShieldPercent": 10,
+          "description": "Convert {{heal;%}} of your healing into shields for allies, max {{heal;%}} of their maximum health. Shield lasts {{ticks}}.",
+          "healingToShieldPercent": 15,
           "maxShieldPercentOfMaxHealth": 4,
-          "shieldDurationSeconds": 6,
-          "cooldownSeconds": 6
+          "shieldDurationSeconds": 4
         },
         "gravity": {
           "tier": "LEGENDARY",

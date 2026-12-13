@@ -1876,7 +1876,7 @@
         "master": {
           "name": "Infernal Leap",
           "description": "Time Warp can now be re-activated to teleport you back early.\n\nAdditionally, gain {{damage;%}} damage for each block travelled, when Time Warp ends gain the accumulated damage buff for {{ticks}}. The buff keeps growing as you move.",
-          "damagePerBlockPercent": 0.75,
+          "damagePerBlockPercent": 1,
           "damageTicks": 160
         },
         "master2": {
@@ -2083,7 +2083,7 @@
           "stats": { "energyCost": { "add": -10 } },
           "additionalTargets": 2,
           "bloodLustDamagePercent": 25,
-          "bloodLustHealingReduction": 25
+          "bloodLustHealingReduction": 40
         }
       },
       "woundingStrikeDefender": {
