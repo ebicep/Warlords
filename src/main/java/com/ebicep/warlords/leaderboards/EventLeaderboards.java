@@ -172,7 +172,7 @@ public final class EventLeaderboards {
         String name = board.subtitle();
         HOLOGRAMS.add(new Hologram.Builder(PREFIX + "board_" + name, board.location(), player -> {
             BoardText text = texts.get(name);
-            return text == null ? null : text.pages().get(Math.min(text.pages().size() - 1, GameLeaderboards.selection(player).getPage()));
+            return text == null ? null : text.pages()[Math.min(text.pages().length - 1, GameLeaderboards.selection(player).getPage())];
         }).setVisibility(VisibilityType.ALL).build());
         HOLOGRAMS.add(new Hologram.Builder(PREFIX + "position_" + name, board.location().clone().add(0, -0.5, 0), player -> {
             BoardText text = texts.get(name);
@@ -186,19 +186,7 @@ public final class EventLeaderboards {
     }
 
     private static BoardText boardText(EventBoard board, List<Row> rows, Map<UUID, Component> guildTags) {
-        List<HologramDataText> pages = new ArrayList<>();
-        for (int page = 0; page < GameLeaderboardSnapshot.PAGES; page++) {
-            ComponentBuilder text = ComponentBuilder.create(board.title(), NamedTextColor.AQUA, TextDecoration.BOLD)
-                                                    .newLine(board.subtitle(), NamedTextColor.GRAY);
-            if (rows.isEmpty() && page == 0) {
-                text.newLine("No players yet", NamedTextColor.GRAY);
-            }
-            int from = page * GameLeaderboardSnapshot.PLAYERS_PER_PAGE;
-            for (int i = from; i < from + GameLeaderboardSnapshot.PLAYERS_PER_PAGE && i < rows.size(); i++) {
-                text.newLine((i + 1) + ". ", NamedTextColor.YELLOW).append(rows.get(i).line(guildTags));
-            }
-            pages.add(GameLeaderboardSnapshot.textData(text.build()));
-        }
+        HologramDataText[] pages = GameLeaderboardSnapshot.pages(board.title(), board.subtitle(), rows.stream().map(row -> row.line(guildTags)).toList());
         Map<UUID, Integer> indexes = new HashMap<>();
         for (int i = 0; i < rows.size(); i++) {
             indexes.put(rows.get(i).uuid(), i);
@@ -218,7 +206,7 @@ public final class EventLeaderboards {
      * @param positions ranked players' own lines, built as they look at the board
      */
     private record BoardText(
-            List<HologramDataText> pages,
+            HologramDataText[] pages,
             List<Row> rows,
             Map<UUID, Integer> indexes,
             Map<UUID, Component> guildTags,

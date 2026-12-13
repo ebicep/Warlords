@@ -98,19 +98,34 @@ public final class GameLeaderboardSnapshot {
         String subtitle = gameType.subtitle()
                 + (gameType.categories().size() > 1 ? " - " + category.label() : "")
                 + " - " + window.label();
+        List<Component> rows = entries.stream()
+                                      .map(entry -> playerLine(
+                                              entry.name(),
+                                              GameLeaderboardRepository.parseUuid(entry.uuid()),
+                                              entry.value(),
+                                              board.format(),
+                                              nameColors,
+                                              guildTags
+                                      ))
+                                      .toList();
+        return pages(window.label() + " " + board.title(), subtitle, rows);
+    }
+
+    /**
+     * @param rows each place's line without its number, best first. Anything past the last page is left out
+     * @return {@link #PAGES} pages, numbered rows under the title and subtitle
+     */
+    static HologramDataText[] pages(String title, String subtitle, List<Component> rows) {
         HologramDataText[] pages = new HologramDataText[PAGES];
         for (int page = 0; page < PAGES; page++) {
-            ComponentBuilder text = ComponentBuilder.create(window.label() + " " + board.title(), NamedTextColor.AQUA, TextDecoration.BOLD)
+            ComponentBuilder text = ComponentBuilder.create(title, NamedTextColor.AQUA, TextDecoration.BOLD)
                                                     .newLine(subtitle, NamedTextColor.GRAY);
-            int from = page * PLAYERS_PER_PAGE;
-            if (entries.isEmpty() && page == 0) {
+            if (rows.isEmpty() && page == 0) {
                 text.newLine("No players yet", NamedTextColor.GRAY);
             }
-            for (int i = from; i < from + PLAYERS_PER_PAGE && i < entries.size(); i++) {
-                Entry entry = entries.get(i);
-                UUID uuid = GameLeaderboardRepository.parseUuid(entry.uuid());
-                text.newLine((i + 1) + ". ", NamedTextColor.YELLOW)
-                    .append(playerLine(entry.name(), uuid, entry.value(), board.format(), nameColors, guildTags));
+            int from = page * PLAYERS_PER_PAGE;
+            for (int i = from; i < from + PLAYERS_PER_PAGE && i < rows.size(); i++) {
+                text.newLine((i + 1) + ". ", NamedTextColor.YELLOW).append(rows.get(i));
             }
             pages[page] = textData(text.build());
         }
