@@ -15,6 +15,7 @@ import com.ebicep.warlords.pve.mobs.AbstractMob;
 import com.ebicep.warlords.pve.mobs.Mob;
 import com.ebicep.warlords.pve.mobs.tiers.BossMinionMob;
 import com.ebicep.warlords.util.bukkit.LocationBuilder;
+import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import fr.skytasul.guardianbeam.Laser;
@@ -38,6 +39,7 @@ public class EventNecronomiconGrimoire extends AbstractMob implements BossMinion
     private WarlordsEntity targetWarlordsEntity = null;
     @Nullable
     private Laser.GuardianLaser laser;
+    private boolean laserFailed;
 
     public EventNecronomiconGrimoire(Location spawnLocation) {
         super(spawnLocation);
@@ -100,27 +102,31 @@ public class EventNecronomiconGrimoire extends AbstractMob implements BossMinion
         });
         if (smiteTickCooldown > 0) {
             smiteTickCooldown--;
-            if (laser == null) {
-                try {
-                    if (target instanceof LivingEntity livingEntity) {
-                        laser = new Laser.GuardianLaser(getLaserStartLocation(), livingEntity, 25, -1);
-                    } else {
-                        laser = new Laser.GuardianLaser(getLaserStartLocation(), targetWarlordsEntity.getEyeLocation(), 25, -1);
+            if (!laserFailed) {
+                if (laser == null) {
+                    try {
+                        if (target instanceof LivingEntity livingEntity) {
+                            laser = new Laser.GuardianLaser(getLaserStartLocation(), livingEntity, 25, -1);
+                        } else {
+                            laser = new Laser.GuardianLaser(getLaserStartLocation(), targetWarlordsEntity.getEyeLocation(), 25, -1);
+                        }
+                        laser.start(Warlords.getInstance());
+                    } catch (ReflectiveOperationException e) {
+                        laserFailed = true;
+                        ChatUtils.MessageType.GAME.sendErrorMessage(e);
                     }
-                    laser.start(Warlords.getInstance());
-                } catch (ReflectiveOperationException e) {
-                    throw new RuntimeException(e);
-                }
-            } else {
-                try {
-                    laser.moveStart(getLaserStartLocation());
-                    if (target instanceof LivingEntity livingEntity) {
-                        laser.attachEndEntity(livingEntity);
-                    } else {
-                        laser.moveEnd(targetWarlordsEntity.getLocation());
+                } else {
+                    try {
+                        laser.moveStart(getLaserStartLocation());
+                        if (target instanceof LivingEntity livingEntity) {
+                            laser.attachEndEntity(livingEntity);
+                        } else {
+                            laser.moveEnd(targetWarlordsEntity.getLocation());
+                        }
+                    } catch (ReflectiveOperationException e) {
+                        laserFailed = true;
+                        ChatUtils.MessageType.GAME.sendErrorMessage(e);
                     }
-                } catch (ReflectiveOperationException e) {
-                    throw new RuntimeException(e);
                 }
             }
             if (ticksElapsed % 10 == 0) {

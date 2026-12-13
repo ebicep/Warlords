@@ -5,6 +5,7 @@ import co.aikar.commands.CommandIssuer;
 import co.aikar.commands.annotation.*;
 import com.ebicep.warlords.util.bukkit.ComponentBuilder;
 import com.ebicep.warlords.util.chat.ChatChannels;
+import com.ebicep.warlords.util.chat.ChatUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -88,7 +89,8 @@ public class MemoryCommand extends BaseCommand {
                 });
             }
         } catch (NoSuchFieldException | IllegalAccessException e) {
-            throw new RuntimeException(e);
+            ChatUtils.MessageType.WARLORDS.sendErrorMessage(e);
+            ChatChannels.sendDebugMessage(issuer, Component.text("Failed to read MetadataMap", NamedTextColor.RED));
         }
     }
 

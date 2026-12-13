@@ -1,11 +1,9 @@
 package com.ebicep.warlords.player.general;
 
-import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.Stats;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
-import com.ebicep.warlords.database.repositories.player.pojos.general.FutureMessage;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.events.player.SpecPrestigeEvent;
 import com.ebicep.warlords.events.player.ingame.WarlordsGiveExperienceEvent;
@@ -32,7 +30,6 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 import net.kyori.adventure.util.Ticks;
-import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.FireworkEffect;
 import org.bukkit.entity.Player;
@@ -50,20 +47,6 @@ public class ExperienceManager {
     public static final DecimalFormat EXPERIENCE_DECIMAL_FORMAT = new DecimalFormat("#,###.#");
     public static final HashMap<UUID, ExperienceSummary> CACHED_PLAYER_EXP_SUMMARY = new HashMap<>();
     public static final int LEVEL_TO_PRESTIGE = 100;
-    private static final Map<String, int[]> awardOrder = new LinkedHashMap<>() {{
-        put("wins", new int[]{1000, 750, 500});
-        put("losses", new int[]{200, 150, 100});
-        put("kills", new int[]{850, 600, 350});
-        put("assists", new int[]{850, 600, 350});
-        put("deaths", new int[]{200, 150, 100});
-        put("dhp", new int[]{1000, 750, 500});
-        put("dhp_per_game", new int[]{1000, 750, 500});
-        put("damage", new int[]{850, 600, 350});
-        put("healing", new int[]{850, 600, 350});
-        put("absorbed", new int[]{850, 600, 350});
-        put("flags_captured", new int[]{600, 400, 200});
-        put("flags_returned", new int[]{600, 400, 200});
-    }};
     private static final Map<Integer, TextColor> CACHED_PRESTIGE_COLORS = new HashMap<>();
 
     static {
@@ -80,66 +63,6 @@ public class ExperienceManager {
         EXPERIENCE_TO_LEVEL = Collections.unmodifiableMap(experienceLevelNew);
 
         EXPERIENCE_DECIMAL_FORMAT.setDecimalSeparatorAlwaysShown(false);
-    }
-
-    public static void awardWeeklyExperience(Document weeklyDocument) {
-        if (!DatabaseManager.enabled) {
-            ChatUtils.MessageType.PLAYER_SERVICE.sendErrorMessage("WARNING - Could not give weekly experience bonus - playerService is null");
-            return;
-        }
-
-        HashMap<String, AwardSummary> playerAwardSummary = new HashMap<>();
-
-        awardOrder.forEach((key, rewards) -> {
-            String name = weeklyDocument.getEmbedded(Arrays.asList(key, "name"), String.class);
-            List<Document> top = weeklyDocument.getEmbedded(Arrays.asList(key, "top"), new ArrayList<>());
-            for (int i = 0; i < top.size(); i++) {
-                Document topDocument = top.get(i);
-                String[] uuids = topDocument.getString("uuids").split(",");
-                for (String uuid : uuids) {
-                    int experienceGain = rewards[i];
-                    playerAwardSummary.putIfAbsent(uuid, new AwardSummary());
-                    AwardSummary awardSummary = playerAwardSummary.get(uuid);
-                    awardSummary.getMessages()
-                                .add(Component.textOfChildren(
-                                        Component.text("#" + (i + 1) + ". ", NamedTextColor.YELLOW),
-                                        Component.text(name, NamedTextColor.AQUA),
-                                        Component.text(": ", NamedTextColor.WHITE),
-                                        Component.text("+", NamedTextColor.DARK_GRAY),
-                                        Component.text(experienceGain, NamedTextColor.DARK_AQUA),
-                                        Component.text(" Universal Experience", NamedTextColor.GOLD)
-                                ));
-                    awardSummary.addTotalExperienceGain(experienceGain);
-                }
-            }
-        });
-
-        ChatUtils.MessageType.PLAYER_SERVICE.sendMessage("---------------------------------------------------");
-        ChatUtils.MessageType.PLAYER_SERVICE.sendMessage("Giving players weekly experience bonuses");
-        ChatUtils.MessageType.PLAYER_SERVICE.sendMessage("---------------------------------------------------");
-        playerAwardSummary.forEach((s, awardSummary) -> {
-            long totalExperienceGain = awardSummary.getTotalExperienceGain();
-
-            awardSummary.addMessage(Component.textOfChildren(
-                    Component.text("Total Experience Gain", NamedTextColor.GOLD),
-                    Component.text(": ", NamedTextColor.WHITE),
-                    Component.text("+", NamedTextColor.DARK_GRAY),
-                    Component.text(totalExperienceGain, NamedTextColor.DARK_AQUA)
-            ));
-            awardSummary.addMessage(Component.text("---------------------------------------------------", NamedTextColor.BLUE));
-
-            Warlords.newChain()
-                    .asyncFirst(() -> DatabaseManager.playerService.findByUUID(UUID.fromString(s)))
-                    .syncLast(optionalDatabasePlayer -> {
-                        if (optionalDatabasePlayer.isEmpty()) {
-                            return;
-                        }
-                        DatabasePlayer databasePlayer = optionalDatabasePlayer.get();
-                        databasePlayer.setExperience(databasePlayer.getExperience() + totalExperienceGain);
-                        databasePlayer.addFutureMessage(FutureMessage.create(awardSummary.getMessages(), true));
-                        DatabaseManager.queueUpdatePlayerAsync(databasePlayer);
-                    }).execute();
-        });
     }
 
     public static ExperienceSummary getExpFromGameStats(WarlordsEntity warlordsPlayer, boolean recalculate) {
@@ -533,36 +456,6 @@ public class ExperienceManager {
 
         public Component getSpecSummary(Specializations specializations) {
             return getHoverSummary(specExpGainSummary.getOrDefault(specializations, new LinkedHashMap<>()));
-        }
-
-    }
-
-
-    static class AwardSummary {
-
-        List<Component> messages = new ArrayList<>();
-        long totalExperienceGain = 0L;
-
-        public AwardSummary() {
-            messages.add(Component.text("---------------------------------------------------", NamedTextColor.BLUE));
-            messages.add(Component.text("Weekly Experience Bonus", NamedTextColor.GREEN));
-            messages.add(Component.empty());
-        }
-
-        public List<Component> getMessages() {
-            return messages;
-        }
-
-        public long getTotalExperienceGain() {
-            return totalExperienceGain;
-        }
-
-        public void addMessage(Component message) {
-            messages.add(message);
-        }
-
-        public void addTotalExperienceGain(long amount) {
-            totalExperienceGain += amount;
         }
 
     }

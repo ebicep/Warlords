@@ -2,13 +2,12 @@ package com.ebicep.warlords.database.repositories.events.pojos;
 
 import com.ebicep.customentities.npc.NPCManager;
 import com.ebicep.customentities.npc.traits.GameEventTrait;
+import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.abilities.internal.Ability;
 import com.ebicep.warlords.abilities.internal.AbstractAbility;
 import com.ebicep.warlords.commands.debugcommands.game.GameStartCommand;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.events.EventLeaderboard;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.DatabaseGamePvEEvent;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltarobonanza.DatabaseGamePvEEventBoltaroBonanza;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltaroslair.DatabaseGamePvEEventBoltaroLair;
@@ -37,6 +36,8 @@ import com.ebicep.warlords.game.GameAddon;
 import com.ebicep.warlords.game.GameMap;
 import com.ebicep.warlords.game.option.Option;
 import com.ebicep.warlords.game.option.pve.wavedefense.events.modes.*;
+import com.ebicep.warlords.leaderboards.EventBoard;
+import com.ebicep.warlords.leaderboards.GameLeaderboardModel.Format;
 import com.ebicep.warlords.menu.Menu;
 import com.ebicep.warlords.party.Party;
 import com.ebicep.warlords.party.PartyManager;
@@ -58,7 +59,6 @@ import com.ebicep.warlords.util.bukkit.WordWrap;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
 import com.ebicep.warlords.util.java.Pair;
-import com.ebicep.warlords.util.java.StringUtils;
 import com.ebicep.warlords.util.java.TriFunction;
 import com.ebicep.warlords.util.pve.SkullID;
 import com.ebicep.warlords.util.pve.SkullUtils;
@@ -78,6 +78,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -90,6 +92,7 @@ public enum GameEvents {
 
     BOLTARO("Fighter’s Glory",
             Currencies.EVENT_POINTS_BOLTARO,
+            "boltaro",
             DatabasePlayerPvEEventStats::getBoltaroEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -187,66 +190,27 @@ public enum GameEvents {
         }
 
         @Override
-        public void addLeaderboards(DatabaseGameEvent currentGameEvent, HashMap<EventLeaderboard, String> leaderboards) {
-            long eventStart = currentGameEvent.getStartDateSecond();
-            EventLeaderboard lairBoard = new EventLeaderboard(
-                    eventStart,
+        public List<EventBoard> getLeaderboards(long eventStart) {
+            Function<DatabasePlayer, DatabasePlayerPvEEventBoltaroDifficultyStats> stats = databasePlayer -> databasePlayer
+                    .getPveStats()
+                    .getEventStats()
+                    .getBoltaroEventStats()
+                    .getOrDefault(eventStart, new DatabasePlayerPvEEventBoltaroDifficultyStats());
+            EventBoard lairBoard = new EventBoard(
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 7.5, 83, 172.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getBoltaroEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventBoltaroDifficultyStats())
-                            .getLairStats()
-                            .getHighestEventPointsGame(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getBoltaroEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventBoltaroDifficultyStats())
-                            .getLairStats()
-                            .getHighestEventPointsGame())
+                    "Boltaro's Lair",
+                    new Location(LobbyWorld.WORLD, 7.5, 83, 172.5),
+                    databasePlayer -> stats.apply(databasePlayer).getLairStats().getHighestEventPointsGame(),
+                    Format.NUMBER
             );
-            EventLeaderboard bonanzaBoard = new EventLeaderboard(
-                    eventStart,
+            EventBoard bonanzaBoard = new EventBoard(
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 2.5, 83, 167.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getBoltaroEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventBoltaroDifficultyStats())
-                            .getBonanzaStats()
-                            .getHighestEventPointsGame(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getBoltaroEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventBoltaroDifficultyStats())
-                            .getBonanzaStats()
-                            .getHighestEventPointsGame())
+                    "Boltaro Bonanza",
+                    new Location(LobbyWorld.WORLD, 2.5, 83, 167.5),
+                    databasePlayer -> stats.apply(databasePlayer).getBonanzaStats().getHighestEventPointsGame(),
+                    Format.NUMBER
             );
-            EventLeaderboard totalBoard = new EventLeaderboard(
-                    eventStart,
-                    "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getBoltaroEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventBoltaroDifficultyStats())
-                            .getEventPointsCumulative(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getBoltaroEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventBoltaroDifficultyStats())
-                            .getEventPointsCumulative())
-            );
-            leaderboards.put(lairBoard, "Boltaro's Lair");
-            leaderboards.put(bonanzaBoard, "Boltaro Bonanza");
-            leaderboards.put(totalBoard, "Total Event Points");
+            return List.of(lairBoard, bonanzaBoard, totalPointsBoard(eventStart));
         }
 
         @Override
@@ -330,6 +294,7 @@ public enum GameEvents {
     },
     NARMER("Pharaoh's Revenge",
             Currencies.EVENT_POINTS_NARMER,
+            "narmer",
             DatabasePlayerPvEEventStats::getNarmerEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -436,46 +401,20 @@ public enum GameEvents {
         }
 
         @Override
-        public void addLeaderboards(DatabaseGameEvent currentGameEvent, HashMap<EventLeaderboard, String> leaderboards) {
-            long eventStart = currentGameEvent.getStartDateSecond();
-            EventLeaderboard lairBoard = new EventLeaderboard(
-                    eventStart,
+        public List<EventBoard> getLeaderboards(long eventStart) {
+            Function<DatabasePlayer, DatabasePlayerPvEEventNarmerDifficultyStats> stats = databasePlayer -> databasePlayer
+                    .getPveStats()
+                    .getEventStats()
+                    .getNarmerEventStats()
+                    .getOrDefault(eventStart, new DatabasePlayerPvEEventNarmerDifficultyStats());
+            EventBoard lairBoard = new EventBoard(
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 4.5, 83, 170.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getNarmerEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventNarmerDifficultyStats())
-                            .getTombStats()
-                            .getHighestEventPointsGame(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getNarmerEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventNarmerDifficultyStats())
-                            .getTombStats()
-                            .getHighestEventPointsGame())
+                    "Narmer's Tomb",
+                    new Location(LobbyWorld.WORLD, 4.5, 83, 170.5),
+                    databasePlayer -> stats.apply(databasePlayer).getTombStats().getHighestEventPointsGame(),
+                    Format.NUMBER
             );
-            EventLeaderboard totalBoard = new EventLeaderboard(
-                    eventStart,
-                    "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getNarmerEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventNarmerDifficultyStats())
-                            .getEventPointsCumulative(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getNarmerEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventNarmerDifficultyStats())
-                            .getEventPointsCumulative())
-            );
-            leaderboards.put(lairBoard, "Narmer's Tomb");
-            leaderboards.put(totalBoard, "Total Event Points");
+            return List.of(lairBoard, totalPointsBoard(eventStart));
         }
 
         @Override
@@ -538,6 +477,7 @@ public enum GameEvents {
     },
     MITHRA("Spiders Burrow",
             Currencies.EVENT_POINTS_MITHRA,
+            "mithra",
             DatabasePlayerPvEEventStats::getMithraEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -645,46 +585,20 @@ public enum GameEvents {
         }
 
         @Override
-        public void addLeaderboards(DatabaseGameEvent currentGameEvent, HashMap<EventLeaderboard, String> leaderboards) {
-            long eventStart = currentGameEvent.getStartDateSecond();
-            EventLeaderboard spidersDwellingBoard = new EventLeaderboard(
-                    eventStart,
+        public List<EventBoard> getLeaderboards(long eventStart) {
+            Function<DatabasePlayer, DatabasePlayerPvEEventMithraDifficultyStats> stats = databasePlayer -> databasePlayer
+                    .getPveStats()
+                    .getEventStats()
+                    .getMithraEventStats()
+                    .getOrDefault(eventStart, new DatabasePlayerPvEEventMithraDifficultyStats());
+            EventBoard spidersDwellingBoard = new EventBoard(
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 4.5, 83, 170.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getMithraEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventMithraDifficultyStats())
-                            .getSpidersDwellingStats()
-                            .getHighestEventPointsGame(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getMithraEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventMithraDifficultyStats())
-                            .getSpidersDwellingStats()
-                            .getHighestEventPointsGame())
+                    "Spiders Dwelling",
+                    new Location(LobbyWorld.WORLD, 4.5, 83, 170.5),
+                    databasePlayer -> stats.apply(databasePlayer).getSpidersDwellingStats().getHighestEventPointsGame(),
+                    Format.NUMBER
             );
-            EventLeaderboard totalBoard = new EventLeaderboard(
-                    eventStart,
-                    "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getMithraEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventMithraDifficultyStats())
-                            .getEventPointsCumulative(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getMithraEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventMithraDifficultyStats())
-                            .getEventPointsCumulative())
-            );
-            leaderboards.put(spidersDwellingBoard, "Spiders Dwelling");
-            leaderboards.put(totalBoard, "Total Event Points");
+            return List.of(spidersDwellingBoard, totalPointsBoard(eventStart));
         }
 
         @Override
@@ -747,6 +661,7 @@ public enum GameEvents {
     },
     ILLUMINA("The Bane Of Impurities",
             Currencies.EVENT_POINTS_ILLUIMINA,
+            "illumina",
             DatabasePlayerPvEEventStats::getIlluminaEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -843,46 +758,20 @@ public enum GameEvents {
         }
 
         @Override
-        public void addLeaderboards(DatabaseGameEvent currentGameEvent, HashMap<EventLeaderboard, String> leaderboards) {
-            long eventStart = currentGameEvent.getStartDateSecond();
-            EventLeaderboard borderlineOfIllusionBoard = new EventLeaderboard(
-                    eventStart,
+        public List<EventBoard> getLeaderboards(long eventStart) {
+            Function<DatabasePlayer, DatabasePlayerPvEEventIlluminaDifficultyStats> stats = databasePlayer -> databasePlayer
+                    .getPveStats()
+                    .getEventStats()
+                    .getIlluminaEventStats()
+                    .getOrDefault(eventStart, new DatabasePlayerPvEEventIlluminaDifficultyStats());
+            EventBoard borderlineOfIllusionBoard = new EventBoard(
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 4.5, 83, 170.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getIlluminaEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventIlluminaDifficultyStats())
-                            .getBorderLineOfIllusionStats()
-                            .getHighestEventPointsGame(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getIlluminaEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventIlluminaDifficultyStats())
-                            .getBorderLineOfIllusionStats()
-                            .getHighestEventPointsGame())
+                    "The Borderline of Illusion",
+                    new Location(LobbyWorld.WORLD, 4.5, 83, 170.5),
+                    databasePlayer -> stats.apply(databasePlayer).getBorderLineOfIllusionStats().getHighestEventPointsGame(),
+                    Format.NUMBER
             );
-            EventLeaderboard totalBoard = new EventLeaderboard(
-                    eventStart,
-                    "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getIlluminaEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventIlluminaDifficultyStats())
-                            .getEventPointsCumulative(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getIlluminaEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventIlluminaDifficultyStats())
-                            .getEventPointsCumulative())
-            );
-            leaderboards.put(borderlineOfIllusionBoard, "The Borderline of Illusion");
-            leaderboards.put(totalBoard, "Total Event Points");
+            return List.of(borderlineOfIllusionBoard, totalPointsBoard(eventStart));
         }
 
         @Override
@@ -945,6 +834,7 @@ public enum GameEvents {
     },
     GARDEN_OF_HESPERIDES("Garden of Hesperides",
             Currencies.EVENT_POINTS_GARDEN_OF_HESPERIDES,
+            "garden_of_hesperides",
             DatabasePlayerPvEEventStats::getGardenOfHesperidesEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -1042,73 +932,27 @@ public enum GameEvents {
         }
 
         @Override
-        public void addLeaderboards(DatabaseGameEvent currentGameEvent, HashMap<EventLeaderboard, String> leaderboards) {
-            long eventStart = currentGameEvent.getStartDateSecond();
-            EventLeaderboard acropolisBoard = new EventLeaderboard(
-                    eventStart,
+        public List<EventBoard> getLeaderboards(long eventStart) {
+            Function<DatabasePlayer, DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats> stats = databasePlayer -> databasePlayer
+                    .getPveStats()
+                    .getEventStats()
+                    .getGardenOfHesperidesEventStats()
+                    .getOrDefault(eventStart, new DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats());
+            EventBoard acropolisBoard = new EventBoard(
                     "Highest Game Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 7.5, 83, 172.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getGardenOfHesperidesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats())
-                            .getAcropolisStats()
-                            .getHighestEventPointsGame(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getGardenOfHesperidesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats())
-                            .getAcropolisStats()
-                            .getHighestEventPointsGame())
+                    "The Acropolis",
+                    new Location(LobbyWorld.WORLD, 7.5, 83, 172.5),
+                    databasePlayer -> stats.apply(databasePlayer).getAcropolisStats().getHighestEventPointsGame(),
+                    Format.NUMBER
             );
-            EventLeaderboard tartarusBoard = new EventLeaderboard(
-                    eventStart,
+            EventBoard tartarusBoard = new EventBoard(
                     "Fastest Win",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 2.5, 83, 167.5),
-                    (databasePlayer, time) -> -databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getGardenOfHesperidesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats())
-                            .getTartarusStats()
-                            .getFastestGameFinished(),
-                    (databasePlayer, time) -> StringUtils.formatTimeLeft(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getGardenOfHesperidesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats())
-                            .getTartarusStats()
-                            .getFastestGameFinished() / 20),
-                    databasePlayer -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getGardenOfHesperidesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats())
-                            .getTartarusStats()
-                            .getFastestGameFinished() == 0
+                    "Tartarus",
+                    new Location(LobbyWorld.WORLD, 2.5, 83, 167.5),
+                    databasePlayer -> -stats.apply(databasePlayer).getTartarusStats().getFastestGameFinished(),
+                    Format.DURATION
             );
-            EventLeaderboard totalBoard = new EventLeaderboard(
-                    eventStart,
-                    "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getGardenOfHesperidesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats())
-                            .getEventPointsCumulative(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getGardenOfHesperidesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats())
-                            .getEventPointsCumulative())
-            );
-            leaderboards.put(acropolisBoard, "The Acropolis");
-            leaderboards.put(tartarusBoard, "Tartarus");
-            leaderboards.put(totalBoard, "Total Event Points");
+            return List.of(acropolisBoard, tartarusBoard, totalPointsBoard(eventStart));
         }
 
         @Override
@@ -1202,6 +1046,7 @@ public enum GameEvents {
     },
     LIBRARY_ARCHIVES("Library Archives",
             Currencies.EVENT_POINTS_LIBRARY_ARCHIVES,
+            "library_archives",
             DatabasePlayerPvEEventStats::getLibraryArchivesEventStats,
             (game, warlordsGameTriggerWinEvent, aBoolean) -> {
                 for (Option option : game.getOptions()) {
@@ -1301,80 +1146,27 @@ public enum GameEvents {
         }
 
         @Override
-        public void addLeaderboards(DatabaseGameEvent currentGameEvent, HashMap<EventLeaderboard, String> leaderboards) {
-            long eventStart = currentGameEvent.getStartDateSecond();
-            EventLeaderboard grimoiresGraveyardBoard = new EventLeaderboard(
-                    eventStart,
+        public List<EventBoard> getLeaderboards(long eventStart) {
+            Function<DatabasePlayer, DatabasePlayerPvEEventLibraryArchivesDifficultyStats> stats = databasePlayer -> databasePlayer
+                    .getPveStats()
+                    .getEventStats()
+                    .getLibraryArchivesEventStats()
+                    .getOrDefault(eventStart, new DatabasePlayerPvEEventLibraryArchivesDifficultyStats());
+            EventBoard grimoiresGraveyardBoard = new EventBoard(
                     "Fastest Win",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 7.5, 83, 172.5),
-                    (databasePlayer, time) -> -databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getLibraryArchivesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventLibraryArchivesDifficultyStats())
-                            .getGrimoiresGraveyardStats()
-                            .getFastestGameFinished(),
-                    (databasePlayer, time) -> StringUtils.formatTimeLeft(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getLibraryArchivesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventLibraryArchivesDifficultyStats())
-                            .getGrimoiresGraveyardStats()
-                            .getFastestGameFinished() / 20),
-                    databasePlayer -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getLibraryArchivesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventLibraryArchivesDifficultyStats())
-                            .getGrimoiresGraveyardStats()
-                            .getFastestGameFinished() == 0
+                    "Grimoire's Graveyard",
+                    new Location(LobbyWorld.WORLD, 7.5, 83, 172.5),
+                    databasePlayer -> -stats.apply(databasePlayer).getGrimoiresGraveyardStats().getFastestGameFinished(),
+                    Format.DURATION
             );
-            EventLeaderboard forgottenCodexBoard = new EventLeaderboard(
-                    eventStart,
+            EventBoard forgottenCodexBoard = new EventBoard(
                     "Fastest Win",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 2.5, 83, 167.5),
-                    (databasePlayer, time) -> -databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getLibraryArchivesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventLibraryArchivesDifficultyStats())
-                            .getForgottenCodexStats()
-                            .getFastestGameFinished(),
-                    (databasePlayer, time) -> StringUtils.formatTimeLeft(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getLibraryArchivesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventLibraryArchivesDifficultyStats())
-                            .getForgottenCodexStats()
-                            .getFastestGameFinished() / 20),
-                    databasePlayer -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getLibraryArchivesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventLibraryArchivesDifficultyStats())
-                            .getForgottenCodexStats()
-                            .getFastestGameFinished() == 0
+                    "Forgotten Codex",
+                    new Location(LobbyWorld.WORLD, 2.5, 83, 167.5),
+                    databasePlayer -> -stats.apply(databasePlayer).getForgottenCodexStats().getFastestGameFinished(),
+                    Format.DURATION
             );
-            EventLeaderboard totalBoard = new EventLeaderboard(
-                    eventStart,
-                    "Event Points",
-                    new Location(StatsLeaderboardManager.MAIN_LOBBY, 18.5, 83, 170.5),
-                    (databasePlayer, time) -> databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getLibraryArchivesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventLibraryArchivesDifficultyStats())
-                            .getEventPointsCumulative(),
-                    (databasePlayer, time) -> NumberFormat.addCommaAndRound(databasePlayer
-                            .getPveStats()
-                            .getEventStats()
-                            .getLibraryArchivesEventStats()
-                            .getOrDefault(eventStart, new DatabasePlayerPvEEventLibraryArchivesDifficultyStats())
-                            .getEventPointsCumulative())
-            );
-            leaderboards.put(grimoiresGraveyardBoard, "Grimoire's Graveyard");
-            leaderboards.put(forgottenCodexBoard, "Forgotten Codex");
-            leaderboards.put(totalBoard, "Total Event Points");
+            return List.of(grimoiresGraveyardBoard, forgottenCodexBoard, totalPointsBoard(eventStart));
         }
 
         @Override
@@ -1565,6 +1357,7 @@ public enum GameEvents {
 
     public final String name;
     public final Currencies currency;
+    private final String eventStatsField; // where eventsStatsFunction's stats are in the database
     public final Function<DatabasePlayerPvEEventStats, Map<Long, ? extends EventMode>> eventsStatsFunction; // specific event stats (during a time)
     public final TriFunction<Game, WarlordsGameTriggerWinEvent, Boolean, ? extends DatabaseGamePvEEvent> createDatabaseGame;
     public final List<SpendableBuyShop> shopRewards;
@@ -1572,15 +1365,38 @@ public enum GameEvents {
     GameEvents(
             String name,
             Currencies currency,
+            String eventStatsField,
             Function<DatabasePlayerPvEEventStats, Map<Long, ? extends EventMode>> eventsStatsFunction,
             TriFunction<Game, WarlordsGameTriggerWinEvent, Boolean, ? extends DatabaseGamePvEEvent> createDatabaseGame,
             List<SpendableBuyShop> shopRewards
     ) {
         this.name = name;
         this.currency = currency;
+        this.eventStatsField = eventStatsField;
         this.eventsStatsFunction = eventsStatsFunction;
         this.createDatabaseGame = createDatabaseGame;
         this.shopRewards = shopRewards;
+    }
+
+    /**
+     * @return finds everyone who played the event that started then
+     */
+    public Query getPlayersQuery(long startDateSecond) {
+        return new Query(Criteria.where(getStatsPath(startDateSecond)).exists(true));
+    }
+
+    /**
+     * Finds the same players as {@link #getPlayersQuery}, with only what the boards show. Never cache or save them, as
+     * everything else about them is missing.
+     */
+    public Query getLeaderboardPlayersQuery(long startDateSecond) {
+        Query query = getPlayersQuery(startDateSecond);
+        query.fields().include("uuid", "name", "permissions", getStatsPath(startDateSecond));
+        return query;
+    }
+
+    private String getStatsPath(long startDateSecond) {
+        return "pve_stats.event_stats." + eventStatsField + ".events." + startDateSecond;
     }
 
     public abstract LinkedHashMap<Spendable, Long> getRewards(int position);
@@ -1616,7 +1432,26 @@ public enum GameEvents {
         }};
     }
 
-    public abstract void addLeaderboards(DatabaseGameEvent currentGameEvent, HashMap<EventLeaderboard, String> leaderboards);
+    /**
+     * @param eventStart when the event the boards are for started, in seconds
+     */
+    public abstract List<EventBoard> getLeaderboards(long eventStart);
+
+    /**
+     * The board every event has.
+     */
+    EventBoard totalPointsBoard(long eventStart) {
+        return new EventBoard(
+                "Event Points",
+                "Total Event Points",
+                new Location(LobbyWorld.WORLD, 18.5, 83, 170.5),
+                databasePlayer -> {
+                    EventMode stats = eventsStatsFunction.apply(databasePlayer.getPveStats().getEventStats()).get(eventStart);
+                    return stats == null ? 0 : stats.getEventPointsCumulative();
+                },
+                Format.NUMBER
+        );
+    }
 
     public void initialize() {
         ChatUtils.MessageType.GAME_EVENTS.sendMessage("Initializing " + name + " event...");
@@ -1629,7 +1464,7 @@ public enum GameEvents {
         npc.addTrait(GameEventTrait.class);
         editNPC(npc);
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 11.5, 81, 166.5, 180, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 11.5, 81, 166.5, 180, 0));
     }
 
     public void editNPC(NPC npc) {

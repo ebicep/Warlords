@@ -9,9 +9,11 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.UpdateDefinition;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 @Repository
 public interface CustomPlayerRepository {
@@ -34,6 +36,11 @@ public interface CustomPlayerRepository {
 
     List<DatabasePlayer> find(Query query, PlayersCollections collection);
 
+    /**
+     * Runs the action for each player found without holding all of them in memory. Doesn't use or add to the cache.
+     */
+    void forEach(Query query, PlayersCollections collection, Consumer<DatabasePlayer> action);
+
     BulkOperations bulkOps();
 
     List<DatabasePlayer> getPlayersSorted(Aggregation aggregation, PlayersCollections collections);
@@ -43,5 +50,9 @@ public interface CustomPlayerRepository {
     void renameCollection(String collectionName, String newCollectionName, boolean dropTarget);
 
     void ensureIndexes();
+
+    void ensureIndexes(PlayersCollections collection);
+
+    boolean hasPlayersCreatedBefore(Instant instant, PlayersCollections collection);
 
 }

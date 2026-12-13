@@ -6,11 +6,11 @@ import co.aikar.commands.CommandIssuer;
 import co.aikar.commands.HelpEntry;
 import co.aikar.commands.annotation.*;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.timings.pojos.Timing;
 import com.ebicep.warlords.guilds.*;
 import com.ebicep.warlords.guilds.menu.GuildMenu;
+import com.ebicep.warlords.leaderboards.GuildLeaderboards;
 import com.ebicep.warlords.party.Party;
 import com.ebicep.warlords.party.PartyManager;
 import com.ebicep.warlords.player.general.CustomScoreboard;
@@ -616,8 +616,7 @@ public class GuildCommand extends BaseCommand {
 
         @Subcommand("experience|EXP|exp")
         public void experience(CommandIssuer issuer, @Default("DAILY") Timing timing) {
-            Guild.sendGuildMessage(issuer.getIssuer(), GuildLeaderboardManager.getLeaderboardList(
-                            GuildLeaderboardManager.EXPERIENCE_LEADERBOARD.get(timing),
+            Guild.sendGuildMessage(issuer.getIssuer(), GuildLeaderboards.getLeaderboardList(
                             timing.name + " Experience",
                             guild -> guild.getExperience(timing)
                     )
@@ -626,8 +625,7 @@ public class GuildCommand extends BaseCommand {
 
         @Subcommand("coins")
         public void coins(CommandIssuer issuer, @Default("DAILY") Timing timing) {
-            Guild.sendGuildMessage(issuer.getIssuer(), GuildLeaderboardManager.getLeaderboardList(
-                            GuildLeaderboardManager.COINS_LEADERBOARD.get(timing),
+            Guild.sendGuildMessage(issuer.getIssuer(), GuildLeaderboards.getLeaderboardList(
                             timing.name + " Coins",
                             guild -> guild.getCoins(timing)
                     )
@@ -637,8 +635,8 @@ public class GuildCommand extends BaseCommand {
         @Subcommand("refresh")
         @CommandPermission("warlords.leaderboard.interaction")
         public void refresh(CommandIssuer issuer) {
-            GuildLeaderboardManager.recalculateAllLeaderboards();
-            ChatChannels.sendDebugMessage(issuer, Component.text("Recalculated Guild Leaderboards", NamedTextColor.RED));
+            GuildLeaderboards.resetEventBoards();
+            ChatChannels.sendDebugMessage(issuer, Component.text("Reset the guild event board", NamedTextColor.RED));
         }
 
     }

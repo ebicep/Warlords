@@ -19,6 +19,7 @@ public final class FeatureFlags {
     public static final String HONORIFICS_DISPLAY = "honorificsDisplay";
     public static final String FREEZE_BLINDNESS = "freezeBlindness";
     public static final String FREEZE_RESTORE_MOMENTUM = "freezeRestoreMomentum";
+    public static final String PLAYER_CACHE_EVICTION = "playerCacheEviction";
 
     private FeatureFlags() {
     }

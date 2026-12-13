@@ -9,7 +9,7 @@ import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.util.chat.ChatUtils;
 
-import javax.annotation.Nonnull;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -17,15 +17,12 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class DatabaseUpdater {
 
     private static final ExecutorService VIRTUAL_THREAD_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
-    private static final AtomicReference<ConcurrentHashMap<PlayersCollections, Set<DatabasePlayer>>> PLAYERS_TO_UPDATE = new AtomicReference<>(new ConcurrentHashMap<>());
+    private static final Duration SHUTDOWN_SAVE_LIMIT = Duration.ofSeconds(30);
+    static final PlayerSaveTracker PLAYER_SAVES = new PlayerSaveTracker();
 
     private record PendingGameSave(DatabaseGameBase game, GamesCollections collection) {
     }
@@ -33,28 +30,26 @@ public class DatabaseUpdater {
     private static final Set<PendingGameSave> PENDING_GAME_SAVES = ConcurrentHashMap.newKeySet();
 
     public static void clearQueue(PlayersCollections playersCollections) {
-        PLAYERS_TO_UPDATE.get().remove(playersCollections);
-    }
-
-    public static void markPlayerForUpdate(DatabasePlayer databasePlayer, PlayersCollections playersCollections) {
-        PLAYERS_TO_UPDATE.get().computeIfAbsent(playersCollections, k -> ConcurrentHashMap.newKeySet()).add(databasePlayer);
+        PLAYER_SAVES.clearQueue(playersCollections);
     }
 
     public static int getPendingUpdateCount() {
-        return PLAYERS_TO_UPDATE.get().values().stream().mapToInt(Set::size).sum();
+        return PLAYER_SAVES.pendingCount();
     }
 
+    /**
+     * Saves everyone queued and waits for it, including saves that were already running.
+     */
     public static void updatePlayersBlocking(PlayerService playerService) {
-        List<Future<?>> futures = updatePlayers(playerService);
-        for (Future<?> future : futures) {
+        long deadline = System.nanoTime() + SHUTDOWN_SAVE_LIMIT.toNanos();
+        // a player whose last save is still running is skipped, so this can take more than one go
+        while (!PLAYER_SAVES.isEmpty() && (DatabaseHealth.isOperational() || PLAYER_SAVES.isSaving()) && System.nanoTime() < deadline) {
+            updatePlayers(playerService);
             try {
-                future.get(5, TimeUnit.SECONDS);
-            } catch (TimeoutException e) {
-                ChatUtils.MessageType.WARLORDS.sendErrorMessage("Timed out waiting for player update during shutdown");
-                future.cancel(true);
-            } catch (Exception e) {
-                ChatUtils.MessageType.WARLORDS.sendErrorMessage("Error waiting for player update to complete");
-                ChatUtils.MessageType.WARLORDS.sendErrorMessage(e);
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
             }
         }
         int pending = getPendingUpdateCount();
@@ -63,39 +58,44 @@ public class DatabaseUpdater {
         }
     }
 
-    @Nonnull
-    public static List<Future<?>> updatePlayers(PlayerService playerService) {
+    public static void updatePlayers(PlayerService playerService) {
         if (!DatabaseHealth.isOperational() || playerService == null) {
-            return List.of();
+            return;
         }
-        ConcurrentHashMap<PlayersCollections, Set<DatabasePlayer>> toUpdate = PLAYERS_TO_UPDATE.getAndSet(new ConcurrentHashMap<>());
-        List<Future<?>> updateFutures = new ArrayList<>(toUpdate.values().stream().mapToInt(Set::size).sum());
-        toUpdate.forEach((playersCollections, databasePlayers) -> {
-            for (DatabasePlayer databasePlayer : databasePlayers) {
-                updateFutures.add(VIRTUAL_THREAD_EXECUTOR.submit(() -> {
-                    DatabasePlayer toSave = Optional
-                            .ofNullable(DatabaseManager.CACHED_PLAYERS.get(playersCollections).get(databasePlayer.getUuid()))
-                            .orElse(databasePlayer);
-                    try {
-                        playerService.update(toSave, playersCollections);
-                    } catch (Exception e) {
-                        if (DatabaseHealth.isDuplicateKeyFailure(e) && toSave.getId() == null) {
-                            playerService.reloadFromDatabase(toSave.getUuid(), playersCollections)
-                                    .ifPresent(reloaded -> {
-                                        DatabasePlayer canonical = DatabaseManager.cachePlayer(playersCollections, reloaded);
-                                        markPlayerForUpdate(canonical, playersCollections);
-                                    });
-                            return;
-                        }
-                        markPlayerForUpdate(databasePlayer, playersCollections);
-                        ChatUtils.MessageType.WARLORDS.sendErrorMessage("Error updating player " + databasePlayer.getName() + " in collection " + playersCollections);
-                        ChatUtils.MessageType.WARLORDS.sendErrorMessage(e);
-                        DatabaseHealth.markUnhealthy(e);
-                    }
-                }));
+        for (PlayerSaveTracker.Save save : PLAYER_SAVES.startSaves()) {
+            VIRTUAL_THREAD_EXECUTOR.execute(() -> {
+                boolean saved = false;
+                try {
+                    saved = savePlayer(playerService, save);
+                } finally {
+                    PLAYER_SAVES.finish(save, saved);
+                }
+            });
+        }
+    }
+
+    /**
+     * @return false if it has to be tried again
+     */
+    private static boolean savePlayer(PlayerService playerService, PlayerSaveTracker.Save save) {
+        PlayersCollections collection = save.collection();
+        DatabasePlayer toSave = Optional
+                .ofNullable(DatabaseManager.CACHED_PLAYERS.get(collection).get(save.player().getUuid()))
+                .orElse(save.player());
+        try {
+            playerService.update(toSave, collection);
+            return true;
+        } catch (Exception e) {
+            if (DatabaseHealth.isDuplicateKeyFailure(e) && toSave.getId() == null) {
+                playerService.reloadFromDatabase(toSave.getUuid(), collection)
+                             .ifPresent(reloaded -> DatabaseManager.queueUpdatePlayerAsync(DatabaseManager.cachePlayer(collection, reloaded), collection));
+                return true;
             }
-        });
-        return updateFutures;
+            ChatUtils.MessageType.WARLORDS.sendErrorMessage("Error updating player " + toSave.getName() + " in collection " + collection);
+            ChatUtils.MessageType.WARLORDS.sendErrorMessage(e);
+            DatabaseHealth.markUnhealthy(e);
+            return false;
+        }
     }
 
     public static void updateGameAsync(DatabaseGameBase databaseGame) {

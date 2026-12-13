@@ -16,9 +16,9 @@ import net.kyori.adventure.util.Ticks;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ChatUtils {
 
@@ -190,7 +190,7 @@ public class ChatUtils {
 
         ;
 
-        private static final Set<String> ERRORS = new HashSet<>();
+        private static final Set<String> ERRORS = ConcurrentHashMap.newKeySet();
 
         public void sendErrorMessage(String message) {
             Warlords.getInstance().getComponentLogger().error(Component.text("[" + name + "] " + message, NamedTextColor.RED));
@@ -230,7 +230,9 @@ public class ChatUtils {
             if (BotManager.numberOfMessagesSentLast30Sec++ > 15) {
                 return;
             }
-            ERRORS.add(error);
+            if (!ERRORS.add(error)) {
+                return;
+            }
             admin.getChannel(BotManager.BotChannel.ERRORS).ifPresent(textChannel -> {
                 textChannel.sendMessage("```" + error + "```").queue();
                 BotManager.numberOfMessagesSentLast30Sec++;

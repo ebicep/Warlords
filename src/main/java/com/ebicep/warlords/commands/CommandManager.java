@@ -12,7 +12,7 @@ import com.ebicep.warlords.commands.debugcommands.ingame.*;
 import com.ebicep.warlords.commands.debugcommands.misc.*;
 import com.ebicep.warlords.commands.miscellaneouscommands.*;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardCommand;
+import com.ebicep.warlords.leaderboards.GameLeaderboardCommand;
 import com.ebicep.warlords.database.repositories.games.pojos.DatabaseGameBase;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.game.*;
@@ -697,7 +697,7 @@ public class CommandManager {
         manager.registerCommand(new StreamChaptersCommand());
         manager.registerCommand(new MessageCommand());
 
-        manager.registerCommand(new StatsLeaderboardCommand());
+        manager.registerCommand(new GameLeaderboardCommand());
 
         manager.registerCommand(new PartyCommand(), true);
         manager.registerCommand(new StreamCommand());
@@ -717,7 +717,6 @@ public class CommandManager {
         manager.registerCommand(new GuildCommand());
         manager.registerCommand(new GuildDebugCommand());
 
-        manager.registerCommand(new MyPositionCommand());
         manager.registerCommand(new CompensateCommand());
         manager.registerCommand(new PouchCommand());
 

@@ -4,7 +4,6 @@ import com.ebicep.customentities.npc.HasNPCLabelHologram;
 import com.ebicep.customentities.npc.NPCLabelHologram;
 import com.ebicep.customentities.npc.WarlordsTrait;
 import com.ebicep.warlords.Warlords;
-import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.events.pojos.DatabaseGameEvent;
 import com.ebicep.warlords.game.GameManager;
 import com.ebicep.warlords.game.GameMode;
@@ -72,11 +71,7 @@ public class GameEventTrait extends WarlordsTrait implements HasNPCLabelHologram
                         ChatColor.RED + currentGameEvent.getEvent().name + " Event " + ChatColor.GREEN + "has just ended!"
                 );
             }
-            currentGameEvent.setGaveRewards(true);
             currentGameEvent.giveRewards();
-            Warlords.newChain()
-                    .async(() -> DatabaseManager.gameEventsService.update(currentGameEvent))
-                    .execute();
         }
         labelHologram.update(
                 npc,

@@ -8,9 +8,11 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.UpdateDefinition;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 @Service
 public interface PlayerService {
@@ -49,6 +51,11 @@ public interface PlayerService {
 
     List<DatabasePlayer> find(Query query, PlayersCollections collection);
 
+    /**
+     * Runs the action for each player found without holding all of them in memory. Doesn't use or add to the cache.
+     */
+    void forEach(Query query, PlayersCollections collection, Consumer<DatabasePlayer> action);
+
     BulkOperations bulkOps();
 
     List<DatabasePlayer> getPlayersSorted(Aggregation aggregation, PlayersCollections collections);
@@ -58,5 +65,15 @@ public interface PlayerService {
     void renameCollection(String collectionName, String newCollectionName, boolean dropTarget);
 
     void ensureIndexes();
+
+    /**
+     * Creates the collection if it doesn't exist, then its indexes.
+     */
+    void ensureIndexes(PlayersCollections collection);
+
+    /**
+     * Whether the collection holds a player document created before the instant. False if it's empty or doesn't exist.
+     */
+    boolean hasPlayersCreatedBefore(Instant instant, PlayersCollections collection);
 
 }

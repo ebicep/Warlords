@@ -4,9 +4,7 @@ import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.Stats;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
-import com.ebicep.warlords.util.chat.ChatUtils;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -14,34 +12,7 @@ import java.util.function.Function;
 public class SRCalculator {
 
     public static final HashMap<Function<DatabasePlayer, Double>, Double> TOTAL_VALUES = new HashMap<>();
-    public static final HashMap<DatabasePlayer, Integer> PLAYERS_SR = new HashMap<>();
     public static int numberOfActualPlayers = 20;
-
-    public static void recalculateSR() {
-        TOTAL_VALUES.clear();
-        PLAYERS_SR.clear();
-        numberOfActualPlayers = 20;
-        ChatUtils.MessageType.WARLORDS.sendMessage("Recalculating player SR PUBS");
-        Collection<DatabasePlayer> players = DatabaseManager.CACHED_PLAYERS.getOrDefault(PlayersCollections.SEASON_12,
-                new ConcurrentHashMap<>()
-        ).values();
-        numberOfActualPlayers = (int) players
-                .stream()
-                .filter(databasePlayer -> databasePlayer.getPubStats().getPlays() > 5)
-                .count();
-        for (DatabasePlayer databasePlayer : players) {
-            if (databasePlayer.getPubStats().getPlays() > 5) {
-                PLAYERS_SR.put(databasePlayer, SRCalculator.getSR(databasePlayer, DatabasePlayer::getPubStats));
-            } else {
-                PLAYERS_SR.put(databasePlayer, 500);
-            }
-        }
-//                    SRCalculator.playersSR.entrySet().stream().sorted(Map.Entry.comparingByValue()).forEach(databasePlayerIntegerEntry -> {
-//                        System.out.println(databasePlayerIntegerEntry.getKey().getName() + " - " + databasePlayerIntegerEntry.getValue());
-//                    });
-        ChatUtils.MessageType.WARLORDS.sendMessage("Number of actual players = " + numberOfActualPlayers);
-        ChatUtils.MessageType.WARLORDS.sendMessage("Recalculated player SR PUBS");
-    }
 
     public static int getSR(DatabasePlayer databasePlayer, Function<DatabasePlayer, Stats> getStatInformation) {
         double dhp = averageAdjustedDHP(databasePlayer, getStatInformation) * 2000;

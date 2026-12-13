@@ -56,6 +56,8 @@ public class DatabasePlayer implements CachedMultiStatsGeneral, TracksMultiAbili
     private Long discordID = null;
     @Field("future_messages")
     private List<FutureMessage> futureMessages = new ArrayList<>();
+    @Field("last_weekly_experience_award")
+    private String lastWeeklyExperienceAward;
     private DatabaseMage mage = new DatabaseMage();
     private DatabaseWarrior warrior = new DatabaseWarrior();
     private DatabasePaladin paladin = new DatabasePaladin();
@@ -323,6 +325,17 @@ public class DatabasePlayer implements CachedMultiStatsGeneral, TracksMultiAbili
         } else {
             this.futureMessages.add(futureMessage);
         }
+    }
+
+    /**
+     * @return the id of the last weekly experience award given to the player, or null if there hasn't been one
+     */
+    public String getLastWeeklyExperienceAward() {
+        return lastWeeklyExperienceAward;
+    }
+
+    public void setLastWeeklyExperienceAward(String lastWeeklyExperienceAward) {
+        this.lastWeeklyExperienceAward = lastWeeklyExperienceAward;
     }
 
     public DatabasePlayerCompStats getCompStats() {

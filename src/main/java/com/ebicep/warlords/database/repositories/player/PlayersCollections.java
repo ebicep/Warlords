@@ -1,11 +1,8 @@
 package com.ebicep.warlords.database.repositories.player;
 
 import com.ebicep.warlords.util.java.DateUtil;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 
-import java.time.*;
-import java.time.temporal.ChronoUnit;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 
@@ -16,11 +13,6 @@ public enum PlayersCollections {
         public boolean shouldUpdate(Instant dateOfGame) {
             return true;
         }
-
-        @Override
-        public Query getQuery() {
-            return new Query(Criteria.where("last_login").gt(Instant.now().minus(10, ChronoUnit.DAYS)));
-        }
     },
     MONTHLY("Monthly", "Players_Information_Monthly") {
         @Override
@@ -28,21 +20,11 @@ public enum PlayersCollections {
             return DateUtil.getResetDateCurrentMonth()
                            .isBefore(dateOfGame);
         }
-
-        @Override
-        public Query getQuery() {
-            return new Query(Criteria.where("last_login").gt(Instant.now().minus(10, ChronoUnit.DAYS)));
-        }
     },
     SEASON_12("Season 12", "Players_Information_Season_12") {
         @Override
         public boolean shouldUpdate(Instant dateOfGame) {
             return ACTIVE_COLLECTIONS.contains(this);
-        }
-
-        @Override
-        public Query getQuery() {
-            return new Query(Criteria.where("last_login").gt(Instant.now().minus(10, ChronoUnit.DAYS)));
         }
     },
 //    SEASON_11("Season 11", "Players_Information_Season_11") {
@@ -50,27 +32,11 @@ public enum PlayersCollections {
 //        public boolean shouldUpdate(Instant dateOfGame) {
 //            return ACTIVE_COLLECTIONS.contains(this);
 //        }
-//
-//        @Override
-//        public Query getQuery() {
-//            return new Query(new Criteria().orOperator(
-//                    Criteria.where("plays").gt(10),
-//                    Criteria.where("pve_stats.plays").gt(10)
-//            ));
-//        }
 //    },
 //    SEASON_10("Season 10", "Players_Information_Season_10") {
 //        @Override
 //        public boolean shouldUpdate(Instant dateOfGame) {
 //            return ACTIVE_COLLECTIONS.contains(this);
-//        }
-//
-//        @Override
-//        public Query getQuery() {
-//            return new Query(new Criteria().orOperator(
-//                    Criteria.where("plays").gt(10),
-//                    Criteria.where("pve_stats.plays").gt(10)
-//            ));
 //        }
 //    },
 //    SEASON_9("Season 9", "Players_Information_Season_9") {
@@ -78,27 +44,11 @@ public enum PlayersCollections {
 //        public boolean shouldUpdate(Instant dateOfGame) {
 //            return ACTIVE_COLLECTIONS.contains(this);
 //        }
-//
-//        @Override
-//        public Query getQuery() {
-//            return new Query(new Criteria().orOperator(
-//                    Criteria.where("plays").gt(30),
-//                    Criteria.where("pve_stats.plays").gt(30)
-//            ));
-//        }
 //    },
 //    SEASON_8("Season 8", "Players_Information_Season_8") {
 //        @Override
 //        public boolean shouldUpdate(Instant dateOfGame) {
 //            return ACTIVE_COLLECTIONS.contains(this);
-//        }
-//
-//        @Override
-//        public Query getQuery() {
-//            return new Query(new Criteria().orOperator(
-//                    Criteria.where("plays").gt(30),
-//                    Criteria.where("pve_stats.plays").gt(30)
-//            ));
 //        }
 //    },
 //    SEASON_7("Season 7", "Players_Information_Season_7") {
@@ -157,25 +107,6 @@ public enum PlayersCollections {
 
     public static final PlayersCollections[] VALUES = values();
     public static final List<PlayersCollections> ACTIVE_COLLECTIONS = Arrays.asList(LIFETIME, MONTHLY, SEASON_12, WEEKLY, DAILY);
-    public static final List<PlayersCollections> ACTIVE_LEADERBOARD_COLLECTIONS = Arrays.asList(LIFETIME, MONTHLY, SEASON_12, WEEKLY, DAILY);//Arrays.asList(LIFETIME);
-
-    public static PlayersCollections getAfterCollection(PlayersCollections playersCollections) {
-        int index = ACTIVE_LEADERBOARD_COLLECTIONS.indexOf(playersCollections);
-        if (index == ACTIVE_LEADERBOARD_COLLECTIONS.size() - 1) {
-            return ACTIVE_LEADERBOARD_COLLECTIONS.get(0);
-        } else {
-            return ACTIVE_LEADERBOARD_COLLECTIONS.get(index + 1);
-        }
-    }
-
-    public static PlayersCollections getBeforeCollection(PlayersCollections playersCollections) {
-        int index = ACTIVE_LEADERBOARD_COLLECTIONS.indexOf(playersCollections);
-        if (index == 0) {
-            return ACTIVE_LEADERBOARD_COLLECTIONS.get(ACTIVE_LEADERBOARD_COLLECTIONS.size() - 1);
-        } else {
-            return ACTIVE_LEADERBOARD_COLLECTIONS.get(index - 1);
-        }
-    }
 
     public final String name;
     public final String collectionName;
@@ -186,9 +117,5 @@ public enum PlayersCollections {
     }
 
     public abstract boolean shouldUpdate(Instant dateOfGame);
-
-    public Query getQuery() {
-        return new Query();
-    }
 
 }
