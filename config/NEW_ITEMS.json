@@ -1160,7 +1160,7 @@
           },
           "description": "For every {{energy;%}} movement speed, gain {{damage;%}} crit chance on your primary attack.",
           "movementSpeedPercent": 5,
-          "critChanceIncreasePercent": 2
+          "critChanceIncreasePercent": 1.5
         },
         "heartOfGlass": {
           "tier": "SOVEREIGN",
