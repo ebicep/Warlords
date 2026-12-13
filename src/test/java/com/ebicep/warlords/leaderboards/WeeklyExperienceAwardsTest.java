@@ -1,5 +1,6 @@
 package com.ebicep.warlords.leaderboards;
 
+import com.ebicep.warlords.database.repositories.timings.pojos.Timing;
 import com.ebicep.warlords.leaderboards.WeeklyExperienceAwards.Category;
 import com.ebicep.warlords.leaderboards.WeeklyExperienceAwards.Placement;
 import com.ebicep.warlords.leaderboards.WeeklyExperienceAwards.Row;
@@ -7,6 +8,7 @@ import com.ebicep.warlords.leaderboards.WeeklyExperienceAwards.Winner;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -132,14 +134,15 @@ class WeeklyExperienceAwardsTest {
 
     @Test
     void awardIdIsTheWeeksMonday() {
-        assertEquals("2026-12-07", WeeklyExperienceAwards.awardId(java.time.LocalDate.of(2026, 12, 7)));
-        assertEquals("2026-12-07", WeeklyExperienceAwards.awardId(java.time.LocalDate.of(2026, 12, 13)));
-        assertEquals("2026-12-14", WeeklyExperienceAwards.awardId(java.time.LocalDate.of(2026, 12, 14)));
+        assertEquals("2026-12-07", WeeklyExperienceAwards.awardId(Instant.parse("2026-12-07T10:00:00Z")));
+        assertEquals("2026-12-07", WeeklyExperienceAwards.awardId(Instant.parse("2026-12-13T23:59:00Z")));
+        assertEquals("2026-12-14", WeeklyExperienceAwards.awardId(Instant.parse("2026-12-14T10:00:00Z")));
     }
 
     @Test
-    void theAwardIdOfAPeriodIsItsMonday() {
-        assertEquals("2026-12-14", WeeklyExperienceAwards.awardId(java.time.Instant.parse("2026-12-14T10:00:00Z")));
+    void theAwardWeekRollsWithTheReset() {
+        assertEquals("2026-12-07", WeeklyExperienceAwards.awardId(Timing.WEEKLY.resetPeriodStart(Instant.parse("2026-12-14T09:49:00Z"))));
+        assertEquals("2026-12-14", WeeklyExperienceAwards.awardId(Timing.WEEKLY.resetPeriodStart(Instant.parse("2026-12-14T09:50:00Z"))));
     }
 
 }

@@ -6,8 +6,8 @@ import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.ctf.CTFStats;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.general.FutureMessage;
+import com.ebicep.warlords.database.repositories.timings.pojos.Timing;
 import com.ebicep.warlords.util.chat.ChatUtils;
-import com.ebicep.warlords.util.java.DateUtil;
 import com.mongodb.ErrorCategory;
 import com.mongodb.MongoWriteException;
 import com.mongodb.client.MongoCollection;
@@ -135,22 +135,18 @@ public final class WeeklyExperienceAwards {
     }
 
     /**
-     * The id of this week's award, which is also the id of its document: the date of the week's Monday. Not taken from
-     * {@link DateUtil#getResetDateCurrentWeek()}, as the reset can run shortly before 10 UTC, when that is still last week's.
+     * The id of this week's award, which is also the id of its document: the date of the week's Monday. The week is the
+     * one a reset would move into now, so it rolls with the reset rather than at midnight.
      */
     public static String currentAwardId() {
-        return awardId(LocalDate.now(ZoneOffset.UTC));
+        return awardId(Timing.WEEKLY.resetPeriodStart(Instant.now()));
     }
 
     /**
      * The award id of the week a reset moves into.
      */
     public static String awardId(Instant periodStart) {
-        return awardId(LocalDate.ofInstant(periodStart, ZoneOffset.UTC));
-    }
-
-    static String awardId(LocalDate date) {
-        return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toString();
+        return LocalDate.ofInstant(periodStart, ZoneOffset.UTC).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toString();
     }
 
     /**
