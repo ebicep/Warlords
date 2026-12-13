@@ -17,6 +17,10 @@ public enum Timing {
     ;
 
     public static final Timing[] VALUES = values();
+    /**
+     * How long before 10 AM UTC the next period can already be reset into, as the server can restart a little early.
+     */
+    public static final Duration RESET_ALLOWANCE = Duration.ofMinutes(10);
     public final String name;
     public final long minuteDuration;
     public final long secondDuration;
@@ -25,13 +29,6 @@ public enum Timing {
         this.name = name;
         this.minuteDuration = minuteDuration;
         this.secondDuration = secondDuration;
-    }
-
-    /**
-     * How long before 10 AM UTC the next period can already be reset into, as the server can restart a little early.
-     */
-    public Duration resetAllowance() {
-        return Duration.ofMinutes(this == WEEKLY ? 30 : 10);
     }
 
     /**
@@ -44,7 +41,7 @@ public enum Timing {
             case DAILY -> ChronoUnit.DAYS;
             case LIFETIME -> throw new IllegalStateException("Lifetime never resets");
         };
-        return DateUtil.getPeriodStart(now.plus(resetAllowance()), period);
+        return DateUtil.getPeriodStart(now.plus(RESET_ALLOWANCE), period);
     }
 
     /**

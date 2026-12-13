@@ -23,15 +23,24 @@ class TimingResetTest {
     void resetsAfterTenButNotBeforeTheAllowance() {
         assertEquals(NEW_DAY, Timing.DAILY.dueReset(LAST_DAY, at("2026-12-14T10:00:05Z")));
         assertNull(Timing.DAILY.dueReset(LAST_DAY, at("2026-12-14T09:49:59Z")));
-        assertNull(Timing.WEEKLY.dueReset(LAST_WEEK, at("2026-12-14T09:29:59Z")));
+        assertNull(Timing.WEEKLY.dueReset(LAST_WEEK, at("2026-12-14T09:49:59Z")));
         assertNull(Timing.MONTHLY.dueReset(LAST_MONTH, at("2026-12-01T09:49:59Z")));
     }
 
     @Test
     void resetsInsideTheAllowanceIntoTheNewPeriod() {
         assertEquals(NEW_DAY, Timing.DAILY.dueReset(LAST_DAY, at("2026-12-14T09:50:00Z")));
-        assertEquals(NEW_DAY, Timing.WEEKLY.dueReset(LAST_WEEK, at("2026-12-14T09:30:00Z")));
+        assertEquals(NEW_DAY, Timing.WEEKLY.dueReset(LAST_WEEK, at("2026-12-14T09:50:00Z")));
         assertEquals(at("2026-12-01T10:00:00Z"), Timing.MONTHLY.dueReset(LAST_MONTH, at("2026-12-01T09:55:00Z")));
+    }
+
+    @Test
+    void dailyAndWeeklyAgreeOnAMonday() {
+        for (Timing timing : new Timing[]{Timing.DAILY, Timing.WEEKLY}) {
+            Instant lastReset = timing == Timing.DAILY ? LAST_DAY : LAST_WEEK;
+            assertNull(timing.dueReset(lastReset, at("2026-12-14T09:49:59Z")), timing.name);
+            assertEquals(NEW_DAY, timing.dueReset(lastReset, at("2026-12-14T09:50:00Z")), timing.name);
+        }
     }
 
     @Test
@@ -71,7 +80,7 @@ class TimingResetTest {
         assertEquals(at("2026-12-31T10:00:00Z"), Timing.DAILY.resetPeriodStart(at("2027-01-01T09:00:00Z")));
         // the week of Monday 2026-12-28 runs into 2027
         assertEquals(at("2026-12-28T10:00:00Z"), Timing.WEEKLY.resetPeriodStart(at("2027-01-01T12:00:00Z")));
-        assertEquals(at("2027-01-04T10:00:00Z"), Timing.WEEKLY.resetPeriodStart(at("2027-01-04T09:30:00Z")));
+        assertEquals(at("2027-01-04T10:00:00Z"), Timing.WEEKLY.resetPeriodStart(at("2027-01-04T09:50:00Z")));
     }
 
     @Test

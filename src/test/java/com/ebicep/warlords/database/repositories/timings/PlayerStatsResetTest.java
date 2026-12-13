@@ -103,7 +103,7 @@ class PlayerStatsResetTest {
     void stepsRunInOrder() {
         assertEquals(THIS_WEEK, reset.clear(false));
         assertEquals(List.of("rank", "archive", "create", "save"), store.steps);
-        assertEquals(THIS_WEEK.minus(Timing.WEEKLY.resetAllowance()), store.cutoff);
+        assertEquals(THIS_WEEK.minus(Timing.RESET_ALLOWANCE), store.cutoff);
         assertTrue(reset.takeCacheStale());
         assertFalse(reset.takeCacheStale());
         assertFalse(store.timing.isPlayerStatsResetOwed());

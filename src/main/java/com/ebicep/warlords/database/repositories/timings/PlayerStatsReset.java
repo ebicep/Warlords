@@ -97,7 +97,7 @@ public final class PlayerStatsReset {
         if (!archived) {
             // only stats from before the period are archived. if all there is is newer, the archive was already made and
             // mustn't be replaced
-            if (store.hasStatsCreatedBefore(period.minus(type.resetAllowance()))) {
+            if (store.hasStatsCreatedBefore(period.minus(Timing.RESET_ALLOWANCE))) {
                 boolean ranked = store.rankWinners(period);
                 if (!ranked && !lastAttempt) {
                     throw new IllegalStateException("Could not rank the winners");
