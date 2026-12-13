@@ -822,8 +822,8 @@
         "castRadius": 15,
         "damageValues": {
           "rainStrikeDamage": {
-            "min": 224,
-            "max": 377
+            "min": 644,
+            "max": 785
           }
         },
         "healingValues": {

@@ -1331,7 +1331,7 @@
           "name": "Transcendent Barrier",
           "description": "+{{upgrade;s}} Duration\n+{{upgrade;%}} Cooldown\n\nDraw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by {{upgrade}} and increase amount of shield granted for each damage instance by {{upgrade}}.",
           "stats": {
-            "duration": { "add": 3 },
+            "duration": { "add": 2 },
             "cooldown": { "multiply": 0.8 },
             "shieldMaxHealth": { "add": 2500 },
             "shieldIncrease": { "add": 80 }
