@@ -40,6 +40,16 @@ class EventLeaderboardsTest {
     }
 
     @Test
+    void timesRoundDownAndAZeroTimeIsLeftOff() {
+        DatabasePlayer databasePlayer = HeadlessDatabasePlayers.newPlayerWithPve();
+        databasePlayer.setPermissions(List.of());
+        EventBoard won = new EventBoard("Fastest Win", "Won", null, player -> -1230L, GameLeaderboardModel.Format.DURATION);
+        EventBoard notWon = new EventBoard("Fastest Win", "Not won", null, player -> -0L, GameLeaderboardModel.Format.DURATION);
+        assertEquals("01:01", EventLeaderboards.row(won, databasePlayer).text());
+        assertNull(EventLeaderboards.row(notWon, databasePlayer));
+    }
+
+    @Test
     void boardQueriesReadTheStatsTheyLookFor() {
         for (GameEvents event : GameEvents.VALUES) {
             String statsPath = event.getPlayersQuery(START).getQueryObject().keySet().iterator().next();

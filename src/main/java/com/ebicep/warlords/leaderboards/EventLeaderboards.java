@@ -135,7 +135,7 @@ public final class EventLeaderboards {
      */
     @Nullable
     static Row row(EventBoard board, DatabasePlayer databasePlayer) {
-        if (databasePlayer.getUuid() == null || board.excluded() != null && board.excluded().test(databasePlayer)) {
+        if (databasePlayer.getUuid() == null) {
             return null;
         }
         double value = board.value().apply(databasePlayer).doubleValue();
@@ -148,7 +148,7 @@ public final class EventLeaderboards {
                 String.valueOf(databasePlayer.getName()),
                 Permissions.getColor(databasePlayer),
                 value,
-                board.text().apply(databasePlayer)
+                board.text(value)
         );
     }
 
