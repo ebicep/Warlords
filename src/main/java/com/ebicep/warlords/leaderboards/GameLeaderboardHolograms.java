@@ -200,12 +200,17 @@ final class GameLeaderboardHolograms {
             }).setVisibility(VisibilityType.ALL);
             if (offset != 0) {
                 builder.setInteract(player -> {
-                    T value = options.relative(player, offset);
-                    if (value != null) {
-                        options.select().accept(player, value);
-                        // clicks come in off the main thread
-                        Bukkit.getScheduler().runTask(Warlords.getInstance(), () -> GameLeaderboards.showSelection(player));
-                    }
+                    // clicks come in off the main thread, and the selection is only safe to use on it
+                    Bukkit.getScheduler().runTask(Warlords.getInstance(), () -> {
+                        if (!player.isOnline()) {
+                            return;
+                        }
+                        T value = options.relative(player, offset);
+                        if (value != null) {
+                            options.select().accept(player, value);
+                            GameLeaderboards.showSelection(player);
+                        }
+                    });
                     return false;
                 }, player -> SWITCHER_INTERACT);
             }
