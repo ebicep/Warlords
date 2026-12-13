@@ -30,13 +30,9 @@ public final class GameLeaderboardSnapshot {
     private final Meta meta;
     private final Map<String, BoardResult> results;
     /**
-     * {@link #viewKey} -> spot name -> the board shown there.
+     * {@link GameLeaderboards#resultKey} -> one text per page.
      */
-    private final Map<String, Map<String, Board>> boardsBySpot = new HashMap<>();
-    /**
-     * {@link #viewKey} -> spot name -> one text per page.
-     */
-    private final Map<String, Map<String, HologramDataText[]>> pages = new HashMap<>();
+    private final Map<String, HologramDataText[]> pages = new HashMap<>();
     /**
      * Boards naming a spot the layout doesn't have; they are never shown.
      */
@@ -62,23 +58,15 @@ public final class GameLeaderboardSnapshot {
         meta.layout().spots().forEach(spot -> spotNames.add(spot.name()));
         for (GameType gameType : meta.gameTypes()) {
             for (Category category : gameType.categories()) {
-                Map<String, Board> slotBoards = new HashMap<>();
                 for (Board board : category.boards()) {
-                    if (spotNames.contains(board.slot())) {
-                        slotBoards.put(board.slot(), board);
-                    } else {
+                    if (!spotNames.contains(board.slot())) {
                         snapshot.unknownSpotBoards.add(board.key(gameType, category) + " -> " + board.slot());
+                        continue;
                     }
-                }
-                for (Window window : meta.windows()) {
-                    String viewKey = viewKey(gameType, category, window);
-                    snapshot.boardsBySpot.put(viewKey, slotBoards);
-                    Map<String, HologramDataText[]> slotPages = new HashMap<>();
-                    slotBoards.forEach((slot, board) -> {
-                        BoardResult result = results.get(GameLeaderboards.resultKey(window.key(), board.key(gameType, category)));
-                        slotPages.put(slot, buildPages(gameType, category, window, board, result, nameColors, guildTags));
-                    });
-                    snapshot.pages.put(viewKey, slotPages);
+                    for (Window window : meta.windows()) {
+                        String key = GameLeaderboards.resultKey(window.key(), board.key(gameType, category));
+                        snapshot.pages.put(key, buildPages(gameType, category, window, board, results.get(key), nameColors, guildTags));
+                    }
                 }
             }
         }
@@ -171,10 +159,6 @@ public final class GameLeaderboardSnapshot {
                 .build();
     }
 
-    static String viewKey(GameType gameType, Category category, Window window) {
-        return gameType.id() + "|" + category.id() + "|" + window.key();
-    }
-
     public Meta meta() {
         return meta;
     }
@@ -198,11 +182,11 @@ public final class GameLeaderboardSnapshot {
 
     @Nullable
     public HologramDataText page(GameLeaderboardSelection.Resolved view, String spot, int page) {
-        Map<String, HologramDataText[]> slotPages = pages.get(viewKey(view.gameType(), view.category(), view.window()));
-        if (slotPages == null) {
+        Board board = board(view, spot);
+        if (board == null) {
             return null;
         }
-        HologramDataText[] boardPages = slotPages.get(spot);
+        HologramDataText[] boardPages = pages.get(GameLeaderboards.resultKey(view.window().key(), board.key(view.gameType(), view.category())));
         if (boardPages == null) {
             return null;
         }
@@ -214,7 +198,13 @@ public final class GameLeaderboardSnapshot {
      */
     @Nullable
     public Board board(GameLeaderboardSelection.Resolved view, String spot) {
-        Map<String, Board> slotBoards = boardsBySpot.get(viewKey(view.gameType(), view.category(), view.window()));
-        return slotBoards == null ? null : slotBoards.get(spot);
+        Board shown = null;
+        for (Board board : view.category().boards()) {
+            // the last of the boards sharing a spot is the one shown
+            if (board.slot().equals(spot)) {
+                shown = board;
+            }
+        }
+        return shown;
     }
 }
