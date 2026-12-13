@@ -26,7 +26,6 @@ public final class GameLeaderboardRepository {
     public static final String META_COLLECTION = "game_leaderboard_meta";
     public static final String META_ID = "meta";
     private static final String PLAYERS_COLLECTION = "Players_Information";
-    private static final int IN_BATCH_SIZE = 1000;
 
     private GameLeaderboardRepository() {
     }
@@ -78,21 +77,20 @@ public final class GameLeaderboardRepository {
     public static Map<UUID, Map<String, Rank>> findRanks(Collection<UUID> uuids) {
         Map<UUID, Map<String, Rank>> ranks = new HashMap<>();
         uuids.forEach(uuid -> ranks.put(uuid, new HashMap<>()));
-        for (List<String> batch : batches(uuids.stream().map(UUID::toString).toList())) {
-            for (Document document : siteDatabase().getCollection(RANKS_COLLECTION).find(Filters.in("uuid", batch))) {
-                UUID uuid = parseUuid(document.get("uuid"));
-                String windowKey = document.getString("windowKey");
-                Document boardRanks = document.get("ranks", Document.class);
-                if (uuid == null || windowKey == null || boardRanks == null) {
-                    continue;
-                }
-                Map<String, Rank> playerRanks = ranks.computeIfAbsent(uuid, k -> new HashMap<>());
-                boardRanks.forEach((board, rank) -> {
-                    if (rank instanceof Document rankDocument) {
-                        playerRanks.put(GameLeaderboards.resultKey(windowKey, board), Rank.fromDocument(rankDocument));
-                    }
-                });
+        List<String> ids = uuids.stream().map(UUID::toString).toList();
+        for (Document document : siteDatabase().getCollection(RANKS_COLLECTION).find(Filters.in("uuid", ids))) {
+            UUID uuid = parseUuid(document.get("uuid"));
+            String windowKey = document.getString("windowKey");
+            Document boardRanks = document.get("ranks", Document.class);
+            if (uuid == null || windowKey == null || boardRanks == null) {
+                continue;
             }
+            Map<String, Rank> playerRanks = ranks.computeIfAbsent(uuid, k -> new HashMap<>());
+            boardRanks.forEach((board, rank) -> {
+                if (rank instanceof Document rankDocument) {
+                    playerRanks.put(GameLeaderboards.resultKey(windowKey, board), Rank.fromDocument(rankDocument));
+                }
+            });
         }
         return ranks;
     }
@@ -102,15 +100,13 @@ public final class GameLeaderboardRepository {
      */
     public static Map<UUID, NamedTextColor> findNameColors(Collection<UUID> uuids) {
         Map<UUID, NamedTextColor> colors = new HashMap<>();
-        for (List<UUID> batch : batches(new ArrayList<>(uuids))) {
-            for (Document document : DatabaseManager.warlordsDatabase.getCollection(PLAYERS_COLLECTION)
-                                                                     .find(Filters.in("uuid", batch))
-                                                                     .projection(Projections.include("uuid", "permissions"))
-            ) {
-                UUID uuid = parseUuid(document.get("uuid"));
-                if (uuid != null) {
-                    colors.put(uuid, Permissions.getColor(document.getList("permissions", String.class, List.of())));
-                }
+        for (Document document : DatabaseManager.warlordsDatabase.getCollection(PLAYERS_COLLECTION)
+                                                                 .find(Filters.in("uuid", uuids))
+                                                                 .projection(Projections.include("uuid", "permissions"))
+        ) {
+            UUID uuid = parseUuid(document.get("uuid"));
+            if (uuid != null) {
+                colors.put(uuid, Permissions.getColor(document.getList("permissions", String.class, List.of())));
             }
         }
         return colors;
@@ -129,13 +125,5 @@ public final class GameLeaderboardRepository {
             }
         }
         return null;
-    }
-
-    private static <T> List<List<T>> batches(List<T> values) {
-        List<List<T>> batches = new ArrayList<>();
-        for (int i = 0; i < values.size(); i += IN_BATCH_SIZE) {
-            batches.add(values.subList(i, Math.min(values.size(), i + IN_BATCH_SIZE)));
-        }
-        return batches;
     }
 }
