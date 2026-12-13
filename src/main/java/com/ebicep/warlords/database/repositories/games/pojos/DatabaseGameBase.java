@@ -12,8 +12,6 @@ import com.ebicep.warlords.achievements.Achievement;
 import com.ebicep.warlords.achievements.types.TieredAchievements;
 import com.ebicep.warlords.database.DatabaseHealth;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.games.GamesCollections;
 import com.ebicep.warlords.database.repositories.games.pojos.ctf.DatabaseGameCTF;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
@@ -22,6 +20,7 @@ import com.ebicep.warlords.events.game.WarlordsGameTriggerWinEvent;
 import com.ebicep.warlords.game.*;
 import com.ebicep.warlords.game.option.Option;
 import com.ebicep.warlords.game.option.pve.wavedefense.WaveDefenseOption;
+import com.ebicep.warlords.leaderboards.GuildLeaderboards;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.pve.DifficultyIndex;
 import com.ebicep.warlords.util.bukkit.ComponentBuilder;
@@ -166,7 +165,7 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
             }
 
             if (updatePlayerStats && GameMode.isPvE(game.getGameMode())) {
-                GuildLeaderboardManager.recalculateAllLeaderboards();
+                GuildLeaderboards.resetEventBoards();
             }
 
             Bukkit.getOnlinePlayers().forEach(DatabaseGameBase::setGameHologramVisibility);
@@ -581,9 +580,7 @@ public abstract class DatabaseGameBase<T extends DatabaseGamePlayerBase> {
                             //if (databaseGame.isPrivate) {
                             TaskChain<?> taskChain = Warlords.newChain()
                                                              .delay(4, TimeUnit.SECONDS)
-                                                             .async(() -> DatabaseManager.gameService.create(databaseGame, collection))
-                                                             .delay(10, TimeUnit.SECONDS)
-                                                             .sync(() -> StatsLeaderboardManager.queueLeaderboardUpdate(databaseGame.getGameMode()));
+                                                             .async(() -> DatabaseManager.gameService.create(databaseGame, collection));
                             taskChain.execute();
                             //}
                         }

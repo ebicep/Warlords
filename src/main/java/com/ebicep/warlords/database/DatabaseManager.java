@@ -3,8 +3,6 @@ package com.ebicep.warlords.database;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.commands.debugcommands.misc.AdminCommand;
 import com.ebicep.warlords.database.configuration.ApplicationConfiguration;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.games.pojos.GameHologramSelection;
 import com.ebicep.warlords.leaderboards.GameLeaderboards;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
@@ -131,11 +129,6 @@ public class DatabaseManager {
 
         WeeklyBlessings.loadAllWeeklyBlessings();
 
-        // the new boards replace the old ones, whose start-up load of every player is skipped
-        if (GameLeaderboards.enabledAtStartup()) {
-            StatsLeaderboardManager.enabled = false;
-        }
-
         ChatUtils.MessageType.GUILD_SERVICE.sendMessage("Storing all guilds");
         long guildStart = System.nanoTime();
         Warlords.newChain()
@@ -146,26 +139,15 @@ public class DatabaseManager {
                     ChatUtils.MessageType.GUILD_SERVICE.sendMessage("Stored " + GuildManager.GUILDS.size() + " guilds in " + (System.nanoTime() - guildStart) / 1000000 + "ms");
                     DatabaseTiming.checkTimings();
                     GuildManager.init();
-                    GuildLeaderboardManager.recalculateAllLeaderboards();
                     // after guilds, so boards show guild tags
-                    if (GameLeaderboards.enabledAtStartup()) {
-                        GameLeaderboards.start();
-                    }
+                    GameLeaderboards.start();
                 })
                 // in ticks, as the lobby game clears the lobby's entities a second after startup, and the event's NPC with them
                 .delay(20 * 10)
-                .sync(() -> {
-                    // after guilds, as an event that has ended gives guilds their rewards when it starts
-                    if (!StatsLeaderboardManager.enabled) {
-                        DatabaseGameEvent.startGameEvent();
-                    }
-                })
+                // after guilds, as an event that has ended gives guilds their rewards when it starts
+                .sync(DatabaseGameEvent::startGameEvent)
                 .delay(10, TimeUnit.SECONDS)
-                .sync(() -> {
-                    if (!StatsLeaderboardManager.enabled) {
-                        DatabaseTiming.checkLeaderboardResets();
-                    }
-                })
+                .sync(DatabaseTiming::resetPlayerStats)
                 .execute();
 
         //runnable that updates all player that need updating every 10 seconds (prevents spam update)
@@ -186,11 +168,6 @@ public class DatabaseManager {
                 PLAYER_CACHE_EVICTOR.sweep();
             }
         }.runTaskTimer(Warlords.getInstance(), 20 * 10, 20 * 10);
-
-        ChatUtils.MessageType.LEADERBOARDS.sendMessage("Loading Leaderboard Holograms - " + StatsLeaderboardManager.enabled);
-        Warlords.newChain()
-                .async(() -> StatsLeaderboardManager.addHologramLeaderboards(true))
-                .execute();
 
         //Loading last 5 games
         ChatUtils.MessageType.GAME_SERVICE.sendMessage("Loading Last Games");
@@ -390,8 +367,6 @@ public class DatabaseManager {
 
     private static boolean canEvictPlayers() {
         return FeatureFlags.isFeatureEnabled(FeatureFlags.PLAYER_CACHE_EVICTION, null)
-                // the old leaderboards rank whoever is cached
-                && !StatsLeaderboardManager.enabled
                 && playerService != null
                 && DatabaseHealth.isOperational()
                 && !Warlords.getInstance().isDisabling();

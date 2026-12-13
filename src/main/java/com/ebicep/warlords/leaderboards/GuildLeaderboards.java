@@ -1,4 +1,4 @@
-package com.ebicep.warlords.database.leaderboards.guilds;
+package com.ebicep.warlords.leaderboards;
 
 import com.ebicep.holograms.Hologram;
 import com.ebicep.holograms.HologramDataText;
@@ -6,13 +6,10 @@ import com.ebicep.holograms.HologramManager;
 import com.ebicep.holograms.VisibilityType;
 import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.events.pojos.DatabaseGameEvent;
 import com.ebicep.warlords.database.repositories.events.pojos.GameEvents;
-import com.ebicep.warlords.database.repositories.timings.pojos.Timing;
 import com.ebicep.warlords.guilds.Guild;
 import com.ebicep.warlords.guilds.GuildManager;
-import com.ebicep.warlords.leaderboards.GameLeaderboards;
 import com.ebicep.warlords.util.bukkit.ComponentBuilder;
 import com.ebicep.warlords.util.java.NumberFormat;
 import net.kyori.adventure.text.Component;
@@ -25,39 +22,17 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.TreeSet;
-import java.util.function.Function;
+import java.util.function.ToLongFunction;
 
-public class GuildLeaderboardManager {
+public class GuildLeaderboards {
 
     private static final int MAX_PAGES = 5;
     private static final int GUILDS_PER_PAGE = 10;
-    public static final HashMap<Timing, TreeSet<Guild>> EXPERIENCE_LEADERBOARD = new HashMap<>() {{
-        for (Timing value : Timing.VALUES) {
-            put(value, new TreeSet<>((g1, g2) -> Long.compare(g2.getExperience(value), g1.getExperience(value))));
-        }
-    }};
-    public static final HashMap<Timing, TreeSet<Guild>> COINS_LEADERBOARD = new HashMap<>() {{
-        for (Timing value : Timing.VALUES) {
-            put(value, new TreeSet<>((g1, g2) -> Long.compare(g2.getCoins(value), g1.getCoins(value))));
-        }
-    }};
     public static final Location EVENT_LEADERBOARD_LOCATION = new Location(LobbyWorld.WORLD, -2539.5, 55, 737.5);
     public static final List<Hologram> EVENT_LEADERBOARDS = new ArrayList<>();
-
-    public static void recalculateAllLeaderboards() {
-        EXPERIENCE_LEADERBOARD.forEach((timing, guilds) -> {
-            guilds.clear();
-            guilds.addAll(GuildManager.GUILDS);
-        });
-        COINS_LEADERBOARD.forEach((timing, guilds) -> {
-            guilds.clear();
-            guilds.addAll(GuildManager.GUILDS);
-        });
-        resetEventBoards();
-    }
 
     public static void clearEventBoards() {
         EVENT_LEADERBOARDS.forEach(Hologram::deleteHologram);
@@ -92,13 +67,13 @@ public class GuildLeaderboardManager {
                 "guildEventLeaderboardPoints",
                 EVENT_LEADERBOARD_LOCATION,
                 p -> {
-                    int page = GameLeaderboards.isRunning() ? GameLeaderboards.selection(p).getPage() : StatsLeaderboardManager.getPlayerInfo(p).getPage();
+                    int page = GameLeaderboards.selection(p).getPage();
                     return pageHologramData.get(Math.min(page, pageHologramData.size() - 1));
                 }
         ).setVisibility(VisibilityType.ALL).build();
         HologramManager.addHologram(board);
         EVENT_LEADERBOARDS.add(board);
-        Bukkit.getOnlinePlayers().forEach(GuildLeaderboardManager::resetVisibility);
+        Bukkit.getOnlinePlayers().forEach(GuildLeaderboards::resetVisibility);
     }
 
     public static void resetVisibility(Player player) {
@@ -123,14 +98,11 @@ public class GuildLeaderboardManager {
                 .build();
     }
 
-    public static void recalculateLeaderboard(Timing timing) {
-        EXPERIENCE_LEADERBOARD.get(timing).clear();
-        EXPERIENCE_LEADERBOARD.get(timing).addAll(GuildManager.GUILDS);
-        COINS_LEADERBOARD.get(timing).clear();
-        COINS_LEADERBOARD.get(timing).addAll(GuildManager.GUILDS);
-    }
+    public static Component getLeaderboardList(String leaderboardName, ToLongFunction<Guild> valueFunction) {
+        // a list, not a sorted set, so guilds with the same value are all shown
+        List<Guild> leaderboard = new ArrayList<>(GuildManager.GUILDS);
+        leaderboard.sort(Comparator.comparingLong(valueFunction).reversed());
 
-    public static Component getLeaderboardList(TreeSet<Guild> leaderboard, String leaderboardName, Function<Guild, Number> valueFunction) {
         TextComponent.Builder componentBuilder = Component.text("Guild " + leaderboardName + " Leaderboards", NamedTextColor.GREEN)
                                                           .append(Component.newline())
                                                           .toBuilder();
@@ -140,7 +112,7 @@ public class GuildLeaderboardManager {
             componentBuilder.append(Component.text(index + 1 + ". ", NamedTextColor.GRAY))
                             .append(Component.text(guild.getName(), NamedTextColor.GOLD))
                             .append(Component.text(" - ", NamedTextColor.GRAY))
-                            .append(Component.text(NumberFormat.addCommaAndRound(valueFunction.apply(guild).doubleValue())))
+                            .append(Component.text(NumberFormat.addCommaAndRound(valueFunction.applyAsLong(guild))))
                             .append(Component.newline());
             index++;
         }

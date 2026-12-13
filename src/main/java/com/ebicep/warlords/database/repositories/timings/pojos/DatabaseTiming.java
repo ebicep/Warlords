@@ -3,28 +3,25 @@ package com.ebicep.warlords.database.repositories.timings.pojos;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.DatabaseUpdater;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboard;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.illusionvendor.pojos.IllusionVendorWeeklyShop;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.game.option.pve.darkdescent.DarkDescentLeaderboard;
 import com.ebicep.warlords.guilds.Guild;
 import com.ebicep.warlords.guilds.GuildManager;
+import com.ebicep.warlords.leaderboards.WeeklyExperienceAwards;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.java.DateUtil;
+import com.mongodb.MongoCommandException;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
+import javax.annotation.Nullable;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @Document(collection = "Timings")
@@ -33,20 +30,7 @@ public class DatabaseTiming {
     public static final AtomicBoolean RESET_MONTHLY = new AtomicBoolean(false);
     public static final AtomicBoolean RESET_WEEKLY = new AtomicBoolean(false);
     public static final AtomicBoolean RESET_DAILY = new AtomicBoolean(false);
-    private static final String[] WEEKLY_EXPERIENCE_LEADERBOARDS = new String[]{
-            "Wins",
-            "Losses",
-            "Kills",
-            "Assists",
-            "Deaths",
-            "DHP",
-            "DHP Per Game",
-            "Damage",
-            "Healing",
-            "Absorbed",
-            "Flags Captured",
-            "Flags Returned",
-    };
+    private static final int NAMESPACE_NOT_FOUND = 26;
 
     public static void checkTimings() {
         Instant currentDate = Instant.now();
@@ -82,7 +66,6 @@ public class DatabaseTiming {
                             });
                             guild.queueUpdate();
                         }
-                        GuildLeaderboardManager.recalculateLeaderboard(Timing.MONTHLY);
                     }
                 })
                 .execute();
@@ -121,7 +104,6 @@ public class DatabaseTiming {
                             });
                             guild.queueUpdate();
                         }
-                        GuildLeaderboardManager.recalculateLeaderboard(Timing.WEEKLY);
                     }
 
                     IllusionVendorWeeklyShop.loadWeeklyIllusionVendor();
@@ -163,7 +145,6 @@ public class DatabaseTiming {
                             });
                             guild.queueUpdate();
                         }
-                        GuildLeaderboardManager.recalculateLeaderboard(Timing.DAILY);
                     }
                 })
                 .execute();
@@ -181,134 +162,85 @@ public class DatabaseTiming {
         return timing;
     }
 
-    public static void checkLeaderboardResets() {
-        if (RESET_MONTHLY.get()) {
-            RESET_MONTHLY.set(false);
-            try {
-                //clearing weekly
-                Warlords.newChain()
-                        .async(() -> {
-                            DatabaseManager.playerService.renameCollection(
-                                    PlayersCollections.MONTHLY.collectionName,
-                                    PlayersCollections.MONTHLY.collectionName + "_Previous",
-                                    true
-                            );
-                            DatabaseManager.playerService.deleteAll(PlayersCollections.MONTHLY);
-                            ChatUtils.MessageType.TIMINGS.sendMessage("Stored previous monthly stats and reset current monthly stats");
-                        })
-                        .execute();
-            } catch (Exception e) {
-                ChatUtils.MessageType.TIMINGS.sendErrorMessage("Error clearing monthly collection");
-            }
-            //reloading boards
-            DatabaseManager.PLAYER_CACHE.clear(PlayersCollections.MONTHLY);
-            DatabaseUpdater.clearQueue(PlayersCollections.MONTHLY);
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                // Intentional direct .put() after clear(): force-replace stale persisted rows; do not use cachePlayer()
-                DatabaseManager.CACHED_PLAYERS.get(PlayersCollections.MONTHLY).put(player.getUniqueId(), new DatabasePlayer(player.getUniqueId(), player.getName()));
-            }
-            Warlords.newChain()
-                    .delay(10 * 20)
-                    .sync(() -> StatsLeaderboardManager.resetLeaderboards(PlayersCollections.MONTHLY, null)).execute();
+    /**
+     * Archives and clears the daily, weekly and monthly player stats whose reset {@link #checkTimings()} flagged. Call on
+     * the main thread.
+     */
+    public static void resetPlayerStats() {
+        if (RESET_MONTHLY.getAndSet(false)) {
+            resetPlayerStats(PlayersCollections.MONTHLY, null);
         }
-        if (RESET_WEEKLY.get()) {
-            RESET_WEEKLY.set(false);
-//            try {
-//                //adding new document with top weekly players
-//                org.bson.Document topPlayers = getTopPlayersOnLeaderboard();
-//                MongoCollection<org.bson.Document> weeklyLeaderboards = DatabaseManager.warlordsDatabase.getCollection("Weekly_Leaderboards");
-//                weeklyLeaderboards.insertOne(topPlayers);
-//
-//                ExperienceManager.awardWeeklyExperience(topPlayers);
-//            } catch (Exception e) {
-//                ChatUtils.MessageType.TIMINGS.sendErrorMessage("ERROR DOING WEEKLY EXP THINGY - COMPS DIDNT HAPPEN?");
-//            }
-            try {
-                //clearing weekly
-                Warlords.newChain()
-                        .async(() -> {
-                            DatabaseManager.playerService.renameCollection(
-                                    PlayersCollections.WEEKLY.collectionName,
-                                    PlayersCollections.WEEKLY.collectionName + "_Previous",
-                                    true
-                            );
-                            DatabaseManager.playerService.deleteAll(PlayersCollections.WEEKLY);
-                            ChatUtils.MessageType.TIMINGS.sendMessage("Stored previous weekly stats and reset current weekly stats");
-                        })
-                        .execute();
-            } catch (Exception e) {
-                ChatUtils.MessageType.TIMINGS.sendErrorMessage("Error clearing weekly collection");
-            }
-            //reloading boards
-            DatabaseManager.PLAYER_CACHE.clear(PlayersCollections.WEEKLY);
-            DatabaseUpdater.clearQueue(PlayersCollections.WEEKLY);
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                // Intentional direct .put() after clear(): force-replace stale persisted rows; do not use cachePlayer()
-                DatabaseManager.CACHED_PLAYERS.get(PlayersCollections.WEEKLY).put(player.getUniqueId(), new DatabasePlayer(player.getUniqueId(), player.getName()));
-            }
-            Warlords.newChain()
-                    .delay(20)
-                    .sync(() -> StatsLeaderboardManager.resetLeaderboards(PlayersCollections.WEEKLY, null)).execute();
+        if (RESET_WEEKLY.getAndSet(false)) {
+            resetPlayerStats(PlayersCollections.WEEKLY, WeeklyExperienceAwards.currentAwardId());
         }
-        if (RESET_DAILY.get()) {
-            RESET_DAILY.set(false);
-
-            try {
-                //clearing daily
-                Warlords.newChain()
-                        .async(() -> {
-                            DatabaseManager.playerService.renameCollection(
-                                    PlayersCollections.DAILY.collectionName,
-                                    PlayersCollections.DAILY.collectionName + "_Previous",
-                                    true
-                            );
-                            DatabaseManager.playerService.deleteAll(PlayersCollections.DAILY);
-                            ChatUtils.MessageType.TIMINGS.sendMessage("Stored previous daily stats and reset current daily stats");
-                        })
-                        .execute();
-            } catch (Exception e) {
-                ChatUtils.MessageType.TIMINGS.sendErrorMessage("Error clearing daily collection");
-            }
-            //reloading boards
-            DatabaseManager.PLAYER_CACHE.clear(PlayersCollections.DAILY);
-            DatabaseUpdater.clearQueue(PlayersCollections.DAILY);
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                // Intentional direct .put() after clear(): force-replace stale persisted rows; do not use cachePlayer()
-                DatabaseManager.CACHED_PLAYERS.get(PlayersCollections.DAILY).put(player.getUniqueId(), new DatabasePlayer(player.getUniqueId(), player.getName()));
-            }
-            Warlords.newChain()
-                    .delay(20)
-                    .sync(() -> StatsLeaderboardManager.resetLeaderboards(PlayersCollections.DAILY, null)).execute();
+        if (RESET_DAILY.getAndSet(false)) {
+            resetPlayerStats(PlayersCollections.DAILY, null);
         }
+        // finishes a payout a restart interrupted; one a reset just saved is paid by that reset, and paying twice is guarded
+        WeeklyExperienceAwards.grant(WeeklyExperienceAwards.currentAwardId());
     }
 
-    public static org.bson.Document getTopPlayersOnLeaderboard() {
-        List<StatsLeaderboard> statsLeaderboards = StatsLeaderboardManager.STATS_LEADERBOARDS.get(StatsLeaderboardManager.GameType.CTF)
-                                                                                             .getCategories()
-                                                                                             .get(1)
-                                                                                             .getLeaderboards();
-        org.bson.Document document = new org.bson.Document("date", Instant.now()).append("total_players",
-                statsLeaderboards.get(0).getSortedPlayers(PlayersCollections.WEEKLY).size()
-        );
-        for (String title : WEEKLY_EXPERIENCE_LEADERBOARDS) {
-            statsLeaderboards.stream().filter(leaderboard -> leaderboard.getTitle().equals(title)).findFirst().ifPresent(leaderboard -> {
-                Number[] numbers = leaderboard.getTopThreeValues();
-                String[] names = leaderboard.getTopThreePlayerNames(numbers, DatabasePlayer::getName);
-                String[] uuids = leaderboard.getTopThreePlayerNames(numbers, databasePlayer -> databasePlayer.getUuid().toString());
-                List<org.bson.Document> topList = new ArrayList<>();
-                for (int i = 0; i < numbers.length; i++) {
-                    topList.add(new org.bson.Document("names", names[i]).append("uuids", uuids[i]).append("amount", numbers[i]));
-                }
-                org.bson.Document totalDocument = new org.bson.Document();
-                if (numbers[0] instanceof Integer) {
-                    totalDocument = new org.bson.Document("total", Arrays.stream(numbers).mapToInt(Number::intValue).sum());
-                } else if (numbers[0] instanceof Long) {
-                    totalDocument = new org.bson.Document("total", Arrays.stream(numbers).mapToLong(Number::longValue).sum());
-                }
-                document.append(title.toLowerCase().replace(" ", "_"), totalDocument.append("name", title).append("top", topList));
-            });
+    /**
+     * @param weeklyAwardId the weekly experience award to rank before and pay after the reset, null for the other collections
+     */
+    private static void resetPlayerStats(PlayersCollections collection, @Nullable String weeklyAwardId) {
+        Warlords.newChain()
+                .asyncFirst(() -> {
+                    if (weeklyAwardId != null) {
+                        // the stats are about to be archived, so rank them now. a failure doesn't stop the reset
+                        WeeklyExperienceAwards.rankAndSave(weeklyAwardId);
+                    }
+                    try {
+                        archive(collection);
+                        ChatUtils.MessageType.TIMINGS.sendMessage("Stored previous " + collection.name.toLowerCase() + " stats and reset current " + collection.name.toLowerCase() + " stats");
+                        return true;
+                    } catch (Exception e) {
+                        ChatUtils.MessageType.TIMINGS.sendErrorMessage("Error clearing " + collection.name.toLowerCase() + " collection");
+                        ChatUtils.MessageType.TIMINGS.sendErrorMessage(e);
+                        return false;
+                    }
+                })
+                .syncLast(archived -> {
+                    // without the archive, what is cached still matches what is stored
+                    if (!archived) {
+                        return;
+                    }
+                    DatabaseManager.PLAYER_CACHE.clear(collection);
+                    DatabaseUpdater.clearQueue(collection);
+                    for (Player player : Bukkit.getOnlinePlayers()) {
+                        // Intentional direct .put() after clear(): force-replace stale persisted rows; do not use cachePlayer()
+                        DatabaseManager.CACHED_PLAYERS.get(collection).put(player.getUniqueId(), new DatabasePlayer(player.getUniqueId(), player.getName()));
+                    }
+                    if (weeklyAwardId != null) {
+                        WeeklyExperienceAwards.grant(weeklyAwardId);
+                    }
+                })
+                .execute();
+    }
+
+    private static void archive(PlayersCollections collection) {
+        try {
+            DatabaseManager.playerService.renameCollection(
+                    collection.collectionName,
+                    collection.collectionName + "_Previous",
+                    true
+            );
+        } catch (Exception e) {
+            // nothing to archive if the collection doesn't exist
+            if (!isNamespaceNotFound(e)) {
+                throw e;
+            }
         }
-        return document;
+        DatabaseManager.playerService.deleteAll(collection);
+    }
+
+    private static boolean isNamespaceNotFound(Throwable throwable) {
+        for (Throwable cause = throwable; cause != null; cause = cause.getCause()) {
+            if (cause instanceof MongoCommandException commandException && commandException.getErrorCode() == NAMESPACE_NOT_FOUND) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Id

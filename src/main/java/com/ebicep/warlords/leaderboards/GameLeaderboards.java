@@ -6,8 +6,6 @@ import com.ebicep.holograms.HologramManager;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseHealth;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
-import com.ebicep.warlords.featureflags.FeatureFlags;
 import com.ebicep.warlords.guilds.Guild;
 import com.ebicep.warlords.guilds.GuildManager;
 import com.ebicep.warlords.guilds.GuildPlayer;
@@ -37,13 +35,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Lobby leaderboards that show what the site worker ranks from the stat rollups. The server keeps only each board's top
  * players and the online players' own ranks, and reloads them when the worker finishes a sync (every 10 minutes).
- * <p>
- * Replaces {@code com.ebicep.warlords.database.leaderboards.stats}. Off unless the {@value #FEATURE_FLAG} feature flag
- * is on at startup or {@code /gameleaderboards enable} is run; the old boards are turned off while this runs.
  */
 public final class GameLeaderboards implements Listener {
 
-    public static final String FEATURE_FLAG = "gameLeaderboards";
     /**
      * How often to check whether the worker has finished a newer sync, in ticks.
      */
@@ -70,10 +64,6 @@ public final class GameLeaderboards implements Listener {
     private static BukkitTask poller;
 
     private GameLeaderboards() {
-    }
-
-    public static boolean enabledAtStartup() {
-        return FeatureFlags.isFeatureEnabled(FEATURE_FLAG, false, null);
     }
 
     public static boolean isRunning() {
@@ -124,6 +114,8 @@ public final class GameLeaderboards implements Listener {
         SELECTIONS.clear();
         RANKS.clear();
         snapshot = null;
+        // sidebars fall back to PvE without a snapshot
+        Bukkit.getOnlinePlayers().forEach(player -> CustomScoreboard.getPlayerScoreboard(player).giveMainLobbyScoreboard());
         ChatUtils.MessageType.LEADERBOARDS.sendMessage("Stopped game leaderboards");
     }
 
@@ -245,7 +237,7 @@ public final class GameLeaderboards implements Listener {
     static void showSelection(Player player) {
         refresh(player);
         EventLeaderboards.refresh(player);
-        GuildLeaderboardManager.resetVisibility(player);
+        GuildLeaderboards.resetVisibility(player);
         CustomScoreboard.getPlayerScoreboard(player).giveMainLobbyScoreboard();
     }
 

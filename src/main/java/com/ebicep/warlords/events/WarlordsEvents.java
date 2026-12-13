@@ -11,22 +11,19 @@ import com.ebicep.warlords.commands.debugcommands.misc.AdminCommand;
 import com.ebicep.warlords.commands.debugcommands.misc.MuteCommand;
 import com.ebicep.warlords.database.DatabaseHealth;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.events.EventsLeaderboardManager;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.games.pojos.DatabaseGameBase;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.general.FutureMessage;
 import com.ebicep.warlords.events.player.DatabasePlayerFirstLoadEvent;
 import com.ebicep.warlords.events.player.ingame.WarlordsDamageHealingFinalEvent;
-import com.ebicep.warlords.leaderboards.GameLeaderboards;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.option.pvp.MountOption;
 import com.ebicep.warlords.game.GameAddon;
 import com.ebicep.warlords.game.GameManager;
 import com.ebicep.warlords.game.option.marker.FlagHolder;
 import com.ebicep.warlords.game.state.PreLobbyState;
+import com.ebicep.warlords.leaderboards.GuildLeaderboards;
 import com.ebicep.warlords.menu.PlayerHotBarItemListener;
 import com.ebicep.warlords.permissions.Permissions;
 import com.ebicep.warlords.player.general.CustomScoreboard;
@@ -263,18 +260,14 @@ public class WarlordsEvents implements Listener {
             }
             CustomScoreboard.applyLobbyPlayerNameToOthers(player);
             ExperienceManager.giveExperienceBar(player);
-            // the new boards show themselves on join, but the game holograms below still need setting
-            if (StatsLeaderboardManager.loaded || GameLeaderboards.isRunning()) {
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        StatsLeaderboardManager.setLeaderboardHologramVisibility(player);
-                        EventsLeaderboardManager.resetVisibility(player);
-                        GuildLeaderboardManager.resetVisibility(player);
-                        DatabaseGameBase.setGameHologramVisibility(player);
-                    }
-                }.runTaskLater(Warlords.getInstance(), 20);
-            }
+            // the boards show themselves on join, but the guild and game holograms still need setting
+            new BukkitRunnable() {
+                @Override
+                public void run() {
+                    GuildLeaderboards.resetVisibility(player);
+                    DatabaseGameBase.setGameHologramVisibility(player);
+                }
+            }.runTaskLater(Warlords.getInstance(), 20);
             CustomScoreboard.getPlayerScoreboard(player).giveMainLobbyScoreboard();
         }
 
@@ -329,9 +322,6 @@ public class WarlordsEvents implements Listener {
         if (e.getPlayer().getVehicle() != null) {
             e.getPlayer().getVehicle().remove();
         }
-        //removing player position boards
-//        StatsLeaderboardManager.removePlayerSpecificHolograms(e.getPlayer()); TODO
-
         sendHeaderFooterToAll(true);
 
         for (GameManager.GameHolder holder : Warlords.getGameManager().getGames()) {

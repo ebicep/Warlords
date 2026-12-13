@@ -7,7 +7,6 @@ import com.ebicep.holograms.VisibilityType;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseHealth;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.repositories.events.pojos.DatabaseGameEvent;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
@@ -80,7 +79,7 @@ public final class EventLeaderboards {
     }
 
     /**
-     * Ranks the current event's players again. Does nothing if there is no event or the new boards aren't running.
+     * Ranks the current event's players again. Does nothing if there is no event or the boards aren't running.
      */
     public static void reload() {
         DatabaseGameEvent event = DatabaseGameEvent.currentGameEvent;
@@ -164,7 +163,7 @@ public final class EventLeaderboards {
         texts = loaded;
         Bukkit.getOnlinePlayers().forEach(EventLeaderboards::refresh);
         // a game's end resets it before guilds have been given the game's points
-        GuildLeaderboardManager.resetEventBoards();
+        GuildLeaderboards.resetEventBoards();
     }
 
     private static void addHolograms(EventBoard board) {

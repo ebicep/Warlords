@@ -182,8 +182,8 @@ final class GameLeaderboardHolograms {
     }
 
     /**
-     * Three stacked lines, as the old switchers had: the choice before the selected one at the bottom, the selected one
-     * in the middle, the one after it on top. Clicking the top or bottom line moves to it.
+     * Three stacked lines: the choice before the selected one at the bottom, the selected one in the middle, the one
+     * after it on top. Clicking the top or bottom line moves to it.
      */
     private static <T> List<Hologram> switcher(Location location, String name, Options<T> options) {
         location = location.clone().add(0, -1.25, 0);

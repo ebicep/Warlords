@@ -2,13 +2,13 @@ package com.ebicep.warlords.guilds.menu;
 
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.timings.pojos.Timing;
 import com.ebicep.warlords.guilds.*;
 import com.ebicep.warlords.guilds.logs.AbstractGuildLog;
 import com.ebicep.warlords.guilds.logs.types.oneplayer.GuildLogCoinsConverted;
 import com.ebicep.warlords.guilds.upgrades.permanent.GuildUpgradesPermanent;
+import com.ebicep.warlords.leaderboards.GuildLeaderboards;
 import com.ebicep.warlords.menu.Menu;
 import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.util.bukkit.HeadUtils;
@@ -255,7 +255,7 @@ public class GuildMenu {
                                                             .append(Component.text(" guild coins.")),
                                                    true
                                            );
-                                           GuildLeaderboardManager.recalculateAllLeaderboards();
+                                           GuildLeaderboards.resetEventBoards();
                                            openGuildMenu(guild, player, 1);
                                        },
                                        (m2, e2) -> openGuildMenu(guild, player, 1),

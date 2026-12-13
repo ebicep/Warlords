@@ -9,7 +9,6 @@ import com.ebicep.warlords.commands.debugcommands.misc.MuteCommand;
 import com.ebicep.warlords.commands.debugcommands.misc.SeeAllChatsCommand;
 import com.ebicep.warlords.commands.miscellaneouscommands.StreamChaptersCommand;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.games.pojos.GameHologramSelection;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
@@ -67,7 +66,6 @@ public class MemoryManager implements Listener {
                     PLAYER_LOGOUT_TIMES.remove(uuid);
                     Warlords.SPAWN_POINTS.remove(uuid);
                     Quests.CACHED_PLAYER_QUESTS.remove(uuid);
-                    StatsLeaderboardManager.PLAYER_LEADERBOARD_INFOS.remove(uuid);
                     GameHologramSelection.remove(uuid);
                     ExperienceManager.CACHED_PLAYER_EXP_SUMMARY.remove(uuid);
                     GuildExperienceUtils.CACHED_PLAYER_EXP_SUMMARY.remove(uuid);
