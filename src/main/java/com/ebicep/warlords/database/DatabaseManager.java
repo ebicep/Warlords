@@ -20,6 +20,7 @@ import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayerPatches;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayerPvE;
+import com.ebicep.warlords.database.repositories.timings.PlayerStatsReset;
 import com.ebicep.warlords.database.repositories.timings.TimingsService;
 import com.ebicep.warlords.database.repositories.timings.pojos.DatabaseTiming;
 import com.ebicep.warlords.featureflags.FeatureFlags;
@@ -147,7 +148,7 @@ public class DatabaseManager {
                 // after guilds, as an event that has ended gives guilds their rewards when it starts
                 .sync(DatabaseGameEvent::startGameEvent)
                 .delay(10, TimeUnit.SECONDS)
-                .sync(DatabaseTiming::resetPlayerStats)
+                .sync(PlayerStatsReset::resetOwed)
                 .execute();
 
         //runnable that updates all player that need updating every 10 seconds (prevents spam update)

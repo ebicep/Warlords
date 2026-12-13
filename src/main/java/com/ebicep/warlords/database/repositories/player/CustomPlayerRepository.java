@@ -9,6 +9,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.UpdateDefinition;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,5 +50,9 @@ public interface CustomPlayerRepository {
     void renameCollection(String collectionName, String newCollectionName, boolean dropTarget);
 
     void ensureIndexes();
+
+    void ensureIndexes(PlayersCollections collection);
+
+    boolean hasPlayersCreatedBefore(Instant instant, PlayersCollections collection);
 
 }

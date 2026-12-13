@@ -2,24 +2,16 @@ package com.ebicep.warlords.database.repositories.timings.pojos;
 
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.DatabaseUpdater;
 import com.ebicep.warlords.database.repositories.illusionvendor.pojos.IllusionVendorWeeklyShop;
-import com.ebicep.warlords.database.repositories.player.PlayersCollections;
-import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.game.option.pve.darkdescent.DarkDescentLeaderboard;
 import com.ebicep.warlords.guilds.Guild;
 import com.ebicep.warlords.guilds.GuildManager;
-import com.ebicep.warlords.leaderboards.WeeklyExperienceAwards;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.java.DateUtil;
-import com.mongodb.MongoCommandException;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
-import javax.annotation.Nullable;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
@@ -27,16 +19,15 @@ import java.util.function.Consumer;
 @Document(collection = "Timings")
 public class DatabaseTiming {
 
-    public static final AtomicBoolean RESET_MONTHLY = new AtomicBoolean(false);
+    /**
+     * Whether the weekly timing reset during this startup.
+     */
     public static final AtomicBoolean RESET_WEEKLY = new AtomicBoolean(false);
-    public static final AtomicBoolean RESET_DAILY = new AtomicBoolean(false);
-    private static final int NAMESPACE_NOT_FOUND = 26;
 
     public static void checkTimings() {
         Instant now = Instant.now();
         checkTiming(Timing.MONTHLY, now, reset -> {
             if (reset) {
-                RESET_MONTHLY.set(true);
                 resetGuilds(Timing.MONTHLY);
             }
         });
@@ -49,10 +40,13 @@ public class DatabaseTiming {
         });
         checkTiming(Timing.DAILY, now, reset -> {
             if (reset) {
-                RESET_DAILY.set(true);
                 resetGuilds(Timing.DAILY);
             }
         });
+    }
+
+    public static String title(Timing type) {
+        return type.name + " Stats";
     }
 
     /**
@@ -61,7 +55,7 @@ public class DatabaseTiming {
      * @param afterwards run on the main thread with whether it reset
      */
     private static void checkTiming(Timing type, Instant now, Consumer<Boolean> afterwards) {
-        String title = type.name + " Stats";
+        String title = title(type);
         Warlords.newChain()
                 .asyncFirst(() -> {
                     DatabaseTiming timing = DatabaseManager.timingsService.findByTitle(title);
@@ -78,7 +72,7 @@ public class DatabaseTiming {
                         DarkDescentLeaderboard.awardWeeklyRewards(timing.getLastReset());
                     }
                     //updating date to current
-                    timing.setLastReset(periodStart);
+                    timing.resetTo(periodStart);
                     DatabaseManager.timingsService.update(timing);
                     ChatUtils.MessageType.TIMINGS.sendMessage(type.name + " information reset");
                     return true;
@@ -111,89 +105,27 @@ public class DatabaseTiming {
         this.lastReset = lastReset;
     }
 
+    /**
+     * Moves on to a new period, which the player stats then have to be cleared for.
+     */
+    public void resetTo(Instant periodStart) {
+        // timings from before this was tracked are up to date as of their last reset
+        if (playerStatsReset == null) {
+            playerStatsReset = lastReset;
+        }
+        lastReset = periodStart;
+    }
+
+    public boolean isPlayerStatsResetOwed() {
+        return playerStatsReset != null && playerStatsReset.isBefore(lastReset);
+    }
+
+    public void markPlayerStatsReset(Instant periodStart) {
+        playerStatsReset = periodStart;
+    }
+
     public Timing getTiming() {
         return timing;
-    }
-
-    /**
-     * Archives and clears the daily, weekly and monthly player stats whose reset {@link #checkTimings()} flagged. Call on
-     * the main thread.
-     */
-    public static void resetPlayerStats() {
-        if (RESET_MONTHLY.getAndSet(false)) {
-            resetPlayerStats(PlayersCollections.MONTHLY, null);
-        }
-        if (RESET_WEEKLY.getAndSet(false)) {
-            resetPlayerStats(PlayersCollections.WEEKLY, WeeklyExperienceAwards.currentAwardId());
-        }
-        if (RESET_DAILY.getAndSet(false)) {
-            resetPlayerStats(PlayersCollections.DAILY, null);
-        }
-        // finishes a payout a restart interrupted; one a reset just saved is paid by that reset, and paying twice is guarded
-        WeeklyExperienceAwards.grant(WeeklyExperienceAwards.currentAwardId());
-    }
-
-    /**
-     * @param weeklyAwardId the weekly experience award to rank before and pay after the reset, null for the other collections
-     */
-    private static void resetPlayerStats(PlayersCollections collection, @Nullable String weeklyAwardId) {
-        Warlords.newChain()
-                .asyncFirst(() -> {
-                    if (weeklyAwardId != null) {
-                        // the stats are about to be archived, so rank them now. a failure doesn't stop the reset
-                        WeeklyExperienceAwards.rankAndSave(weeklyAwardId);
-                    }
-                    try {
-                        archive(collection);
-                        ChatUtils.MessageType.TIMINGS.sendMessage("Stored previous " + collection.name.toLowerCase() + " stats and reset current " + collection.name.toLowerCase() + " stats");
-                        return true;
-                    } catch (Exception e) {
-                        ChatUtils.MessageType.TIMINGS.sendErrorMessage("Error clearing " + collection.name.toLowerCase() + " collection");
-                        ChatUtils.MessageType.TIMINGS.sendErrorMessage(e);
-                        return false;
-                    }
-                })
-                .syncLast(archived -> {
-                    // without the archive, what is cached still matches what is stored
-                    if (!archived) {
-                        return;
-                    }
-                    DatabaseManager.PLAYER_CACHE.clear(collection);
-                    DatabaseUpdater.clearQueue(collection);
-                    for (Player player : Bukkit.getOnlinePlayers()) {
-                        // Intentional direct .put() after clear(): force-replace stale persisted rows; do not use cachePlayer()
-                        DatabaseManager.CACHED_PLAYERS.get(collection).put(player.getUniqueId(), new DatabasePlayer(player.getUniqueId(), player.getName()));
-                    }
-                    if (weeklyAwardId != null) {
-                        WeeklyExperienceAwards.grant(weeklyAwardId);
-                    }
-                })
-                .execute();
-    }
-
-    private static void archive(PlayersCollections collection) {
-        try {
-            DatabaseManager.playerService.renameCollection(
-                    collection.collectionName,
-                    collection.collectionName + "_Previous",
-                    true
-            );
-        } catch (Exception e) {
-            // nothing to archive if the collection doesn't exist
-            if (!isNamespaceNotFound(e)) {
-                throw e;
-            }
-        }
-        DatabaseManager.playerService.deleteAll(collection);
-    }
-
-    private static boolean isNamespaceNotFound(Throwable throwable) {
-        for (Throwable cause = throwable; cause != null; cause = cause.getCause()) {
-            if (cause instanceof MongoCommandException commandException && commandException.getErrorCode() == NAMESPACE_NOT_FOUND) {
-                return true;
-            }
-        }
-        return false;
     }
 
     @Id
@@ -203,6 +135,11 @@ public class DatabaseTiming {
     private Instant lastReset = DateUtil.getResetDateToday();
     @Field("timing")
     private Timing timing;
+    /**
+     * The period the player stats were last cleared for, null in timings from before this was tracked.
+     */
+    @Field("player_stats_reset")
+    private Instant playerStatsReset;
 
     public DatabaseTiming() {
     }
@@ -216,6 +153,7 @@ public class DatabaseTiming {
         this.title = title;
         this.lastReset = lastReset;
         this.timing = timing;
+        this.playerStatsReset = lastReset;
     }
 
     @Override

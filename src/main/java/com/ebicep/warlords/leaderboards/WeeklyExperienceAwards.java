@@ -142,6 +142,13 @@ public final class WeeklyExperienceAwards {
         return awardId(LocalDate.now(ZoneOffset.UTC));
     }
 
+    /**
+     * The award id of the week a reset moves into.
+     */
+    public static String awardId(Instant periodStart) {
+        return awardId(LocalDate.ofInstant(periodStart, ZoneOffset.UTC));
+    }
+
     static String awardId(LocalDate date) {
         return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toString();
     }
@@ -149,8 +156,10 @@ public final class WeeklyExperienceAwards {
     /**
      * Ranks the weekly competitive CTF stats and saves the winners under the award id, unless that document already
      * exists. Blocks, so call it off the main thread, and before the weekly stats are cleared. Never throws.
+     *
+     * @return false if the winners couldn't be saved. Having none, or having saved them before, is not a failure
      */
-    public static void rankAndSave(String awardId) {
+    public static boolean rankAndSave(String awardId) {
         try {
             List<Row> rows = new ArrayList<>();
             Query query = new Query();
@@ -168,7 +177,7 @@ public final class WeeklyExperienceAwards {
             List<Winner> winners = rank(rows);
             if (winners.isEmpty()) {
                 ChatUtils.MessageType.TIMINGS.sendMessage("No weekly experience winners for " + awardId);
-                return;
+                return true;
             }
             Document document = new Document("_id", awardId)
                     .append("date", Date.from(Instant.now()))
@@ -182,9 +191,11 @@ public final class WeeklyExperienceAwards {
                 }
                 ChatUtils.MessageType.TIMINGS.sendMessage("Weekly experience winners for " + awardId + " are already saved, keeping them");
             }
+            return true;
         } catch (Exception e) {
             ChatUtils.MessageType.TIMINGS.sendErrorMessage("Could not save the weekly experience winners for " + awardId);
             ChatUtils.MessageType.TIMINGS.sendErrorMessage(e);
+            return false;
         }
     }
 

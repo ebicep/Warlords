@@ -6,6 +6,7 @@ import com.ebicep.warlords.util.chat.ChatUtils;
 import com.mongodb.MongoNamespace;
 import com.mongodb.client.model.RenameCollectionOptions;
 import org.bson.Document;
+import org.bson.types.ObjectId;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -16,7 +17,9 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.UpdateDefinition;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -126,7 +129,15 @@ public class CustomPlayerRepositoryImpl implements CustomPlayerRepository {
         ChatUtils.MessageType.PLAYER_SERVICE.sendMessage("Finished ensuring player indexes");
     }
 
-    private void ensureIndexes(PlayersCollections collection) {
+    @Override
+    public boolean hasPlayersCreatedBefore(Instant instant, PlayersCollections collection) {
+        // an ObjectId starts with the time it was created
+        Query query = new Query(Criteria.where("_id").lt(new ObjectId(Date.from(instant))));
+        return mongoTemplate.exists(query, collection.collectionName);
+    }
+
+    @Override
+    public void ensureIndexes(PlayersCollections collection) {
         ensureLastLoginIndex(collection);
         ensureUuidUniqueIndex(collection);
     }

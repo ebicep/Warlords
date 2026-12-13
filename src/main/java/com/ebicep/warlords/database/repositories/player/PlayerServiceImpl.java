@@ -14,6 +14,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.UpdateDefinition;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -174,6 +175,16 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     public void ensureIndexes() {
         playerRepository.ensureIndexes();
+    }
+
+    @Override
+    public void ensureIndexes(PlayersCollections collection) {
+        playerRepository.ensureIndexes(collection);
+    }
+
+    @Override
+    public boolean hasPlayersCreatedBefore(Instant instant, PlayersCollections collection) {
+        return playerRepository.hasPlayersCreatedBefore(instant, collection);
     }
 
 }
