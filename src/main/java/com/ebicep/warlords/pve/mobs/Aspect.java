@@ -91,6 +91,9 @@ public enum Aspect {
                             warlordsEntity.setDamageResistance(warlordsEntity.getSpec().getDamageResistance() + resistanceBonus);
                             speedModifier.setModifier(SPEED_REDUCTION);
                         }
+                        if (!negated) {
+                            playAura(warlordsEntity, ARMOURED, ticksElapsed, Particle.ASH);
+                        }
                         if (ticksElapsed % 20 == 0) {
                             EffectUtils.playCircularShieldAnimationWithInnerCircle(
                                     warlordsEntity.getLocation(),
@@ -202,10 +205,11 @@ public enum Aspect {
                     },
                     false,
                     (cooldown, ticksElapsed) -> {
-                        if (ticksElapsed % 10 != 0) {
+                        if (Aspect.isNegated(warlordsEntity)) {
                             return;
                         }
-                        if (Aspect.isNegated(warlordsEntity)) {
+                        playAura(warlordsEntity, CHILLING, ticksElapsed, Particle.SNOWFLAKE);
+                        if (ticksElapsed % 10 != 0) {
                             return;
                         }
                         EffectUtils.playCrownAnimation(warlordsEntity.getLocation(), Particle.SNOWFLAKE);
@@ -276,7 +280,9 @@ public enum Aspect {
                     },
                     false,
                     (cooldown, ticksElapsed) -> {
-
+                        if (!Aspect.isNegated(warlordsEntity)) {
+                            playAura(warlordsEntity, EVASIVE, ticksElapsed, Particle.WHITE_ASH);
+                        }
                     }
             ) {
 
@@ -314,6 +320,7 @@ public enum Aspect {
                         if (Aspect.isNegated(warlordsEntity)) {
                             return;
                         }
+                        playAura(warlordsEntity, INFERNAL, ticksElapsed, Particle.SMALL_FLAME);
                         // fire trail
                         if (ticksElapsed % 5 == 0) {
                             Location location = warlordsEntity.getLocation();
@@ -438,6 +445,9 @@ public enum Aspect {
                             modifier.set(warlordsEntity.getHealth().addModifier(FloatModifiable.ModifierType.ADDITIVE, name + " (Base)", additionalHealth));
                             knockbackImmunity.set(giveKnockbackImmunity(warlordsEntity));
                         }
+                        if (hasEffect.get()) {
+                            playAura(warlordsEntity, JUGGERNAUT, ticksElapsed, Particle.CRIT, 1.6f);
+                        }
                     }
             ));
         }
@@ -468,10 +478,11 @@ public enum Aspect {
                     },
                     false,
                     (cooldown, ticksElapsed) -> {
+                        if (Aspect.isNegated(warlordsEntity)) {
+                            return;
+                        }
+                        playAura(warlordsEntity, REGENERATIVE, ticksElapsed, Particle.HAPPY_VILLAGER);
                         if (ticksElapsed % 20 == 0) {
-                            if (Aspect.isNegated(warlordsEntity)) {
-                                return;
-                            }
                             warlordsEntity.addInstance(InstanceBuilder
                                     .healing()
                                     .cause("Regenerative")
@@ -510,6 +521,10 @@ public enum Aspect {
                             return;
                         }
                         modifier.setModifier(SPEED_BONUS);
+                        playAura(warlordsEntity, SWIFT, ticksElapsed, null);
+                        if (ticksElapsed % 4 == 0) {
+                            EffectUtils.displayParticle(Particle.CLOUD, warlordsEntity.getLocation().add(0, .1, 0), 1, .2, 0, .2, 0);
+                        }
                         if (ticksElapsed % 10 == 0) {
                             PlayerFilter.entitiesAround(warlordsEntity, AURA_RADIUS, AURA_RADIUS, AURA_RADIUS)
                                         .aliveTeammatesOfExcludingSelf(warlordsEntity)
@@ -560,22 +575,7 @@ public enum Aspect {
                         if (Aspect.isNegated(warlordsEntity)) {
                             return;
                         }
-                        if (ticksElapsed % 3 == 0) {
-                            EffectUtils.displayParticle(
-                                    Particle.DUST,
-                                    warlordsEntity.getLocation().add(
-                                            0,
-                                            1.2,
-                                            0
-                                    ),
-                                    1,
-                                    .5,
-                                    .5,
-                                    .5,
-                                    0,
-                                    new Particle.DustOptions(Color.fromRGB(255, 0, 0), 1)
-                            );
-                        }
+                        playAura(warlordsEntity, VAMPIRIC, ticksElapsed, ticksElapsed % 12 == 0 ? Particle.DAMAGE_INDICATOR : null);
                         if (ticksElapsed % 20 != 0) {
                             return;
                         }
@@ -679,6 +679,9 @@ public enum Aspect {
     ;
 
     public static final Aspect[] VALUES = values();
+    private static final int AURA_INTERVAL = 4;
+    private static final double AURA_ORBIT_RADIUS = .75;
+    private static final double[] AURA_HEIGHTS = {.3, 1, 1.7};
     private static final Map<Pair<Aspect, Aspect>, String> NAMING = new HashMap<>() {{
         put(new Pair<>(ARMOURED, null), "Shattering");
         put(new Pair<>(CHILLING, null), "Heated");
@@ -769,6 +772,45 @@ public enum Aspect {
             return;
         }
         warlordsEntity.getCooldownManager().addCooldown(cooldownSupplier.get());
+    }
+
+    private static void playAura(WarlordsEntity warlordsEntity, Aspect aspect, int ticksElapsed, @Nullable Particle accent) {
+        playAura(warlordsEntity, aspect, ticksElapsed, accent, 1);
+    }
+
+    private static void playAura(WarlordsEntity warlordsEntity, Aspect aspect, int ticksElapsed, @Nullable Particle accent, float dustSize) {
+        if (ticksElapsed % AURA_INTERVAL != 0) {
+            return;
+        }
+        double scale = getScale(warlordsEntity);
+        double radius = AURA_ORBIT_RADIUS * scale;
+        Location center = warlordsEntity.getLocation();
+        Particle.DustOptions dust = new Particle.DustOptions(
+                Color.fromRGB(aspect.textColor.red(), aspect.textColor.green(), aspect.textColor.blue()),
+                dustSize
+        );
+        for (int i = 0; i < AURA_HEIGHTS.length; i++) {
+            double angle = ticksElapsed * .15 + i * 2 * Math.PI / AURA_HEIGHTS.length;
+            Location point = center.clone().add(Math.cos(angle) * radius, AURA_HEIGHTS[i] * scale, Math.sin(angle) * radius);
+            EffectUtils.displayParticle(Particle.DUST, point, 1, 0, 0, 0, 0, dust);
+        }
+        if (accent != null) {
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            Location point = center.clone().add(
+                    random.nextDouble(-radius, radius),
+                    random.nextDouble(0, 1.8 * scale),
+                    random.nextDouble(-radius, radius)
+            );
+            EffectUtils.displayParticle(accent, point, 1, 0, 0, 0, 0);
+        }
+    }
+
+    private static double getScale(WarlordsEntity warlordsEntity) {
+        if (!(warlordsEntity.getEntity() instanceof LivingEntity livingEntity)) {
+            return 1;
+        }
+        AttributeInstance scale = livingEntity.getAttribute(Attribute.SCALE);
+        return scale == null ? 1 : scale.getValue();
     }
 
     private static void playRing(Location center, double radius, Particle particle, int points) {
