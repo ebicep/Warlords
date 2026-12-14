@@ -45,7 +45,8 @@ public class BotManager {
         TEAMS("teams"),
         BOT_TESTING("botTesting"),
         ADMIN_LOG("adminLog"),
-        ERRORS("errors");
+        ERRORS("errors"),
+        ANTI_CHEAT("antiCheat");
 
         private final String configKey;
 

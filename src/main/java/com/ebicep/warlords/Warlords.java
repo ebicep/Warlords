@@ -15,9 +15,9 @@ import com.ebicep.warlords.commands.debugcommands.misc.OldTestCommand;
 import com.ebicep.warlords.commands.miscellaneouscommands.StreamChaptersCommand;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.DatabaseUpdater;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.database.repositories.events.pojos.DatabaseGameEvent;
 import com.ebicep.warlords.events.GeneralEvents;
+import com.ebicep.warlords.events.ServerExceptionListener;
 import com.ebicep.warlords.events.WarlordsEvents;
 import com.ebicep.warlords.game.*;
 import com.ebicep.warlords.game.option.LobbyGameOption;
@@ -192,7 +192,7 @@ public class Warlords extends JavaPlugin {
 
     @Nonnull
     public static Location getRejoinPoint(@Nonnull UUID key) {
-        return SPAWN_POINTS.getOrDefault(key, StatsLeaderboardManager.MAIN_LOBBY_SPAWN);
+        return SPAWN_POINTS.getOrDefault(key, LobbyWorld.SPAWN);
     }
 
     /**
@@ -358,6 +358,7 @@ public class Warlords extends JavaPlugin {
             }
         }
 
+        getServer().getPluginManager().registerEvents(new ServerExceptionListener(), this);
         getServer().getPluginManager().registerEvents(new WarlordsEvents(), this);
         getServer().getPluginManager().registerEvents(new GeneralEvents(), this);
         GeneralEvents.applyWorldRulesToLoadedWorlds();

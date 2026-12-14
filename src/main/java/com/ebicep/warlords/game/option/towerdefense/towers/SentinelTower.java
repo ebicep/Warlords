@@ -12,6 +12,7 @@ import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsTower;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.player.ingame.instances.InstanceFlags;
+import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import fr.skytasul.guardianbeam.Laser;
 import org.bukkit.Location;
@@ -139,6 +140,7 @@ public class SentinelTower extends AbstractTower implements Upgradeable.Path2 {
         private WarlordsEntity target;
         @Nullable
         private Laser.GuardianLaser laser;
+        private boolean laserFailed;
 
         public BeamAttack() {
             super(AbstractAbilityBuilder.create("beamAttack").td().cooldown(3).energyCost(0));
@@ -172,7 +174,7 @@ public class SentinelTower extends AbstractTower implements Upgradeable.Path2 {
         @Override
         public void runEveryTick(@org.jetbrains.annotations.Nullable WarlordsEntity warlordsEntity) {
             super.runEveryTick(warlordsEntity);
-            if (target != null && target.isAlive() && warlordsEntity instanceof WarlordsTower warlordsTower) {
+            if (!laserFailed && target != null && target.isAlive() && warlordsEntity instanceof WarlordsTower warlordsTower) {
                 resetLaser(warlordsTower);
             }
         }
@@ -188,7 +190,8 @@ public class SentinelTower extends AbstractTower implements Upgradeable.Path2 {
                     }
                     laser.start(Warlords.getInstance());
                 } catch (ReflectiveOperationException e) {
-                    throw new RuntimeException(e);
+                    laserFailed = true;
+                    ChatUtils.MessageType.TOWER_DEFENSE.sendErrorMessage(e);
                 }
             } else {
                 try {
@@ -199,7 +202,8 @@ public class SentinelTower extends AbstractTower implements Upgradeable.Path2 {
                         laser.moveEnd(target.getLocation());
                     }
                 } catch (ReflectiveOperationException e) {
-                    throw new RuntimeException(e);
+                    laserFailed = true;
+                    ChatUtils.MessageType.TOWER_DEFENSE.sendErrorMessage(e);
                 }
             }
         }

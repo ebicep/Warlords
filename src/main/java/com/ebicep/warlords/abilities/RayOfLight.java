@@ -183,7 +183,7 @@ public class RayOfLight extends AbstractBeam<RayOfLight, RayOfLight.RayOfLightSt
             }, cooldownManager -> {
             }, masterInt("durationTicks")
             ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + (maxStacks ? masterValue("maxStacksDamagePercent") : masterValue("damagePercent")) / 100);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, (maxStacks ? masterValue("maxStacksDamagePercent") : masterValue("damagePercent")) / 100);
                     }
             ));
         }

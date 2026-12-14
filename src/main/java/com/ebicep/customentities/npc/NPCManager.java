@@ -5,8 +5,8 @@ import com.ebicep.holograms.Hologram;
 import com.ebicep.holograms.HologramDataText;
 import com.ebicep.holograms.HologramManager;
 import com.ebicep.holograms.VisibilityType;
+import com.ebicep.warlords.LobbyWorld;
 import com.ebicep.warlords.Warlords;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.game.option.pve.ReadyUpOption;
 import com.ebicep.warlords.util.bukkit.ComponentBuilder;
@@ -86,7 +86,7 @@ public class NPCManager {
 //        npc.getOrAddTrait(SkinTrait.class).setSkinName("Chessking345");
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 17.5, 82, 138.5, 45, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 17.5, 82, 138.5, 45, 0));
     }
 
     private static void createSiegeNPC() {
@@ -97,7 +97,7 @@ public class NPCManager {
 //        npc.getOrAddTrait(SkinTrait.class).setSkinName("");
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 20.5, 82, 140.5, 45, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 20.5, 82, 140.5, 45, 0));
     }
 
     private static void createWaveDefenseNPC() {
@@ -108,7 +108,7 @@ public class NPCManager {
 //        npc.getOrAddTrait(SkinTrait.class).setSkinName("Plikie");
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 17.5, 82, 160.5, 135, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 17.5, 82, 160.5, 135, 0));
     }
 
     private static void createOnslaughtNPC() {
@@ -119,7 +119,7 @@ public class NPCManager {
 //        npc.getOrAddTrait(SkinTrait.class).setSkinName("Heatran");
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 5.5, 82, 160.5, -135, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 5.5, 82, 160.5, -135, 0));
     }
 
     private static void createTreasureHuntNPC() {
@@ -130,7 +130,7 @@ public class NPCManager {
 //        npc.getOrAddTrait(SkinTrait.class).setSkinName("Alexred2522");
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 67.5, 93, 212.5, -180, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 67.5, 93, 212.5, -180, 0));
     }
 
     private static void createDarkDescentNPC() {
@@ -140,7 +140,7 @@ public class NPCManager {
         npc.addTrait(DarkDescentStartTrait.class);
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), -15.5, 81, 144.5, 0, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, -15.5, 81, 144.5, 0, 0));
     }
 
     private static void createAnomalyNPC() {
@@ -151,7 +151,7 @@ public class NPCManager {
 //        npc.getOrAddTrait(SkinTrait.class).setSkinName("Alexred2522");
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 20.5, 82, 158.5, 135, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 20.5, 82, 158.5, 135, 0));
     }
 
     public static void createMasterworksFairNPC() {
@@ -166,7 +166,7 @@ public class NPCManager {
         lookClose.setPerPlayer(true);
         lookClose.toggle();
 
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 63, 81, 163, 135, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 63, 81, 163, 135, 0));
     }
 
     public static void createWeaponsManagerNPC() {
@@ -180,7 +180,7 @@ public class NPCManager {
         lookClose.toggle();
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        Location location = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 53.5, 81, 157.5, 180, 0);
+        Location location = new Location(LobbyWorld.WORLD, 53.5, 81, 157.5, 180, 0);
         npc.spawn(location);
 
         HologramDataText hologramDataText = new HologramDataText.Builder<>(ComponentBuilder.create(
@@ -205,7 +205,7 @@ public class NPCManager {
         lookClose.toggle();
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 51.5, 81, 157.5, 180, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 51.5, 81, 157.5, 180, 0));
     }
 
     public static void createAscendantWeaponNPC() {
@@ -219,7 +219,7 @@ public class NPCManager {
         lookClose.toggle();
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 67.5, 93, 212.5, -180, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 67.5, 93, 212.5, -180, 0));
 
     }
 
@@ -235,7 +235,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        Location location = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 49.5, 81, 142.5, 0, 0);
+        Location location = new Location(LobbyWorld.WORLD, 49.5, 81, 142.5, 0, 0);
         npc.spawn(location);
 
         HologramDataText hologramDataText = new HologramDataText.Builder<>(ComponentBuilder.create(
@@ -266,7 +266,7 @@ public class NPCManager {
         lookClose.toggle();
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        Location location = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 29.5, 81, 167.5, 90, 0);
+        Location location = new Location(LobbyWorld.WORLD, 29.5, 81, 167.5, 90, 0);
         npc.spawn(location);
 
         HologramDataText hologramDataText = new HologramDataText.Builder<>(ComponentBuilder.create(
@@ -293,7 +293,7 @@ public class NPCManager {
         lookClose.toggle();
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        Location location = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 29.5, 81, 165.5, 90, 0);
+        Location location = new Location(LobbyWorld.WORLD, 29.5, 81, 165.5, 90, 0);
         npc.spawn(location);
 
         HologramDataText hologramDataText = new HologramDataText.Builder<>(ComponentBuilder.create(
@@ -315,7 +315,7 @@ public class NPCManager {
         npc.addTrait(StarPieceSynthesizerTrait.class);
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 40.5, 74, 169, 0, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 40.5, 74, 169, 0, 0));
     }
 
     public static void createItemCrafterNPC() {
@@ -329,7 +329,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        Location location = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 24.5, 93, 208.5, 90, 0);
+        Location location = new Location(LobbyWorld.WORLD, 24.5, 93, 208.5, 90, 0);
         npc.spawn(location);
     }
 
@@ -344,7 +344,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), -9.5, 74, 97.5, -180, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, -9.5, 74, 97.5, -180, 0));
     }
 
     public static void createPrestigeVendorNPC() {
@@ -358,7 +358,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), -21.5, 88, 183.5, 90, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, -21.5, 88, 183.5, 90, 0));
     }
 
     public static void createSeasonalVendorNPC() {
@@ -372,7 +372,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), -3, 81, 135, -45, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, -3, 81, 135, -45, 0));
     }
 
     public static void createAscendantVendorNPC() {
@@ -386,7 +386,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 20.5, 93, 208.5, -90, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 20.5, 93, 208.5, -90, 0));
     }
 
     public static void createRaidOneNPC() {
@@ -400,7 +400,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        Location loc = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 28.5, 94, 262.5, -180, 0);
+        Location loc = new Location(LobbyWorld.WORLD, 28.5, 94, 262.5, -180, 0);
         npc.spawn(loc);
 
         new BukkitRunnable() {
@@ -428,7 +428,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        Location loc = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 71.5, 93, 198.5, 90, 0);
+        Location loc = new Location(LobbyWorld.WORLD, 71.5, 93, 198.5, 90, 0);
         npc.spawn(loc);
     }
 
@@ -449,7 +449,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        Location loc = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 65.5, 81, 146.5, 75, 0);
+        Location loc = new Location(LobbyWorld.WORLD, 65.5, 81, 146.5, 75, 0);
         npc.spawn(loc);
 
         new BukkitRunnable() {
@@ -490,7 +490,7 @@ public class NPCManager {
         Equipment equipment = npc.getOrAddTrait(Equipment.class);
         equipment.set(Equipment.EquipmentSlot.HAND, new ItemStack(Material.BEDROCK));
 
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), -2532.5, 48.5, 746.8, 90, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, -2532.5, 48.5, 746.8, 90, 0));
     }
 
     public static void createTutorialGuideNPC() {
@@ -506,7 +506,7 @@ public class NPCManager {
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        Location location = new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 11.5, 81, 155.5, 180, 0);
+        Location location = new Location(LobbyWorld.WORLD, 11.5, 81, 155.5, 180, 0);
         npc.spawn(location);
     }
 
@@ -534,6 +534,6 @@ public class NPCManager {
         npc.addTrait(MainLobbySetupTrait.class);
 
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), -58.5, 60, 83, 113, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, -58.5, 60, 83, 113, 0));
     }
 }

@@ -140,9 +140,9 @@ public class LightInfusionProtector extends AbstractLightInfusion {
                         ).addModifier(
                                 Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE,
                                 (event, currentDamageValue) -> {
-                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
+                                    currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
                                             "Ornament of Darkness",
-                                            1 + Math.min(master2Int("maxDamagePercent"), multiplier.get()) / 100f
+                                            Math.min(master2Int("maxDamagePercent"), multiplier.get()) / 100f
                                     );
                                 }
                         ).addModifier(

@@ -662,8 +662,8 @@
             "critMultiplier": 175
           },
           "shatterBoltDamage": {
-            "min": 409,
-            "max": 554
+            "min": 609,
+            "max": 874
           }
         },
         "slowDurationSeconds": 2
@@ -822,8 +822,8 @@
         "castRadius": 15,
         "damageValues": {
           "rainStrikeDamage": {
-            "min": 224,
-            "max": 377
+            "min": 644,
+            "max": 785
           }
         },
         "healingValues": {
@@ -1016,7 +1016,7 @@
         "name": "Intervene",
         "description": "Protect the target ally, reducing the damage they take by {{damageReduction;%}} and redirecting {{damage;%}} of the damage they would have taken back to you. You can protect the target for a maximum of {{damageReduction}} damage. You must remain within {{blocks}} of each other. Lasts {{ticks}}.\n\nHas an initial cast range of {{blocks}}.",
         "descriptionVariants": {
-          "pve": "Protect up to 2 target allies, reducing the damage they take by {{damageReduction;%}} and redirecting {{damage;%}} of the damage they would have taken back to you. You can protect the target for a maximum of {{damageReduction}} damage. You must remain within {{blocks}} of each other. For every 100 damage prevented, increase your damage by 1%. Lasts {{ticks}}.\n\nHas an initial cast range of {{blocks}}."
+          "pve": "Protect up to 2 target allies, reducing the damage they take by {{damageReduction;%}} and redirecting {{damage;%}} of the damage they would have taken back to you. You can protect the target for a maximum of {{damageReduction}} damage. You must remain within {{blocks}} of each other. For every 100 damage prevented, increase your damage by 1% (max 50%). Lasts {{ticks}}.\n\nHas an initial cast range of {{blocks}}."
         },
         "cooldown": 14,
         "energyCost": 20,
@@ -1226,14 +1226,13 @@
         "name": "Order of Eviscerate",
         "description": "Cloak yourself for {{ticks}}, granting you {{speed;%}} extra movement speed and making you {{dark_green:INVIS}} to the enemy for the duration. However, taking up to {{damage}} fall damage or any type of ability damage will end your invisibility.\n\nAll your attacks against an enemy will mark them vulnerable. Vulnerable enemies take {{damage;%}} more damage.\n\nSuccessfully killing your mark will reduce your {{aqua:Order of Eviscerate}}'s cooldown by {{ticks}}. Assists only reduce {{ticks}}.\n\nIf your mark dies, the cooldown of {{aqua:Soul Switch}} is reset.",
         "descriptionVariants": {
-          "pve": "Cloak yourself for {{ticks}}, granting you {{speed;%}} extra movement speed and making you {{dark_green:INVIS}} to the enemy for the duration. However, taking up to {{damage}} fall damage or any type of ability damage will end your invisibility.\n\nAll your attacks against an enemy will mark them vulnerable. Vulnerable enemies take {{damage;%}} more damage.\n\nSuccessfully killing your mark will {{yellow:reduce}} your {{aqua:Shadow Step}} cooldown by {{gold:2}} seconds and {{aqua:Order of Eviscerate}} by {{ticks}}. Assisting in killing your mark will {{yellow:reduce}} your {{aqua:Order of Eviscerate}} cooldown by {{ticks}}."
+          "pve": "Cloak yourself for {{ticks}}, granting you {{speed;%}} extra movement speed and making you {{dark_green:INVIS}} to the enemy for the duration. However, taking up to {{damage}} fall damage or any type of ability damage will end your invisibility.\n\nAll your attacks against an enemy will mark them vulnerable. Vulnerable enemies take {{damage;x}} damage.\n\nSuccessfully killing your mark will {{yellow:reduce}} your {{aqua:Shadow Step}} cooldown by {{gold:2}} seconds and {{aqua:Order of Eviscerate}} by {{ticks}}. Assisting in killing your mark will {{yellow:reduce}} your {{aqua:Order of Eviscerate}} cooldown by {{ticks}}."
         },
         "cooldown": 50,
         "energyCost": 20,
         "tickDuration": 160,
         "maxDamageThreshold": 600,
         "vulnerableDamageBonus": 10,
-        "backstabDamageBonus": 10,
         "speedBuff": 40,
         "orderKillCooldownReduction": 30,
         "orderAssistCooldownReduction": 20
@@ -1436,7 +1435,7 @@
         "critMultiplierReducedBy": 25,
         "hexIntervalTicks": 60,
         "stacksGranted": 1,
-        "damageReductionPve": 25,
+        "damageReductionPve": 15,
         "radius": 8,
         "tickDuration": 300,
         "maxBeaconsAtATime": 2
@@ -2041,7 +2040,13 @@
         }
       },
       "healingRain": {
-        "cooldown": 48
+        "cooldown": 48,
+        "damageValues": {
+          "rainStrikeDamage": {
+            "min": 644,
+            "max": 785
+          }
+        }
       },
       "impalingStrike": {
         "leechAmount": 14,

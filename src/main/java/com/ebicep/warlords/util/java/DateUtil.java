@@ -20,18 +20,7 @@ public class DateUtil {
      * @return Todays date at 10 AM UTC - Server restart time is 10 AM UTC
      */
     public static Instant getResetDateToday() {
-        Instant instant = OffsetDateTime
-                .now(ZoneOffset.UTC)
-                .withHour(10)
-                .withMinute(0)
-                .withSecond(0)
-                .withNano(0)
-                .toInstant();
-        if (instant.isBefore(Instant.now())) {
-            return instant;
-        } else {
-            return instant.minus(1, ChronoUnit.DAYS);
-        }
+        return getPeriodStart(Instant.now(), ChronoUnit.DAYS);
     }
 
     /**
@@ -54,19 +43,7 @@ public class DateUtil {
      * @return The most recent Monday at 10 AM UTC (start of the current weekly period)
      */
     public static Instant getResetDateCurrentWeek() {
-        Instant instant = OffsetDateTime
-                .now(ZoneOffset.UTC)
-                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-                .withHour(10)
-                .withMinute(0)
-                .withSecond(0)
-                .withNano(0)
-                .toInstant();
-        if (instant.isBefore(Instant.now())) {
-            return instant;
-        } else {
-            return instant.minus(7, ChronoUnit.DAYS);
-        }
+        return getPeriodStart(Instant.now(), ChronoUnit.WEEKS);
     }
 
     /**
@@ -133,17 +110,23 @@ public class DateUtil {
      * @return The 1st of the current month at 10 AM UTC (start of the current monthly period)
      */
     public static Instant getResetDateCurrentMonth() {
-        OffsetDateTime reset = OffsetDateTime
-                .now(ZoneOffset.UTC)
-                .with(TemporalAdjusters.firstDayOfMonth())
-                .withHour(10)
-                .withMinute(0)
-                .withSecond(0)
-                .withNano(0);
-        if (reset.toInstant().isBefore(Instant.now())) {
-            return reset.toInstant();
-        }
-        return reset.minusMonths(1).toInstant();
+        return getPeriodStart(Instant.now(), ChronoUnit.MONTHS);
+    }
+
+    /**
+     * @param period {@link ChronoUnit#DAYS}, {@link ChronoUnit#WEEKS} or {@link ChronoUnit#MONTHS}
+     * @return The 10 AM UTC start of the period containing the instant. 10:00 itself belongs to the new period
+     */
+    public static Instant getPeriodStart(Instant instant, ChronoUnit period) {
+        // 10 hours earlier, the periods roll at midnight
+        LocalDate date = instant.atZone(ZoneOffset.UTC).minusHours(10).toLocalDate();
+        LocalDate start = switch (period) {
+            case DAYS -> date;
+            case WEEKS -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            case MONTHS -> date.withDayOfMonth(1);
+            default -> throw new IllegalArgumentException("Not a reset period: " + period);
+        };
+        return start.atTime(10, 0).toInstant(ZoneOffset.UTC);
     }
 
     public static String formatCurrentDateEST(String format) {

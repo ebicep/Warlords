@@ -101,7 +101,7 @@ public class LegendaryJuggernaut extends AbstractLegendaryWeapon implements Figh
                     for (int i = killMilestones.size() - 1; i >= 0; i--) {
                         int killMilestone = killMilestones.get(i);
                         if (playerKills >= killMilestone) {
-                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), 1 + (getDamageBoost() * (i + 1)) / 100f);
+                            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), (getDamageBoost() * (i + 1)) / 100f);
                             return;
                         }
                     }

@@ -13,13 +13,13 @@ import java.util.List;
 public class HeartOfGlass extends BaseSet {
 
     private int defenseStatsPenalty;
-    private int damageIncreasePercent;
+    private float damageIncreaseMultiplier;
 
     @Override
     public void init() {
         super.init();
         this.defenseStatsPenalty = getValue("defenseStatsPenalty", int.class);
-        this.damageIncreasePercent = getValue("damageIncreasePercent", int.class);
+        this.damageIncreaseMultiplier = getValue("damageIncreaseMultiplier", float.class);
     }
 
     @Override
@@ -34,7 +34,7 @@ public class HeartOfGlass extends BaseSet {
 
     @Override
     public List<Object> getVariables() {
-        return List.of(defenseStatsPenalty, damageIncreasePercent);
+        return List.of(defenseStatsPenalty, damageIncreaseMultiplier);
     }
 
     public class Bonus implements SetBonus.Bonus {
@@ -62,7 +62,7 @@ public class HeartOfGlass extends BaseSet {
                     currentDamageValue.addModifier(
                             FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
                             getName(),
-                            1 + damageIncreasePercent / 100f
+                            damageIncreaseMultiplier
                     )
             ));
         }

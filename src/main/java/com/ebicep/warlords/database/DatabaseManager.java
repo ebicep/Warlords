@@ -1,10 +1,10 @@
 package com.ebicep.warlords.database;
 
 import com.ebicep.warlords.Warlords;
+import com.ebicep.warlords.commands.debugcommands.misc.AdminCommand;
 import com.ebicep.warlords.database.configuration.ApplicationConfiguration;
-import com.ebicep.warlords.database.leaderboards.PlayerLeaderboardInfo;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
-import com.ebicep.warlords.database.leaderboards.stats.StatsLeaderboardManager;
+import com.ebicep.warlords.database.repositories.games.pojos.GameHologramSelection;
+import com.ebicep.warlords.leaderboards.GameLeaderboards;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
 import com.ebicep.warlords.database.repositories.events.GameEventsService;
 import com.ebicep.warlords.database.repositories.events.pojos.DatabaseGameEvent;
@@ -17,12 +17,15 @@ import com.ebicep.warlords.database.repositories.items.pojos.WeeklyBlessings;
 import com.ebicep.warlords.database.repositories.masterworksfair.MasterworksFairService;
 import com.ebicep.warlords.database.repositories.player.PlayerService;
 import com.ebicep.warlords.database.repositories.player.PlayersCollections;
-import com.ebicep.warlords.database.repositories.player.pojos.cache.StatPushUp;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayerPatches;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayerPvE;
+import com.ebicep.warlords.database.repositories.timings.PlayerStatsReset;
 import com.ebicep.warlords.database.repositories.timings.TimingsService;
 import com.ebicep.warlords.database.repositories.timings.pojos.DatabaseTiming;
+import com.ebicep.warlords.featureflags.FeatureFlags;
+import com.ebicep.warlords.game.Game;
+import com.ebicep.warlords.game.GameManager;
 import com.ebicep.warlords.guilds.GuildManager;
 import com.ebicep.warlords.player.general.Specializations;
 import com.ebicep.warlords.pve.Currencies;
@@ -41,10 +44,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.support.AbstractApplicationContext;
+import org.springframework.data.mongodb.core.query.Query;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -53,11 +60,14 @@ import java.util.function.Consumer;
 
 public class DatabaseManager {
 
-    public static final ConcurrentHashMap<PlayersCollections, ConcurrentHashMap<UUID, DatabasePlayer>> CACHED_PLAYERS = new ConcurrentHashMap<>() {{
-        for (PlayersCollections value : PlayersCollections.VALUES) {
-            put(value, new ConcurrentHashMap<>());
-        }
-    }};
+    public static final PlayerCache PLAYER_CACHE = new PlayerCache(DatabaseUpdater.PLAYER_SAVES, System::nanoTime);
+    public static final ConcurrentHashMap<PlayersCollections, ConcurrentHashMap<UUID, DatabasePlayer>> CACHED_PLAYERS = PLAYER_CACHE.players();
+    public static final PlayerCacheEvictor PLAYER_CACHE_EVICTOR = new PlayerCacheEvictor(
+            PLAYER_CACHE,
+            DatabaseManager::canEvictPlayers,
+            DatabaseManager::getPlayersInUse,
+            databasePlayer -> AdminCommand.BYPASSED_PLAYER_CURRENCIES.remove(databasePlayer.getPveStats())
+    );
     public static final DatabasePlayer CACHED_MOB_DATABASEPLAYER = new DatabasePlayer();
 
     public static MongoClient mongoClient;
@@ -120,10 +130,6 @@ public class DatabaseManager {
 
         WeeklyBlessings.loadAllWeeklyBlessings();
 
-        if (!StatsLeaderboardManager.enabled) {
-            DatabaseGameEvent.startGameEvent();
-        }
-
         ChatUtils.MessageType.GUILD_SERVICE.sendMessage("Storing all guilds");
         long guildStart = System.nanoTime();
         Warlords.newChain()
@@ -134,14 +140,15 @@ public class DatabaseManager {
                     ChatUtils.MessageType.GUILD_SERVICE.sendMessage("Stored " + GuildManager.GUILDS.size() + " guilds in " + (System.nanoTime() - guildStart) / 1000000 + "ms");
                     DatabaseTiming.checkTimings();
                     GuildManager.init();
-                    GuildLeaderboardManager.recalculateAllLeaderboards();
+                    // after guilds, so boards show guild tags
+                    GameLeaderboards.start();
                 })
-                .delay(20, TimeUnit.SECONDS)
-                .sync(() -> {
-                    if (!StatsLeaderboardManager.enabled) {
-                        DatabaseTiming.checkLeaderboardResets();
-                    }
-                })
+                // in ticks, as the lobby game clears the lobby's entities a second after startup, and the event's NPC with them
+                .delay(20 * 10)
+                // after guilds, as an event that has ended gives guilds their rewards when it starts
+                .sync(DatabaseGameEvent::startGameEvent)
+                .delay(10, TimeUnit.SECONDS)
+                .sync(PlayerStatsReset::resetOwed)
                 .execute();
 
         //runnable that updates all player that need updating every 10 seconds (prevents spam update)
@@ -155,10 +162,13 @@ public class DatabaseManager {
             }
         }.runTaskTimer(Warlords.getInstance(), 20 * 10, 20 * 10);
 
-        ChatUtils.MessageType.LEADERBOARDS.sendMessage("Loading Leaderboard Holograms - " + StatsLeaderboardManager.enabled);
-        Warlords.newChain()
-                .async(() -> StatsLeaderboardManager.addHologramLeaderboards(true))
-                .execute();
+        new BukkitRunnable() {
+
+            @Override
+            public void run() {
+                PLAYER_CACHE_EVICTOR.sweep();
+            }
+        }.runTaskTimer(Warlords.getInstance(), 20 * 10, 20 * 10);
 
         //Loading last 5 games
         ChatUtils.MessageType.GAME_SERVICE.sendMessage("Loading Last Games");
@@ -168,7 +178,7 @@ public class DatabaseManager {
                 .syncLast((games) -> {
                     ChatUtils.MessageType.GAME_SERVICE.sendMessage("Loaded Last Games in " + (System.nanoTime() - gameStart) / 1000000 + "ms");
                     DatabaseGameBase.previousGames.addAll(games);
-                    StatsLeaderboardManager.PLAYER_LEADERBOARD_INFOS.values().forEach(PlayerLeaderboardInfo::resetGameHologram);
+                    GameHologramSelection.resetAll();
                     Bukkit.getOnlinePlayers().forEach(DatabaseGameBase::setGameHologramVisibility);
                     DatabaseGameBase.createGameSwitcherHologram();
                     ChatUtils.MessageType.GAME_SERVICE.sendMessage("Set Game Hologram Visibility");
@@ -301,7 +311,7 @@ public class DatabaseManager {
         if (!enabled) {
             return;
         }
-        DatabaseUpdater.markPlayerForUpdate(databasePlayer, playersCollections);
+        PLAYER_CACHE.queueSave(databasePlayer, playersCollections);
     }
 
     @Nonnull
@@ -335,20 +345,93 @@ public class DatabaseManager {
      * @return the instance that remains in the cache (may differ from {@code candidate})
      */
     public static DatabasePlayer cachePlayer(PlayersCollections collection, DatabasePlayer candidate) {
-        ConcurrentHashMap<UUID, DatabasePlayer> cache = CACHED_PLAYERS.get(collection);
-        UUID uuid = candidate.getUuid();
-        return cache.compute(uuid, (k, existing) -> {
-            DatabasePlayer selected;
-            if (existing == null) {
-                selected = candidate;
-            } else if (existing.getId() == null && candidate.getId() != null) {
-                selected = candidate;
-            } else {
-                selected = existing;
+        return PLAYER_CACHE.cache(collection, candidate);
+    }
+
+    /**
+     * Adds every player found to the cache, so they can be changed without a later join or save overwriting it.
+     * The query has to load whole players, as they are saved whole. Call off the main thread.
+     *
+     * @return the cached players
+     */
+    public static List<DatabasePlayer> loadPlayers(Query query, PlayersCollections collection) {
+        List<DatabasePlayer> players = new ArrayList<>();
+        try (PlayerCache.Load ignored = PLAYER_CACHE.beginLoad()) {
+            playerService.forEach(query, collection, databasePlayer -> {
+                if (databasePlayer.getUuid() != null) {
+                    players.add(cachePlayer(collection, databasePlayer));
+                }
+            });
+        }
+        return players;
+    }
+
+    private static boolean canEvictPlayers() {
+        return FeatureFlags.isFeatureEnabled(FeatureFlags.PLAYER_CACHE_EVICTION, null)
+                && playerService != null
+                && DatabaseHealth.isOperational()
+                && !Warlords.getInstance().isDisabling();
+    }
+
+    /**
+     * @return everyone online or in a game, including those who left one that is still going
+     */
+    public static Set<UUID> getPlayersInUse() {
+        Set<UUID> uuids = new HashSet<>(Warlords.getPlayers().keySet());
+        Bukkit.getOnlinePlayers().forEach(player -> uuids.add(player.getUniqueId()));
+        for (GameManager.GameHolder holder : Warlords.getGameManager().getGames()) {
+            Game game = holder.getGame();
+            if (game != null) {
+                uuids.addAll(game.getPlayers().keySet());
             }
-            StatPushUp.warmAll(selected);
-            return selected;
+        }
+        return uuids;
+    }
+
+    /**
+     * Runs the action on the main thread once the player is loaded, straight away if they already are. Changing a player
+     * that isn't loaded loses the change, as the loaded one replaces the blank one {@link #getPlayer} gives out meanwhile.
+     * Call on the main thread. The action doesn't run if the player can't be loaded.
+     */
+    public static void withPlayer(UUID uuid, PlayersCollections collection, Consumer<DatabasePlayer> action) {
+        afterLoading(uuid, collection, () -> {
+            if (isLoaded(uuid, collection)) {
+                action.accept(getPlayer(uuid, collection));
+            } else {
+                ChatUtils.MessageType.WARLORDS.sendErrorMessage("Couldn't load " + uuid + " in " + collection + ", a change to them was skipped");
+            }
         });
+    }
+
+    /**
+     * Same as {@link #withPlayer}, but the action also runs if the player can't be loaded.
+     */
+    public static void afterLoading(UUID uuid, PlayersCollections collection, Runnable action) {
+        if (isLoaded(uuid, collection)) {
+            action.run();
+            return;
+        }
+        Warlords.newChain()
+                .async(() -> {
+                    try {
+                        playerService.findByUUID(uuid, collection, true);
+                    } catch (Exception e) {
+                        ChatUtils.MessageType.WARLORDS.sendErrorMessage(e);
+                    }
+                })
+                .sync(action::run)
+                .execute();
+    }
+
+    /**
+     * Online players count as loaded, as they are loaded while joining.
+     */
+    private static boolean isLoaded(UUID uuid, PlayersCollections collection) {
+        if (!enabled || Bukkit.getPlayer(uuid) != null) {
+            return true;
+        }
+        DatabasePlayer player = PLAYER_CACHE.get(uuid, collection);
+        return player != null && player.getId() != null;
     }
 
     private static DatabasePlayer stubPlayer(UUID uuid) {

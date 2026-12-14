@@ -2,10 +2,10 @@ package com.ebicep.warlords.guilds.bounty;
 
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.database.DatabaseManager;
-import com.ebicep.warlords.database.leaderboards.guilds.GuildLeaderboardManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.guilds.Guild;
 import com.ebicep.warlords.guilds.GuildPlayer;
+import com.ebicep.warlords.leaderboards.GuildLeaderboards;
 import com.ebicep.warlords.pve.Spendable;
 import com.ebicep.warlords.pve.rewards.types.BountyReward;
 import com.ebicep.warlords.util.java.DateUtil;
@@ -159,7 +159,7 @@ public final class GuildBountyManager {
         guild.addCurrentCoins(bounty.getGuildCoins());
         guild.addExperience(bounty.getGuildExperience());
         guild.queueUpdate();
-        GuildLeaderboardManager.recalculateAllLeaderboards();
+        GuildLeaderboards.resetEventBoards();
 
         guild.sendGuildMessageToOnlinePlayers(
                 Component.text("Guild bounty completed: ", NamedTextColor.GREEN)

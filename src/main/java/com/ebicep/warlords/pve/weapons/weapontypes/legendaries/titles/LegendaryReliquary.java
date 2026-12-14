@@ -61,8 +61,8 @@ public class LegendaryReliquary extends AbstractLegendaryWeapon implements Event
     public void applyToWarlordsPlayer(WarlordsPlayer player, PveOption pveOption) {
         super.applyToWarlordsPlayer(player, pveOption);
 
-        float incomingDamageIncrease = 1 + (incomingDamageIncreasePercent + incomingDamageIncreasePercentPerLevel * getTitleLevel()) / 100f;
-        float outgoingDamageIncrease = 1 + (outgoingDamageIncreasePercent + outgoingDamageIncreasePercentPerLevel * getTitleLevel()) / 100f;
+        float incomingDamageIncrease = (incomingDamageIncreasePercent + incomingDamageIncreasePercentPerLevel * getTitleLevel()) / 100f;
+        float outgoingDamageIncrease = (outgoingDamageIncreasePercent + outgoingDamageIncreasePercentPerLevel * getTitleLevel()) / 100f;
         player.getCooldownManager().addCooldown(new PermanentCooldown<>(
                 "Reliquary",
                 null,
@@ -74,10 +74,10 @@ public class LegendaryReliquary extends AbstractLegendaryWeapon implements Event
                 },
                 false
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), outgoingDamageIncrease);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), outgoingDamageIncrease);
                 }
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), incomingDamageIncrease);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), incomingDamageIncrease);
                 }
         ));
     }

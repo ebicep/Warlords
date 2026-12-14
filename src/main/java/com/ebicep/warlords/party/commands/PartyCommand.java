@@ -6,7 +6,9 @@ import co.aikar.commands.CommandIssuer;
 import co.aikar.commands.HelpEntry;
 import co.aikar.commands.annotation.*;
 import com.ebicep.jda.queuesystem.QueueManager;
+import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.config.ConfigManager;
+import com.ebicep.warlords.database.repositories.player.PlayersCollections;
 import com.ebicep.warlords.party.Party;
 import com.ebicep.warlords.party.PartyManager;
 import com.ebicep.warlords.party.PartyPlayer;
@@ -130,32 +132,35 @@ public class PartyCommand extends BaseCommand {
                          .append(Component.text("seconds to accept!"))
                          .build()
         );
-        ChatUtils.sendCenteredMessage(target, Component.text("------------------------------------------", NamedTextColor.BLUE, TextDecoration.BOLD));
-        ChatUtils.sendCenteredMessage(target,
-                Component.text().color(NamedTextColor.YELLOW)
-                         .append(Permissions.getPrefixWithColor(player, true))
-                         .append(Component.text(" has invited you to join "))
-                         .append(party.getPartyLeader()
-                                      .getUUID()
-                                      .equals(playerUUID) ?
-                                 Component.text("their party!") :
-                                 Component.textOfChildren(
-                                         Permissions.getPrefixWithColor(party.getPartyLeader().getUUID(), true),
-                                         Component.text("'s party!")
-                                 ))
-                         .build()
-        );
-        ChatUtils.sendCenteredMessage(target,
-                Component.text().color(NamedTextColor.YELLOW)
-                         .append(Component.text("You have"))
-                         .append(Component.text(" 60 ", NamedTextColor.RED))
-                         .append(Component.text("seconds to accept. "))
-                         .append(Component.text("Click here to join!", NamedTextColor.GOLD)
-                                          .hoverEvent(HoverEvent.showText(Component.text("Click to join the party!", NamedTextColor.GREEN)))
-                                          .clickEvent(ClickEvent.runCommand("/party join " + party.getLeaderName())))
-                         .build()
-        );
-        ChatUtils.sendCenteredMessage(target, Component.text("------------------------------------------", NamedTextColor.BLUE, TextDecoration.BOLD));
+        // the leader can be offline
+        DatabaseManager.afterLoading(party.getPartyLeader().getUUID(), PlayersCollections.LIFETIME, () -> {
+            ChatUtils.sendCenteredMessage(target, Component.text("------------------------------------------", NamedTextColor.BLUE, TextDecoration.BOLD));
+            ChatUtils.sendCenteredMessage(target,
+                    Component.text().color(NamedTextColor.YELLOW)
+                             .append(Permissions.getPrefixWithColor(player, true))
+                             .append(Component.text(" has invited you to join "))
+                             .append(party.getPartyLeader()
+                                          .getUUID()
+                                          .equals(playerUUID) ?
+                                     Component.text("their party!") :
+                                     Component.textOfChildren(
+                                             Permissions.getPrefixWithColor(party.getPartyLeader().getUUID(), true),
+                                             Component.text("'s party!")
+                                     ))
+                             .build()
+            );
+            ChatUtils.sendCenteredMessage(target,
+                    Component.text().color(NamedTextColor.YELLOW)
+                             .append(Component.text("You have"))
+                             .append(Component.text(" 60 ", NamedTextColor.RED))
+                             .append(Component.text("seconds to accept. "))
+                             .append(Component.text("Click here to join!", NamedTextColor.GOLD)
+                                              .hoverEvent(HoverEvent.showText(Component.text("Click to join the party!", NamedTextColor.GREEN)))
+                                              .clickEvent(ClickEvent.runCommand("/party join " + party.getLeaderName())))
+                             .build()
+            );
+            ChatUtils.sendCenteredMessage(target, Component.text("------------------------------------------", NamedTextColor.BLUE, TextDecoration.BOLD));
+        });
     }
 
     @Subcommand("join")

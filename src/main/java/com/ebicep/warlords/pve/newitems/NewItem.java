@@ -24,7 +24,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @TypeAlias("new_item")
 public class NewItem {
 
-    private static final double SCORE_ROLL_EXPONENT = 1.1;
+    private static final double SCORE_ROLL_EXPONENT = 2;
 
     private Instant creationTime = Instant.now();
     private UUID uuid = UUID.randomUUID();
@@ -137,7 +137,7 @@ public class NewItem {
         bonusAttributeDistribution.forEach((attribute, distributionPercent) -> {
             Pair<Float, Float> range = getTier().getBonusAttributeRanges().get(attribute);
             if (range != null) {
-                int bonusValue = (int) Math.ceil(range.getA() + (range.getB() - range.getA()) * (distributionPercent / 100f));
+                int bonusValue = getRolledValue(range, distributionPercent);
                 if (starPieceBonus != null && starPieceBonus.attribute() == attribute) {
                     bonusValue = (int) Math.ceil(bonusValue * (1 + starPieceBonus.starPiece().starPieceBonusValue / 100f));
                 }
@@ -147,16 +147,31 @@ public class NewItem {
         return attributeValues;
     }
 
+    private static int getRolledValue(Pair<Float, Float> range, int distributionPercent) {
+        return (int) Math.ceil(range.getA() + (range.getB() - range.getA()) * (distributionPercent / 100f));
+    }
+
     public float getItemScore() {
         if (bonusAttributeDistribution == null || bonusAttributeDistribution.isEmpty()) {
             return 0;
         }
-        double average = bonusAttributeDistribution.values()
-                                                   .stream()
-                                                   .mapToInt(Byte::intValue)
-                                                   .average()
-                                                   .orElse(0);
-        return Math.round(average * 100) / 100f;
+        double total = 0;
+        for (Map.Entry<NewItemAttribute, Byte> entry : bonusAttributeDistribution.entrySet()) {
+            int distributionPercent = entry.getValue();
+            Pair<Float, Float> range = getTier().getBonusAttributeRanges().get(entry.getKey());
+            if (range == null) {
+                total += distributionPercent / 100d;
+                continue;
+            }
+            int minValue = getRolledValue(range, 0);
+            int maxValue = getRolledValue(range, 100);
+            if (maxValue <= minValue) {
+                total += 1;
+                continue;
+            }
+            total += (double) (getRolledValue(range, distributionPercent) - minValue) / (maxValue - minValue);
+        }
+        return Math.round(total / bonusAttributeDistribution.size() * 10000) / 100f;
     }
 
     public NewItemTier getTier() {

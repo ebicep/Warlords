@@ -3,6 +3,7 @@ package com.ebicep.warlords.pve.newitems.setbonus.sets;
 import com.ebicep.warlords.abilities.internal.Shield;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
+import com.ebicep.warlords.player.ingame.cooldowns.CooldownFilter;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownTypes;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.PermanentCooldown;
 import com.ebicep.warlords.player.ingame.cooldowns.cooldowns.RegularCooldown;
@@ -19,7 +20,6 @@ public class Merciful extends BaseSet {
     private int healingToShieldPercent;
     private int maxShieldPercentOfMaxHealth;
     private int shieldDurationSeconds;
-    private int cooldownSeconds;
 
     @Override
     public void init() {
@@ -27,7 +27,6 @@ public class Merciful extends BaseSet {
         this.healingToShieldPercent = getValue("healingToShieldPercent", int.class);
         this.maxShieldPercentOfMaxHealth = getValue("maxShieldPercentOfMaxHealth", int.class);
         this.shieldDurationSeconds = getValue("shieldDurationSeconds", int.class);
-        this.cooldownSeconds = getValue("cooldownSeconds", int.class);
     }
 
     @Override
@@ -42,12 +41,10 @@ public class Merciful extends BaseSet {
 
     @Override
     public List<Object> getVariables() {
-        return List.of(healingToShieldPercent, maxShieldPercentOfMaxHealth, (float) shieldDurationSeconds, (float) cooldownSeconds);
+        return List.of(healingToShieldPercent, maxShieldPercentOfMaxHealth, (float) shieldDurationSeconds);
     }
 
     public class Bonus implements SetBonus.Bonus {
-
-        private int cooldownTicks;
 
         @Override
         public void apply(WarlordsPlayer warlordsPlayer) {
@@ -60,16 +57,11 @@ public class Merciful extends BaseSet {
                     CooldownTypes.ITEM,
                     cooldownManager -> {
                     },
-                    false,
-                    (cooldown, ticksElapsed) -> {
-                        if (cooldownTicks > 0) {
-                            cooldownTicks--;
-                        }
-                    }
+                    false
             ).addModifier(
                     Modifier.ON_OUTGOING_HEALING,
                     (event, currentHealValue, isCrit) -> {
-                        if (event.getFlags().contains(InstanceFlags.RECURSIVE) || cooldownTicks > 0 || currentHealValue <= 0) {
+                        if (event.getFlags().contains(InstanceFlags.RECURSIVE) || currentHealValue <= 0) {
                             return;
                         }
                         WarlordsEntity healed = event.getWarlordsEntity();
@@ -84,15 +76,23 @@ public class Merciful extends BaseSet {
                             return;
                         }
                         giveShield(warlordsPlayer, healed, shieldHealth);
-                        cooldownTicks = cooldownSeconds * 20;
                     }
             ));
         }
 
         private void giveShield(WarlordsPlayer from, WarlordsEntity to, float shieldHealth) {
+            String shieldName = getName() + " Shield";
+            boolean existingIsStronger = new CooldownFilter<>(to, RegularCooldown.class)
+                    .filterCooldownName(shieldName)
+                    .filterCooldownClassAndMapToObjectsOfClass(Shield.class)
+                    .anyMatch(existing -> existing.getShieldHealth() >= shieldHealth);
+            if (existingIsStronger) {
+                return;
+            }
+            to.getCooldownManager().removeCooldown(cd -> shieldName.equals(cd.getName()));
             Shield shield = new Shield(getName(), shieldHealth);
             to.getCooldownManager().addCooldown(new RegularCooldown<>(
-                    getName() + " Shield",
+                    shieldName,
                     "SHIELD",
                     Shield.class,
                     shield,

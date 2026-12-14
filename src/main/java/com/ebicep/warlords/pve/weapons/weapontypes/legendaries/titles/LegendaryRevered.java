@@ -110,9 +110,9 @@ public class LegendaryRevered extends AbstractLegendaryWeapon implements EventTi
                 (int) ((durationSeconds + durationSecondsPerLevel * getTitleLevel()) * 20)
         );
         cooldown.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
                     getTitleName(),
-                    1 + (damageIncreasePercent + damageIncreasePercentPerLevel * getTitleLevel()) / 100f
+                    (damageIncreasePercent + damageIncreasePercentPerLevel * getTitleLevel()) / 100f
             );
                 }
         );

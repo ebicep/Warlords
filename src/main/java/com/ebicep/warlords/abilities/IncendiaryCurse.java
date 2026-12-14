@@ -94,7 +94,7 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterValue("damageTakenPercent"), masterInt("durationTicks"));
+        return List.of(masterValue("damageTakenMultiplier"), masterInt("durationTicks"));
     }
 
     @Override
@@ -152,7 +152,7 @@ public class IncendiaryCurse extends AbstractAbility implements RedAbilityIcon, 
                         },
                         masterInt("durationTicks")
                 ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + masterValue("damageTakenPercent") / 100);
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, masterValue("damageTakenMultiplier"));
                         }
                 ));
             } else if (pveMasterUpgrade2) {
