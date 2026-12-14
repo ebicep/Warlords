@@ -15,13 +15,13 @@ import java.util.List;
 public class Swift extends BaseSet {
 
     private int movementSpeedPercent;
-    private int critChanceIncreasePercent;
+    private float critChanceIncreasePercent;
 
     @Override
     public void init() {
         super.init();
         this.movementSpeedPercent = getValue("movementSpeedPercent", int.class);
-        this.critChanceIncreasePercent = getValue("critChanceIncreasePercent", int.class);
+        this.critChanceIncreasePercent = getValue("critChanceIncreasePercent", float.class);
     }
 
     @Override

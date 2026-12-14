@@ -97,7 +97,7 @@ public class Inferno extends AbstractAbility implements OrangeAbilityIcon, Durat
                 WarlordsEntity hit = event.getWarlordsEntity();
                 int oldHitCount = hitCount.computeIfAbsent(hit, k -> 0);
                 hitCount.put(hit, oldHitCount + 1);
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, convertToMultiplicationDecimal(Math.min(masterValue("maxDamagePercent"), masterValue("damagePerHitPercent") * oldHitCount)));
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, Math.min(masterValue("maxDamagePercent"), masterValue("damagePerHitPercent") * oldHitCount) / 100);
             } else if (pveMasterUpgrade2) {
                 currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + master2Value("damagePercent") / 100);
             }

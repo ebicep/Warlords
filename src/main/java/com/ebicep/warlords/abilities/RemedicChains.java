@@ -172,7 +172,9 @@ public class RemedicChains extends AbstractAbility implements BlueAbilityIcon, D
         );
         remedicChainsCooldown.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
             currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE, name, damageValues.getBonusDamage().getValue());
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, pveMasterUpgrade2 ? 1 + master2Value("damagePercent") / 100 : 1);
+            if (pveMasterUpgrade2) {
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, master2Value("damagePercent") / 100);
+            }
                 }
         );
         if (pveMasterUpgrade2) {

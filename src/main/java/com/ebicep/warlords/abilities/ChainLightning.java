@@ -50,7 +50,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
                 })
         ).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
                     if (event.getSource().equals(giver)) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Aftershock", 1 + chainLightning.master2Value("damageTakenPercent") / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Aftershock", chainLightning.master2Value("damageTakenMultiplier"));
                     }
                 }
         ).addModifier(Modifier.ON_ENEMY_DEATH, (event, currentDamageValue, isCrit, isKiller) -> {
@@ -161,7 +161,7 @@ public class ChainLightning extends AbstractChain<ChainLightning, ChainLightning
     public List<Object> getMaster2DescriptionVariables() {
         return List.of(
                 master2Int("shockDurationTicks"),
-                master2Value("damageTakenPercent"),
+                master2Value("damageTakenMultiplier"),
                 master2Value("cooldownReductionSeconds")
         );
     }

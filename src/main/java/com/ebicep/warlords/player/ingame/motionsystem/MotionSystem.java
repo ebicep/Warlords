@@ -129,11 +129,15 @@ public class MotionSystem {
     }
 
     public void removeNegativeModifiers() {
-        update |= this.modifiers.removeIf(modifier -> modifier.getModifier() < 0 && !isKnockbackImmunity(modifier));
+        update |= this.modifiers.removeIf(modifier -> modifier.getModifier() < 0 && !isKnockbackImmunity(modifier) && !isBase(modifier));
     }
 
     public void removeModifier(String name) {
-        update |= this.modifiers.removeIf(modifier -> modifier.getName().equals(name) && !isKnockbackImmunity(modifier));
+        update |= this.modifiers.removeIf(modifier -> modifier.getName().equals(name) && !isKnockbackImmunity(modifier) && !isBase(modifier));
+    }
+
+    private static boolean isBase(MotionModifier modifier) {
+        return modifier.getName().equals("BASE");
     }
 
     private boolean hasKnockbackImmunity() {

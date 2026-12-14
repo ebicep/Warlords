@@ -42,7 +42,7 @@ public class SanctifiedBeacon extends AbstractBeaconAbility<SanctifiedBeacon, Sa
     private int critMultiplierReducedBy = 25;
     private int hexIntervalTicks = 60;
     private int stacksGranted = 1;
-    private float damageReductionPve = 25;
+    private float damageReductionPve = 15;
 
     private ChasingOrbsAbility chasingItemDamage;
     private ChasingOrbsAbility chasingItemHealing;

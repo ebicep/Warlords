@@ -143,7 +143,7 @@ public class LegendaryAegis extends AbstractLegendaryWeapon implements PassiveCo
                 }
         ).addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
             if (barrierActive(session)) {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, getTitleName(), 1f + damageBonusWhileBarrierPercent / 100f);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, getTitleName(), damageBonusWhileBarrierPercent / 100f);
             }
         }).addModifier(Modifier.MODIFY_INCOMING_DAMAGE_AFTER_INTERVENE, (event, currentDamageValue) -> {
             if (!barrierActive(session)) {

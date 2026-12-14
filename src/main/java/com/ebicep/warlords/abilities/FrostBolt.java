@@ -215,7 +215,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
                     .filterCooldownClass(SplinteredIce.class)
                     .stream()
                     .count();
-            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Splintered Ice", 1 + master2Value("damageTakenPercent") / 100 * stacks);
+            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Splintered Ice", 1 + (master2Value("damageTakenMultiplier") - 1) * stacks);
         }));
         hit(projectile, shooter, toReduceBy, stats.getTargetsHit(), hit);
         hit.addSpeedModifier(shooter, "Splintered Ice", -master2Value("slowPercent"), master2Int("slowDurationTicks"));
@@ -274,7 +274,7 @@ public class FrostBolt extends AbstractPiercingProjectile<FrostBolt, FrostBolt.F
         return List.of(
                 master2Value("slowPercent"),
                 master2Int("slowDurationTicks"),
-                master2Value("damageTakenPercent"),
+                master2Value("damageTakenMultiplier"),
                 master2Int("damageTakenDurationTicks"),
                 master2Value("maxStacks")
         );

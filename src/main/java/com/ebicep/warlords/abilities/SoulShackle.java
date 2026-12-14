@@ -130,7 +130,7 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Value("maxTargets"), master2Value("damageTakenPercent"), master2Int("damageTakenTicks"));
+        return List.of(master2Value("maxTargets"), master2Value("damageTakenMultiplier"), master2Int("damageTakenTicks"));
     }
 
     @Override
@@ -150,10 +150,7 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
         EffectUtils.playChainAnimation(wp, shackleTarget, ITEM_STACK, 15);
         EffectUtils.playFirework(shackleTarget.getLocation(), FireworkEffect.builder().withColor(Color.YELLOW).with(FireworkEffect.Type.BALL).build(), 1);
         wp.addSpeedModifier(wp, "Shackle Speed", speedBuff, (int) speedDuration * 20);
-        //        int silenceDuration = minSilenceDurationInTicks + (int) (shacklePool / 1000) * 20;
-        //        if (silenceDuration > maxSilenceDurationInTicks) {
-        //            silenceDuration = maxSilenceDurationInTicks;
-        //        }
+
         int silenceDuration = silenceDurationInTicks;
         shackleTarget.addInstance(InstanceBuilder.damage().ability(this).source(wp).value(damageValues.shackleDamage));
         shacklePlayer(wp, shackleTarget, silenceDuration);
@@ -161,7 +158,7 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
             shackleTarget.getCooldownManager().addCooldown(new RegularCooldown<>(
                     "Oppressive Chains",
                     "OPP",
-                    SoulShackle.class,
+                    SoulShackleData.class,
                     null,
                     wp,
                     CooldownTypes.MASTERY,
@@ -169,9 +166,8 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
                     },
                     master2Int("damageTakenTicks")
             ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Oppressive Chains", 1 + master2Value("damageTakenPercent") / 100);
-                    }
-            ));
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Oppressive Chains", master2Value("damageTakenMultiplier"));
+            }));
         }
     }
 
@@ -313,6 +309,10 @@ public class SoulShackle extends AbstractAbility implements RedAbilityIcon, Dama
         public SoulShackleStats create() {
             return new SoulShackleStats();
         }
+
+    }
+
+    public static class SoulShackleData {
 
     }
 

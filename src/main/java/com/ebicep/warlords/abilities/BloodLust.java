@@ -159,7 +159,7 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
                         }
                     } else if (pveMasterUpgrade2) {
                         if (cooldownManager.hasCooldownFromName("Bleed")) {
-                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Blood Thirsty", 1 + master2Value("bleedDamagePercent") / 100);
+                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Blood Thirsty", master2Value("bleedDamageMultiplier"));
                         }
                     }
                 }
@@ -182,7 +182,7 @@ public class BloodLust extends AbstractAbility implements BlueAbilityIcon, Durat
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Value("extraStrikeDamagePercent"), master2Value("bleedDamagePercent"));
+        return List.of(master2Value("extraStrikeDamagePercent"), master2Value("bleedDamageMultiplier"));
     }
 
     @Override

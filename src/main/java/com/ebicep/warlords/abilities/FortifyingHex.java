@@ -140,7 +140,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Value("damagePerStackPercent"), master2Value("maxStacks"));
+        return List.of(master2Value("damageTakenMultiplierPerStack"), master2Value("maxStacks"));
     }
 
     @Override
@@ -249,7 +249,7 @@ public class FortifyingHex extends AbstractPiercingProjectile<FortifyingHex, For
                         .filterCooldownClass(WeakeningHex.class)
                         .stream()
                         .count();
-                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,"Weakening Hex", 1 + master2Value("damagePerStackPercent") / 100 * stacks);
+                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,"Weakening Hex", 1 + (master2Value("damageTakenMultiplierPerStack") - 1) * stacks);
             }));
         }
         stats.addPlayersHit();

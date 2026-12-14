@@ -80,12 +80,12 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterValue("strikeDamagePercent"), masterValue("damageReductionPercent"));
+        return List.of(masterValue("strikeDamageMultiplier"), masterValue("damageReductionPercent"));
     }
 
     @Override
     public List<Object> getMaster2DescriptionVariables() {
-        return List.of(master2Value("damageTakenPercent"));
+        return List.of(master2Value("damageTakenMultiplier"));
     }
 
     private void mark(WarlordsEntity wp, WarlordsEntity markTarget) {
@@ -144,10 +144,10 @@ public class HolyRadianceAvenger extends AbstractHolyRadiance implements Heals<H
                 }
         ).addModifier(Modifier.INCOMING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
                     if (pveMasterUpgrade && event.getCause().equals("Avenger's Strike")) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1 + masterValue("strikeDamagePercent") / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", masterValue("strikeDamageMultiplier"));
                     }
                     if (pveMasterUpgrade2) {
-                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", 1 + master2Value("damageTakenPercent") / 100);
+                        currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Avenger's Mark", master2Value("damageTakenMultiplier"));
                     }
                 }
         ));

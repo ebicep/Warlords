@@ -136,7 +136,7 @@
           "description": "+{{upgrade;%}} Additional damage increase\n\nGain {{damage;%}} Crit chance and Crit Multiplier for each instance of damage you deal to an enemy while Berserk is active. (Max {{damage;%}})",
           "stats": { "damageIncrease": { "add": 20 } },
           "critPerHitPercent": 1,
-          "maxCritPercent": 60
+          "maxCritPercent": 40
         },
         "master2": {
           "name": "Visceral Rage",
@@ -160,9 +160,9 @@
         },
         "master2": {
           "name": "Blood Thirsty",
-          "description": "While Bloodlust is active, each strike hits again for {{damage;%}} of the original damage (Additional strikes don't heal with Bloodlust) and enemies affected by BLEED take {{damage;%}} more damage.",
+          "description": "While Bloodlust is active, each strike hits again for {{damage;%}} of the original damage (Additional strikes don't heal with Bloodlust) and enemies affected by BLEED take {{damage;x}} damage.",
           "extraStrikeDamagePercent": 40,
-          "bleedDamagePercent": 30
+          "bleedDamageMultiplier": 1.25
         }
       },
       "boulder": {
@@ -255,9 +255,9 @@
         },
         "master2": {
           "name": "Aftershock",
-          "description": "Chain Lightning will now give enemies hit the {{yellow:SHOCKED}} status for {{ticks}}.\n\n{{yellow:SHOCKED}}: Enemies that are shocked take {{damage;%}} more damage from the caster and reduces the caster's ultimate ability cooldown by {{seconds}} if killed by the caster.",
+          "description": "Chain Lightning will now give enemies hit the {{yellow:SHOCKED}} status for {{ticks}}.\n\n{{yellow:SHOCKED}}: Enemies that are shocked take {{damage;x}} damage from the caster and reduces the caster's ultimate ability cooldown by {{seconds}} if killed by the caster.",
           "shockDurationTicks": 100,
-          "damageTakenPercent": 20,
+          "damageTakenMultiplier": 1.25,
           "cooldownReductionSeconds": 0.5
         }
       },
@@ -344,7 +344,7 @@
           "description": "+{{upgrade}} Energy Cost\n\nCrippling Strike deals damage to {{blue}} additional targets, the cripple status now reduces enemy damage dealt by {{damageReduction;%}}.",
           "stats": {
             "energyCost": { "add": -10 },
-            "crippleDamageReduction": { "set": 40 }
+            "crippleDamageReduction": { "set": 25 }
           },
           "additionalTargets": 4
         },
@@ -411,7 +411,7 @@
             "delayedDamageTaken": { "add": -40 },
             "damagePercent": { "multiply": 1.5 }
           },
-          "maxEnemies": 10,
+          "maxEnemies": 7,
           "damageReductionPerEnemyPercent": 2.5,
           "durationTicks": 100,
           "energyPerHit": 30
@@ -597,7 +597,7 @@
           "name": "Soul Feast",
           "description": "Enemies struck by Fallen Souls will have their damage dealt permanently reduced by {{damageReduction;%}}, stacking up to {{damageReduction;%}}.",
           "damageReductionPercent": 2.5,
-          "maxDamageReductionPercent": 25
+          "maxDamageReductionPercent": 20
         }
       },
       "fireball": {
@@ -611,10 +611,10 @@
         },
         "master": {
           "name": "Fiery Fusillade",
-          "description": "+{{upgrade;%}} Direct Hit Damage\n\nDirect-hits apply the {{red:BURN}} status for {{ticks}}.\n\n{{red:BURN}}: Enemies take {{damage;%}} more damage from all sources and burn for {{damage;%}} of their max health every second.",
+          "description": "+{{upgrade;%}} Direct Hit Damage\n\nDirect-hits apply the {{red:BURN}} status for {{ticks}}.\n\n{{red:BURN}}: Enemies take {{damage;x}} damage from all sources and burn for {{damage;%}} of their max health every second.",
           "stats": { "directHitMultiplier": { "add": 50 } },
           "burnDurationTicks": 100,
-          "burnDamageTakenPercent": 15,
+          "burnDamageTakenMultiplier": 1.15,
           "burnMaxHealthPercent": 0.5
         },
         "master2": {
@@ -668,15 +668,15 @@
           "description": "+{{upgrade}} Energy Cost.\n\nFortifying Hex can now pierce through infinite targets. Additionally, increase the damage reduction of Fortifying Hex by {{damageReduction;%}}.",
           "stats": {
             "energyCost": { "add": -10 },
-            "damageReduction": { "add": 3 },
+            "damageReduction": { "add": 2 },
             "maxEnemiesHit": { "set": 200 },
             "maxAlliesHit": { "set": 200 }
           }
         },
         "master2": {
           "name": "Augmenting Hex",
-          "description": "Fortifying Hex now explodes on contact, targets hit receive a Weakening Hex stack. Each stack of Weakening Hex on enemies increases damage taken by {{damage;%}} (max {{blue}} stacks).",
-          "damagePerStackPercent": 5,
+          "description": "Fortifying Hex now explodes on contact, targets hit receive a Weakening Hex stack. Each stack of Weakening Hex on enemies makes them take {{damage;x}} damage (max {{blue}} stacks).",
+          "damageTakenMultiplierPerStack": 1.05,
           "maxStacks": 4,
           "hexDurationTicks": 120,
           "explosionRadius": 3
@@ -697,7 +697,7 @@
             "animationTime": { "multiply": 2 }
           },
           "damageReductionPerEnemyPercent": 5,
-          "maxDamageReductionPercent": 30,
+          "maxDamageReductionPercent": 25,
           "durationTicks": 80
         },
         "master2": {
@@ -710,7 +710,7 @@
           },
           "chillDurationTicks": 100,
           "slowPercent": 50,
-          "damageReductionPercent": 40,
+          "damageReductionPercent": 25,
           "explosionRadius": 5,
           "damagePerBlockPercent": 8,
           "maxDamagePercent": 100
@@ -735,11 +735,11 @@
         },
         "master2": {
           "name": "Splintered Ice",
-          "description": "Now fires Icicles, becoming piercing shots, all enemies hit have their movement speed reduced by {{speed;%}} for {{ticks}}.\nAdditionally, enemies hit will take {{damage;%}} more damage from all sources for {{ticks}} (max {{blue}} stacks).",
+          "description": "Now fires Icicles, becoming piercing shots, all enemies hit have their movement speed reduced by {{speed;%}} for {{ticks}}.\nAdditionally, enemies hit will take {{damage;x}} damage from all sources per stack for {{ticks}} (max {{blue}} stacks).",
           "stats": { "splashRadius": { "add": 1.5 } },
           "slowPercent": 35,
           "slowDurationTicks": 40,
-          "damageTakenPercent": 6,
+          "damageTakenMultiplier": 1.06,
           "damageTakenDurationTicks": 60,
           "maxStacks": 3,
           "firstHitDamagePercent": 15
@@ -794,7 +794,7 @@
           "name": "Sentry Beam",
           "description": "Enemy cooldowns are increased by an additional {{seconds}}. Additionally, shield health is increased by {{upgrade;%}}.",
           "stats": { "runeTimerIncrease": { "add": 3 } },
-          "shieldHealthPercent": 75
+          "shieldHealthPercent": 50
         },
         "master2": {
           "name": "Conservator Beam",
@@ -916,15 +916,15 @@
         },
         "master": {
           "name": "Edifying Radiance",
-          "description": "Avenger's Mark is now AoE.\n\nAdditionally, marked targets take {{damage;%}} more damage from Avenger's Strike and receive strike priority.\nMarked enemies also deal {{damageReduction;%}} less damage.",
-          "strikeDamagePercent": 40,
+          "description": "Avenger's Mark is now AoE.\n\nAdditionally, marked targets take {{damage;x}} damage from Avenger's Strike and receive strike priority.\nMarked enemies also deal {{damageReduction;%}} less damage.",
+          "strikeDamageMultiplier": 1.4,
           "damageReductionPercent": 10,
           "markRadius": 8
         },
         "master2": {
           "name": "Unrivalled Radiance",
-          "description": "Avenger's Mark is now an AoE.\n\nMarked enemies take {{damage;%}} more damage from all sources and receive strike priority.",
-          "damageTakenPercent": 20,
+          "description": "Avenger's Mark is now an AoE.\n\nMarked enemies take {{damage;x}} damage from all sources and receive strike priority.",
+          "damageTakenMultiplier": 1.2,
           "markRadius": 8
         }
       },
@@ -987,9 +987,9 @@
         },
         "master2": {
           "name": "Ice Wall",
-          "description": "Ice Barrier has been converted into a projected wall of ice. Enemies that pass through this wall will be slowed by {{speed;%}} and take {{damage;%}} more damage from all sources for the duration of Ice Barrier.",
+          "description": "Ice Barrier has been converted into a projected wall of ice. Enemies that pass through this wall will be slowed by {{speed;%}} and take {{damage;x}} damage from all sources for the duration of Ice Barrier.",
           "slowPercent": 50,
-          "damageTakenPercent": 35
+          "damageTakenMultiplier": 1.3
         }
       },
       "impalingStrike": {
@@ -1020,8 +1020,8 @@
         },
         "master": {
           "name": "Blazing Curse",
-          "description": "All enemies hit become disoriented. Increase the damage they take by {{damage;%}} for {{ticks}}.",
-          "damageTakenPercent": 30,
+          "description": "All enemies hit become disoriented. They take {{damage;x}} damage for {{ticks}}.",
+          "damageTakenMultiplier": 1.2,
           "durationTicks": 100
         },
         "master2": {
@@ -1036,7 +1036,7 @@
         }
       },
       "inferno": {
-        "treeA": { "critMultiplier": { "add": 20 } },
+        "treeA": { "critMultiplier": { "add": 15 } },
         "treeB": { "duration": { "add": 2, "unscaled": true } },
         "master": {
           "name": "Dante’s Inferno",
@@ -1128,7 +1128,7 @@
         "master2": {
           "name": "Judgemental Fury",
           "description": "+{{upgrade;%}} Crit multiplier\n\nJudgement Strike will hit an additional strike for {{damage;%}} of the damage, the second strike is counted as an additional strike for a guaranteed crit.",
-          "stats": { "strikeCritMultiplier": { "add": 30 } },
+          "stats": { "strikeCritMultiplier": { "add": 25 } },
           "secondStrikeDamagePercent": 50
         }
       },
@@ -1331,9 +1331,9 @@
           "name": "Transcendent Barrier",
           "description": "+{{upgrade;s}} Duration\n+{{upgrade;%}} Cooldown\n\nDraw aggro from nearby mobs when activating Mystical Barrier. Increase max shield health by {{upgrade}} and increase amount of shield granted for each damage instance by {{upgrade}}.",
           "stats": {
-            "duration": { "add": 3 },
+            "duration": { "add": 2 },
             "cooldown": { "multiply": 0.8 },
-            "shieldMaxHealth": { "add": 3000 },
+            "shieldMaxHealth": { "add": 2500 },
             "shieldIncrease": { "add": 80 }
           },
           "aggroRadius": 15
@@ -1341,7 +1341,7 @@
         "master2": {
           "name": "Illusory Barrier",
           "description": "Mystical Barrier, will now grant yourself and up to {{blue}} nearby allies the shield. Players under the effect of Mystical Barrier receive {{upgrade;x}} more shields from Guardian Beam.",
-          "stats": { "guardianBeamShieldMultiplier": { "set": 3 } },
+          "stats": { "guardianBeamShieldMultiplier": { "set": 2.5 } },
           "maxAllies": 5
         }
       },
@@ -1373,11 +1373,11 @@
         "treeB": { "cooldownReduction": { "addPercent": 5 } },
         "master": {
           "name": "Killing Order",
-          "description": "+{{upgrade;s}} Duration\n\nKills while Order of Eviscerate is active reduce the cooldown by an additional {{seconds}}. Additionally, attacks from behind deal {{damage;%}} more damage.",
+          "description": "+{{upgrade;s}} Duration\n\nKills while Order of Eviscerate is active reduce the cooldown by an additional {{seconds}}. Additionally, attacks from behind add an additional +{{damage;x}} damage multiplier.",
           "stats": { "duration": { "add": 4 } },
           "killCooldownReductionSeconds": 4,
           "assistCooldownReductionSeconds": 2,
-          "backstabDamagePercent": 70
+          "backstabMultiplierBonus": 0.4
         },
         "master2": {
           "name": "Cloaked Engagement",
@@ -1529,7 +1529,7 @@
           "name": "Counterstrike",
           "description": "+{{upgrade}} Block link break radius\n\nIncrease linked ally damage by {{damage;%}} and their EPS by {{energy}}.",
           "stats": { "linkBreakRadius": { "add": 20 } },
-          "damagePercent": 15,
+          "damagePercent": 20,
           "energyPerSecond": 5
         }
       },
@@ -1540,7 +1540,7 @@
           "name": "Revengeance",
           "description": "Repentance has {{upgrade;x}} the pool decay per second and {{energy;x}} the energy conversion based on damage taken.",
           "stats": {
-            "poolDecay": { "multiply": 0.1 },
+            "poolDecay": { "multiply": 0.25 },
             "energyConvertPercent": { "multiply": 1.5 }
           },
           "poolKeptPercent": 80
@@ -1595,9 +1595,9 @@
           "description": "{{upgrade;x}} Radius\n\nAllies within the radius will have their crit multiplier increased by {{damage;%}} and knockback resistance by {{upgrade;%}}.\n\nEnemies in the radius have their damage reduced by an additional {{damageReduction;%}}. Enemies (excluding bosses) that walk through it have their movement speed permanently reduced by {{speed;%}}.",
           "stats": {
             "hitboxRadius": { "multiply": 2 },
-            "damageReductionPve": { "add": 15 }
+            "damageReductionPve": { "add": 10 }
           },
-          "critMultiplier": 30,
+          "critMultiplier": 25,
           "knockbackReductionPercent": 50,
           "slowPercent": 30
         }
@@ -1724,9 +1724,9 @@
         },
         "master2": {
           "name": "Oppressive Chains",
-          "description": "Soul Shackle now hits up to {{blue}} enemies, all enemies hit take {{damage;%}} more damage from all sources for {{ticks}}.",
+          "description": "Soul Shackle now hits up to {{blue}} enemies, all enemies hit take {{damage;x}} damage from all sources for {{ticks}}.",
           "maxTargets": 8,
-          "damageTakenPercent": 25,
+          "damageTakenMultiplier": 1.2,
           "damageTakenTicks": 60
         }
       },
@@ -1863,11 +1863,11 @@
         },
         "master2": {
           "name": "Freezing Cold",
-          "description": "All enemies within a {{blocks; block}} radius will be slowed by {{speed;%}} for {{ticks}}.\n\nAdditionally, enemies that are actively being slowed by Time Warp will be more susceptible to damage from all sources by {{damage;%}}.",
+          "description": "All enemies within a {{blocks; block}} radius will be slowed by {{speed;%}} for {{ticks}}.\n\nAdditionally, enemies that are actively being slowed by Time Warp will take {{damage;x}} damage from all sources.",
           "radius": 30,
           "slowPercent": 80,
           "durationTicks": 100,
-          "damageTakenPercent": 15
+          "damageTakenMultiplier": 1.2
         }
       },
       "timeWarpPyromancer": {
@@ -1876,7 +1876,7 @@
         "master": {
           "name": "Infernal Leap",
           "description": "Time Warp can now be re-activated to teleport you back early.\n\nAdditionally, gain {{damage;%}} damage for each block travelled, when Time Warp ends gain the accumulated damage buff for {{ticks}}. The buff keeps growing as you move.",
-          "damagePerBlockPercent": 0.75,
+          "damagePerBlockPercent": 1,
           "damageTicks": 160
         },
         "master2": {
@@ -2083,7 +2083,7 @@
           "stats": { "energyCost": { "add": -10 } },
           "additionalTargets": 2,
           "bloodLustDamagePercent": 25,
-          "bloodLustHealingReduction": 25
+          "bloodLustHealingReduction": 40
         }
       },
       "woundingStrikeDefender": {

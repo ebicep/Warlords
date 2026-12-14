@@ -109,6 +109,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                             .cause("Mirror Blossom")
                                             .source(wp)
                                             .value(damageValues.blossomDamage)
+                                            .flags(InstanceFlags.DOT)
                                     );
                                     enemy.addSpeedModifier(wp, getName(), -slowness, 20 * 2);
 
@@ -131,8 +132,8 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
                                             return;
                                         }
                                         if (event.getCause().contains("Judgement")) {
-                                            float multiplier = 1 + Math.min(masterValue("maxDamagePercent"), stacks.get() * masterValue("damagePerHitPercent")) / 100;
-                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, multiplier);
+                                            float multiplier = Math.min(masterValue("maxDamagePercent"), stacks.get() * masterValue("damagePerHitPercent")) / 100;
+                                            currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, name, multiplier);
                                         }
                                     }));
                                 });
@@ -161,7 +162,7 @@ public class MirrorBlossom extends AbstractAbility implements BlueAbilityIcon, H
             orbit.spawnItems(12);
             orbit.start();
 
-            PlayerFilter.entitiesAround(groundLocation, hitbox, hitbox, hitbox)
+            PlayerFilter.entitiesAround(wp, hitbox, hitbox, hitbox)
                     .aliveEnemiesOf(wp)
                     .forEach(enemy -> {
                         enemy.addInstance(InstanceBuilder

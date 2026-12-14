@@ -115,12 +115,14 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                     if (!Objects.equals(data.getMarkedPlayer(), event.getWarlordsEntity())) {
                         return;
                     }
-                    float damageBonus = vulnerableDamageBonus;
-                    if (pveMasterUpgrade && !LocationUtils.isLineOfSightAssassin(event.getWarlordsEntity(), event.getSource())) {
+                    float multiplier = 1 + vulnerableDamageBonus / 100f;
+                    if (inPve && !LocationUtils.isLineOfSightAssassin(event.getWarlordsEntity(), event.getSource())) {
                         stats.numberOfBackstabs++;
-                        damageBonus += masterValue("backstabDamagePercent");
+                        if (pveMasterUpgrade) {
+                            multiplier += masterValue("backstabMultiplierBonus");
+                        }
                     }
-                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, 1 + damageBonus / 100f);
+                    currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, name, multiplier);
         });
         orderOfEviscerateCooldown.addModifier(Modifier.DAMAGE_BEFORE_ANY_REDUCTION_ATTACKER, event -> {
                     //mark message here so it displays before damage
@@ -192,8 +194,8 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                                                     master2Int("durationTicks")
                                             );
                                             regularCooldown.addModifier(Modifier.MODIFY_OUTGOING_DAMAGE_BEFORE_INTERVENE, (event, currentDamageValue) -> {
-                                                currentDamageValue.addModifier(FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER,
-                                                        "Cloaked Engagement", 1 + master2Value("damagePerStackPercent") / 100 * stacks.get()
+                                                currentDamageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER,
+                                                        "Cloaked Engagement", master2Value("damagePerStackPercent") / 100 * stacks.get()
                                                 );
                                                     }
                                             );
@@ -281,7 +283,7 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
                     getDurationTicks(),
                     speedBuff,
                     maxDamageThreshold,
-                    vulnerableDamageBonus,
+                    1 + vulnerableDamageBonus / 100f,
                     (float) killReduction,
                     (float) assistReduction
             );
@@ -298,7 +300,7 @@ public class OrderOfEviscerate extends AbstractAbility implements OrangeAbilityI
 
     @Override
     public List<Object> getMasterDescriptionVariables() {
-        return List.of(masterStat("duration"), masterValue("killCooldownReductionSeconds"), masterValue("backstabDamagePercent"));
+        return List.of(masterStat("duration"), masterValue("killCooldownReductionSeconds"), masterValue("backstabMultiplierBonus"));
     }
 
     @Override
