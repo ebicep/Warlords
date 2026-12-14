@@ -17,6 +17,7 @@ import com.ebicep.warlords.game.state.PlayingState;
 import com.ebicep.warlords.permissions.Permissions;
 import com.ebicep.warlords.player.general.ArmorManager;
 import com.ebicep.warlords.player.general.Specializations;
+import com.ebicep.warlords.player.ingame.clicks.ClickTracker;
 import com.ebicep.warlords.player.ingame.motionsystem.MotionModifierBuilder;
 import com.ebicep.warlords.player.ingame.motionsystem.speed.BaseToWalkingSpeedValueModifier;
 import com.ebicep.warlords.player.ingame.motionsystem.speed.MaxSpeedReductionValueModifier;
@@ -101,20 +102,10 @@ public class WarlordsPlayer extends WarlordsEntity implements Listener {
     protected AbstractWeapon weapon;
     private int stunTicks = 0;
     private float previousHealth = 1;
-    private int clicks = 0;
-    private final long clickTrackingStart = System.currentTimeMillis();
+    private final ClickTracker clickTracker = new ClickTracker();
 
-    public void incrementClicks() {
-        clicks++;
-    }
-
-    public int getClicks() {
-        return clicks;
-    }
-
-    public double getAverageClicksPerSecond() {
-        double seconds = (System.currentTimeMillis() - clickTrackingStart) / 1000d;
-        return seconds <= 0 ? 0 : clicks / seconds;
+    public ClickTracker getClickTracker() {
+        return clickTracker;
     }
 
     public WarlordsPlayer() {

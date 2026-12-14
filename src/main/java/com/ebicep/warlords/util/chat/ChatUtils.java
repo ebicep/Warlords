@@ -187,6 +187,7 @@ public class ChatUtils {
         CONFIG("Config", NamedTextColor.GREEN, true),
 
         NEW_ITEMS("NewItems", NamedTextColor.GOLD, true),
+        ANTI_CHEAT("AntiCheat", NamedTextColor.RED, true),
 
         ;
 
