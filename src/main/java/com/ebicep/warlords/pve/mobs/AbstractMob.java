@@ -326,10 +326,12 @@ public abstract class AbstractMob implements Mob {
                 ThreadLocalRandom.current().nextDouble() < option.getDifficulty().getAspectChance().apply(option) &&
                 !(this instanceof BossMob || this instanceof PlayerMob || this instanceof BossMinionMob)
         ) {
-            this.aspect = Aspect.VALUES[ThreadLocalRandom.current().nextInt(Aspect.VALUES.length)];
+            this.aspect = Aspect.MOB_SPAWN_POOL[ThreadLocalRandom.current().nextInt(Aspect.MOB_SPAWN_POOL.length)];
         }
         if (this.aspect != null) {
             this.aspect.apply(warlordsNPC);
+            warlordsNPC.getMobHologram().markTextDirty();
+            warlordsNPC.getMobHologram().update();
         }
     }
 

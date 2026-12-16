@@ -50,6 +50,7 @@ public class WarlordsNPC extends WarlordsEntity {
     private float maxMeleeDamage;
     private int stunTicks;
     private int lastDisplayedHealth = Integer.MIN_VALUE;
+    private static final int ASPECT_HEALTH_BAR_LENGTH = 12;
 
     public WarlordsNPC(
             String name,
@@ -148,10 +149,22 @@ public class WarlordsNPC extends WarlordsEntity {
 
     @Nonnull
     protected Component getHealthComponent() {
-        return Component.text(
+        Component health = Component.text(
                 NumberFormat.addCommaAndRound(Math.round(getCurrentHealth())) + "❤",
                 NamedTextColor.RED
         );
+        Aspect aspect = mob == null ? null : mob.getAspect();
+        if (aspect == null) {
+            return health;
+        }
+        double healthPercent = Math.clamp(getCurrentHealth() / getMaxHealth(), 0, 1);
+        int filled = (int) Math.clamp(Math.round(ASPECT_HEALTH_BAR_LENGTH * healthPercent), 0, ASPECT_HEALTH_BAR_LENGTH);
+        return Component.text()
+                        .append(Component.text("█".repeat(filled), aspect.textColor))
+                        .append(Component.text("█".repeat(ASPECT_HEALTH_BAR_LENGTH - filled), NamedTextColor.DARK_GRAY))
+                        .append(Component.text(" "))
+                        .append(health)
+                        .build();
     }
 
     @Override

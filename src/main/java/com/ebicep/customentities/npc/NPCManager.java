@@ -524,7 +524,7 @@ public class NPCManager {
         npc.data().set(NPC.Metadata.VILLAGER_BLOCK_TRADES, true);
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
 
-        npc.spawn(new Location(StatsLeaderboardManager.MAIN_LOBBY_SPAWN.getWorld(), 11.5, 81, 155.5, 180, 0));
+        npc.spawn(new Location(LobbyWorld.WORLD, 11.5, 81, 155.5, 180, 0));
     }
 
     public static void createMainLobbySetupNPC() {

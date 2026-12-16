@@ -679,6 +679,9 @@ public enum Aspect {
     ;
 
     public static final Aspect[] VALUES = values();
+    public static final Aspect[] MOB_SPAWN_POOL = Arrays.stream(VALUES)
+                                                        .filter(aspect -> aspect != EVASIVE && aspect != REGENERATIVE)
+                                                        .toArray(Aspect[]::new);
     private static final int AURA_INTERVAL = 4;
     private static final double AURA_ORBIT_RADIUS = .75;
     private static final double[] AURA_HEIGHTS = {.3, 1, 1.7};
