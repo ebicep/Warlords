@@ -83,7 +83,8 @@ public class FieldEffectOption implements Option {
         DUMB_DEBUFFS(DumbDebuffs::new),
         TYCHE_PROSPERITY(TycheProsperity::new),
         ACCUMULATING_KNOWLEDGE(AccumulatingKnowledge::new),
-        CODEX_COLLECTOR(CodexCollector::new);
+        CODEX_COLLECTOR(CodexCollector::new),
+        BLACK_ICE(BlackIce::new);
 
         public final Supplier<? extends com.ebicep.warlords.game.option.pve.wavedefense.events.fieldeffects.FieldEffect> create;
 

@@ -191,6 +191,8 @@ public class ChristmasAdvent extends GameMap {
                 .guildExpPer(10)
         );
 
+        options.add(new FieldEffectOption(options, FieldEffectOption.FieldEffect.BLACK_ICE));
+
         return options;
     }
 }

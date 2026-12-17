@@ -6,6 +6,7 @@ import com.ebicep.warlords.abilities.internal.Damages;
 import com.ebicep.warlords.abilities.internal.Shield;
 import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.effects.EffectUtils;
+import com.ebicep.warlords.game.option.pve.wavedefense.events.fieldeffects.effects.BlackIce;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsNPC;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownFilter;
@@ -30,10 +31,10 @@ import java.util.List;
  */
 public class SnowballBarrage extends AbstractProjectile<SnowballBarrage, SnowballBarrage.SnowballStats> implements Damages<SnowballBarrage.DamageValues> {
 
-    public static final float EXPLOSION_RADIUS = 6;
+    public static final float EXPLOSION_RADIUS = 5;
     public static final float SHIELD_STRIP_PERCENT = 0.10f;
-    private static final double KNOCKBACK_HORIZONTAL = 2;
-    private static final double KNOCKBACK_VERTICAL = 0.6;
+    private static final double KNOCKBACK_HORIZONTAL = 1.2;
+    private static final double KNOCKBACK_VERTICAL = 0.3;
 
     private final DamageValues damageValues = new DamageValues();
     private final SnowballStats stats = new SnowballStats();
@@ -131,7 +132,7 @@ public class SnowballBarrage extends AbstractProjectile<SnowballBarrage, Snowbal
             new GameRunnable(target.getGame()) {
                 @Override
                 public void run() {
-                    target.setVelocity(name, velocity, true);
+                    BlackIce.addSnowmanKnockback(target, name, velocity);
                 }
             }.runTaskLater(1);
         }

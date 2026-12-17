@@ -2,6 +2,7 @@ package com.ebicep.warlords.pve.mobs.events.christmasadvent;
 
 import com.ebicep.warlords.effects.EffectUtils;
 import com.ebicep.warlords.game.option.pve.PveOption;
+import com.ebicep.warlords.game.option.pve.wavedefense.events.fieldeffects.effects.BlackIce;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
@@ -257,7 +258,7 @@ public class AbominableSnowman extends AbstractMob implements BossMob {
         if (away.lengthSquared() > 0.01) {
             away.normalize();
         }
-        target.setVelocity(cause, away.setY(0.6), true);
+        BlackIce.addSnowmanKnockback(target, cause, away.setY(0.6));
     }
 
     public static void playExplosion(Location center, double radius) {

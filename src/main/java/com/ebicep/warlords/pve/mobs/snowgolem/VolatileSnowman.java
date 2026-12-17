@@ -2,6 +2,7 @@ package com.ebicep.warlords.pve.mobs.snowgolem;
 
 import com.ebicep.warlords.events.player.ingame.WarlordsDeathEvent;
 import com.ebicep.warlords.game.option.pve.PveOption;
+import com.ebicep.warlords.game.option.pve.wavedefense.events.fieldeffects.effects.BlackIce;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.instances.InstanceBuilder;
 import com.ebicep.warlords.pve.mobs.AbstractMob;
@@ -92,7 +93,7 @@ public class VolatileSnowman extends AbstractMob implements AdvancedMob {
             new GameRunnable(target.getGame()) {
                 @Override
                 public void run() {
-                    target.setVelocity(EXPLOSION_NAME, velocity, true);
+                    BlackIce.addSnowmanKnockback(target, EXPLOSION_NAME, velocity);
                 }
             }.runTaskLater(1);
         }
