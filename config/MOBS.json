@@ -121,12 +121,30 @@
       },
       "SNOWMAN": {
         "name": "Snowman",
-        "maxHealth": 4500,
-        "walkSpeed": 0.2,
+        "maxHealth": 3000,
+        "walkSpeed": 0.3,
         "damageResistance": 10.0,
         "minMeleeDamage": 0.0,
         "maxMeleeDamage": 0.0,
         "description": "It throws exploding snowballs that strip part of every shield they hit and launch players away."
+      },
+      "FRENZIED_SNOWMAN": {
+        "name": "Frenzied Snowman",
+        "maxHealth": 4000,
+        "walkSpeed": 0.7,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 400.0,
+        "maxMeleeDamage": 600.0,
+        "description": "It has lost its pumpkin and sprints at players, hitting them in melee instead of throwing snowballs."
+      },
+      "VOLATILE_SNOWMAN": {
+        "name": "Volatile Snowman",
+        "maxHealth": 5000,
+        "walkSpeed": 0.25,
+        "damageResistance": 0.0,
+        "minMeleeDamage": 0.0,
+        "maxMeleeDamage": 0.0,
+        "description": "It walks slowly toward players. When one gets close it explodes after a second, dealing heavy damage and launching everyone nearby far away. Kill it first to stop the explosion."
       },
       "WANDER_KNIGHTS": {
         "name": "Wander Knights",
@@ -696,6 +714,15 @@
         "meleeCritChance": 45.0,
         "meleeCritMultiplier": 265.0,
         "description": "It stays invisible and moves faster until it takes damage. Critical hits force Enavuris to target that player. It cannot be stunned."
+      },
+      "ABOMINABLE_SNOWMAN": {
+        "name": "Abominable Snowman",
+        "maxHealth": 100000,
+        "walkSpeed": 0.35,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 400.0,
+        "maxMeleeDamage": 700.0,
+        "description": "It throws exploding snowballs and bombards marked areas around every player. Avalanche sends out three rings of explosions that can be dodged by standing between them. At half health it enrages, summoning Snowmen and bombarding more often. When it dies, it explodes after a short delay."
       },
       "EVENT_BOLTARO": {
         "name": "Boltaro",

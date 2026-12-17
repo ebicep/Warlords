@@ -200,6 +200,9 @@ public abstract class AbstractMob implements Mob {
             if (scale != null) {
                 scale.setBaseValue(getMobScale());
             }
+            if (entityType == EntityType.SNOW_GOLEM) {
+                entity.registerAttribute(Attribute.ATTACK_DAMAGE); // snow golems don't have it, and melee attacks throw without it
+            }
         }
 //
 //        if (getMobRegistry().entityType == EntityType.SLIME) {

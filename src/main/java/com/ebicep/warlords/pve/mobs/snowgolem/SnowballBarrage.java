@@ -6,6 +6,7 @@ import com.ebicep.warlords.abilities.internal.Damages;
 import com.ebicep.warlords.abilities.internal.Shield;
 import com.ebicep.warlords.abilities.internal.Value;
 import com.ebicep.warlords.effects.EffectUtils;
+import com.ebicep.warlords.game.option.pve.wavedefense.events.fieldeffects.effects.BlackIce;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsNPC;
 import com.ebicep.warlords.player.ingame.cooldowns.CooldownFilter;
@@ -32,8 +33,8 @@ public class SnowballBarrage extends AbstractProjectile<SnowballBarrage, Snowbal
 
     public static final float EXPLOSION_RADIUS = 5;
     public static final float SHIELD_STRIP_PERCENT = 0.10f;
-    private static final double KNOCKBACK_HORIZONTAL = 2;
-    private static final double KNOCKBACK_VERTICAL = 0.6;
+    private static final double KNOCKBACK_HORIZONTAL = 1.2;
+    private static final double KNOCKBACK_VERTICAL = 0.3;
 
     private final DamageValues damageValues = new DamageValues();
     private final SnowballStats stats = new SnowballStats();
@@ -96,7 +97,7 @@ public class SnowballBarrage extends AbstractProjectile<SnowballBarrage, Snowbal
         WarlordsEntity shooter = projectile.getShooter();
         Location center = hit != null ? hit.getLocation() : projectile.getCurrentLocation();
 
-        Utils.playGlobalSound(center, "entity.generic.explode", 2, 1.4f);
+        Utils.playGlobalSound(center, "entity.generic.explode", 2, 0.7f);
         Utils.playGlobalSound(center, "block.snow.break", 2, 0.5f);
         EffectUtils.displayParticle(Particle.EXPLOSION, center, 1, 0, 0, 0, 0);
         EffectUtils.displayParticle(Particle.SNOWFLAKE, center, 80, 2, 1, 2, 0.15);
@@ -131,7 +132,7 @@ public class SnowballBarrage extends AbstractProjectile<SnowballBarrage, Snowbal
             new GameRunnable(target.getGame()) {
                 @Override
                 public void run() {
-                    target.setVelocity(name, velocity, false);
+                    BlackIce.addSnowmanKnockback(target, name, velocity);
                 }
             }.runTaskLater(1);
         }

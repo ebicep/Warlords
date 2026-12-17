@@ -1,6 +1,7 @@
 package com.ebicep.warlords.pve;
 
 import com.ebicep.warlords.commands.debugcommands.game.GameStartCommand;
+import com.ebicep.warlords.database.repositories.events.pojos.GameEvents;
 import com.ebicep.warlords.game.GameAddon;
 import com.ebicep.warlords.game.GameMap;
 import com.ebicep.warlords.game.GameMode;
@@ -52,7 +53,7 @@ public class DifficultyMenu {
                     }
             );
             menu.setItem(
-                    5,
+                    4,
                     3,
                     new ItemBuilder(Material.AMETHYST_SHARD)
                             .name(Component.text("PvE Testing Area", NamedTextColor.GOLD))
@@ -64,24 +65,6 @@ public class DifficultyMenu {
                                         .setRequestedGameAddons(GameAddon.PRIVATE_GAME, GameAddon.CUSTOM_GAME)
 
                         );
-                    }
-            );
-            menu.setItem(
-                    3,
-                    3,
-                    new ItemBuilder(Material.SWEET_BERRIES)
-                            .name(Component.text("Christmas Advent Arena", NamedTextColor.RED))
-                            .addLore(WordWrap.wrap(Component.text("An invasion of snowmen have caused chaos everywhere. Defeat them and return your presents.", NamedTextColor.GRAY), 150))
-                            .addLore(Component.empty())
-                            .addLore(Component.text("ARRIVES 15 DEC", NamedTextColor.RED))
-                            .get(),
-                    (m, e) -> {
-                        player.sendMessage(Component.text("Christmas Advent Arena coming soon!"));
-//                        GameStartCommand.startGamePvE(player, GameMode.EVENT_WAVE_DEFENSE, queueEntryBuilder ->
-//                                queueEntryBuilder.setMap(GameMap.CHRISTMAS_ADVENT)
-//                                        .setRequestedGameAddons(GameAddon.PRIVATE_GAME)
-//
-//                        );
                     }
             );
             menu.setItem(4, 5, MENU_CLOSE, ACTION_CLOSE_MENU);

@@ -2,6 +2,7 @@ package com.ebicep.warlords.pve.bountysystem;
 
 import com.ebicep.warlords.pve.bountysystem.bounties.*;
 import com.ebicep.warlords.pve.bountysystem.bounties.boltaroevent.*;
+import com.ebicep.warlords.pve.bountysystem.bounties.christmasadvent.*;
 import com.ebicep.warlords.pve.bountysystem.rewards.*;
 import com.ebicep.warlords.pve.bountysystem.rewards.events.*;
 
@@ -132,6 +133,12 @@ public enum Bounty {
     GRIMOIRES_GRIEF_I(GrimoiresGriefI.class, GrimoiresGriefI::new),
     TAKE_MY_TITLE_II(TakeMyTitleII.class, TakeMyTitleII::new),
     THAT_WAS_CLOSE_I(ThatWasCloseI.class, ThatWasCloseI::new),
+    // Christmas Advent event
+    ABOMINABLE_HUNTER_I(AbominableHunterI.class, AbominableHunterI::new),
+    BRAIN_FREEZE_I(BrainFreezeI.class, BrainFreezeI::new),
+    GLACIAL_FLAWLESS_I(GlacialFlawlessI.class, GlacialFlawlessI::new),
+    SNOW_PLOW_I(SnowPlowI.class, SnowPlowI::new),
+    SNOWED_IN_I(SnowedInI.class, SnowedInI::new),
     ;
 
     public static final Bounty[] VALUES = values();
@@ -177,6 +184,11 @@ public enum Bounty {
         EVENT_LIBRARY_ARCHIVES_1(getBountyFrom(LibraryArchives1.class)),
         EVENT_LIBRARY_ARCHIVES_2(getBountyFrom(LibraryArchives2.class)),
         EVENT_LIBRARY_ARCHIVES_ALL(Stream.of(EVENT_LIBRARY_ARCHIVES_1, EVENT_LIBRARY_ARCHIVES_2)
+                .flatMap(bountyGroup -> Arrays.stream(bountyGroup.bounties))
+                .toArray(Bounty[]::new)),
+        EVENT_CHRISTMAS_ADVENT_1(getBountyFrom(ChristmasAdvent1.class)),
+        EVENT_CHRISTMAS_ADVENT_2(getBountyFrom(ChristmasAdvent2.class)),
+        EVENT_CHRISTMAS_ADVENT_ALL(Stream.of(EVENT_CHRISTMAS_ADVENT_1, EVENT_CHRISTMAS_ADVENT_2)
                 .flatMap(bountyGroup -> Arrays.stream(bountyGroup.bounties))
                 .toArray(Bounty[]::new)),
 

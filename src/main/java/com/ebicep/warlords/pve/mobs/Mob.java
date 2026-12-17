@@ -19,6 +19,7 @@ import com.ebicep.warlords.pve.mobs.events.baneofimpurities.EventIllumina;
 import com.ebicep.warlords.pve.mobs.events.baneofimpurities.EventIllusionCore;
 import com.ebicep.warlords.pve.mobs.events.boltarobonanza.EventBoltaro;
 import com.ebicep.warlords.pve.mobs.events.boltarobonanza.EventBoltaroShadow;
+import com.ebicep.warlords.pve.mobs.events.christmasadvent.AbominableSnowman;
 import com.ebicep.warlords.pve.mobs.events.gardenofhesperides.*;
 import com.ebicep.warlords.pve.mobs.events.libraryarchives.*;
 import com.ebicep.warlords.pve.mobs.events.pharaohsrevenge.EventDjer;
@@ -38,7 +39,9 @@ import com.ebicep.warlords.pve.mobs.pigzombie.PigShaman;
 import com.ebicep.warlords.pve.mobs.paradox.*;
 import com.ebicep.warlords.pve.mobs.player.*;
 import com.ebicep.warlords.pve.mobs.skeleton.*;
+import com.ebicep.warlords.pve.mobs.snowgolem.FrenziedSnowman;
 import com.ebicep.warlords.pve.mobs.snowgolem.Snowman;
+import com.ebicep.warlords.pve.mobs.snowgolem.VolatileSnowman;
 import com.ebicep.warlords.pve.mobs.slime.LurkingSlime;
 import com.ebicep.warlords.pve.mobs.slime.SlimyAnomaly;
 import com.ebicep.warlords.pve.mobs.slime.SlimyChess;
@@ -193,6 +196,8 @@ public enum Mob {
     WITCH_DEACON(EntityType.WITCH, WitchDeacon.class, WitchDeacon::new, null),
     BLAZING_KINDLE(EntityType.BLAZE, BlazingKindle.class, BlazingKindle::new, null),
     SNOWMAN(EntityType.SNOW_GOLEM, Snowman.class, Snowman::new, null),
+    FRENZIED_SNOWMAN(EntityType.SNOW_GOLEM, FrenziedSnowman.class, FrenziedSnowman::new, null),
+    VOLATILE_SNOWMAN(EntityType.SNOW_GOLEM, VolatileSnowman.class, VolatileSnowman::new, null),
     WANDER_KNIGHTS(EntityType.ZOMBIE, WanderKnights.class, WanderKnights::new, new Utils.SimpleEntityEquipment(
             SkullUtils.getSkullFrom(SkullID.FANCY_CUBE),
             Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 105, 147, 158),
@@ -1006,6 +1011,7 @@ public enum Mob {
     VANISHING_ENAVURITE(EntityType.ENDERMITE, VanishingEnavurite.class, VanishingEnavurite::new, null),
 
     //EVENTS
+    ABOMINABLE_SNOWMAN(EntityType.SNOW_GOLEM, AbominableSnowman.class, AbominableSnowman::new, null),
     EVENT_BOLTARO(EntityType.ZOMBIE, EventBoltaro.class, EventBoltaro::new, new Utils.SimpleEntityEquipment(
             SkullUtils.getSkullFrom(SkullID.DEMON),
             Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 30, 0, 0),
@@ -1517,7 +1523,8 @@ public enum Mob {
     public static final Mob[] EVENT_BOSSES = {
             EVENT_BOLTARO, EVENT_NARMER, EVENT_MITHRA, EVENT_ILLUSION_CORE, EVENT_EXILED_CORE, EVENT_CALAMITY_CORE, EVENT_ILLUMINA,
             EVENT_APOLLO, EVENT_ARES, EVENT_PROMETHEUS, EVENT_ATHENA, EVENT_CRONUS, EVENT_ZEUS, EVENT_POSEIDON, EVENT_HADES,
-            EVENT_THE_ARCHIVIST, EVENT_INQUISITEUR_EWA, EVENT_INQUISITEUR_EGA, EVENT_INQUISITEUR_VPA
+            EVENT_THE_ARCHIVIST, EVENT_INQUISITEUR_EWA, EVENT_INQUISITEUR_EGA, EVENT_INQUISITEUR_VPA,
+            ABOMINABLE_SNOWMAN
     };
     public static final Mob[] EVENT_BOSS_MINIONS = {
             EVENT_BOLTARO_SHADOW,
@@ -1586,6 +1593,7 @@ public enum Mob {
         put(EntityType.ENDER_DRAGON, new ItemStack(Material.DRAGON_HEAD));
         put(EntityType.WITHER, SkullUtils.getSkullFrom(VanillaHeads.WITHER));
         put(EntityType.GIANT, new ItemStack(Material.ZOMBIE_HEAD));
+        put(EntityType.SNOW_GOLEM, new ItemStack(Material.CARVED_PUMPKIN));
     }};
 
     public final EntityType entityType;

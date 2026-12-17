@@ -61,7 +61,7 @@ public class BloodlettingBlade extends BaseSet {
                         if (event.isHealingInstance()) {
                             return;
                         }
-                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, getName(), 100);
+                        currentCritMultiplier.addModifier(FloatModifiable.ModifierType.ADDITIVE, getName(), critMultiplierIncreasePercent);
                     }
             ).addModifier(
                     Modifier.ON_OUTGOING_DAMAGE,
