@@ -30,7 +30,7 @@ import java.util.List;
  */
 public class SnowballBarrage extends AbstractProjectile<SnowballBarrage, SnowballBarrage.SnowballStats> implements Damages<SnowballBarrage.DamageValues> {
 
-    public static final float EXPLOSION_RADIUS = 5;
+    public static final float EXPLOSION_RADIUS = 6;
     public static final float SHIELD_STRIP_PERCENT = 0.10f;
     private static final double KNOCKBACK_HORIZONTAL = 2;
     private static final double KNOCKBACK_VERTICAL = 0.6;
@@ -96,7 +96,7 @@ public class SnowballBarrage extends AbstractProjectile<SnowballBarrage, Snowbal
         WarlordsEntity shooter = projectile.getShooter();
         Location center = hit != null ? hit.getLocation() : projectile.getCurrentLocation();
 
-        Utils.playGlobalSound(center, "entity.generic.explode", 2, 1.4f);
+        Utils.playGlobalSound(center, "entity.generic.explode", 2, 0.7f);
         Utils.playGlobalSound(center, "block.snow.break", 2, 0.5f);
         EffectUtils.displayParticle(Particle.EXPLOSION, center, 1, 0, 0, 0, 0);
         EffectUtils.displayParticle(Particle.SNOWFLAKE, center, 80, 2, 1, 2, 0.15);
@@ -131,7 +131,7 @@ public class SnowballBarrage extends AbstractProjectile<SnowballBarrage, Snowbal
             new GameRunnable(target.getGame()) {
                 @Override
                 public void run() {
-                    target.setVelocity(name, velocity, false);
+                    target.setVelocity(name, velocity, true);
                 }
             }.runTaskLater(1);
         }

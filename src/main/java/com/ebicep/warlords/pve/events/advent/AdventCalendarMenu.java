@@ -1,6 +1,7 @@
 package com.ebicep.warlords.pve.events.advent;
 
 import com.ebicep.warlords.database.DatabaseManager;
+import com.ebicep.warlords.database.repositories.events.pojos.GameEvents;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.menu.Menu;
 import com.ebicep.warlords.menu.generalmenu.WarlordsNewHotbarMenu;
@@ -73,6 +74,17 @@ public class AdventCalendarMenu {
                 }
             });
         }
+
+        menu.setItem(8, 4,
+                new ItemBuilder(Material.ENDER_CHEST)
+                        .name(Component.text("Christmas Advent Shop", NamedTextColor.GREEN))
+                        .lore(
+                                Component.text("Spend the event points you earned", NamedTextColor.GRAY),
+                                Component.text("in the Christmas Advent Arena.", NamedTextColor.GRAY)
+                        )
+                        .get(),
+                (m, e) -> GameEvents.CHRISTMAS_ADVENT.openShopMenu(player)
+        );
 
         List<AdventCalendarReward> claimable = AdventCalendar.getClaimable(databasePlayer);
         menu.setItem(3, 5, MENU_BACK, (m, e) -> WarlordsNewHotbarMenu.PvEMenu.openPvEMenu(player));

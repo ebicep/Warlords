@@ -28,12 +28,15 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
+import javax.annotation.Nullable;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,6 +48,7 @@ public class DatabaseGameEvent implements Listener {
     public static final HashMap<GameEvents, List<Long>> ALL_GAME_EVENT_TIMES = new HashMap<>();
     public static DatabaseGameEvent currentGameEvent = null;
     private static BukkitTask eventChecker = null;
+    private static BukkitTask rotationChecker = null;
 
     public static void sendGameEventMessage(Player player, String message) {
         player.sendMessage(Component.text("Game Events", NamedTextColor.GOLD)
@@ -55,11 +59,21 @@ public class DatabaseGameEvent implements Listener {
         long start = System.nanoTime();
         ChatUtils.MessageType.GAME_EVENTS.sendMessage("Scanning for game events...");
         Warlords.newChain()
-                .asyncFirst(() -> DatabaseManager.gameEventsService.findAll())
+                .asyncFirst(() -> {
+                    List<DatabaseGameEvent> gameEvents = new ArrayList<>(DatabaseManager.gameEventsService.findAll());
+                    DatabaseGameEvent christmasEvent = createChristmasEvent(gameEvents, Instant.now());
+                    if (christmasEvent != null) {
+                        DatabaseManager.gameEventsService.create(christmasEvent);
+                        gameEvents.add(christmasEvent);
+                    }
+                    return gameEvents;
+                })
                 .syncLast(gameEvents -> {
                     Instant now = Instant.now();
                     for (DatabaseGameEvent gameEvent : gameEvents) {
                         ALL_GAME_EVENT_TIMES.computeIfAbsent(gameEvent.getEvent(), k -> new ArrayList<>()).add(gameEvent.getStartDateSecond());
+                    }
+                    for (DatabaseGameEvent gameEvent : gameEvents) {
                         if (gameEvent.getStartDate().isAfter(now)) {
                             continue;
                         }
@@ -103,32 +117,7 @@ public class DatabaseGameEvent implements Listener {
                             }
                         } else {
                             ChatUtils.MessageType.GAME_EVENTS.sendMessage("Last game event was over 7 days ago, not starting");
-                            LocalDate today = LocalDate.now();
-                            LocalDate firstFridayOfMonth = getFirstFridayOfMonth();
-                            if (today.equals(firstFridayOfMonth)) {
-                                ChatUtils.MessageType.GAME_EVENTS.sendMessage("First Friday of the month, queuing new event...");
-                                GameEvents previousEvent = gameEvent.getEvent();
-                                GameEvents nextEvent = GameEvents.VALUES[(previousEvent.ordinal() + 1) % GameEvents.VALUES.length];
-                                Instant firstFridayInstant = firstFridayOfMonth
-                                        .atTime(10, 0)
-                                        .atZone(ZoneOffset.UTC)
-                                        .toInstant();
-                                Instant nextNextMondayInstant = firstFridayOfMonth
-                                        .plusDays(10)
-                                        .atTime(10, 0)
-                                        .atZone(ZoneOffset.UTC)
-                                        .toInstant();
-                                Warlords.newChain()
-                                        .async(() -> {
-                                            DatabaseGameEvent newEvent = new DatabaseGameEvent(
-                                                    nextEvent,
-                                                    firstFridayInstant,
-                                                    nextNextMondayInstant
-                                            );
-                                            DatabaseManager.gameEventsService.create(newEvent);
-                                            ChatUtils.MessageType.GAME_EVENTS.sendMessage("Queued new event: " + nextEvent);
-                                        })
-                                        .execute();
+                            if (queueRotationEvent()) {
                                 if (eventChecker != null) {
                                     eventChecker.cancel();
                                 }
@@ -143,14 +132,94 @@ public class DatabaseGameEvent implements Listener {
                             }
                         }
                     }
+                    if (currentGameEvent != null && currentGameEvent.getEvent() == GameEvents.CHRISTMAS_ADVENT) {
+                        startRotationChecker();
+                    }
                     EventLeaderboards.reload();
                     GuildLeaderboards.resetEventBoards();
                 })
                 .execute();
     }
 
-    public static LocalDate getFirstFridayOfMonth() {
-        LocalDate today = LocalDate.now();
+    @Nullable
+    static DatabaseGameEvent createChristmasEvent(List<DatabaseGameEvent> gameEvents, Instant now) {
+        int year = now.atZone(ZoneOffset.UTC).getYear();
+        Instant start = LocalDate.of(year, 12, 15).atTime(10, 0).toInstant(ZoneOffset.UTC);
+        Instant end = LocalDate.of(year, 12, 31).atTime(10, 0).toInstant(ZoneOffset.UTC);
+        if (now.isBefore(start) || !now.isBefore(end)) {
+            return null;
+        }
+        for (DatabaseGameEvent gameEvent : gameEvents) {
+            if (gameEvent.getEvent() == GameEvents.CHRISTMAS_ADVENT && gameEvent.getStartDate().equals(start)) {
+                return null;
+            }
+            boolean running = !gameEvent.getStartDate().isAfter(now) && gameEvent.getEndDate().isAfter(now);
+            boolean owesRewards = !gameEvent.isGaveRewards() &&
+                    !gameEvent.getEndDate().isAfter(now) &&
+                    gameEvent.getEndDate().isAfter(now.minus(7, ChronoUnit.DAYS));
+            if (running || owesRewards) {
+                return null;
+            }
+        }
+        return new DatabaseGameEvent(GameEvents.CHRISTMAS_ADVENT, start, end);
+    }
+
+    @Nullable
+    static DatabaseGameEvent createRotationEvent(Collection<DatabaseGameEvent> previousEvents, LocalDate today) {
+        LocalDate firstFriday = getFirstFridayOfMonth(today);
+        if (!today.equals(firstFriday)) {
+            return null;
+        }
+        int nextIndex = previousEvents
+                .stream()
+                .filter(gameEvent -> GameEvents.MONTHLY_ROTATION.contains(gameEvent.getEvent()))
+                .max(Comparator.comparing(DatabaseGameEvent::getEndDate))
+                .map(gameEvent -> GameEvents.MONTHLY_ROTATION.indexOf(gameEvent.getEvent()) + 1)
+                .orElse(0);
+        return new DatabaseGameEvent(
+                GameEvents.MONTHLY_ROTATION.get(nextIndex % GameEvents.MONTHLY_ROTATION.size()),
+                firstFriday.atTime(10, 0).toInstant(ZoneOffset.UTC),
+                firstFriday.plusDays(10).atTime(10, 0).toInstant(ZoneOffset.UTC)
+        );
+    }
+
+    private static boolean queueRotationEvent() {
+        DatabaseGameEvent newEvent = createRotationEvent(PREVIOUS_GAME_EVENTS.values(), LocalDate.now());
+        if (newEvent == null) {
+            return false;
+        }
+        if (ALL_GAME_EVENT_TIMES.values().stream().anyMatch(times -> times.contains(newEvent.getStartDateSecond()))) {
+            return true;
+        }
+        ChatUtils.MessageType.GAME_EVENTS.sendMessage("First Friday of the month, queuing new event...");
+        ALL_GAME_EVENT_TIMES.computeIfAbsent(newEvent.getEvent(), k -> new ArrayList<>()).add(newEvent.getStartDateSecond());
+        Warlords.newChain()
+                .async(() -> {
+                    DatabaseManager.gameEventsService.create(newEvent);
+                    ChatUtils.MessageType.GAME_EVENTS.sendMessage("Queued new event: " + newEvent.getEvent());
+                })
+                .execute();
+        return true;
+    }
+
+    /**
+     * Christmas ends right before the first Friday of some Januaries, too close for the usual wait between events.
+     */
+    private static void startRotationChecker() {
+        if (rotationChecker != null) {
+            rotationChecker.cancel();
+        }
+        rotationChecker = new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (queueRotationEvent()) {
+                    cancel();
+                }
+            }
+        }.runTaskTimer(Warlords.getInstance(), 0, 20 * 60 * 30);
+    }
+
+    public static LocalDate getFirstFridayOfMonth(LocalDate today) {
         LocalDate firstFriday = today.withDayOfMonth(1);
         while (firstFriday.getDayOfWeek() != DayOfWeek.FRIDAY) {
             firstFriday = firstFriday.plusDays(1);

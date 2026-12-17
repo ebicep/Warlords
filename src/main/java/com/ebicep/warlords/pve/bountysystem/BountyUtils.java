@@ -33,6 +33,7 @@ public class BountyUtils {
         put("Fighter’s Glory", new BountyInfo(Bounty.BountyGroup.EVENT_FIGHTERS_GLORY_ALL.bounties, 5, 5));
         put("Garden of Hesperides", new BountyInfo(Bounty.BountyGroup.EVENT_GARDEN_OF_HESPERIDES_ALL.bounties, 5, 5));
         put("Library Archives", new BountyInfo(Bounty.BountyGroup.EVENT_LIBRARY_ARCHIVES_ALL.bounties, 5, 5));
+        put("Christmas Advent", new BountyInfo(Bounty.BountyGroup.EVENT_CHRISTMAS_ADVENT_ALL.bounties, 5, 5));
     }};
 
     public static void validateBounties(DatabasePlayer databasePlayer, String bountyInfoName, boolean isEventBounty) {

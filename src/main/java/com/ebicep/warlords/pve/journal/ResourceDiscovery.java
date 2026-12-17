@@ -85,7 +85,8 @@ public final class ResourceDiscovery {
     private static boolean includeCurrency(Currencies currency) {
         return switch (currency) {
             case CELESTIAL_BRONZE, EVENT_POINTS_BOLTARO, EVENT_POINTS_NARMER, EVENT_POINTS_MITHRA,
-                 EVENT_POINTS_ILLUIMINA, EVENT_POINTS_GARDEN_OF_HESPERIDES, EVENT_POINTS_LIBRARY_ARCHIVES -> false;
+                 EVENT_POINTS_ILLUIMINA, EVENT_POINTS_GARDEN_OF_HESPERIDES, EVENT_POINTS_LIBRARY_ARCHIVES,
+                 EVENT_POINTS_CHRISTMAS_ADVENT -> false;
             default -> true;
         };
     }
@@ -99,7 +100,7 @@ public final class ResourceDiscovery {
             case FAIRY_ESSENCE -> List.of("Supply Drops", "Level Rewards", "Bounties", "Event Shops", "Supporter Rank");
             case COMMON_STAR_PIECE, RARE_STAR_PIECE, EPIC_STAR_PIECE -> List.of("Supply Drops");
             case LEGENDARY_STAR_PIECE -> List.of("Onslaught", "Supply Drops");
-            case ASCENDANT_STAR_PIECE -> List.of("Wave Defense", "Raids");
+            case ASCENDANT_STAR_PIECE -> List.of("Wave Defense", "Raids", "Event Shops");
             case VOID_STAR_PIECE -> List.of("Cryptic Conquest");
             case SUPPLY_DROP_TOKEN -> List.of("Onslaught", "Supply Drop Susan");
             case SKILL_BOOST_MODIFIER -> List.of("Supply Drops", "Level Rewards", "Event Shops");
@@ -119,7 +120,8 @@ public final class ResourceDiscovery {
 //            case SOVEREIGN_TOWER_KEY -> List.of("Ascendant Vendor");
             case VEILKEEPER_INSIGNIA -> List.of("Prestige Vendor");
             case CELESTIAL_BRONZE, EVENT_POINTS_BOLTARO, EVENT_POINTS_NARMER, EVENT_POINTS_MITHRA,
-                 EVENT_POINTS_ILLUIMINA, EVENT_POINTS_GARDEN_OF_HESPERIDES, EVENT_POINTS_LIBRARY_ARCHIVES -> List.of();
+                 EVENT_POINTS_ILLUIMINA, EVENT_POINTS_GARDEN_OF_HESPERIDES, EVENT_POINTS_LIBRARY_ARCHIVES,
+                 EVENT_POINTS_CHRISTMAS_ADVENT -> List.of();
             default -> List.of("Currently not obtainable.");
         };
     }

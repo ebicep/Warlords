@@ -232,6 +232,8 @@ public final class HonorificMenu {
         } else if (honorific.isPurchasable()) {
             lore.add(Component.text("LOCKED", NamedTextColor.RED, TextDecoration.BOLD));
             lore.add(Component.text("Click to purchase", NamedTextColor.YELLOW));
+        } else if (honorific == Honorific.GLACIAL) {
+            lore.add(Component.text("LOCKED — Sold in the event shop", NamedTextColor.RED));
         } else {
             lore.add(Component.text("LOCKED — Complete the challenge", NamedTextColor.RED));
         }

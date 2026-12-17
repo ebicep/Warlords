@@ -1,0 +1,7 @@
+package com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.christmasadvent.glacialdefiance.classes;
+
+import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.christmasadvent.glacialdefiance.PvEEventChristmasAdventGlacialDefianceDatabaseStatInformation;
+
+public class DatabaseBasePvEEventChristmasAdventGlacialDefiance extends PvEEventChristmasAdventGlacialDefianceDatabaseStatInformation {
+
+}

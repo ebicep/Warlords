@@ -11,6 +11,7 @@ import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.DatabaseGamePvEEvent;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltarobonanza.DatabaseGamePvEEventBoltaroBonanza;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltaroslair.DatabaseGamePvEEventBoltaroLair;
+import com.ebicep.warlords.database.repositories.games.pojos.pve.events.christmasadvent.glacialdefiance.DatabaseGamePvEEventGlacialDefiance;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.gardenofhesperides.tartarus.DatabaseGamePvEEventTartarus;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.gardenofhesperides.theacropolis.DatabaseGamePvEEventTheAcropolis;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.illumina.theborderlineofillusion.DatabaseGamePvEEventTheBorderlineOfIllusion;
@@ -23,6 +24,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.DatabasePlayer
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.DatabasePlayerPvEEventStats;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.EventMode;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.boltaro.DatabasePlayerPvEEventBoltaroDifficultyStats;
+import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.christmasadvent.DatabasePlayerPvEEventChristmasAdventDifficultyStats;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.gardenofhesperides.DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.illumina.DatabasePlayerPvEEventIlluminaDifficultyStats;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.libraryarchives.DatabasePlayerPvEEventLibraryArchivesDifficultyStats;
@@ -38,6 +40,8 @@ import com.ebicep.warlords.game.option.Option;
 import com.ebicep.warlords.game.option.pve.wavedefense.events.modes.*;
 import com.ebicep.warlords.leaderboards.EventBoard;
 import com.ebicep.warlords.leaderboards.GameLeaderboardModel.Format;
+import com.ebicep.warlords.honorifics.Honorific;
+import com.ebicep.warlords.honorifics.SpendableHonorific;
 import com.ebicep.warlords.menu.Menu;
 import com.ebicep.warlords.party.Party;
 import com.ebicep.warlords.party.PartyManager;
@@ -52,6 +56,8 @@ import com.ebicep.warlords.pve.SpendableBuyShop;
 import com.ebicep.warlords.pve.gameevents.libraryarchives.PlayerCodex;
 import com.ebicep.warlords.pve.items.types.fixeditems.FixedItems;
 import com.ebicep.warlords.pve.mobs.MobDrop;
+import com.ebicep.warlords.pve.newitems.SpendableRandomNewItem;
+import com.ebicep.warlords.pve.newitems.gems.Gem;
 import com.ebicep.warlords.util.bukkit.ComponentBuilder;
 import com.ebicep.warlords.util.bukkit.ComponentUtils;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
@@ -84,6 +90,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.ebicep.warlords.menu.Menu.*;
@@ -1349,18 +1356,172 @@ public enum GameEvents {
             menu.openForPlayer(player);
         }
     },
+    CHRISTMAS_ADVENT("Christmas Advent",
+            Currencies.EVENT_POINTS_CHRISTMAS_ADVENT,
+            "christmas_advent",
+            DatabasePlayerPvEEventStats::getChristmasAdventEventStats,
+            (game, warlordsGameTriggerWinEvent, aBoolean) -> {
+                for (Option option : game.getOptions()) {
+                    if (option instanceof GlacialDefianceOption) {
+                        return new DatabaseGamePvEEventGlacialDefiance(game, warlordsGameTriggerWinEvent, aBoolean);
+                    }
+                }
+                return null;
+            },
+            () -> List.of(
+                    new SpendableBuyShop(1, Currencies.TITLE_TOKEN_JUGGERNAUT, 1, 100_000),
+                    new SpendableBuyShop(1, Currencies.TITLE_TOKEN_PHARAOHS_REVENGE, 1, 100_000),
+                    new SpendableBuyShop(1, Currencies.TITLE_TOKEN_SPIDERS_BURROW, 1, 100_000),
+                    new SpendableBuyShop(1, Currencies.TITLE_TOKEN_BANE_OF_IMPURITIES, 1, 100_000),
+                    new SpendableBuyShop(1, Currencies.TITLE_TOKEN_GARDEN_OF_HESPERIDES, 1, 100_000),
+                    new SpendableBuyShop(1, Currencies.TITLE_TOKEN_LIBRARY_ARCHIVES, 1, 100_000),
+                    new SpendableBuyShop(1, MobDrop.ZENITH_STAR, 3, 50_000),
+                    new SpendableBuyShop(1, Currencies.ASCENDANT_STAR_PIECE, 1, 250_000),
+                    new SpendableBuyShop(1, SpendableRandomNewItem.LEGENDARY, 1, 250_000),
+                    new SpendableBuyShop(1, SpendableRandomNewItem.SOVEREIGN, 1, 250_000),
+                    new SpendableBuyShop(1, Gem.IMPAIRMENT_I, 3, 100_000),
+                    new SpendableBuyShop(1, new SpendableHonorific(Honorific.GLACIAL), 1, 500_000),
+                    new SpendableBuyShop(50_000, Currencies.COIN, 5, 100_000),
+                    new SpendableBuyShop(1_000, Currencies.COIN, -1, 12_000),
+                    new SpendableBuyShop(80, Currencies.LEGEND_FRAGMENTS, -1, 12_000)
+            )
+    ) {
+        @Override
+        public LinkedHashMap<Spendable, Long> getRewards(int position) {
+            if (position == 1) {
+                return new LinkedHashMap<>() {{
+                    put(Currencies.COIN, 500_000L);
+                    put(Currencies.SUPPLY_DROP_TOKEN, 500L);
+                    put(Currencies.LEGEND_FRAGMENTS, 5_000L);
+                    put(Currencies.FAIRY_ESSENCE, 1_000L);
+                    put(Currencies.EPIC_STAR_PIECE, 3L);
+                    put(Currencies.LIMIT_BREAKER, 1L);
+                }};
+            }
+            if (position == 2) {
+                return new LinkedHashMap<>() {{
+                    put(Currencies.COIN, 300_000L);
+                    put(Currencies.SUPPLY_DROP_TOKEN, 300L);
+                    put(Currencies.LEGEND_FRAGMENTS, 3_000L);
+                    put(Currencies.FAIRY_ESSENCE, 1_000L);
+                    put(Currencies.EPIC_STAR_PIECE, 2L);
+                    put(Currencies.LIMIT_BREAKER, 1L);
+                }};
+            }
+            if (position == 3) {
+                return new LinkedHashMap<>() {{
+                    put(Currencies.COIN, 200_000L);
+                    put(Currencies.SUPPLY_DROP_TOKEN, 200L);
+                    put(Currencies.LEGEND_FRAGMENTS, 2_000L);
+                    put(Currencies.FAIRY_ESSENCE, 1_000L);
+                    put(Currencies.EPIC_STAR_PIECE, 1L);
+                    put(Currencies.LIMIT_BREAKER, 1L);
+                }};
+            }
+            if (4 <= position && position <= 10) {
+                return new LinkedHashMap<>() {{
+                    put(Currencies.COIN, 100_000L);
+                    put(Currencies.SUPPLY_DROP_TOKEN, 100L);
+                    put(Currencies.LEGEND_FRAGMENTS, 1_000L);
+                    put(Currencies.FAIRY_ESSENCE, 500L);
+                    put(Currencies.RARE_STAR_PIECE, 5L);
+                    put(Currencies.LIMIT_BREAKER, 1L);
+                }};
+            }
+            if (11 <= position && position <= 20) {
+                return new LinkedHashMap<>() {{
+                    put(Currencies.COIN, 50_000L);
+                    put(Currencies.SUPPLY_DROP_TOKEN, 50L);
+                    put(Currencies.LEGEND_FRAGMENTS, 500L);
+                    put(Currencies.FAIRY_ESSENCE, 500L);
+                    put(Currencies.RARE_STAR_PIECE, 2L);
+                }};
+            }
+            if (21 <= position && position <= 50) {
+                return new LinkedHashMap<>() {{
+                    put(Currencies.COIN, 25_000L);
+                    put(Currencies.SUPPLY_DROP_TOKEN, 25L);
+                    put(Currencies.RARE_STAR_PIECE, 1L);
+                }};
+            }
+            return new LinkedHashMap<>() {{
+                put(Currencies.COIN, 10_000L);
+                put(Currencies.SUPPLY_DROP_TOKEN, 10L);
+                put(Currencies.COMMON_STAR_PIECE, 1L);
+            }};
+        }
+
+        @Override
+        public List<EventBoard> getLeaderboards(long eventStart) {
+            Function<DatabasePlayer, DatabasePlayerPvEEventChristmasAdventDifficultyStats> stats = databasePlayer -> databasePlayer
+                    .getPveStats()
+                    .getEventStats()
+                    .getChristmasAdventEventStats()
+                    .getOrDefault(eventStart, new DatabasePlayerPvEEventChristmasAdventDifficultyStats());
+            EventBoard glacialDefianceBoard = new EventBoard(
+                    "Highest Game Event Points",
+                    "Glacial Defiance",
+                    new Location(LobbyWorld.WORLD, 4.5, 83, 170.5),
+                    databasePlayer -> stats.apply(databasePlayer).getGlacialDefianceStats().getHighestEventPointsGame(),
+                    Format.NUMBER
+            );
+            return List.of(glacialDefianceBoard, totalPointsBoard(eventStart));
+        }
+
+        @Override
+        public void editNPC(NPC npc) {
+            Equipment equipment = npc.getOrAddTrait(Equipment.class);
+            equipment.set(Equipment.EquipmentSlot.HELMET, new ItemStack(Material.CARVED_PUMPKIN));
+            equipment.set(Equipment.EquipmentSlot.CHESTPLATE, Utils.applyColorTo(Material.LEATHER_CHESTPLATE, 255, 255, 255));
+            equipment.set(Equipment.EquipmentSlot.LEGGINGS, Utils.applyColorTo(Material.LEATHER_LEGGINGS, 255, 255, 255));
+            equipment.set(Equipment.EquipmentSlot.BOOTS, Utils.applyColorTo(Material.LEATHER_BOOTS, 255, 255, 255));
+            equipment.set(Equipment.EquipmentSlot.HAND, new ItemStack(Material.SNOWBALL));
+        }
+
+        @Override
+        public void setMenu(Menu menu, Player player) {
+            menu.setItem(4, 1,
+                    new ItemBuilder(Material.BLAZE_POWDER)
+                            .name(Component.text("Start a Private Game", NamedTextColor.GREEN))
+                            .lore(getGlacialDefianceLore())
+                            .get(),
+                    (m, e) -> startGlacialDefiance(player)
+            );
+        }
+
+        private List<Component> getGlacialDefianceLore() {
+            return List.of(
+                    Component.text("Kill as many snowmen as possible!", NamedTextColor.YELLOW),
+                    Component.empty(),
+                    Component.text("Game Duration: ", NamedTextColor.GRAY).append(Component.text("300 Seconds", NamedTextColor.GREEN)),
+                    Component.text("Player Capacity: ", NamedTextColor.GRAY).append(Component.text("1-12 Players", NamedTextColor.GREEN))
+            );
+        }
+    },
 
     ;
 
     public static final GameEvents[] VALUES = values();
+    public static final List<GameEvents> MONTHLY_ROTATION = Arrays.stream(VALUES).filter(event -> event != CHRISTMAS_ADVENT).toList();
     public static NPC npc;
+
+    public static void startGlacialDefiance(Player player) {
+        if (!DatabaseGameEvent.eventIsActive() || DatabaseGameEvent.currentGameEvent.getEvent() != CHRISTMAS_ADVENT) {
+            player.sendMessage(Component.text("The Christmas Advent Arena is closed!", NamedTextColor.RED));
+            return;
+        }
+        GameStartCommand.startGamePvEEvent(player, queueEntryBuilder -> queueEntryBuilder
+                .setMap(GameMap.CHRISTMAS_ADVENT)
+                .setRequestedGameAddons(GameAddon.PRIVATE_GAME)
+        );
+    }
 
     public final String name;
     public final Currencies currency;
     private final String eventStatsField; // where eventsStatsFunction's stats are in the database
     public final Function<DatabasePlayerPvEEventStats, Map<Long, ? extends EventMode>> eventsStatsFunction; // specific event stats (during a time)
     public final TriFunction<Game, WarlordsGameTriggerWinEvent, Boolean, ? extends DatabaseGamePvEEvent> createDatabaseGame;
-    public final List<SpendableBuyShop> shopRewards;
+    private final Supplier<List<SpendableBuyShop>> shopRewards;
 
     GameEvents(
             String name,
@@ -1369,6 +1530,17 @@ public enum GameEvents {
             Function<DatabasePlayerPvEEventStats, Map<Long, ? extends EventMode>> eventsStatsFunction,
             TriFunction<Game, WarlordsGameTriggerWinEvent, Boolean, ? extends DatabaseGamePvEEvent> createDatabaseGame,
             List<SpendableBuyShop> shopRewards
+    ) {
+        this(name, currency, eventStatsField, eventsStatsFunction, createDatabaseGame, () -> shopRewards);
+    }
+
+    GameEvents(
+            String name,
+            Currencies currency,
+            String eventStatsField,
+            Function<DatabasePlayerPvEEventStats, Map<Long, ? extends EventMode>> eventsStatsFunction,
+            TriFunction<Game, WarlordsGameTriggerWinEvent, Boolean, ? extends DatabaseGamePvEEvent> createDatabaseGame,
+            Supplier<List<SpendableBuyShop>> shopRewards
     ) {
         this.name = name;
         this.currency = currency;
@@ -1597,14 +1769,16 @@ public enum GameEvents {
 
         int x = 1;
         int y = 1;
-        for (SpendableBuyShop reward : shopRewards) {
+        for (SpendableBuyShop reward : shopRewards.get()) {
             int rewardAmount = reward.amount();
             Spendable rewardSpendable = reward.spendable();
             int rewardPrice = reward.price();
             String mapName = reward.getMapName();
 
             String stock;
-            if (reward.stock() == -1) {
+            if (rewardSpendable instanceof SpendableHonorific honorific && honorific.isUnlocked(databasePlayer)) {
+                stock = "Already Unlocked";
+            } else if (reward.stock() == -1) {
                 stock = "Unlimited";
             } else if (eventMode == null) {
                 stock = "" + reward.stock();
@@ -1626,6 +1800,10 @@ public enum GameEvents {
                             )
                             .get(),
                     (m, e) -> {
+                        if (rewardSpendable instanceof SpendableHonorific honorific && honorific.isUnlocked(databasePlayer)) {
+                            player.sendMessage(Component.text("You have already unlocked this honorific!", NamedTextColor.RED));
+                            return;
+                        }
                         if (eventMode == null || pveStats.getCurrencyValue(currency) < rewardPrice) {
                             player.sendMessage(Component.text("You need ", NamedTextColor.RED)
                                                         .append(currency.getCostColoredName(rewardPrice))

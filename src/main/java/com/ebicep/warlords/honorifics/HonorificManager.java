@@ -214,6 +214,7 @@ public final class HonorificManager {
             case PRISM -> progress(profile.getReflectiveKills(), 500);
             case UNSTABLE -> progress(profile.getCleanAnomalyCacheStreak(), 120);
             case WELLSPRING -> progress(getCompletedLifetimeBounties(databasePlayer), LIFETIME_BOUNTIES.length);
+            case GLACIAL -> "Not purchased";
             default -> honorific.isPurchasable() ? "Purchasable" : "Challenge";
         };
     }

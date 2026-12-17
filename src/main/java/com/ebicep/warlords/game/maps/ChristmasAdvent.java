@@ -16,14 +16,16 @@ import com.ebicep.warlords.game.option.pve.wavedefense.WaveDefenseOption;
 import com.ebicep.warlords.game.option.pve.wavedefense.events.EventPointsOption;
 import com.ebicep.warlords.game.option.pve.wavedefense.events.SafeZoneOption;
 import com.ebicep.warlords.game.option.pve.wavedefense.events.fieldeffects.FieldEffectOption;
-import com.ebicep.warlords.game.option.pve.wavedefense.events.modes.BoltarosLairOption;
+import com.ebicep.warlords.game.option.pve.wavedefense.events.modes.GlacialDefianceOption;
 import com.ebicep.warlords.game.option.pve.wavedefense.waves.RandomSpawnWave;
 import com.ebicep.warlords.game.option.pve.wavedefense.waves.StaticWaveList;
 import com.ebicep.warlords.game.option.respawn.RespawnWaveOption;
 import com.ebicep.warlords.game.option.win.WinAfterTimeoutOption;
+import com.ebicep.warlords.player.ingame.WarlordsNPC;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.pve.DifficultyIndex;
 import com.ebicep.warlords.pve.mobs.Mob;
+import com.ebicep.warlords.pve.mobs.flags.BossLike;
 import com.ebicep.warlords.util.bukkit.LocationFactory;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -57,7 +59,7 @@ public class ChristmasAdvent extends GameMap {
         options.add(TextOption.Type.CHAT_CENTERED.create(
                 Component.text("Glacial Defiance", NamedTextColor.WHITE, TextDecoration.BOLD),
                 Component.empty(),
-                Component.text("Kill all snowmen and protect your presents!", NamedTextColor.YELLOW, TextDecoration.BOLD),
+                Component.text("Kill as many snowmen as possible before time runs out!", NamedTextColor.YELLOW, TextDecoration.BOLD),
                 Component.empty()
         ));
         options.add(TextOption.Type.TITLE.create(
@@ -67,11 +69,18 @@ public class ChristmasAdvent extends GameMap {
 
         options.add(TeamMarker.create(Team.BLUE, Team.RED).asOption());
         options.add(LobbyLocationMarker.create(loc.addXYZ(0.5, 41, 0.5), Team.BLUE).asOption());
-        options.add(LobbyLocationMarker.create(loc.addXYZ(28.5, 41, -10.5), Team.RED).asOption());
+        options.add(LobbyLocationMarker.create(loc.addXYZ(-2.5, 47.5, -31.5), Team.RED).asOption());
 
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(28.5, 46, -10.5), Team.BLUE));
-        options.add(SpawnpointOption.forTeam(loc.addXYZ(15.5, 51, -32.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(-2.5, 47.5, -31.5), Team.RED));
         options.add(SpawnpointOption.forTeam(loc.addXYZ(-18.5, 45, -26.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(24, 47.5, -47.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(59.5, 47.5, -22.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(40.5, 47.5, 10.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(14.5, 47.5, 6.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(-15.5, 47.5, 17.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(16.5, 47.5, 41.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(39.5, 47.5, 44.5), Team.RED));
+        options.add(SpawnpointOption.forTeam(loc.addXYZ(-47.5, 47.5, -32.5), Team.RED));
 
         //options.add(new RespawnOption(20));
         options.add(new RespawnWaveOption(2, 1, 20));
@@ -82,68 +91,49 @@ public class ChristmasAdvent extends GameMap {
 
         options.add(new WaveDefenseOption(Team.RED, new StaticWaveList()
                 .add(1, new RandomSpawnWave(8, 5 * SECOND, null)
-                        .add(1, Mob.SNOWMAN)
+                        .add(.9, Mob.SNOWMAN)
+                        .add(.05, Mob.FRENZIED_SNOWMAN)
+                        .add(.05, Mob.VOLATILE_SNOWMAN)
                 )
                 .add(2, new RandomSpawnWave(8, SECOND, null)
-                        .add(1, Mob.SNOWMAN)
+                        .add(.9, Mob.SNOWMAN)
+                        .add(.05, Mob.FRENZIED_SNOWMAN)
+                        .add(.05, Mob.VOLATILE_SNOWMAN)
                 )
                 .add(5, new RandomSpawnWave(1, SECOND, Component.text("Boss"))
-                        .add(Mob.BOLTARO)
+                        .add(Mob.ABOMINABLE_SNOWMAN)
                 )
                 .add(6, new RandomSpawnWave(12, SECOND, null)
-                        .add(1, Mob.SNOWMAN)
+                        .add(.9, Mob.SNOWMAN)
+                        .add(.05, Mob.FRENZIED_SNOWMAN)
+                        .add(.05, Mob.VOLATILE_SNOWMAN)
                 )
-                .add(8, new RandomSpawnWave(12, SECOND, null)
-                        .add(0.4, Mob.ZOMBIE_LAMENT)
-                        .add(0.2, Mob.PIG_DISCIPLE)
-                        .add(0.1, Mob.GOLEM_APPRENTICE)
-                        .add(0.1, Mob.BASIC_WARRIOR_BERSERKER)
-                        .add(0.1, Mob.INTERMEDIATE_WARRIOR_BERSERKER)
-                        .add(0.05, Mob.RIFT_WALKER)
-                        .add(0.05, Mob.FIRE_SPLITTER)
+                .add(10, new RandomSpawnWave(1, SECOND, Component.text("Boss"))
+                        .add(Mob.ABOMINABLE_SNOWMAN)
                 )
-                .add(10, new RandomSpawnWave(2, SECOND, Component.text("Boss"))
-                        .add(Mob.BOLTARO)
+                .add(11, new RandomSpawnWave(14, SECOND, null)
+                        .add(.9, Mob.SNOWMAN)
+                        .add(.05, Mob.FRENZIED_SNOWMAN)
+                        .add(.05, Mob.VOLATILE_SNOWMAN)
                 )
-                .add(11, new RandomSpawnWave(16, SECOND, null)
-                        .add(0.3, Mob.ZOMBIE_LAMENT)
-                        .add(0.15, Mob.PIG_DISCIPLE)
-                        .add(0.1, Mob.GOLEM_APPRENTICE)
-                        .add(0.1, Mob.SKELETAL_SORCERER)
-                        .add(0.15, Mob.INTERMEDIATE_WARRIOR_BERSERKER)
-                        .add(0.05, Mob.ADVANCED_WARRIOR_BERSERKER)
-                        .add(0.05, Mob.RIFT_WALKER)
-                        .add(0.05, Mob.FIRE_SPLITTER)
-                        .add(0.05, Mob.NIGHTMARE_ZOMBIE)
-                )
-                .add(15, new RandomSpawnWave(3, SECOND, Component.text("Boss"))
-                        .add(Mob.BOLTARO)
+                .add(15, new RandomSpawnWave(2, SECOND, Component.text("Boss"))
+                        .add(Mob.ABOMINABLE_SNOWMAN)
                 )
                 .add(16, new RandomSpawnWave(16, SECOND, null)
-                        .add(0.2, Mob.ZOMBIE_LAMENT)
-                        .add(0.1, Mob.PIG_DISCIPLE)
-                        .add(0.2, Mob.GOLEM_APPRENTICE)
-                        .add(0.15, Mob.ADVANCED_WARRIOR_BERSERKER)
-                        .add(0.2, Mob.SKELETAL_SORCERER)
-                        .add(0.1, Mob.RIFT_WALKER)
-                        .add(0.1, Mob.FIRE_SPLITTER)
-                        .add(0.05, Mob.NIGHTMARE_ZOMBIE)
+                        .add(.9, Mob.SNOWMAN)
+                        .add(.05, Mob.FRENZIED_SNOWMAN)
+                        .add(.05, Mob.VOLATILE_SNOWMAN)
                 )
-                .add(20, new RandomSpawnWave(4, SECOND, Component.text("Boss"))
-                        .add(Mob.BOLTARO)
+                .add(20, new RandomSpawnWave(2, SECOND, Component.text("Boss"))
+                        .add(Mob.ABOMINABLE_SNOWMAN)
                 )
-                .add(21, new RandomSpawnWave(16, SECOND, null)
-                        .add(0.2, Mob.ZOMBIE_LAMENT)
-                        .add(0.1, Mob.PIG_DISCIPLE)
-                        .add(0.2, Mob.GOLEM_APPRENTICE)
-                        .add(0.15, Mob.ADVANCED_WARRIOR_BERSERKER)
-                        .add(0.2, Mob.SKELETAL_SORCERER)
-                        .add(0.1, Mob.RIFT_WALKER)
-                        .add(0.1, Mob.FIRE_SPLITTER)
-                        .add(0.05, Mob.NIGHTMARE_ZOMBIE)
+                .add(21, new RandomSpawnWave(18, SECOND, null)
+                        .add(.9, Mob.SNOWMAN)
+                        .add(.05, Mob.FRENZIED_SNOWMAN)
+                        .add(.05, Mob.VOLATILE_SNOWMAN)
                 )
-                .add(25, new RandomSpawnWave(5, SECOND, Component.text("Boss"))
-                        .add(Mob.BOLTARO)
+                .add(25, new RandomSpawnWave(3, SECOND, Component.text("Boss"))
+                        .add(Mob.ABOMINABLE_SNOWMAN)
                 )
                 .loop(6, 21, 5)
                 .loop(6, 25, 5)
@@ -153,36 +143,48 @@ public class ChristmasAdvent extends GameMap {
 
             @Override
             public List<Component> getWaveScoreboard(WarlordsPlayer player) {
-                return Collections.singletonList(Component.text("Event: ").append(Component.text("Boltaro's Lair", NamedTextColor.GREEN)));
+                return Collections.singletonList(Component.text("Event: ").append(Component.text("Glacial Defiance", NamedTextColor.GREEN)));
 
             }
 
             @Override
             public float getSpawnCountMultiplier(int playerCount) {
-                return switch (playerCount) {
-                    case 3 -> 1.25f;
-                    case 4 -> 1.5f;
-                    default -> 1;
-                };
+                return 1 + .3f * (playerCount - 1);
+            }
+
+            @Override
+            protected void modifyStats(WarlordsNPC warlordsNPC) {
+                super.modifyStats(warlordsNPC);
+                if (!(warlordsNPC.getMob() instanceof BossLike)) {
+                    float healthMultiplier = 1 + .2f * (playerCount() - 1);
+                    warlordsNPC.setMaxHealthAndHeal(warlordsNPC.getMaxBaseHealth() * healthMultiplier);
+                }
             }
         });
         options.add(new NewItemOption());
-        options.add(new WinAfterTimeoutOption(300, 50, "spec"));
+        WinAfterTimeoutOption timeoutOption = new WinAfterTimeoutOption(300, 50, "spec");
+        timeoutOption.setWinner(Team.BLUE);
+        options.add(timeoutOption);
+        options.add(new GlacialDefianceOption());
         options.add(new EventPointsOption()
                 .reduceScoreOnAllDeath(30, Team.BLUE)
-                .onPerWaveClear(1, 500)
-                .onPerWaveClear(5, 2000)
-                .onPerMobKill(Mob.SNOWMAN, 5)
-                .cap(50_000)
+                .onPerWaveClear(1, 1500)
+                .onPerWaveClear(5, 5000)
+                .onPerMobKill(Mob.SNOWMAN, 25)
+                .onPerMobKill(Mob.FRENZIED_SNOWMAN, 50)
+                .onPerMobKill(Mob.VOLATILE_SNOWMAN, 50)
+                .onPerMobKill(Mob.ABOMINABLE_SNOWMAN, 5000)
+                .cap(200_000)
         );
         options.add(new CurrencyOnEventOption()
-                .startWith(120000)
+                .startWith(20000)
                 .onKill(500)
-                .setPerWaveClear(1, 10000)
+                .setPerWaveClear(1, 5000)
         );
         options.add(new CoinGainOption()
                 .guildCoinInsigniaConvertBonus(1000)
-                .guildCoinPerXSec(1, 1)
+                .guildCoinPerXSec(1, 10)
+                .playerCoinPerKill(2)
         );
         options.add(new ExperienceGainOption()
                 .playerExpPer(80)

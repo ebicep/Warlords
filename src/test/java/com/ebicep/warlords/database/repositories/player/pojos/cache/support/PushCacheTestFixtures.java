@@ -16,6 +16,8 @@ import com.ebicep.warlords.database.repositories.games.pojos.pve.anomaly.Databas
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.DatabaseGamePvEEvent;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltarobonanza.DatabaseGamePlayerPvEEventBoltaroBonanza;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltarobonanza.DatabaseGamePvEEventBoltaroBonanza;
+import com.ebicep.warlords.database.repositories.games.pojos.pve.events.christmasadvent.glacialdefiance.DatabaseGamePlayerPvEEventGlacialDefiance;
+import com.ebicep.warlords.database.repositories.games.pojos.pve.events.christmasadvent.glacialdefiance.DatabaseGamePvEEventGlacialDefiance;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.gardenofhesperides.theacropolis.DatabaseGamePlayerPvEEventTheAcropolis;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.gardenofhesperides.theacropolis.DatabaseGamePvEEventTheAcropolis;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.illumina.theborderlineofillusion.DatabaseGamePlayerPvEEventTheBorderlineOfIllusion;
@@ -296,6 +298,12 @@ public final class PushCacheTestFixtures {
                         GameEvents.LIBRARY_ARCHIVES,
                         DatabaseGamePvEEventForgottenCodex::new,
                         DatabaseGamePlayerPvEEventForgottenCodex::new
+                ),
+                new EventCase(
+                        "christmas",
+                        GameEvents.CHRISTMAS_ADVENT,
+                        DatabaseGamePvEEventGlacialDefiance::new,
+                        DatabaseGamePlayerPvEEventGlacialDefiance::new
                 )
         );
     }

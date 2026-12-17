@@ -52,7 +52,8 @@ public enum Honorific {
     SHRIMP("Shrimp", "Jump 3,000 times in game.", Material.TROPICAL_FISH, null),
     PRISM("Prism", "Kill 500 enemies with reflective damage.", Material.PRISMARINE_SHARD, null),
     UNSTABLE("Unstable", "Unlock 120 anomaly caches without gaining a single legendary or sovereign item.", Material.ENDER_EYE, null),
-    WELLSPRING("Wellspring", "Complete all lifetime bounties.", Material.WATER_BUCKET, null);
+    WELLSPRING("Wellspring", "Complete all lifetime bounties.", Material.WATER_BUCKET, null),
+    GLACIAL("Glacial", "Purchased from the Christmas Advent Shop.", Material.PACKED_ICE, null);
 
     public static final Honorific[] VALUES = values();
 

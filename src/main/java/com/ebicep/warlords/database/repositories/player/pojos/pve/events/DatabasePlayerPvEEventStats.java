@@ -11,6 +11,10 @@ import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltarobonanza.DatabaseGamePvEEventBoltaroBonanza;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltaroslair.DatabaseGamePlayerPvEEventBoltarosLair;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.boltaro.boltaroslair.DatabaseGamePvEEventBoltaroLair;
+import com.ebicep.warlords.database.repositories.games.pojos.pve.events.christmasadvent.DatabaseGamePlayerPvEEventChristmasAdvent;
+import com.ebicep.warlords.database.repositories.games.pojos.pve.events.christmasadvent.DatabaseGamePvEEventChristmasAdvent;
+import com.ebicep.warlords.database.repositories.games.pojos.pve.events.christmasadvent.glacialdefiance.DatabaseGamePlayerPvEEventGlacialDefiance;
+import com.ebicep.warlords.database.repositories.games.pojos.pve.events.christmasadvent.glacialdefiance.DatabaseGamePvEEventGlacialDefiance;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.gardenofhesperides.DatabaseGamePlayerPvEEventGardenOfHesperides;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.gardenofhesperides.DatabaseGamePvEEventGardenOfHesperides;
 import com.ebicep.warlords.database.repositories.games.pojos.pve.events.gardenofhesperides.tartarus.DatabaseGamePlayerPvEEventTartarus;
@@ -45,6 +49,8 @@ import com.ebicep.warlords.database.repositories.player.pojos.cache.StatPushUp;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.boltaro.DatabasePlayerPvEEventBoltaroDifficultyStats;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.boltaro.DatabasePlayerPvEEventBoltaroStats;
+import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.christmasadvent.DatabasePlayerPvEEventChristmasAdventDifficultyStats;
+import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.christmasadvent.DatabasePlayerPvEEventChristmasAdventStats;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.gardenofhesperides.DatabasePlayerPvEEventGardenOfHesperidesDifficultyStats;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.gardenofhesperides.DatabasePlayerPvEEventGardenOfHesperidesStats;
 import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.illumina.DatabasePlayerPvEEventIlluminaDifficultyStats;
@@ -102,6 +108,8 @@ public class DatabasePlayerPvEEventStats implements MultiPvEEventStats<
     private DatabasePlayerPvEEventGardenOfHesperidesStats gardenOfHesperidesStats = new DatabasePlayerPvEEventGardenOfHesperidesStats();
     @Field("library_archives")
     private DatabasePlayerPvEEventLibraryArchivesStats libraryArchivesStats = new DatabasePlayerPvEEventLibraryArchivesStats();
+    @Field("christmas_advent")
+    private DatabasePlayerPvEEventChristmasAdventStats christmasAdventStats = new DatabasePlayerPvEEventChristmasAdventStats();
 
     @Override
     public void updateStats(
@@ -148,6 +156,8 @@ public class DatabasePlayerPvEEventStats implements MultiPvEEventStats<
             gardenOfHesperidesStats.updateStats(databasePlayer, gardenOfHesperidesGame, gameMode, gardenOfHesperidesPlayer, result, multiplier, playersCollection);
         } else if (databaseGame instanceof DatabaseGamePvEEventLibraryArchives libraryArchivesGame && gamePlayer instanceof DatabaseGamePlayerPvEEventLibraryArchives libraryArchivesPlayer) {
             libraryArchivesStats.updateStats(databasePlayer, libraryArchivesGame, gameMode, libraryArchivesPlayer, result, multiplier, playersCollection);
+        } else if (databaseGame instanceof DatabaseGamePvEEventChristmasAdvent christmasAdventGame && gamePlayer instanceof DatabaseGamePlayerPvEEventChristmasAdvent christmasAdventPlayer) {
+            christmasAdventStats.updateStats(databasePlayer, christmasAdventGame, gameMode, christmasAdventPlayer, result, multiplier, playersCollection);
         } else {
             ChatUtils.MessageType.GAME_SERVICE.sendErrorMessage("Invalid game or player type");
             return false;
@@ -187,7 +197,9 @@ public class DatabasePlayerPvEEventStats implements MultiPvEEventStats<
                 || databaseGame instanceof DatabaseGamePvEEventForgottenCodex
                 && gamePlayer instanceof DatabaseGamePlayerPvEEventForgottenCodex
                 || databaseGame instanceof DatabaseGamePvEEventGrimoiresGraveyard
-                && gamePlayer instanceof DatabaseGamePlayerPvEEventGrimoiresGraveyard;
+                && gamePlayer instanceof DatabaseGamePlayerPvEEventGrimoiresGraveyard
+                || databaseGame instanceof DatabaseGamePvEEventGlacialDefiance
+                && gamePlayer instanceof DatabaseGamePlayerPvEEventGlacialDefiance;
     }
 
     public DatabasePlayerPvEEventBoltaroStats getBoltaroStats() {
@@ -238,6 +250,14 @@ public class DatabasePlayerPvEEventStats implements MultiPvEEventStats<
         return libraryArchivesStats.getEventStats();
     }
 
+    public DatabasePlayerPvEEventChristmasAdventStats getChristmasAdventStats() {
+        return christmasAdventStats;
+    }
+
+    public Map<Long, DatabasePlayerPvEEventChristmasAdventDifficultyStats> getChristmasAdventEventStats() {
+        return christmasAdventStats.getEventStats();
+    }
+
 
     @Override
     public Collection<PvEEventStatsWarlordsClasses<DatabaseGamePvEEvent<DatabaseGamePlayerPvEEvent>, DatabaseGamePlayerPvEEvent, PvEEventStats<DatabaseGamePvEEvent<DatabaseGamePlayerPvEEvent>, DatabaseGamePlayerPvEEvent>, PvEEventStatsWarlordsSpecs<DatabaseGamePvEEvent<DatabaseGamePlayerPvEEvent>, DatabaseGamePlayerPvEEvent, PvEEventStats<DatabaseGamePvEEvent<DatabaseGamePlayerPvEEvent>, DatabaseGamePlayerPvEEvent>>>> getStats() {
@@ -246,7 +266,8 @@ public class DatabasePlayerPvEEventStats implements MultiPvEEventStats<
                              mithraStats,
                              illuminaStats,
                              gardenOfHesperidesStats,
-                             libraryArchivesStats
+                             libraryArchivesStats,
+                             christmasAdventStats
                      )
                      .flatMap(s -> s.getStats()
                                     .stream()
@@ -257,7 +278,7 @@ public class DatabasePlayerPvEEventStats implements MultiPvEEventStats<
 
     @Override
     public Collection<TracksAbilityStats> getAllAbilityStats() {
-        return List.of(boltaroStats, narmerStats, mithraStats, illuminaStats, gardenOfHesperidesStats, libraryArchivesStats);
+        return List.of(boltaroStats, narmerStats, mithraStats, illuminaStats, gardenOfHesperidesStats, libraryArchivesStats, christmasAdventStats);
     }
 
     @Override
