@@ -121,7 +121,7 @@
       },
       "SNOWMAN": {
         "name": "Snowman",
-        "maxHealth": 6000,
+        "maxHealth": 3000,
         "walkSpeed": 0.3,
         "damageResistance": 10.0,
         "minMeleeDamage": 0.0,
