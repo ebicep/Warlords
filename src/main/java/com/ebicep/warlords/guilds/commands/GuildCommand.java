@@ -16,6 +16,7 @@ import com.ebicep.warlords.party.PartyManager;
 import com.ebicep.warlords.player.general.CustomScoreboard;
 import com.ebicep.warlords.pve.Currencies;
 import com.ebicep.warlords.util.chat.ChatChannels;
+import com.ebicep.warlords.util.chat.ChatFilter;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import de.rapha149.signgui.SignGUI;
 import de.rapha149.signgui.exception.SignGUIVersionException;
@@ -462,6 +463,10 @@ public class GuildCommand extends BaseCommand {
         //check if name has special characters
         if (!tag.matches("[a-zA-Z\\d ]+")) {
             Guild.sendGuildMessage(player, Component.text("Guild tag cannot contain special characters.", NamedTextColor.RED));
+            return;
+        }
+        if (ChatFilter.containsFilteredWord(tag.replace(" ", ""))) {
+            Guild.sendGuildMessage(player, Component.text("Guild tag contains a blocked word.", NamedTextColor.RED));
             return;
         }
 //        if (GuildManager.existingGuildWithTag(tag)) {

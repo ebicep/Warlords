@@ -11,6 +11,7 @@ import co.aikar.commands.annotation.HelpCommand;
 import com.ebicep.warlords.commands.debugcommands.misc.MuteCommand;
 import com.ebicep.warlords.database.DatabaseManager;
 import com.ebicep.warlords.database.repositories.player.pojos.general.DatabasePlayer;
+import com.ebicep.warlords.util.chat.ChatFilter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -34,6 +35,7 @@ public class MessageCommand extends BaseCommand {
             player.sendMessage(Component.text("You cannot message yourself!", NamedTextColor.RED));
             return;
         }
+        message = ChatFilter.filter(message);
         DatabasePlayer databasePlayer = DatabaseManager.getPlayer(target);
         List<UUID> ignored = databasePlayer.getIgnored();
         player.sendMessage(Component.empty()
@@ -56,6 +58,7 @@ public class MessageCommand extends BaseCommand {
     @CommandAlias("r")
     @Description("Reply to a player")
     public void reply(Player player, String message) {
+        message = ChatFilter.filter(message);
         Optional<PlayerMessage> playerMessage = LAST_PLAYER_MESSAGES.entrySet().stream()
                                                                     .filter(playerMessageLongEntry -> playerMessageLongEntry.getKey()
                                                                                                                             .to()

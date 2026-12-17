@@ -6,6 +6,7 @@ import co.aikar.commands.annotation.Default;
 import co.aikar.commands.annotation.Description;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
+import com.ebicep.warlords.util.chat.ChatFilter;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -19,7 +20,7 @@ public class ShoutCommand extends BaseCommand {
         Component shoutMessage = Component.empty()
                                           .append(Component.text("[SHOUT] ", warlordsPlayer.getTeam().getTeamColor()))
                                           .append(Component.text(warlordsPlayer.getName(), NamedTextColor.AQUA))
-                                          .append(Component.text(": " + message, NamedTextColor.WHITE));
+                                          .append(Component.text(": " + ChatFilter.filter(message),NamedTextColor.WHITE));
         for (WarlordsEntity p : PlayerFilter.playingGame(warlordsPlayer.getGame())) {
             p.sendMessage(shoutMessage);
         }

@@ -255,7 +255,7 @@ public enum ChatChannels {
             Component prefixWithColor = Permissions.getPrefixWithColor(player, true);
             Component component = chatChannel.getFormat(player)
                                              .append(prefixWithColor)
-                                             .append(Component.text(": ", NamedTextColor.WHITE).append(message));
+                                             .append(Component.text(": ", NamedTextColor.WHITE).append(ChatFilter.filter(message)));
             Set<Audience> viewers = new HashSet<>(Bukkit.getOnlinePlayers());
             chatChannel.setRecipients(player, viewers);
             viewers.add(Bukkit.getConsoleSender());
