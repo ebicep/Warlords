@@ -717,11 +717,11 @@
       },
       "ABOMINABLE_SNOWMAN": {
         "name": "Abominable Snowman",
-        "maxHealth": 150000,
+        "maxHealth": 100000,
         "walkSpeed": 0.35,
-        "damageResistance": 20.0,
-        "minMeleeDamage": 300.0,
-        "maxMeleeDamage": 450.0,
+        "damageResistance": 15.0,
+        "minMeleeDamage": 400.0,
+        "maxMeleeDamage": 700.0,
         "description": "It throws exploding snowballs and bombards marked areas around every player. Avalanche sends out three rings of explosions that can be dodged by standing between them. At half health it enrages, summoning Snowmen and bombarding more often. When it dies, it explodes after a short delay."
       },
       "EVENT_BOLTARO": {
