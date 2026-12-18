@@ -1670,6 +1670,41 @@
           "description": "Reduce splash or ability range of your primary attack by {{blocks;%}} but the hit is guaranteed to crit.",
           "primaryRangeReductionPercent": 80
         },
+        "dymo": {
+          "tier": "LEGENDARY",
+          "name": "Dymo",
+          "slots": [
+            "RING"
+          ],
+          "attributes": {
+            "HEALTH": 25
+          },
+          "description": "Increase coin gain by {{gold;%}}.",
+          "coinGainIncreasePercent": 20
+        },
+        "solstice": {
+          "tier": "LEGENDARY",
+          "name": "Solstice",
+          "slots": [
+            "RING"
+          ],
+          "attributes": {
+            "HEALTH": 70
+          },
+          "description": "For every {{damageReduction;%}} of passive damage reduction, increase your shield effectiveness by {{damageReduction;%}}.",
+          "shieldEffectivenessPerDamageReductionPercent": 1
+        },
+        "focus": {
+          "tier": "SOVEREIGN",
+          "name": "Focus",
+          "slots": [
+            "TOME"
+          ],
+          "attributes": {},
+          "description": "Reduce your max energy by {{energy;%}} but increase the ability range of all skills by {{blocks;%}} (if applicable).",
+          "maxEnergyReductionPercent": 75,
+          "abilityRangeIncreasePercent": 40
+        },
         "tainted": {
           "tier": "SOVEREIGN",
           "name": "Tainted",
